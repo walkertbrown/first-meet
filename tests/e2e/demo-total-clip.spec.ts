@@ -142,9 +142,14 @@ test(`the demo meet to a total on staging: her card's clip is ${expectFailed ? "
         probe.remove();
         const h = el.previousElementSibling!.getBoundingClientRect();
         const s = getComputedStyle(el);
-        return { after: el.previousElementSibling!.className, gap: Math.round(el.getBoundingClientRect().top - h.bottom), color: s.color === ink2, size: s.fontSize, lh: s.lineHeight };
+        // look 9 (Dec 1): the honest line 12 px under the frame, and this line 12 px under the honest line
+        const frame = el.previousElementSibling!.previousElementSibling!.getBoundingClientRect();
+        return {
+          after: el.previousElementSibling!.className, gap: Math.round(el.getBoundingClientRect().top - h.bottom),
+          honestGap: Math.round(h.top - frame.bottom), color: s.color === ink2, size: s.fontSize, lh: s.lineHeight,
+        };
       });
-      expect(look).toEqual({ after: 'caption honest', gap: 12, color: true, size: '15px', lh: '22px' });
+      expect(look).toEqual({ after: 'caption honest', gap: 12, honestGap: 12, color: true, size: '15px', lh: '22px' });
       const share = page.getByRole('button', { name: 'Share', exact: true });
       const width = (await share.boundingBox())!.width;
       await share.click();

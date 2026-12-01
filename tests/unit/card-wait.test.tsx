@@ -53,8 +53,19 @@ describe('item 120: her card is still being drawn', () => {
     expect(wait).toBeGreaterThan(honest);
     expect(wait).toBeLessThan(src.indexOf('className="body clip-line"'));
     const css = readFileSync('web/app/card.css', 'utf8');
-    expect(css).toMatch(/\.card-page \.card-wait \{ color: var\(--ink-2\); margin: 12px auto 0; max-width: 360px; text-align: center; \}/);
+    expect(css).toMatch(/\.card-page \.card-wait \{ color: var\(--ink-2\); margin: -4px auto 0; max-width: 360px; text-align: center; \}/);
     expect(css).toMatch(/\.card-page \.card-wait \{ max-width: 420px; \}/);
     expect(css).not.toMatch(/card-wait[^}]*(animation|transition)/);
+  });
+
+  it("the column's 16 px gap is what the -4 px margins count on: 12 px under the frame and the honest line, 8 px under item 119's line", () => {
+    // A flex column's gap adds to a margin, so the 12 px and 8 px of look 9 (Dec 1) are -4 px and -8 px here.
+    expect(readFileSync('web/app/try.css', 'utf8')).toMatch(/\.try-col \{ flex: 1; display: flex; flex-direction: column; gap: 16px;/);
+    const page = readFileSync('web/app/me/card/page.tsx', 'utf8');
+    expect(page).toContain('className="try-col meet-col card-page"');
+    const css = readFileSync('web/app/card.css', 'utf8');
+    expect(css).toContain('.card-page .caption.honest { color: var(--ink-3); margin: -4px auto 0;');
+    expect(css).toContain('.card-page .clip-new { margin: -4px auto 0;');
+    expect(css).toContain('.card-page .clip-new + .clip-line { margin-top: -8px; }');
   });
 });

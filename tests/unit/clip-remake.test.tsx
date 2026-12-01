@@ -43,8 +43,8 @@ describe('item 119 on her Clip segment', () => {
     expect(html).toContain('<p class="body clip-new">');
     expect(html).toContain('<p class="body clip-line"');
     const css = readFileSync('web/app/card.css', 'utf8');
-    expect(css).toMatch(/\.card-page \.clip-new \{ margin: 12px auto 0; max-width: 360px; \}/);
-    expect(css).toMatch(/\.card-page \.clip-new \+ \.clip-line \{ margin-top: 8px; \}/);
+    expect(css).toMatch(/\.card-page \.clip-new \{ margin: -4px auto 0; max-width: 360px; \}/);
+    expect(css).toMatch(/\.card-page \.clip-new \+ \.clip-line \{ margin-top: -8px; \}/);
     expect(css).not.toMatch(/clip-new[^}]*(animation|transition)/);
   });
 
