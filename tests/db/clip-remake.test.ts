@@ -274,6 +274,8 @@ describe.skipIf(!URL_)('item 119: her clip made again when her end card changes'
       await db.delete(attempts).where(eq(attempts.lifterId, l.id));
       expect(await testGoodSquat(db)).toBe('ok');
       expect((await db.select().from(attempts).where(and(eq(attempts.lifterId, l.id), eq(attempts.lift, 'squat')))).map(a => Number(a.weight))).toEqual([100]);
+      // the tests below start with her lifts as they were: none
+      await db.delete(attempts).where(eq(attempts.lifterId, l.id));
     });
 
     it('refused with an /ops line until she has a good squat', async () => {
