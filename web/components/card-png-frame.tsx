@@ -6,12 +6,13 @@
 // loaded before the page hydrated counts too.
 import { useCallback, useState } from 'react';
 
-export function CardPng({ kind, src, alt, height }: { kind: 'story' | 'post'; src: string; alt: string; height: number }) {
-  const [drawn, setDrawn] = useState(false);
-  const seen = useCallback((img: HTMLImageElement | null) => { if (img?.complete && img.naturalWidth > 0) setDrawn(true); }, []);
+export function CardPng({ kind, src, alt, height, onDrawn }: { kind: 'story' | 'post'; src: string; alt: string; height: number; onDrawn?: () => void }) {
+  const [drawn, setDrawnState] = useState(false);
+  const setDrawn = useCallback(() => { setDrawnState(true); onDrawn?.(); }, [onDrawn]);
+  const seen = useCallback((img: HTMLImageElement | null) => { if (img?.complete && img.naturalWidth > 0) setDrawn(); }, [setDrawn]);
   return (
     <div className={`card-frame ${kind} drawing`} data-drawn={drawn ? '' : undefined}>
-      <img ref={seen} src={src} alt={alt} width={1080} height={height} onLoad={() => setDrawn(true)} />
+      <img ref={seen} src={src} alt={alt} width={1080} height={height} onLoad={setDrawn} />
     </div>
   );
 }

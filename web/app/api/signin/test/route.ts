@@ -22,7 +22,7 @@ export async function POST(req: Request) {
     if (!await testMeetWindow(db(), who as WindowButton)) return new Response('No test meet yet', { status: 409 });
     return new Response(null, { status: 303, headers: { location: '/platform' } });
   }
-  // item 119 (held): good bench and deadlift for the test lifter; without a good squat, a line on /ops
+  // item 119: good bench and deadlift for the test lifter; without a good squat, a line on /ops
   if (who === 'good-presses' && remakeOn()) {
     const r = await testGoodPresses(db());
     if (r === 'no-meet') return new Response('No test meet yet', { status: 409 });

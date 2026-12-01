@@ -32,7 +32,7 @@ export default async function Page() {
   const said = await statusMessage(db());
   // 3.4d step 8: a sure "not the same lifter" shows here for admins and does nothing automatic
   const notSame = await notSameLifter(db());
-  // item 119 (held): a clip made again for her changed end card failed twice; she keeps the old one
+  // item 119: a clip made again for her changed end card failed twice; she keeps the old one
   const oldTotals = remakeOn() ? await failedRemakes(db()) : [];
   const clipsFailed = n.clipsFailed + oldTotals.length;
   return (

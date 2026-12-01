@@ -1,4 +1,4 @@
-// /ops "Try again" on an "Old total on her clip" (item 119, held behind ITEM_119=on): her clip, whose making
+// /ops "Try again" on an "Old total on her clip" (item 119, behind ITEM_119=on): her clip, whose making
 // again for a changed end card failed twice, is tried once more now. Admins only.
 import { db, hasDb } from '@/db';
 import { hasRole } from '@/lib/guard';

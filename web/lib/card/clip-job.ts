@@ -2,7 +2,7 @@
 // worker only draws. Queued once when her total (or Home score, or her bomb-out) lands, for her best lift,
 // and again only if a referee changes which lift that is. Claimed only while no `poses` row waits.
 // A bomb-out's clip (item 101) ends on her best lift's end frame in place of the story card.
-// Item 119 (held, ITEM_119=on): a made clip whose end card changes is made again (clip-remake.ts); the old one
+// Item 119 (behind ITEM_119=on): a made clip whose end card changes is made again (clip-remake.ts); the old one
 // stays `ready` while it is.
 import { and, eq, inArray, isNull, sql } from 'drizzle-orm';
 import type { Db } from '@/db';

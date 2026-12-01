@@ -214,7 +214,7 @@ export async function runControl(db: Db, meet: MeetRow, a: ControlAction, now = 
         if (won.length) await tx.insert(awardsTable).values(won.map(w => ({ meetId: meet.id, lifterId: w.lifterId, kind: w.kind }))).onConflictDoNothing();
         await tx.update(meets).set({ status: 'final' }).where(eq(meets.id, meet.id));
       });
-      // item 119 (held): one sweep for any made clip whose end card still differs, made now. No change, no run.
+      // item 119: one sweep for any made clip whose end card still differs, made now. No change, no run.
       await remakeAtFinal(db, meet.id, now);
       return { ok: true };
     }

@@ -1,4 +1,4 @@
-// Item 119 (held for Walker's yes, behind ITEM_119=on): her clip is made again when its end card changes.
+// Item 119 (Walker's yes Dec 1, behind ITEM_119=on): her clip is made again when its end card changes.
 // - When: her made clip's end card (her Story) no longer matches her card, after a late clip or a referee's
 //   change (3.8, 5.33). It's queued again 60 s after the last change, so a run of changes makes one run; a
 //   change put back before then makes none. "Make the board final" sweeps once for any that still differ.

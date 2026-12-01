@@ -1,4 +1,4 @@
-// Item 119 (held, ITEM_119=on): her clip is made again when its end card changes, 60 s after the last change;
+// Item 119 (behind ITEM_119=on): her clip is made again when its end card changes, 60 s after the last change;
 // the old clip stays ready meanwhile; two tries, then /ops; one sweep at "Make the board final"; the line on
 // her Clip segment if she had sent the old one; and staging's "Give the test lifter good bench and deadlift
 // attempts now".

@@ -227,7 +227,7 @@ export async function testSpotScene(db: Db, now = new Date()) {
   return true;
 }
 
-/** Item 119's staging run (held, ITEM_119=on): the button beside the platform's, and its refusal on /ops. */
+/** Item 119's staging run (behind ITEM_119=on): the button beside the platform's, and its refusal on /ops. */
 export const GOOD_PRESSES_LABEL = 'Give the test lifter good bench and deadlift attempts now';
 export const GOOD_PRESSES_REFUSED = 'Test bench and deadlift not written: the test lifter has no good squat yet.';
 /** Each lift's three attempts, as shares of her heaviest good squat. */

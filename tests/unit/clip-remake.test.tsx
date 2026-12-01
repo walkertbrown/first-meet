@@ -1,4 +1,4 @@
-// Item 119 (held, ITEM_119=on) on her Clip segment: the line when the clip she sent was made again, where
+// Item 119 (behind ITEM_119=on) on her Clip segment: the line when the clip she sent was made again, where
 // LookieBot put it (in the Clip line's place, the visibility line 8 px under it, then the buttons), and the
 // new clip loaded at its card's version so a cached old one doesn't play.
 import { describe, expect, it } from 'vitest';
