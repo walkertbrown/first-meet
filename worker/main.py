@@ -79,8 +79,11 @@ def post(path: str, payload: dict, timeout: float = 30) -> tuple[int, dict | Non
             raw = r.read()
             return r.status, (json.loads(raw) if raw else None)
     except urllib.error.HTTPError as e:
+        print(f'post {path}: HTTP {e.code}', flush=True)
         return e.code, None
-    except Exception:  # noqa: BLE001 - a network error is a failed post, never the end of the worker
+    except Exception as e:  # noqa: BLE001 - a network error is a failed post, never the end of the worker
+        # in the task's log, so a web service that doesn't answer shows (staging, Dec 1: the frames never posted)
+        print(f'post {path}: no answer ({type(e).__name__}: {e})'[:300], flush=True)
         return 0, None
 
 
@@ -318,6 +321,7 @@ def referee_frames_or_report(job_id: str, run=None) -> dict:
     try:
         status, job = post('/api/internal/referee-frames-job', {'job_id': job_id})
         if status != 200 or not job or not (job.get('video_url') or job.get('clips')):
+            print(f'referee frames {job_id}: skipped, the job fetch answered {status}', flush=True)
             return {'job_id': job_id, 'skipped': status}
         if job.get('fault'):
             raise RuntimeError('FAULT=referee set')
