@@ -4,7 +4,7 @@
 import { db, hasDb } from '@/db';
 import { remakeOn } from '@/lib/card/clip-remake';
 import { cookieHeader, encodeSession } from '@/lib/session';
-import { MEET_WEEK_ACCOUNTS, TEST_ACCOUNTS, WINDOW_BUTTONS, testGoodPresses, testRemakeFault, demoTotaledAccount, meetWeekAccount, setTestHourNow, testAccount, testMeetWindow, testSigninOn, testSpotScene, TEST_MEET_SLUG, type MeetWeekWho, type TestWho, type WindowButton } from '@/lib/test-signin';
+import { MEET_WEEK_ACCOUNTS, TEST_ACCOUNTS, WINDOW_BUTTONS, testGoodPresses, testGoodSquat, testRemakeFault, demoTotaledAccount, meetWeekAccount, setTestHourNow, testAccount, testMeetWindow, testSigninOn, testSpotScene, TEST_MEET_SLUG, type MeetWeekWho, type TestWho, type WindowButton } from '@/lib/test-signin';
 
 export const dynamic = 'force-dynamic';
 
@@ -27,6 +27,12 @@ export async function POST(req: Request) {
     const r = await testGoodPresses(db());
     if (r === 'no-meet') return new Response('No test meet yet', { status: 409 });
     return new Response(null, { status: 303, headers: { location: r === 'ok' ? '/platform/total' : '/ops' } });
+  }
+  // item 119's staging run: her squat 1 as one good squat, without the judge (no button; the test posts it)
+  if (who === 'good-squat' && remakeOn()) {
+    const r = await testGoodSquat(db());
+    if (r !== 'ok') return new Response(r === 'no-meet' ? 'No test meet yet' : 'Sign in as a test lifter in meet week first', { status: 409 });
+    return new Response(null, { status: 303, headers: { location: '/platform' } });
   }
   // item 119: her next clip re-make fails both tries, so /ops shows "Old total on her clip"
   if (who === 'remake-fault' && remakeOn()) {

@@ -12,7 +12,7 @@ import { claimClip, clipAfterLights, clipCounts, queueCardClip, REMAKE_FAULT_KEY
 import { cardFor } from '../../web/lib/card/card-data';
 import { endCardHash } from '../../web/lib/card/card-hash';
 import { failedRemakes, markClipSent, newTotalLine, REMAKE_AFTER_MS, remakeAtFinal, retryRemake } from '../../web/lib/card/clip-remake';
-import { GOOD_PRESSES_REFUSED, MEET_WEEK_ACCOUNTS, TEST_MEET_SLUG, testGoodPresses, testRemakeFault } from '../../web/lib/test-signin';
+import { GOOD_PRESSES_REFUSED, MEET_WEEK_ACCOUNTS, TEST_MEET_SLUG, testGoodPresses, testGoodSquat, testRemakeFault } from '../../web/lib/test-signin';
 import { keys } from '../../web/lib/r2';
 import { changeLights } from '../../web/lib/referee';
 import { freshDb, MemStore, URL_ } from './setup';
@@ -254,6 +254,27 @@ describe.skipIf(!URL_)('item 119: her clip made again when her end card changes'
       l ??= (await db.insert(lifters).values({ cardName: 'Test lifter', email: MEET_WEEK_ACCOUNTS.meetweek.email, division: 'barbell', units: 'kg', meetId: meet.id }).returning())[0];
       return { meet, l };
     }
+
+    it("staging's good squat (who=good-squat): her squat 1 as the bot's three whites at her opener, then the good presses work", async () => {
+      const { meet, l } = await testLifter();
+      await db.delete(attempts).where(eq(attempts.lifterId, l.id));
+      // her saved openers: squat 1 declared at 120
+      await db.insert(attempts).values({ lifterId: l.id, meetId: meet.id, lift: 'squat', number: 1, weight: 120, status: 'declared' });
+      expect(await testGoodSquat(db)).toBe('ok');
+      const sq = await db.select().from(attempts).where(and(eq(attempts.lifterId, l.id), eq(attempts.lift, 'squat')));
+      expect(sq.map(a => [a.number, Number(a.weight), a.status, a.call, a.lights?.join()])).toEqual([[1, 120, 'judged', 'white', 'white,white,white']]);
+      expect((sq[0].measures as Record<string, unknown> | null)?.referee_bot).toBe(true);
+      expect(sq[0].videoKey).toMatch(/good-lift-wabba\.mp4$/);
+      expect((await db.select().from(reviews).where(eq(reviews.attemptId, sq[0].id))).map(r => r.byBot)).toEqual([true]);
+      // pressed again: still one squat, at the same weight
+      expect(await testGoodSquat(db)).toBe('ok');
+      expect((await db.select().from(attempts).where(and(eq(attempts.lifterId, l.id), eq(attempts.lift, 'squat')))).map(a => Number(a.weight))).toEqual([120]);
+      expect(await testGoodPresses(db)).toBe('ok');
+      // without openers: 100 kg
+      await db.delete(attempts).where(eq(attempts.lifterId, l.id));
+      expect(await testGoodSquat(db)).toBe('ok');
+      expect((await db.select().from(attempts).where(and(eq(attempts.lifterId, l.id), eq(attempts.lift, 'squat')))).map(a => Number(a.weight))).toEqual([100]);
+    });
 
     it('refused with an /ops line until she has a good squat', async () => {
       await testLifter();

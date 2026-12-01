@@ -1,5 +1,5 @@
 // CT-ITEM-119's staging line (piece 7, "Done (item 119)"), every step on staging @remake:
-// with "Give the test lifter good bench and deadlift attempts now", her clip ends on her total; she taps
+// her one good squat from staging's test route (who=good-squat); with "Give the test lifter good bench and deadlift attempts now", her clip ends on her total; she taps
 // "Share"; a referee turns her bench red; exactly one more run 60 s later; the old clip plays until the new one
 // is made; the line shows on 5.30. With the re-make forced to fail ("Make the test lifter's next clip re-make
 // fail"), she keeps the old clip and /ops shows "Old total on her clip · <name>"; /ops "Try again" makes it.
@@ -7,11 +7,9 @@
 // The runs are counted from /api/me/clip-runs, staging's read of her clip's runs.
 // About 25 minutes, so CI runs it in its own job after the other end-to-end tests ("@remake").
 import { expect, test, type Browser, type Page } from '@playwright/test';
-import { fakeCamera } from './fake-camera';
 
-test.skip(!process.env.E2E_BASE_URL, 'needs staging: the database, R2, the judge, the clip runs and the test meet');
+test.skip(!process.env.E2E_BASE_URL, 'needs staging: the database, R2, the clip runs and the test meet');
 
-const LIGHTS = /^(Good lift|No lift|Close call)$/;
 /** MEET_WEEK_ACCOUNTS.meetweek.cardName (web/lib/test-signin.ts) */
 const HER_NAME = 'Test lifter';
 const NEW_TOTAL = 'Your clip ends on your new total now. Share or save it again to send the new one.';
@@ -95,23 +93,19 @@ test('@remake item 119 on staging: one re-make a minute after a referee\'s chang
   test.setTimeout(40 * 60_000);
   const ctx = await browser.newContext({ viewport: { width: 390, height: 844 } });
   const her = await ctx.newPage();
-  await fakeCamera(her, '/samples/good-lift-wabba.mp4');
 
-  // her squat 1 on the stand-in camera: a good lift, so the good presses can be written
+  // her squat 1: one good squat, the bot's three white lights, through staging's test route (who=good-squat), so this
+  // test of re-makes doesn't hang on one exact call from the judge (piece 7's item 119 Done line). The judge's own
+  // calls are checked in demo-meet.spec.ts and spot-checks.spec.ts.
   await testButton(her, 'Sign in as a test lifter in meet week');
   await expect(her).toHaveURL(/\/meet-week$/);
   await her.getByRole('button', { name: 'Save my openers' }).click();
   await expect(her.getByRole('status').filter({ hasText: 'Openers saved' })).toBeVisible({ timeout: 30_000 });
   await testButton(her, "Open the test meet's platform now");
   await expect(her).toHaveURL(/\/platform$/);
-  await expect(async () => {
-    const btn = her.getByRole('button', { name: "I'm ready" });
-    if (await btn.isVisible()) await btn.click({ timeout: 2000 });
-    await expect(her.locator('.stage')).toBeVisible({ timeout: 2000 });
-  }).toPass({ timeout: 60_000 });
-  const lights = her.getByRole('heading', { name: LIGHTS });
-  await expect(lights).toBeVisible({ timeout: 8 * 60_000 });
-  expect(await lights.textContent(), 'squat 1 needs a good lift for the good presses').toBe('Good lift');
+  const squat = await her.request.post('/api/signin/test', { form: { who: 'good-squat' }, maxRedirects: 0 });
+  expect(squat.status(), "staging's good squat").toBe(303);
+  expect(squat.headers()['location']).toBe('/platform');
   step('squat 1: good lift');
 
   // "Give the test lifter good bench and deadlift attempts now", then the platform closes: she totals. The button

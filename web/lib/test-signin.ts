@@ -277,6 +277,31 @@ export async function testGoodPresses(db: Db, now = new Date()): Promise<'no-mee
   return 'ok';
 }
 
+/**
+ * Item 119's staging run, without the judge (piece 7's item 119 Done line, The Playner, Dec 1, 5:30 PM): the Barbell
+ * meet-week test lifter's squat 1 as one good squat, the bot's three white lights, at her saved squat opener (else
+ * 100 kg or 225 lb), its clip the sample good lift. Her other squats are cleared. No button: staging's test route
+ * only, `who=good-squat`, so the test of re-makes doesn't hang on one exact call from the judge. The judge's own
+ * calls are checked by the demo and spot-check tests. Returns 'no-meet', 'no-lifter' or 'ok'.
+ */
+export async function testGoodSquat(db: Db, now = new Date()): Promise<'no-meet' | 'no-lifter' | 'ok'> {
+  const [m] = await db.select().from(meets).where(and(eq(meets.slug, TEST_MEET_SLUG), eq(meets.kind, 'test')));
+  if (!m) return 'no-meet';
+  const [l] = await db.select().from(lifters).where(and(eq(lifters.email, MEET_WEEK_ACCOUNTS.meetweek.email), eq(lifters.meetId, m.id)));
+  if (!l) return 'no-lifter';
+  const squats = await db.select().from(attempts).where(and(eq(attempts.lifterId, l.id), eq(attempts.meetId, m.id), eq(attempts.lift, 'squat')));
+  const opener = squats.find(a => a.number === 1 && a.weight)?.weight;
+  const weight = opener ? Number(opener) : l.units === 'lb' ? 225 : 100;
+  await db.delete(attempts).where(and(eq(attempts.lifterId, l.id), eq(attempts.meetId, m.id), eq(attempts.lift, 'squat')));
+  const [a] = await db.insert(attempts).values({
+    lifterId: l.id, meetId: m.id, lift: 'squat', number: 1, weight, status: 'judged', call: 'white',
+    lights: ['white', 'white', 'white'], videoKey: keys.sample('good-lift-wabba.mp4'), judgedFrameMs: 3000, recordedAt: now, judgedAt: now,
+    commandTimes: { loaded: 200, start: 1000, rack: 5000 }, measures: { referee_bot: true },
+  }).returning({ id: attempts.id });
+  await db.insert(reviews).values({ attemptId: a.id, refereeId: null, lights: ['white', 'white', 'white'], kind: 'close_call', byBot: true });
+  return 'ok';
+}
+
 /** Item 119's staging run: the switch that fails her next re-make, both its tries, through the real failure path. */
 export const REMAKE_FAULT_LABEL = "Make the test lifter's next clip re-make fail";
 
