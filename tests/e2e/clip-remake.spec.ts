@@ -114,9 +114,11 @@ test('@remake item 119 on staging: one re-make a minute after a referee\'s chang
   expect(await lights.textContent(), 'squat 1 needs a good lift for the good presses').toBe('Good lift');
   step('squat 1: good lift');
 
-  // "Give the test lifter good bench and deadlift attempts now", then the platform closes: she totals
+  // "Give the test lifter good bench and deadlift attempts now", then the platform closes: she totals. The button
+  // goes to /platform/total, but while the platform is open her squats 2 and 3 are still to come, so that page
+  // sends her on to /platform. Her clip is queued by the minute's sweep once it closes.
   await testButton(her, 'Give the test lifter good bench and deadlift attempts now');
-  await expect(her).toHaveURL(/\/platform\/total$/);
+  await expect(her).toHaveURL(/\/platform$/);
   await testButton(her, "Close the test meet's platform now");
   step('good presses; platform closed');
 
