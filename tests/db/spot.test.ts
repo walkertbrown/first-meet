@@ -8,7 +8,8 @@ import { attempts, lifters, meets, opsSettings, refereeJobs, reviews, spotChecks
 import { LIFTS } from '../../web/lib/meet';
 import { keys } from '../../web/lib/r2';
 import { boardFinalReady } from '../../web/lib/meet-window';
-import { framesJob, framesStarted, lease, runJob, setSetting, spotTick, takeFrames, TEST_ANSWERS_KEY, type FrameStore } from '../../web/lib/referee/bot';
+import { framesJob, framesStarted, lease, runJob, setSetting, spotTick, sweep, takeFrames, TEST_ANSWERS_KEY, type FrameStore } from '../../web/lib/referee/bot';
+import { changeLights } from '../../web/lib/referee';
 import { decideSpot, landSpot, notSameLifter, spotChecksDone, topThree } from '../../web/lib/referee/spot';
 import { meetLifters } from '../../web/lib/host-data';
 import { resultsLines, spotChangedLine } from '../../web/lib/referee/spot';
@@ -198,6 +199,95 @@ describe.skipIf(!URL_)('spot checks', () => {
     expect((await squat1(jo.id)).call).toBe('red');
     const desk = (await spotDesk(db, STAGING, m.id))!;
     expect(desk.rows.find(r => r.lifterId === jo.id)).toMatchObject({ place: 'No total', botLine: 'Referee bot: weight not visible on Squat 1.' });
+  });
+
+  /** Her spot job with the test answer, frames in, leased to `worker`. */
+  async function leasedSpotJob(lifterId: string, worker: string) {
+    const row = await spot(lifterId);
+    const sent = await framesJob(db, store, row.jobId!, STAGING) as { clips: { attempt_id: string }[] };
+    await framesStarted(db, row.jobId!);
+    const frames = sent.clips.flatMap((c, i) => [0, 1].map(k => ({ n: i * 2 + k, t_ms: k ? 3000 : 1500, attempt_id: c.attempt_id })));
+    for (const f of frames) store.objects.set(keys.spotFrame(row.jobId!, f.n), 'jpeg');
+    await takeFrames(db, { job_id: row.jobId!, ok: true, frames });
+    expect(await lease(db, worker, 4)).toContain(row.jobId!);
+    return row.jobId!;
+  }
+
+  it("NerdCider's 5: the job is done only with its finding; if the finding can't land, the job is tried again, never lost", async () => {
+    await db.delete(opsSettings);
+    const m = await meet('never-lost');
+    const ru = await lifter(m.id, 'Ru', 100);
+    await setSetting(db, TEST_ANSWERS_KEY, 'spot_weight_1');
+    await spotTick(db, STAGING);
+    const jobId = await leasedSpotJob(ru.id, 'spot-a');
+    // saving her finding fails once (a stand-in for anything that throws inside landSpot)
+    await db.execute(sql.raw(`create or replace function spot_fail() returns trigger language plpgsql as $$ begin raise exception 'spot row unavailable'; end $$`));
+    await db.execute(sql.raw(`create trigger spot_fail before update on spot_checks for each row when (new.lifter_id = '${ru.id}') execute function spot_fail()`));
+    await expect(runJob(db, jobId, 'spot-a', { store, client: null, env: STAGING })).rejects.toThrow(/spot row unavailable/);
+    await db.execute(sql.raw('drop trigger spot_fail on spot_checks'));
+    const [held] = await db.select().from(refereeJobs).where(eq(refereeJobs.id, jobId));
+    expect(held).toMatchObject({ status: 'running', workerId: 'spot-a' });
+    expect((await spot(ru.id)).bot).toBeNull();
+    expect((await squat1(ru.id)).call).toBe('white');
+    expect(await spotChecksDone(db, m.id)).toEqual({ done: false, waiting: 1 });
+
+    // its lease runs out, the sweep puts it back, and the next worker lands it
+    await db.update(refereeJobs).set({ leaseUntil: new Date(Date.now() - 1000) }).where(eq(refereeJobs.id, jobId));
+    await sweep(db);
+    expect((await db.select().from(refereeJobs).where(eq(refereeJobs.id, jobId)))[0]).toMatchObject({ status: 'ready', workerId: null });
+    expect(await lease(db, 'spot-b', 4)).toContain(jobId);
+    expect(await runJob(db, jobId, 'spot-b', { store, client: null, env: STAGING })).toBe('done');
+    expect((await db.select().from(refereeJobs).where(eq(refereeJobs.id, jobId)))[0]).toMatchObject({ status: 'done', workerId: null });
+    expect((await spot(ru.id)).bot).toMatchObject({ outcome: 'problem' });
+    expect((await squat1(ru.id)).call).toBe('red');
+    expect(await spotChecksDone(db, m.id)).toEqual({ done: true, waiting: 0 });
+    // a worker whose lease was taken over lands nothing
+    expect(await runJob(db, jobId, 'spot-a', { store, client: null, env: STAGING })).toBe('gone');
+  });
+
+  it("NerdCider's 6: \"Checked\" undoes only the spot red; a referee's later change of the lights stands", async () => {
+    await db.delete(opsSettings);
+    const m = await meet('referee-stands');
+    const su = await lifter(m.id, 'Su', 100);
+    await setSetting(db, TEST_ANSWERS_KEY, 'spot_weight_1');
+    await spotTick(db, STAGING);
+    const row = await spot(su.id);
+    const s1 = await squat1(su.id);
+    await db.update(attempts).set({ measures: { referee_bot: true } }).where(eq(attempts.id, s1.id));
+    expect(await landSpot(db, row.jobId!, { outcome: 'problem', problems: [{ kind: 'weight_not_visible', attemptId: s1.id }] })).toBe(true);
+    expect((await squat1(su.id)).call).toBe('red');
+
+    // a referee changes the lights after the spot red: two whites
+    const [ref] = await db.insert(lifters).values({ cardName: 'Spot referee', division: 'barbell', isReferee: true }).returning();
+    expect((await changeLights(db, s1.id, ref.id, { lights: ['white', 'red', 'white'], reasons: [null, 'depth', null] })).status).toBe(200);
+    const changed = await squat1(su.id);
+    expect(changed).toMatchObject({ call: 'white', lights: ['white', 'red', 'white'], refereeId: ref.id });
+    expect((changed.measures as { spot_check: { replaced?: string } }).spot_check.replaced).toBeTruthy();
+
+    // "Checked" leaves the referee's lights: it puts back only a spot red still showing
+    expect(await decideSpot(db, su.id, null, { outcome: 'checked', problems: [] })).toBe('ok');
+    const after = await squat1(su.id);
+    expect(after).toMatchObject({ call: 'white', lights: ['white', 'red', 'white'], refereeId: ref.id });
+    expect((after.measures as { spot_check: { undone?: string } }).spot_check.undone).toBeUndefined();
+    expect((await db.select().from(reviews).where(eq(reviews.attemptId, s1.id))).filter(r => r.kind === 'spot_check')).toHaveLength(1);
+
+    // and "Checked" waits for her attempts while another connection holds them, then reads what it finds
+    let release!: () => void, locked!: () => void;
+    const held = new Promise<void>(r => (release = r)), isLocked = new Promise<void>(r => (locked = r));
+    const holder = db.transaction(async tx => {
+      await tx.execute(sql`select id from attempts where id = ${s1.id} for update`);
+      locked();
+      await held;
+    });
+    await isLocked;
+    let landed = false;
+    const deciding = decideSpot(db, su.id, null, { outcome: 'checked', problems: [] }).then(r => { landed = true; return r; });
+    await new Promise(r => setTimeout(r, 300));
+    expect(landed).toBe(false);
+    release();
+    await holder;
+    expect(await deciding).toBe('ok');
+    expect((await squat1(su.id)).lights).toEqual(['white', 'red', 'white']);
   });
 
   it('with the bot on and no key: doubt at once, which counts as checked and changes nothing', async () => {

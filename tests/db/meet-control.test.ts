@@ -4,7 +4,8 @@ import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { eq } from 'drizzle-orm';
 import type { Db } from '../../web/db';
 import { attempts, awards, emails, lifters, meets } from '../../web/db/schema';
-import { recordReadout } from '../../web/lib/host-data';
+import { recordReadout, sampleDeskLifters } from '../../web/lib/host-data';
+import { DEMO_SLUG } from '../../web/lib/demo';
 import { controlMeet, runControl, statusMessage } from '../../web/lib/meet-control';
 import { platformOpen } from '../../web/lib/meet-flow';
 import { LIFTS } from '../../web/lib/meet';
@@ -31,6 +32,27 @@ describe.skipIf(!URL_)('meet control', () => {
     }))));
     return l;
   }
+
+  it("/host/sample reads the newest demo total first: by when she totaled, not when she signed up (5.36)", async () => {
+    const now = new Date();
+    const [demo] = await db.insert(meets).values({ slug: DEMO_SLUG, name: 'Demo', kind: 'demo', status: 'open', opensAt: new Date(now.getTime() - 86_400_000), closesAt: new Date(now.getTime() + 86_400_000) }).returning();
+    // Gus signed up first but totaled last; Hal signed up after him and totaled before him
+    const made = async (name: string, created: number, judged: number) => {
+      const [l] = await db.insert(lifters).values({ cardName: name, email: `${name.toLowerCase()}@first-meet.invalid`, division: 'barbell', meetId: demo.id, birthYear: 1990, isDemo: true, createdAt: new Date(now.getTime() - created) }).returning();
+      await db.insert(attempts).values(LIFTS.flatMap(lift => [1, 2, 3].map(number => ({
+        lifterId: l.id, meetId: demo.id, lift, number, weight: 100 + number * 10, status: 'judged' as const, call: 'white' as const,
+        recordedAt: new Date(now.getTime() - judged - 60_000), judgedAt: new Date(now.getTime() - judged + number * 1000),
+      }))));
+      return l;
+    };
+    const gus = await made('Gus', 600_000, 60_000);
+    const hal = await made('Hal', 300_000, 200_000);
+    const { demo: list } = await sampleDeskLifters(db, now);
+    expect(list.map(l => l.id)).toEqual([gus.id, hal.id]);
+    await db.delete(attempts).where(eq(attempts.meetId, demo.id));
+    await db.delete(lifters).where(eq(lifters.meetId, demo.id));
+    await db.delete(meets).where(eq(meets.id, demo.id));
+  });
 
   it('works on the first meet not yet final', async () => {
     await meet('fall', 'final');

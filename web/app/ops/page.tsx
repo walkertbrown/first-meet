@@ -5,7 +5,7 @@ import { AutoRefresh } from '@/components/auto-refresh';
 import { Footer, Wordmark } from '@/components/chrome';
 import { db } from '@/db';
 import { budgetsFromEnv } from '@/lib/dispatcher';
-import { emailLimitLine } from '@/lib/email';
+import { emailLimitLine, emailsFailed } from '@/lib/email';
 import { requireRole } from '@/lib/guard';
 import { commitsDiffer, opsNumbers, opsSections } from '@/lib/ops';
 import { botOps } from '@/lib/referee/bot';
@@ -28,6 +28,8 @@ export default async function Page() {
   const botLine = notRunningLine(bot);
   // The Playner, Nov 28: at the day's limit, say so, with the count not sent
   const mailLine = await emailLimitLine(db());
+  // The Playner, Dec 1: an email tried four more times, or refused outright, counts here
+  const mailFailed = await emailsFailed(db());
   // the status message is written on meet control (5.7, The Playner, Nov 28): /ops links to it
   const said = await statusMessage(db());
   // 3.4d step 8: a sure "not the same lifter" shows here for admins and does nothing automatic
@@ -43,7 +45,6 @@ export default async function Page() {
         <h1 className="page-title">Ops</h1>
         {commitsDiffer(n.commits) && <p className="ops-warn strong" role="alert">Judge and web are on different commits</p>}
         {botLine && <p className="ops-warn strong" role="alert">{botLine}</p>}
-        {mailLine && <p className="ops-warn strong" role="alert">{mailLine}</p>}
         <p className="small ops-status">
           {said && <>On /status: {said.title || said.sentence} · </>}
           <Link href="/host/control#c-status">Write the status message</Link>
@@ -91,6 +92,8 @@ export default async function Page() {
           )}
           <section className="ops-section ops-errors" aria-labelledby="ops-ERRORS">
             <h2 className="eyebrow" id="ops-ERRORS">ERRORS</h2>
+            {mailLine && <p className="ops-row"><span>{mailLine}</span></p>}
+            {mailFailed > 0 && <p className="ops-row"><span>Emails that failed · <span className="num">{mailFailed}</span></span></p>}
             {clipsFailed > 0 && <p className="ops-row"><span>Clips that failed · <span className="num">{clipsFailed}</span></span></p>}
             {oldTotals.map(c => (
               <form key={c.attemptId} method="post" action="/api/ops/clip-remake" className="ops-row">

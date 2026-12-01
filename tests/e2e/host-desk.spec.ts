@@ -12,7 +12,10 @@ async function demoPhone(browser: Browser): Promise<Page> {
   await phone.goto('/signin/test');
   await phone.getByRole('button', { name: 'Sign in as a demo lifter who has totaled' }).click();
   await expect(phone).toHaveURL(/\/platform\/total$/);
-  await expect(phone.getByRole('link', { name: 'Read your own name on the host desk' })).toHaveAttribute('href', '/host/sample');
+  const hostLink = phone.getByRole('link', { name: 'Read your own name on the host desk, opens in a new tab', exact: true });
+  await expect(hostLink).toHaveAttribute('href', '/host/sample');
+  await expect(hostLink).toHaveAttribute('target', '_blank');
+  await expect(hostLink.locator('svg[aria-hidden="true"]')).toHaveCount(1);
   return phone;
 }
 

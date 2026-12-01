@@ -313,13 +313,14 @@ async function setDoubt(db: Db, jobId: string, reason: DoubtReason, extra: { wor
 
 /** Step 7: `doubt` means three whites. The reason is `referee_unavailable`, not a red-light reason. */
 export async function doubt(db: Db, jobId: string, reason: DoubtReason, workerId?: string) {
-  const j = await setDoubt(db, jobId, reason, { workerId });
-  if (j?.kind === 'spot_check') {
-    // a spot check in doubt counts as "Checked" (step 7)
-    await logEvent(db, 'referee_bot_doubt', { job_id: jobId, reason, kind: 'spot_check' });
-    await landSpot(db, jobId, { outcome: 'doubt', problems: [] });
-    return true;
+  const [kind] = await db.select({ kind: refereeJobs.kind }).from(refereeJobs).where(eq(refereeJobs.id, jobId));
+  if (kind?.kind === 'spot_check') {
+    // a spot check in doubt counts as "Checked" (step 7); the doubt and its finding land in one transaction
+    const landed = await landSpot(db, jobId, { outcome: 'doubt', problems: [] }, async t => !!(await setDoubt(t, jobId, reason, { workerId })));
+    if (landed) await logEvent(db, 'referee_bot_doubt', { job_id: jobId, reason, kind: 'spot_check' });
+    return landed;
   }
+  const j = await setDoubt(db, jobId, reason, { workerId });
   if (!j?.attemptId) return false;
   await logEvent(db, 'referee_bot_doubt', { job_id: jobId, reason }, j.attemptId);
   console.log(JSON.stringify({ msg: 'referee bot doubt', job_id: jobId, reason }));
@@ -463,11 +464,13 @@ async function runSpot(db: Db, j: JobRow, workerId: string, deps: JobDeps) {
   }
   const byN = new Map(list.map(a => [a.n, { id: a.id, press: press(a) }]));
   const finding = out.answer ? spotFinding(out.answer, byN) : { outcome: 'checked' as const, problems: [] };
-  const [done] = await db.update(refereeJobs).set({ status: 'done', answers: out.answer ? [out.answer] : [], decidedAt: sql`now()`, workerId: null, leaseUntil: null })
-    .where(and(eq(refereeJobs.id, j.id), eq(refereeJobs.workerId, workerId), eq(refereeJobs.status, 'running'))).returning({ id: refereeJobs.id });
-  if (!done) return 'gone' as const;
-  await landSpot(db, j.id, finding);
-  return 'done' as const;
+  // the job is done in the same transaction as its finding: if the finding can't land, the job stays running and is tried again
+  const landed = await landSpot(db, j.id, finding, async t => {
+    const [done] = await t.update(refereeJobs).set({ status: 'done', answers: out.answer ? [out.answer] : [], decidedAt: sql`now()`, workerId: null, leaseUntil: null })
+      .where(and(eq(refereeJobs.id, j.id), eq(refereeJobs.workerId, workerId), eq(refereeJobs.status, 'running'))).returning({ id: refereeJobs.id });
+    return !!done;
+  });
+  return landed ? 'done' as const : 'gone' as const;
 }
 
 let spotPrompt: string | null = null;

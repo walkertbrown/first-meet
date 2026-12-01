@@ -326,6 +326,10 @@ export const emails = pgTable('emails', {
   sentAt: at('sent_at'),
   providerId: text('provider_id'),
   error: text('error'),
+  /** Failed sends so far that are tried again (The Playner, Dec 1): a 429 for going too fast, a 5xx, a network error. */
+  tries: integer('tries').notNull().default(0),
+  /** While a send waits to be tried again; it keeps its place in the order (`send_after` doesn't move). */
+  retryAt: at('retry_at'),
   createdAt: createdAt(),
 }, t => [index('emails_waiting').on(t.status, t.sendAfter), index('emails_sent_at').on(t.sentAt)]);
 

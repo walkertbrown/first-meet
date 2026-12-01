@@ -144,7 +144,7 @@
 .scene-end .link { min-height: 48px; display: inline-flex; align-items: center; }
 .replay-bar { display: flex; align-items: center; gap: 12px; margin-top: 8px; }
 .replay-bar .ref-scrub { flex: 1; }
-.replay-play { flex: none; width: 48px; height: 48px; display: grid; place-items: center; border: 0; border-radius: 50%; background: var(--ink); color: var(--on-ink); cursor: pointer; }
+.replay-play { flex: none; width: 48px; height: 48px; display: grid; place-items: center; border: 0; border-radius: 4px; background: var(--ink); color: var(--on-ink); cursor: pointer; }
 .replay-play:focus-visible, .chapters button:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
 .replay-time { flex: none; color: var(--ink-2); min-width: 7.5ch; text-align: right; }
 .chapters { list-style: none; margin: 4px 0 0; padding: 0; display: flex; flex-wrap: wrap; gap: 4px 20px; }
@@ -170,7 +170,17 @@
 .live-filters { display: flex; flex-wrap: wrap; gap: 12px; margin: 8px 0 12px; align-items: center; }
 .live-filters .segments { flex: none; }
 .live-filters .segments label { padding: 0 14px; white-space: nowrap; }
-.live-ages { overflow-x: auto; max-width: 100%; scrollbar-width: none; }
+/* A fieldset's min-inline-size is min-content, and `.live-filters .segments` doesn't shrink: both are undone, or
+   the age row pushes the page sideways. On a phone the six ages wrap into a 3 x 2 segmented grid (look, Dec 1). */
+.live-filters .live-ages { flex: 0 1 auto; min-width: 0; min-inline-size: 0; max-width: 100%; }
+@media (max-width: 599px) {
+  .live-filters .live-ages { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); flex: 1 1 100%; width: 100%; }
+  .live-filters .live-ages label { min-height: 44px; padding: 0 4px; box-shadow: none; }
+  .live-filters .live-ages label:nth-of-type(3n+2), .live-filters .live-ages label:nth-of-type(3n) { box-shadow: inset 1.5px 0 0 var(--ink); }
+  .live-filters .live-ages label:nth-of-type(n+4) { box-shadow: inset 0 1.5px 0 var(--ink); }
+  .live-filters .live-ages label:nth-of-type(n+5) { box-shadow: inset 1.5px 1.5px 0 var(--ink); }
+  .live-filters .live-ages label:has(input:focus-visible) { box-shadow: inset 0 0 0 3px var(--focus); }
+}
 .live-find input { min-height: 44px; width: 220px; max-width: 100%; padding: 8px 12px; border: 1.5px solid var(--rule); border-radius: 4px; background: var(--chalk); color: var(--ink); font: inherit; font-size: 17px; }
 .live-awards { margin-top: 24px; }
 .award-cards { list-style: none; margin: 8px 0 0; padding: 0; display: grid; gap: 12px; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); }

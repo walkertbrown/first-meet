@@ -297,6 +297,9 @@
 
 /* Soo banners (look 5.10, plan 5.29): --stage in both themes, never red */
 .host-sample-link { margin-top: 16px; }
+/* 5.14a's new-tab mark on a text link: ArrowUpRight, 2 px after the last word */
+.new-tab-link { display: inline-flex; align-items: center; gap: 2px; }
+.new-tab-link > svg { flex: none; }
 .banner.soo-banner { background: var(--stage); color: var(--stage-ink); box-shadow: 0 0 0 1px rgb(255 255 255 / .08), 0 18px 40px -18px rgb(0 0 0 / .5); align-items: flex-start; cursor: default; }
 .soo-banner .soo-lamp { width: 16px; height: 16px; flex: none; margin-top: 2px; }
 .soo-words { display: flex; flex-direction: column; gap: 4px; min-width: 0; }

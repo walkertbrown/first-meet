@@ -6,13 +6,13 @@ import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it } from
 import { randomBytes } from 'node:crypto';
 import { and, eq } from 'drizzle-orm';
 import type { Db } from '../../web/db';
-import { attempts, events, judgeQueue, judgeWorkers, lifters, meets } from '../../web/db/schema';
+import { attempts, events, judgeQueue, judgeWorkers, lifters, meets, opsSettings, reviews } from '../../web/db/schema';
 import { ORDER } from '../../web/lib/meet';
-import { claimClip, clipAfterLights, clipCounts, queueCardClip, takeClip } from '../../web/lib/card/clip-job';
+import { claimClip, clipAfterLights, clipCounts, queueCardClip, REMAKE_FAULT_KEY, takeClip } from '../../web/lib/card/clip-job';
 import { cardFor } from '../../web/lib/card/card-data';
 import { endCardHash } from '../../web/lib/card/card-hash';
 import { failedRemakes, markClipSent, newTotalLine, REMAKE_AFTER_MS, remakeAtFinal, retryRemake } from '../../web/lib/card/clip-remake';
-import { GOOD_PRESSES_REFUSED, MEET_WEEK_ACCOUNTS, TEST_MEET_SLUG, testGoodPresses } from '../../web/lib/test-signin';
+import { GOOD_PRESSES_REFUSED, MEET_WEEK_ACCOUNTS, TEST_MEET_SLUG, testGoodPresses, testRemakeFault } from '../../web/lib/test-signin';
 import { keys } from '../../web/lib/r2';
 import { changeLights } from '../../web/lib/referee';
 import { freshDb, MemStore, URL_ } from './setup';
@@ -274,6 +274,9 @@ describe.skipIf(!URL_)('item 119: her clip made again when her end card changes'
       expect(of('bench')).toEqual([[40, 'white'], [45, 'white'], [50, 'white']]);
       expect(of('deadlift')).toEqual([[40, 'white'], [45, 'white'], [50, 'white']]);
       expect(of('squat')).toEqual([[100, 'white'], [110, 'red']]);
+      // each with the bot's review, so the referee desk offers "Change the lights" on it (5.33)
+      const bot = await db.select().from(reviews).where(eq(reviews.byBot, true));
+      expect(mine.filter(a => a.lift !== 'squat').every(a => bot.some(r => r.attemptId === a.id && r.lights?.join() === 'white,white,white'))).toBe(true);
       // pressed again: the same six, not twelve
       expect(await testGoodPresses(db)).toBe('ok');
       expect((await db.select().from(attempts).where(eq(attempts.lifterId, l.id))).length).toBe(8);
@@ -292,6 +295,74 @@ describe.skipIf(!URL_)('item 119: her clip made again when her end card changes'
       await clipAfterLights(db, bench3.id);
       expect(await queued(clip!)).toMatchObject({ remake: true });
       expect((await att(clip!)).clipStatus).toBe('ready');
+    });
+
+    it('"Make the test lifter\'s next clip re-make fail": her re-make fails both tries through the run\'s fault, then it\'s used up', async () => {
+      const { meet, l } = await testLifter();
+      await db.delete(attempts).where(eq(attempts.lifterId, l.id));
+      await db.update(meets).set({ closesAt: new Date(Date.now() + 3_600_000) }).where(eq(meets.id, meet.id));
+      await db.insert(attempts).values({ lifterId: l.id, meetId: meet.id, lift: 'squat', number: 1, weight: 100, status: 'judged', call: 'white', lights: ['white', 'white', 'white'], videoKey: 'videos/x/squat1.webm', commandTimes: CT });
+      expect(await testGoodPresses(db)).toBe('ok');
+      expect(await testRemakeFault(db)).toBe(true);
+      expect((await db.select().from(opsSettings).where(eq(opsSettings.key, REMAKE_FAULT_KEY)))[0]?.value).toBe(l.id);
+      /** A clip run as the worker does it: a job sent with `fault` fails (worker/main.py), and the old file stays. */
+      const workerRun = async () => {
+        const id = await worker();
+        const job = await claimClip(db, store, id);
+        if (!job) return null;
+        if (!job.fault) store.objects.set(keys.clip(job.attempt_id), `mp4 ${id}`);
+        await takeClip(db, store, { attempt_id: job.attempt_id, worker_id: id, ok: !job.fault, error: job.fault ? 'FAULT=clip set' : undefined });
+        return { id: job.attempt_id, fault: !!job.fault };
+      };
+      // her first clip isn't a re-make: made as usual with the switch on
+      await db.update(meets).set({ closesAt: new Date(Date.now() - 1000) }).where(eq(meets.id, meet.id));
+      const clip = await queueCardClip(db, l.id);
+      expect(await workerRun()).toEqual({ id: clip, fault: false });
+      const file = store.objects.get(keys.clip(clip!));
+      // the test referee turns bench 3 red (no lift, so her total changes): one re-make, a minute on; it fails, and fails again
+      const bench3 = (await db.select().from(attempts).where(and(eq(attempts.lifterId, l.id), eq(attempts.lift, 'bench'), eq(attempts.number, 3))))[0];
+      const [ref] = await db.insert(lifters).values({ cardName: 'Test referee', division: 'barbell', isReferee: true }).returning();
+      expect((await changeLights(db, bench3.id, ref.id, { lights: ['red', 'white', 'red'], reasons: ['no_lockout', null, 'no_lockout'] })).status).toBe(200);
+      await clipAfterLights(db, bench3.id);
+      expect(await workerRun()).toBeNull();
+      await db.update(judgeQueue).set({ nextTryAt: new Date() }).where(eq(judgeQueue.attemptId, clip!));
+      expect(await workerRun()).toEqual({ id: clip, fault: true });
+      expect((await att(clip!)).clipRemakeFailed).toBe(false);
+      expect(await workerRun()).toEqual({ id: clip, fault: true });
+      // she keeps the old clip; /ops names her; the switch is used up
+      const a = await att(clip!);
+      expect({ status: a.clipStatus, failed: a.clipRemakeFailed }).toEqual({ status: 'ready', failed: true });
+      expect(store.objects.get(keys.clip(clip!))).toBe(file);
+      expect((await failedRemakes(db)).map(r => r.lifterId)).toContain(l.id);
+      expect(await db.select().from(opsSettings).where(eq(opsSettings.key, REMAKE_FAULT_KEY))).toEqual([]);
+      expect(await queued(clip!)).toBeNull();
+      // /ops "Try again": made as usual, and her clip ends on her total as it is now
+      expect(await retryRemake(db, clip!)).toBe(true);
+      expect(await workerRun()).toEqual({ id: clip, fault: false });
+      expect((await att(clip!)).clipRemakeFailed).toBe(false);
+      expect((await att(clip!)).clipCardHash).toBe(await hashNow(l.id));
+      expect((await failedRemakes(db)).map(r => r.lifterId)).not.toContain(l.id);
+    });
+
+    it("the switch fails no other lifter's re-make, and nothing with item 119 off", async () => {
+      const { l } = await testLifter();
+      expect(await testRemakeFault(db)).toBe(true);
+      const x = await made();
+      await lights(x.rows[5].id, 'red');
+      await due(x.clip);
+      const id = await worker();
+      const job = await claimClip(db, store, id);
+      expect(job?.attempt_id).toBe(x.clip);
+      expect(job?.fault).toBeUndefined();
+      // with item 119 off, the switch's lifter isn't faulted either (it's only read with the switch on)
+      await db.insert(opsSettings).values({ key: REMAKE_FAULT_KEY, value: x.l.id }).onConflictDoUpdate({ target: opsSettings.key, set: { value: x.l.id } });
+      delete process.env.ITEM_119;
+      const { clipJob } = await import('../../web/lib/card/clip-job');
+      expect((await clipJob(db, store, x.clip, id)).fault).toBeUndefined();
+      process.env.ITEM_119 = 'on';
+      expect((await clipJob(db, store, x.clip, id)).fault).toBe(true);
+      await db.delete(opsSettings).where(eq(opsSettings.key, REMAKE_FAULT_KEY));
+      void l;
     });
   });
 });

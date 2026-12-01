@@ -3,7 +3,7 @@
 // copied to production by mistake still can't open it.
 import { and, eq, inArray } from 'drizzle-orm';
 import type { Db } from '@/db';
-import { attempts, flightHourVotes, flights, judgedSets, lifters, meets, sessions, spotChecks, type Division, type Lift } from '@/db/schema';
+import { attempts, flightHourVotes, flights, judgedSets, lifters, meets, opsSettings, reviews, sessions, spotChecks, type Division, type Lift } from '@/db/schema';
 import { LIFTS } from '@/lib/meet';
 import { DEMO_CAPS, DEMO_HOME_WEIGHTS, demoMeet, demoOpener, newCornerToken } from '@/lib/demo';
 import { easternDay } from '@/lib/next-block';
@@ -11,7 +11,7 @@ import { etWallToUtc } from '@/lib/meet-week-words';
 import { CLIP_GRACE_MS, runClipDeadline } from '@/lib/meet-window';
 import { keys } from '@/lib/r2';
 import { logEvent } from '@/lib/queue';
-import { clipAfterLights } from '@/lib/card/clip-job';
+import { clipAfterLights, REMAKE_FAULT_KEY } from '@/lib/card/clip-job';
 
 export const PRODUCTION_SERVICE = 'first-meet-web';
 
@@ -268,7 +268,29 @@ export async function testGoodPresses(db: Db, now = new Date()): Promise<'no-mee
     measures: { referee_bot: true } as Record<string, unknown>,
   })));
   const made = await db.insert(attempts).values(rows).returning({ id: attempts.id });
+  // the bot's review of each, as a decided lift has: so each is on the referee desk with "Change the lights" (5.33)
+  await db.insert(reviews).values(made.map(a => ({ attemptId: a.id, refereeId: null, lights: ['white', 'white', 'white'] as ('white' | 'red')[], kind: 'close_call' as const, byBot: true })));
+  // a fresh run: staging's re-make switch is off until it's pressed again
+  await db.delete(opsSettings).where(eq(opsSettings.key, REMAKE_FAULT_KEY));
   // her total lands with these: her clip is queued as it is after any lights
   await clipAfterLights(db, made[made.length - 1].id);
   return 'ok';
+}
+
+/** Item 119's staging run: the switch that fails her next re-make, both its tries, through the real failure path. */
+export const REMAKE_FAULT_LABEL = "Make the test lifter's next clip re-make fail";
+
+/**
+ * "Make the test lifter's next clip re-make fail": the Barbell meet-week test lifter's next clip made again (item
+ * 119) fails both tries, so she keeps the old clip and /ops shows "Old total on her clip · <name>". Her first
+ * clip and any other lifter's are made as usual. Used up when it has failed twice, or by her next good presses.
+ */
+export async function testRemakeFault(db: Db): Promise<boolean> {
+  const [m] = await db.select().from(meets).where(and(eq(meets.slug, TEST_MEET_SLUG), eq(meets.kind, 'test')));
+  if (!m) return false;
+  const [l] = await db.select({ id: lifters.id }).from(lifters).where(and(eq(lifters.email, MEET_WEEK_ACCOUNTS.meetweek.email), eq(lifters.meetId, m.id)));
+  if (!l) return false;
+  await db.insert(opsSettings).values({ key: REMAKE_FAULT_KEY, value: l.id })
+    .onConflictDoUpdate({ target: opsSettings.key, set: { value: l.id, updatedAt: new Date() } });
+  return true;
 }

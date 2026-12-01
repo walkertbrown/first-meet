@@ -254,7 +254,15 @@ export type SpotMark = {
   at: string;
   /** A person's "Checked" put it back. */
   undone?: string;
+  /** A referee changed the lights after the spot red: theirs stand, and "Checked" leaves them. */
+  replaced?: string;
 };
+
+/** The spot red is still what the attempt shows: not put back, and no referee's lights since. */
+export function spotRedStands(a: { call: string | null; measures: unknown }) {
+  const mark = (a.measures as { spot_check?: SpotMark } | null)?.spot_check;
+  return !!mark && !mark.undone && !mark.replaced && a.call === 'red';
+}
 
 const problemReason = (k: SpotProblem['kind']) => (k === 'arms_bent' ? 'no_lockout' : 'weight_not_shown') as SpotMark['reason'];
 
@@ -274,13 +282,15 @@ type Changed = { id: string; to: 'red' | 'back' }[];
 async function markFinding(db: Db, lifterId: string, f: SpotFinding, by: 'bot' | 'referee', refereeId: string | null, now: Date): Promise<Changed> {
   const want = new Map<string, SpotMark['reason']>();
   for (const p of f.problems) if (p.kind !== 'not_same_lifter') want.set(p.attemptId, problemReason(p.kind));
-  const mine = await db.select().from(attempts).where(eq(attempts.lifterId, lifterId));
+  // her attempts are locked while the finding lands: a referee's "Change the lights" waits for it, or it
+  // is read here and stands (only a spot red still showing is put back)
+  const mine = await db.select().from(attempts).where(eq(attempts.lifterId, lifterId)).orderBy(attempts.id).for('update');
   const changed: Changed = [];
   for (const a of mine) {
     const mark = (a.measures as { spot_check?: SpotMark } | null)?.spot_check;
-    const active = mark && !mark.undone;
+    const active = mark && spotRedStands(a);
     const reason = want.get(a.id);
-    if (reason && !active && a.call !== 'red') {
+    if (reason && !(mark && !mark.undone && !mark.replaced) && a.call !== 'red') {
       const m: SpotMark = { before: { call: a.call, lights: a.lights, reason: a.reason }, reason, by, at: now.toISOString() };
       const lights: Light[] = ['red', 'red', 'red'];
       await db.transaction(async tx => {
@@ -315,20 +325,26 @@ async function afterFinding(db: Db, lifterId: string, changed: Changed, by: 'bot
   if (changed.length) await clipAfterLights(db, changed[0].id);
 }
 
-/** The bot's finding lands (or its doubt). A person who already decided stands: the bot's is kept, and changes nothing. */
-export async function landSpot(db: Db, jobId: string, f: SpotFinding) {
+/**
+ * The bot's finding lands (or its doubt). A person who already decided stands: the bot's is kept, and changes nothing.
+ * `close` marks the job finished in the same transaction (done, or doubt): if it finds the job no longer
+ * this worker's, nothing lands; if anything after it throws, the job stays running and its lease runs out,
+ * so it is tried again and the desk never waits on a finding that was lost.
+ */
+export async function landSpot(db: Db, jobId: string, f: SpotFinding, close?: (t: Db) => Promise<boolean>) {
   // the finding and its reds land together: /referee/spot never shows the bot's line with her old total
   const landed = await db.transaction(async tx => {
     const t = tx as unknown as Db;
+    if (close && !(await close(t))) return null;
     const [row] = await t.select().from(spotChecks).where(eq(spotChecks.jobId, jobId)).for('update');
-    if (!row) return null;
+    if (!row) return { lifterId: null, changed: [] as Changed };
     await t.update(spotChecks).set({ bot: f, decidedAt: row.decidedAt ?? new Date() }).where(eq(spotChecks.id, row.id));
     if (!row.person && f.outcome === 'problem') return { lifterId: row.lifterId, changed: await markFinding(t, row.lifterId, f, 'bot', null, new Date()) };
     if (!row.person) await t.update(attempts).set({ spotChecked: true }).where(eq(attempts.lifterId, row.lifterId));
     return { lifterId: row.lifterId, changed: [] as Changed };
   });
   if (!landed) return false;
-  await afterFinding(db, landed.lifterId, landed.changed, 'bot');
+  if (landed.lifterId) await afterFinding(db, landed.lifterId, landed.changed, 'bot');
   await logEvent(db, 'spot_check_bot', { job_id: jobId, outcome: f.outcome, problems: f.problems.map(p => p.kind) });
   return true;
 }
@@ -398,7 +414,7 @@ export function spotBanners(rows: { id: string; lift: string; number: number; we
   const out: SpotBanner[] = [];
   for (const a of rows) {
     const mark = (a.measures as { spot_check?: SpotMark } | null)?.spot_check;
-    if (!mark || (a.call !== 'red' && a.call !== 'white')) continue;
+    if (!mark || mark.replaced || (a.call !== 'red' && a.call !== 'white')) continue;
     const what = l.division === 'home' && a.repsDeclared ? `${a.repsDeclared} reps` : `${a.weight} ${l.units}`;
     const lights = (a.lights && a.lights.length === 3 ? a.lights : [a.call, a.call, a.call]) as ('white' | 'red')[];
     out.push({
@@ -415,7 +431,7 @@ export function spotBanners(rows: { id: string; lift: string; number: number; we
  */
 export async function spotChangedLine(db: Db, l: { id: string; division: 'barbell' | 'home'; homeWeights: unknown }): Promise<string | null> {
   const rows = await db.select().from(attempts).where(and(eq(attempts.lifterId, l.id), sql`${attempts.measures} ? 'spot_check'`));
-  const marked = rows.filter(a => { const m = (a.measures as { spot_check?: SpotMark }).spot_check; return a.call === 'red' && m && !m.undone; });
+  const marked = rows.filter(spotRedStands);
   if (!marked.length) return null;
   const all = await db.select().from(attempts).where(eq(attempts.lifterId, l.id));
   const now = all.map(a => asMeetAttempt(a, l as never));

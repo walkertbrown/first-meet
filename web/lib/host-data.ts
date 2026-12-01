@@ -50,7 +50,7 @@ export async function readIds(db: Db, meetId: string, kind: 'read' | 'rollcall')
 export const DEMO_DESK_DAYS = 7;
 
 /**
- * /host/sample's lifters (5.36): demo lifters who totaled in the last 7 days, newest first, then the
+ * /host/sample's lifters (5.36): demo lifters who totaled in the last 7 days, newest total first, then the
  * sample meet's made-up lifters. A demo lifter counts once her nine are all judged.
  */
 export async function sampleDeskLifters(db: Db, now = new Date()): Promise<{ demo: HostLifter[]; sample: HostLifter[]; meetId: string | null }> {
@@ -58,10 +58,16 @@ export async function sampleDeskLifters(db: Db, now = new Date()): Promise<{ dem
   let demo: HostLifter[] = [];
   if (m) {
     const since = new Date(now.getTime() - DEMO_DESK_DAYS * 86_400_000);
-    const list = await meetLifters(db, m.id, { since });
-    demo = list.filter(l => !nextSlot(l.attempts) && l.attempts.every(a => a.status === 'judged'))
-      .sort((a, b) => b.createdAt.getTime() - a.createdAt.getTime())
-      .map(({ createdAt: _, ...l }) => l);
+    const list = (await meetLifters(db, m.id, { since })).filter(l => !nextSlot(l.attempts) && l.attempts.every(a => a.status === 'judged'));
+    // newest first by when she totaled (her last attempt judged), not when she signed up: a demo takes minutes
+    const totaled = new Map<string, number>();
+    if (list.length) {
+      const rows = await db.select({ id: attempts.lifterId, at: sql<string | Date | null>`max(${attempts.judgedAt})` }).from(attempts)
+        .where(inArray(attempts.lifterId, list.map(l => l.id))).groupBy(attempts.lifterId);
+      for (const r of rows) if (r.at) totaled.set(r.id, new Date(r.at).getTime());
+    }
+    const when = (l: { id: string; createdAt: Date }) => totaled.get(l.id) ?? l.createdAt.getTime();
+    demo = list.sort((a, b) => when(b) - when(a)).map(({ createdAt: _, ...l }) => l);
   }
   return { demo, sample: SAMPLE_LIFTERS, meetId: m?.id ?? null };
 }

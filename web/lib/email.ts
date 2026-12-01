@@ -7,6 +7,10 @@
 // At the limit, sending stops for the day (UTC, as Resend counts it) and /ops says "Email limit
 // reached today" with the count not sent. With no RESEND_API_KEY, each email is logged and marked
 // `no_key`: nothing is sent, and nothing piles up to go out late once a key is set.
+// Failed sends (The Playner, Dec 1): sends are paced under Resend's per-second limit. A 429 for going too
+// fast, a 5xx or a network error is tried again after Retry-After if Resend gives one, else 5 s, 30 s,
+// 2 min and 10 min, then it's failed; it keeps its place in the order while it waits. Any other 4xx fails
+// at once. /ops counts the failed ones under ERRORS.
 import { sql } from 'drizzle-orm';
 import type { Db } from '@/db';
 import { emails, events, type EmailKind } from '@/db/schema';
@@ -16,10 +20,24 @@ export const KIND_ORDER: EmailKind[] = ['signin', 'read', 'rollcall', 'replay'];
 /** Resend's free plan: 100 a day (#resend-pro would lift it). */
 export const dayLimit = (env = process.env) => Math.max(0, Number(env.EMAIL_DAY_LIMIT ?? 100) || 0);
 
-export type Sent = { ok: true; id: string } | { ok: false; limit: boolean; error: string };
+export type Sent = { ok: true; id: string } | { ok: false; limit: boolean; retry: boolean; retryAfterMs?: number; error: string };
 export type Sender = (m: { to: string; subject: string; text: string }) => Promise<Sent>;
 
-/** Resend's REST API: one email. A 429 that says the day's quota is used is the limit. */
+/** Resend's docs (Dec 1): "The default maximum rate limit is 10 requests per second per team." */
+export const perSecond = (env = process.env) => Math.max(1, Number(env.EMAIL_PER_SECOND ?? 10) || 10);
+/** The waits before each try again, when Resend doesn't give a Retry-After. After the last, it's failed. */
+export const RETRY_WAITS_MS = [5_000, 30_000, 120_000, 600_000];
+
+/** Retry-After in seconds or as an HTTP date, as milliseconds from now; null if it's missing or unreadable. */
+export function retryAfterMs(v: string | null | undefined, now = Date.now()): number | null {
+  if (!v) return null;
+  const t = v.trim();
+  if (/^\d+(\.\d+)?$/.test(t)) return Math.round(Number(t) * 1000);
+  const d = Date.parse(t);
+  return Number.isNaN(d) ? null : Math.max(0, d - now);
+}
+
+/** Resend's REST API: one email. A 429 that says the quota is used is the limit; a 429 otherwise, a 5xx or no answer is tried again. */
 export function resendSender(key: string, fetcher: typeof fetch = fetch): Sender {
   return async ({ to, subject, text }) => {
     const r = await fetcher('https://api.resend.com/emails', {
@@ -32,7 +50,9 @@ export function resendSender(key: string, fetcher: typeof fetch = fetch): Sender
       try { return { ok: true, id: String((JSON.parse(body) as { id?: string }).id ?? '') }; } catch { return { ok: true, id: '' }; }
     }
     const limit = r.status === 429 && /quota/i.test(body);
-    return { ok: false, limit, error: `${r.status} ${body.slice(0, 200)}` };
+    const retry = !limit && (r.status === 0 || r.status === 429 || r.status >= 500);
+    const after = retry ? retryAfterMs(r.headers?.get?.('retry-after')) : null;
+    return { ok: false, limit, retry, ...(after != null ? { retryAfterMs: after } : {}), error: `${r.status} ${body.slice(0, 200)}` };
   };
 }
 
@@ -61,21 +81,38 @@ export async function emailDay(db: Db, now = new Date()) {
   return r;
 }
 
-/** /ops's line (The Playner, Nov 28), or null while under the limit. */
+/** /ops's line under ERRORS (5.39), or null while under the limit. */
 export async function emailLimitLine(db: Db, now = new Date(), env = process.env): Promise<string | null> {
   const { sent, waiting } = await emailDay(db, now);
   if (sent < dayLimit(env) && !(await limitHit(db, now))) return null;
-  return `Email limit reached today: ${waiting.toLocaleString('en-US')} not sent.`;
+  return `Email limit reached today · ${waiting.toLocaleString('en-US')} not sent`;
 }
 
-export type MailResult = { sent: number; noKey: number; failed: number; limited: boolean };
+/** /ops's "Emails that failed · <n>" (The Playner, Dec 1): every email marked failed. */
+export async function emailsFailed(db: Db) {
+  const [r] = await db.execute<{ n: number }>(sql`select count(*)::int as n from emails where status = 'failed'`);
+  return r.n;
+}
+
+export type MailResult = { sent: number; noKey: number; failed: number; retrying: number; limited: boolean };
+export type Pacing = { sleep?: (ms: number) => Promise<void>; clock?: () => number };
+
+let lastSendAt = 0;
+/** Waits so that sends start at most `perSecond` a second, across passes. */
+async function pace(env: NodeJS.ProcessEnv, p: Pacing) {
+  const clock = p.clock ?? Date.now;
+  const gap = 1000 / perSecond(env);
+  const wait = lastSendAt + gap - clock();
+  if (wait > 0) await (p.sleep ?? (ms => new Promise(res => setTimeout(res, ms))))(wait);
+  lastSendAt = clock();
+}
 
 /**
  * One pass: the due emails, in kind order then oldest first, each claimed with SKIP LOCKED so two
  * web instances never send one twice. Stops at the day's limit (ours, or Resend's 429).
  */
-export async function sendDue(db: Db, send: Sender | null, now = new Date(), env = process.env, most = 20): Promise<MailResult> {
-  const out: MailResult = { sent: 0, noKey: 0, failed: 0, limited: false };
+export async function sendDue(db: Db, send: Sender | null, now = new Date(), env = process.env, most = 20, pacing: Pacing = {}): Promise<MailResult> {
+  const out: MailResult = { sent: 0, noKey: 0, failed: 0, retrying: 0, limited: false };
   const limit = dayLimit(env);
   const day = startOfUtcDay(now);
   // Resend said stop earlier today: nothing more until tomorrow
@@ -83,10 +120,11 @@ export async function sendDue(db: Db, send: Sender | null, now = new Date(), env
   for (let i = 0; i < most; i++) {
     const stop = await db.transaction(async tx => {
       const [{ sent }] = await tx.execute<{ sent: number }>(sql`select count(*)::int as sent from emails where status = 'sent' and sent_at >= ${day.toISOString()}`);
-      const [row] = await tx.execute<{ id: string; kind: EmailKind; subject: string; body: string; email: string | null }>(sql`
-        select e.id, e.kind, e.subject, e.body, l.email
+      const [row] = await tx.execute<{ id: string; kind: EmailKind; subject: string; body: string; email: string | null; tries: number }>(sql`
+        select e.id, e.kind, e.subject, e.body, l.email, e.tries
         from emails e join lifters l on l.id = e.lifter_id
         where e.status = 'waiting' and e.send_after <= ${now.toISOString()}
+          and (e.retry_at is null or e.retry_at <= ${now.toISOString()})
         order by array_position(${sql.raw(`array[${KIND_ORDER.map(k => `'${k}'`).join(',')}]`)}::text[], e.kind), e.send_after, e.created_at
         limit 1 for update of e skip locked`);
       if (!row) return true;
@@ -102,6 +140,7 @@ export async function sendDue(db: Db, send: Sender | null, now = new Date(), env
         return false;
       }
       if (sent >= limit) { out.limited = true; return true; }
+      await pace(env, pacing);
       const r = await send({ to: row.email, subject: row.subject, text: row.body });
       if (r.ok) {
         await tx.update(emails).set({ status: 'sent', sentAt: now, providerId: r.id || null }).where(sql`id = ${row.id}`);
@@ -109,7 +148,15 @@ export async function sendDue(db: Db, send: Sender | null, now = new Date(), env
         return false;
       }
       if (r.limit) { out.limited = true; return true; }
-      await tx.update(emails).set({ status: 'failed', error: r.error }).where(sql`id = ${row.id}`);
+      if (r.retry && row.tries < RETRY_WAITS_MS.length) {
+        // Resend is busy or down: this one waits in its place, and the pass stops until the next tick
+        const wait = r.retryAfterMs ?? RETRY_WAITS_MS[row.tries];
+        await tx.update(emails).set({ tries: row.tries + 1, retryAt: new Date(now.getTime() + wait), error: r.error }).where(sql`id = ${row.id}`);
+        console.log(JSON.stringify({ msg: 'email will be tried again', kind: row.kind, email_id: row.id, try: row.tries + 1, wait_ms: wait, error: r.error }));
+        out.retrying++;
+        return true;
+      }
+      await tx.update(emails).set({ status: 'failed', error: r.error, tries: row.tries + (r.retry ? 1 : 0), retryAt: null }).where(sql`id = ${row.id}`);
       console.log(JSON.stringify({ msg: 'email failed', kind: row.kind, email_id: row.id, error: r.error }));
       out.failed++;
       return false;
@@ -137,7 +184,7 @@ export function startMailer(db: Db, everyMs = 5000, env = process.env) {
     busy = true;
     try {
       const r = await sendDue(db, send, new Date(), env);
-      if (r.sent || r.failed) console.log(JSON.stringify({ msg: 'mail', ...r }));
+      if (r.sent || r.failed || r.retrying) console.log(JSON.stringify({ msg: 'mail', ...r }));
     } catch (e) {
       console.log(JSON.stringify({ msg: 'mail error', error: (e as Error).message }));
     } finally {

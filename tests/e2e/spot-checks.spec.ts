@@ -128,4 +128,38 @@ test('spot checks: the bot reds her squat 1, the 4th moves in, the board waits, 
   await expect(her.getByText('Checked by a referee')).toHaveCount(3);
   await desk.goto('/referee/spot');
   await expect(row(desk, '1st · 580 kg').getByRole('button', { name: 'Checked', exact: true })).toBeDisabled();
+
+  // no sideways scroll on a phone: /results' age grid (look, Dec 1), and /referee/spot's captions (5.13a)
+  for (const width of [360, 375, 390, 430]) {
+    await her.setViewportSize({ width, height: 800 });
+    await her.goto('/results/test');
+    await notEdgeCheck(her);
+    expect(await her.evaluate(() => document.documentElement.scrollWidth - innerWidth), `/results/test at ${width}`).toBeLessThanOrEqual(0);
+  }
+  for (const width of [360, 390, 1280]) {
+    await desk.setViewportSize({ width, height: 900 });
+    await desk.goto('/referee/spot');
+    await notEdgeCheck(desk);
+    await expect(desk.locator('.spot-clip figcaption').first()).toBeVisible();
+    const m = await desk.evaluate(() => ({
+      over: document.documentElement.scrollWidth - innerWidth,
+      caps: [...document.querySelectorAll('.spot-clip figcaption')].map(f => {
+        const box = (sel: string) => f.querySelector(sel)!.getBoundingClientRect();
+        const hud = box('.spot-hud'), weight = box('.spot-weight'), lamp = box('.mini-lamp'), cap = f.getBoundingClientRect();
+        return { hud: hud.bottom, hudRight: hud.right, wTop: weight.top, wMid: weight.top + weight.height / 2, wBottom: weight.bottom,
+          lampTop: lamp.top, lampMid: lamp.top + lamp.height / 2, lampRight: lamp.right, capRight: cap.right };
+      }),
+    }));
+    expect(m.over, `/referee/spot at ${width}`).toBeLessThanOrEqual(0);
+    for (const c of m.caps) {
+      expect(c.wTop, `the weight under the label at ${width}`).toBeGreaterThanOrEqual(c.hud - 0.5);
+      expect(c.hudRight, `the label inside its column at ${width}`).toBeLessThanOrEqual(c.capRight + 0.5);
+      if (width >= 600) {
+        expect(Math.abs(c.lampMid - c.wMid), 'the lamp centred on the weight line').toBeLessThan(1);
+        expect(Math.abs(c.lampRight - c.capRight), 'the lamp at the right end').toBeLessThan(1);
+      } else {
+        expect(c.lampTop - c.wBottom, 'under 600 px, the lamp on its own line 4 px down').toBeCloseTo(4, 0);
+      }
+    }
+  }
 });

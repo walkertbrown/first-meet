@@ -125,13 +125,13 @@ jobs:
       - name: End-to-end tests on staging
         if: github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository
         timeout-minutes: 40
-        run: npm run test:e2e
+        run: npm run test:e2e -- --grep-invert @remake
         env:
           E2E_BASE_URL: ${{ env.STAGING_URL }}
       - name: End-to-end tests on the built site
         if: github.event_name != 'pull_request'
         timeout-minutes: 40
-        run: npm run build && npm run test:e2e
+        run: npm run build && npm run test:e2e -- --grep-invert @remake
       - name: Keep what failed
         if: failure() || cancelled()
         uses: actions/upload-artifact@v4
@@ -140,3 +140,42 @@ jobs:
           path: test-results/
           retention-days: 14
           if-no-files-found: ignore
+
+  e2e-remake:
+    # CT-ITEM-119's staging line (tests/e2e/clip-remake.spec.ts, about 25 minutes): after the other end-to-end
+    # tests, on the same staging commit, in the same staging group, so no other run moves the test meet under it.
+    # Only on a pull request: it needs staging's clip runs and test meet.
+    name: Item 119 on staging (Chromium)
+    needs: [check, e2e]
+    if: ${{ !cancelled() && needs.check.result == 'success' && github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 50
+    concurrency:
+      group: staging
+      cancel-in-progress: false
+    env:
+      STAGING_URL: ${{ vars.STAGING_URL || 'https://first-meet-web-staging.onrender.com' }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - name: Install Chromium
+        run: npx playwright install --with-deps chromium || (sleep 45 && npx playwright install --with-deps chromium) || npx playwright install chromium
+      - name: Wait for staging to run this commit
+        run: node scripts/wait-for-staging.mjs "$STAGING_URL/healthz" "${{ github.event.pull_request.head.sha }}" 20
+      - name: Item 119's staging line
+        timeout-minutes: 40
+        run: npm run test:e2e -- --grep @remake
+        env:
+          E2E_BASE_URL: ${{ env.STAGING_URL }}
+      - name: Keep what failed
+        if: failure() || cancelled()
+        uses: actions/upload-artifact@v4
+        with:
+          name: e2e-remake-test-results
+          path: test-results/

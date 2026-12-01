@@ -17,6 +17,30 @@ test('/live: Lights down, the meet night, and the board with its filters', async
   await expect(board.getByRole('radio', { name: 'Home' })).toBeChecked();
 });
 
+test('/live never scrolls sideways on a phone: the six ages wrap into a 3 x 2 grid', async ({ page }) => {
+  for (const width of [360, 375, 390, 430]) {
+    await page.setViewportSize({ width, height: 800 });
+    await page.goto('/live');
+    const m = await page.locator('.live-ages').evaluate(a => {
+      const cells = [...a.querySelectorAll('label')].map(l => l.getBoundingClientRect());
+      const box = a.getBoundingClientRect();
+      return {
+        page: document.documentElement.scrollWidth, inner: innerWidth, right: box.right,
+        rows: new Set(cells.map(c => Math.round(c.top))).size, perRow: cells.filter(c => Math.round(c.top) === Math.round(cells[0].top)).length,
+        heights: cells.map(c => Math.round(c.height)), widths: cells.map(c => c.width), box: box.width,
+        radius: getComputedStyle(a).borderTopLeftRadius,
+      };
+    });
+    expect(m.page, `page width at ${width}`).toBeLessThanOrEqual(m.inner);
+    expect(m.right, `age grid inside the screen at ${width}`).toBeLessThanOrEqual(m.inner);
+    expect(m.rows, `two rows at ${width}`).toBe(2);
+    expect(m.perRow, `three to a row at ${width}`).toBe(3);
+    for (const h of m.heights) expect(h, '44 px high').toBe(44);
+    for (const w of m.widths) expect(Math.abs(w - m.box / 3), 'each about a third of the column').toBeLessThan(2);
+    expect(m.radius).toBe('4px');
+  }
+});
+
 test('meet control is for the host and admins', async ({ page }) => {
   const r = await page.goto('/host/control');
   expect(r?.status()).toBe(403);

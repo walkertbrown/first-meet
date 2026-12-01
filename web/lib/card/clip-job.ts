@@ -6,7 +6,7 @@
 // stays `ready` while it is.
 import { and, eq, inArray, isNull, sql } from 'drizzle-orm';
 import type { Db } from '@/db';
-import { attempts, judgeQueue, judgeWorkers, lifters } from '@/db/schema';
+import { attempts, judgeQueue, judgeWorkers, lifters, opsSettings } from '@/db/schema';
 import { asMeetAttempt, meetAttempts, totalFor, type LifterRow } from '@/lib/meet-flow';
 import { bestLiftOf, type MeetAttempt } from '@/lib/meet';
 import { clipCardPath, endFramePath } from '@/lib/card/best-lift';
@@ -194,8 +194,23 @@ export async function clipJob(db: Db, store: ClipStore, attemptId: string, worke
     upload_url: await store.signedPut(keys.clip(a.id), CLIP_LEASE_S),
     poster_url: await store.signedPut(keys.clipPoster(a.id), CLIP_LEASE_S),
     times: CLIP_TIMES,
-    ...(process.env.FAULT === 'clip' ? { fault: true as const } : {}),
+    ...(process.env.FAULT === 'clip' || await remakeFault(db, a.id, l.id) ? { fault: true as const } : {}),
   };
+}
+
+/**
+ * Staging's "Make the test lifter's next clip re-make fail" (item 119's staging run): the lifter's id, kept in
+ * ops_settings until her re-make has failed both its tries. Only /signin/test writes it, so only staging has it.
+ */
+export const REMAKE_FAULT_KEY = 'test_remake_fault';
+
+/** True when this clip run is a re-make (item 119) for the lifter staging's switch names: it's failed on purpose. */
+async function remakeFault(db: Db, attemptId: string, lifterId: string): Promise<boolean> {
+  if (process.env.ITEM_119 !== 'on') return false;
+  const [s] = await db.select({ value: opsSettings.value }).from(opsSettings).where(eq(opsSettings.key, REMAKE_FAULT_KEY));
+  if (s?.value !== lifterId) return false;
+  const [q] = await db.select({ remake: judgeQueue.remake }).from(judgeQueue).where(and(eq(judgeQueue.attemptId, attemptId), eq(judgeQueue.kind, 'clip')));
+  return !!q?.remake;
 }
 
 export type ClipPost = { attempt_id: string; worker_id: string; ok: boolean; error?: string; secs?: number; bytes?: number; commit?: string };
@@ -239,6 +254,8 @@ async function clipFailed(db: Db, attemptId: string, requeued: boolean, why: str
     } else {
       await db.delete(judgeQueue).where(and(eq(judgeQueue.attemptId, attemptId), eq(judgeQueue.kind, 'clip')));
       await db.update(attempts).set({ clipRemakeFailed: true }).where(and(eq(attempts.id, attemptId), eq(attempts.clipStatus, 'ready')));
+      // staging's switch is used up: her next re-make ("Try again" on /ops) runs as usual
+      await db.delete(opsSettings).where(and(eq(opsSettings.key, REMAKE_FAULT_KEY), sql`${opsSettings.value} = (select lifter_id::text from attempts where id = ${attemptId})`));
     }
     await logEvent(db, requeued ? 'clip_remake_failed' : 'clip_remake_requeued', { why: why.slice(0, 300) }, attemptId);
     return;
