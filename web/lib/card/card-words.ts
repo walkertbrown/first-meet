@@ -7,6 +7,10 @@ export const CARD_WORDS = {
   copy: 'Copy my card link',
   copied: 'Copied',
   making: 'Your clip is being made. It takes about a minute.',
+  /** Item 120 (held): after 6 s with no Story or Post image. Never a queue, count or time. */
+  stillDrawing: "Your card is still being drawn. It's worth the wait.",
+  /** "Share" tapped before the file is there (item 120, look 5.1). */
+  sharing: 'Sharing',
   /** "Only the judges" (item 99): before she shares the clip, then after. */
   onlyYou: 'Your clip is only for you until you share it. Sharing it makes this clip, and only this clip, public.',
   shared: 'Your clip is on your card link now. Anyone with the link can watch it.',
