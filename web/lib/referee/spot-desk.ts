@@ -41,6 +41,11 @@ export async function spotDesk(db: Db, env: Record<string, string | undefined> =
   // the top 3 is worked out again on every look (3.4d step 8), with the bot's own tick: a row made here
   // gets its job here (the row's insert is the lock), so a person can decide before the worker's next tick
   if (m.status !== 'final') await (await import('./bot')).spotTick(db, env);
+  // what follows is read from one snapshot: her place, the findings and the lights agree, even while a finding lands
+  return db.transaction(tx => readDesk(tx as unknown as Db, m, env), { isolationLevel: 'repeatable read', accessMode: 'read only' });
+}
+
+async function readDesk(db: Db, m: typeof meets.$inferSelect, env: Record<string, string | undefined>): Promise<SpotDesk> {
   const list = await meetLifters(db, m.id);
   const top = topThree(list);
   const checks = await db.select({ s: spotChecks, job: refereeJobs.status }).from(spotChecks).leftJoin(refereeJobs, eq(refereeJobs.id, spotChecks.jobId))

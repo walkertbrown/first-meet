@@ -165,6 +165,41 @@ describe.skipIf(!URL_)('spot checks', () => {
     expect(await spotChecksDone(db, m.id)).toEqual({ done: true, waiting: 0 });
   });
 
+  it("the bot's finding and its reds land together: while the red waits, nothing of the finding shows (staging, Dec 1)", async () => {
+    // Staging's run at 2a1327f caught /referee/spot with the bot's line and squat 1's red, but her place still "1st · 580 kg".
+    await db.delete(opsSettings);
+    const m = await meet('lands-together');
+    const jo = await lifter(m.id, 'Jo', 200);
+    for (const n of [2, 3]) await db.update(attempts).set({ call: 'red', lights: ['red', 'red', 'red'] })
+      .where(sql`${attempts.lifterId} = ${jo.id} and ${attempts.lift} = 'squat' and ${attempts.number} = ${n}`);
+    for (const [name, base] of [['Ky', 150], ['Lu', 140], ['Mo', 130]] as const) await lifter(m.id, name, base);
+    await setSetting(db, TEST_ANSWERS_KEY, 'spot_weight_1');
+    await spotTick(db, STAGING);
+    const row = await spot(jo.id);
+    const s1 = await squat1(jo.id);
+    // another connection holds her squat 1, so the finding's red has to wait for it
+    let release!: () => void, locked!: (pid: number) => void;
+    const held = new Promise<void>(r => (release = r)), isLocked = new Promise<number>(r => (locked = r));
+    const holder = db.transaction(async tx => {
+      await tx.execute(sql`select id from attempts where id = ${s1.id} for update`);
+      locked(Number((await tx.execute<{ pid: number }>(sql`select pg_backend_pid() as pid`))[0].pid));
+      await held;
+    });
+    const pid = await isLocked;
+    const landing = landSpot(db, row.jobId!, { outcome: 'problem', problems: [{ kind: 'weight_not_visible', attemptId: s1.id }] });
+    await expect.poll(async () => Number((await db.execute<{ n: number }>(
+      sql`select count(*)::int as n from pg_stat_activity where ${pid} = any(pg_blocking_pids(pid))`))[0].n), { timeout: 10_000 }).toBeGreaterThan(0);
+    expect((await spot(jo.id)).bot).toBeNull();
+    expect((await squat1(jo.id)).call).toBe('white');
+    release();
+    await holder;
+    expect(await landing).toBe(true);
+    expect((await spot(jo.id)).bot).toMatchObject({ outcome: 'problem' });
+    expect((await squat1(jo.id)).call).toBe('red');
+    const desk = (await spotDesk(db, STAGING, m.id))!;
+    expect(desk.rows.find(r => r.lifterId === jo.id)).toMatchObject({ place: 'No total', botLine: 'Referee bot: weight not visible on Squat 1.' });
+  });
+
   it('with the bot on and no key: doubt at once, which counts as checked and changes nothing', async () => {
     const m = await meet('no-key');
     const cy = await lifter(m.id, 'Cy', 100);

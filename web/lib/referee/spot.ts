@@ -263,10 +263,19 @@ const problemReason = (k: SpotProblem['kind']) => (k === 'arms_bent' ? 'no_locko
  * standing over the bot). An attempt that was already red stays as it was. Returns the attempts changed.
  */
 export async function applyFinding(db: Db, lifterId: string, f: SpotFinding, by: 'bot' | 'referee', refereeId: string | null = null, now = new Date()) {
+  const changed = await markFinding(db, lifterId, f, by, refereeId, now);
+  await afterFinding(db, lifterId, changed, by);
+  return changed;
+}
+
+type Changed = { id: string; to: 'red' | 'back' }[];
+
+/** The lights themselves. Run inside the transaction that saves the finding, so no page sees one without the other. */
+async function markFinding(db: Db, lifterId: string, f: SpotFinding, by: 'bot' | 'referee', refereeId: string | null, now: Date): Promise<Changed> {
   const want = new Map<string, SpotMark['reason']>();
   for (const p of f.problems) if (p.kind !== 'not_same_lifter') want.set(p.attemptId, problemReason(p.kind));
   const mine = await db.select().from(attempts).where(eq(attempts.lifterId, lifterId));
-  const changed: { id: string; to: 'red' | 'back' }[] = [];
+  const changed: Changed = [];
   for (const a of mine) {
     const mark = (a.measures as { spot_check?: SpotMark } | null)?.spot_check;
     const active = mark && !mark.undone;
@@ -293,34 +302,51 @@ export async function applyFinding(db: Db, lifterId: string, f: SpotFinding, by:
     }
   }
   if (mine.length) await db.update(attempts).set({ spotChecked: true }).where(eq(attempts.lifterId, lifterId));
+  return changed;
+}
+
+/** After the commit: the log, the live event, and her best lift's clip. */
+async function afterFinding(db: Db, lifterId: string, changed: Changed, by: 'bot' | 'referee') {
   for (const c of changed) {
     await logEvent(db, 'spot_check_lights', { to: c.to, by }, c.id);
     await publish(db, { kind: 'attempt', attempt_id: c.id, lifter_id: lifterId, status: 'judged' });
   }
   // her best lift's clip follows her total, as after any lights (3.9 step 6)
   if (changed.length) await clipAfterLights(db, changed[0].id);
-  return changed;
 }
 
 /** The bot's finding lands (or its doubt). A person who already decided stands: the bot's is kept, and changes nothing. */
 export async function landSpot(db: Db, jobId: string, f: SpotFinding) {
-  const [row] = await db.select().from(spotChecks).where(eq(spotChecks.jobId, jobId));
-  if (!row) return false;
-  await db.update(spotChecks).set({ bot: f, decidedAt: row.decidedAt ?? new Date() }).where(eq(spotChecks.id, row.id));
-  if (!row.person && f.outcome === 'problem') await applyFinding(db, row.lifterId, f, 'bot');
-  else if (!row.person) await db.update(attempts).set({ spotChecked: true }).where(eq(attempts.lifterId, row.lifterId));
+  // the finding and its reds land together: /referee/spot never shows the bot's line with her old total
+  const landed = await db.transaction(async tx => {
+    const t = tx as unknown as Db;
+    const [row] = await t.select().from(spotChecks).where(eq(spotChecks.jobId, jobId)).for('update');
+    if (!row) return null;
+    await t.update(spotChecks).set({ bot: f, decidedAt: row.decidedAt ?? new Date() }).where(eq(spotChecks.id, row.id));
+    if (!row.person && f.outcome === 'problem') return { lifterId: row.lifterId, changed: await markFinding(t, row.lifterId, f, 'bot', null, new Date()) };
+    if (!row.person) await t.update(attempts).set({ spotChecked: true }).where(eq(attempts.lifterId, row.lifterId));
+    return { lifterId: row.lifterId, changed: [] as Changed };
+  });
+  if (!landed) return false;
+  await afterFinding(db, landed.lifterId, landed.changed, 'bot');
   await logEvent(db, 'spot_check_bot', { job_id: jobId, outcome: f.outcome, problems: f.problems.map(p => p.kind) });
   return true;
 }
 
 /** A person's "Checked" or "Problem" on `/referee/spot` (5.33). Refused once the board is final. */
 export async function decideSpot(db: Db, lifterId: string, refereeId: string | null, f: SpotFinding, now = new Date()): Promise<'ok' | 'final' | 'gone'> {
-  const [row] = await db.select({ s: spotChecks, status: meets.status }).from(spotChecks).innerJoin(meets, eq(meets.id, spotChecks.meetId))
-    .where(eq(spotChecks.lifterId, lifterId));
-  if (!row) return 'gone';
-  if (row.status === 'final') return 'final';
-  await db.update(spotChecks).set({ person: f, refereeId, decidedAt: now }).where(eq(spotChecks.id, row.s.id));
-  await applyFinding(db, lifterId, f, 'referee', refereeId, now);
+  // the person's finding and its lights land together, as the bot's do
+  const done = await db.transaction(async tx => {
+    const t = tx as unknown as Db;
+    const [row] = await t.select({ s: spotChecks, status: meets.status }).from(spotChecks).innerJoin(meets, eq(meets.id, spotChecks.meetId))
+      .where(eq(spotChecks.lifterId, lifterId)).for('update', { of: spotChecks });
+    if (!row) return 'gone' as const;
+    if (row.status === 'final') return 'final' as const;
+    await t.update(spotChecks).set({ person: f, refereeId, decidedAt: now }).where(eq(spotChecks.id, row.s.id));
+    return markFinding(t, lifterId, f, 'referee', refereeId, now);
+  });
+  if (typeof done === 'string') return done;
+  await afterFinding(db, lifterId, done, 'referee');
   await logEvent(db, 'spot_check_person', { lifter_id: lifterId, outcome: f.outcome, problems: f.problems.map(p => p.kind) });
   return 'ok';
 }
