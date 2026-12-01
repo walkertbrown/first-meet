@@ -223,7 +223,9 @@ describe.skipIf(!URL_)('spot checks', () => {
     // saving her finding fails once (a stand-in for anything that throws inside landSpot)
     await db.execute(sql.raw(`create or replace function spot_fail() returns trigger language plpgsql as $$ begin raise exception 'spot row unavailable'; end $$`));
     await db.execute(sql.raw(`create trigger spot_fail before update on spot_checks for each row when (new.lifter_id = '${ru.id}') execute function spot_fail()`));
-    await expect(runJob(db, jobId, 'spot-a', { store, client: null, env: STAGING })).rejects.toThrow(/spot row unavailable/);
+    // drizzle wraps the database's error as "Failed query: ..." with the trigger's message in `cause`
+    const thrown = await runJob(db, jobId, 'spot-a', { store, client: null, env: STAGING }).then(() => null, (e: Error & { cause?: Error }) => e);
+    expect(`${thrown?.message} ${thrown?.cause?.message}`).toMatch(/spot row unavailable/);
     await db.execute(sql.raw('drop trigger spot_fail on spot_checks'));
     const [held] = await db.select().from(refereeJobs).where(eq(refereeJobs.id, jobId));
     expect(held).toMatchObject({ status: 'running', workerId: 'spot-a' });
