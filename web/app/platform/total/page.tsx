@@ -123,7 +123,7 @@ export default async function TotalPage() {
       <Link className="btn ghost" href={w.ghost.href}>{w.ghost.label}</Link>
     </div>
     {/* 5.28, from phase 5: her name tops /host/sample's Read list, and this tab shows the read-out sheet */}
-    {l.isDemo && <p className="body host-sample-link"><a className="link new-tab-link" href="/host/sample" target="_blank" rel="noopener" aria-label="Read your own name on the host desk, opens in a new tab">Read your own name on the host desk<ArrowUpRight weight="bold" size={24} aria-hidden="true" /></a></p>}
+    {l.isDemo && <p className="body host-sample-link"><a className="link new-tab-link" href="/host/sample" target="_blank" rel="noopener" aria-label="Read your own name on the host desk, opens in a new tab">Read your own name on the host <span className="new-tab-end">desk<ArrowUpRight weight="bold" size={24} aria-hidden="true" /></span></a></p>}
     {l.isDemo && <SooReadouts />}
   </>);
 }

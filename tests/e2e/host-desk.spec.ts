@@ -16,6 +16,21 @@ async function demoPhone(browser: Browser): Promise<Page> {
   await expect(hostLink).toHaveAttribute('href', '/host/sample');
   await expect(hostLink).toHaveAttribute('target', '_blank');
   await expect(hostLink.locator('svg[aria-hidden="true"]')).toHaveCount(1);
+  // 5.14a: the arrow 2 px after the last word, centred on that word's line, wrapped or not (LookieBot, Dec 1)
+  for (const width of [360, 390, 1280]) {
+    await phone.setViewportSize({ width, height: 844 });
+    const m = await hostLink.evaluate(a => {
+      const end = a.querySelector('.new-tab-end')!;
+      const r = document.createRange();
+      r.selectNodeContents(end.firstChild!);
+      const word = r.getBoundingClientRect(), svg = end.querySelector('svg')!.getBoundingClientRect();
+      return { gap: svg.left - word.right, mid: Math.abs((svg.top + svg.bottom) / 2 - (word.top + word.bottom) / 2) };
+    });
+    expect(m.gap, `arrow after "desk" at ${width}`).toBeGreaterThanOrEqual(1.5);
+    expect(m.gap, `arrow after "desk" at ${width}`).toBeLessThanOrEqual(2.5);
+    expect(m.mid, `arrow centred on the last word's line at ${width}`).toBeLessThanOrEqual(1);
+  }
+  await phone.setViewportSize({ width: 390, height: 844 });
   return phone;
 }
 
