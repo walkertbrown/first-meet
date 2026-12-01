@@ -1,0 +1,376 @@
+== control 1280 dark
+{
+ "title": "Meet control · First Meet",
+ "theme": "dark",
+ "sw": 1280,
+ "fonts": [
+  "Anybody",
+  "\"Atkinson Hyperlegible Next\""
+ ],
+ "round": [
+  "B. r50%",
+  "B. r50%",
+  "B. r50%"
+ ],
+ "reds": [],
+ "btns": [
+  "Open the platform h64 rgb(241, 239, 232) 0px Anybody 20px",
+  "Save the times h56 rgba(0, 0, 0, 0) 0px Anybody 19px",
+  "Save h56 rgba(0, 0, 0, 0) 0px Anybody 19px",
+  "Soo went live now h64 rgb(241, 239, 232) 0px Anybody 20px",
+  "Save h56 rgba(0, 0, 0, 0) 0px Anybody 19px",
+  "Save h56 rgba(0, 0, 0, 0) 0px Anybody 19px",
+  "Make the board final h64 rgb(33, 36, 45) 0px Anybody 20px disabled",
+  "Save h56 rgba(0, 0, 0, 0) 0px Anybody 19px",
+  "Save h56 rgba(0, 0, 0, 0) 0px Anybody 19px"
+ ],
+ "vids": [],
+ "text": "Meet control\n\nTest meet (test meet)\n\nPLATFORM\n\nThe platform is closed.\n\nOpen the platform\nOpens (Eastern)\nCloses (Eastern)\nMeet night live (Eastern)\n\nOpens Tue, Dec 1, 6:24 am · closes Tue, Dec 1, 8:24 am · live Tue, Dec 1, 10:24 am\n\nSave the times\nSOO'S LIVE\nYouTube live video ID\nSave\nSoo went live now\nWent live at (Eastern)\nSave\nLive length (minutes)\nSave\nBOARD\nMake the board final\n\nSpot checks are still running.\n\nReplay video ID\nSave\nSTATUS MESSAGE\nTitle\nSentence\n\nShown on /status. Leave both blank to clear it.\n\nSave"
+}
+== control 1280 light
+{
+ "title": "Meet control · First Meet",
+ "theme": "light",
+ "sw": 1280,
+ "fonts": [
+  "Anybody",
+  "\"Atkinson Hyperlegible Next\""
+ ],
+ "round": [
+  "B. r50%",
+  "B. r50%",
+  "B. r50%"
+ ],
+ "reds": [],
+ "btns": [
+  "Open the platform h64 rgb(22, 24, 31) 0px Anybody 20px",
+  "Save the times h56 rgba(0, 0, 0, 0) 0px Anybody 19px",
+  "Save h56 rgba(0, 0, 0, 0) 0px Anybody 19px",
+  "Soo went live now h64 rgb(22, 24, 31) 0px Anybody 20px",
+  "Save h56 rgba(0, 0, 0, 0) 0px Anybody 19px",
+  "Save h56 rgba(0, 0, 0, 0) 0px Anybody 19px",
+  "Make the board final h64 rgb(231, 233, 229) 0px Anybody 20px disabled",
+  "Save h56 rgba(0, 0, 0, 0) 0px Anybody 19px",
+  "Save h56 rgba(0, 0, 0, 0) 0px Anybody 19px"
+ ],
+ "vids": [],
+ "text": "Meet control\n\nTest meet (test meet)\n\nPLATFORM\n\nThe platform is closed.\n\nOpen the platform\nOpens (Eastern)\nCloses (Eastern)\nMeet night live (Eastern)\n\nOpens Tue, Dec 1, 6:24 am · closes Tue, Dec 1, 8:24 am · live Tue, Dec 1, 10:24 am\n\nSave the times\nSOO'S LIVE\nYouTube live video ID\nSave\nSoo went live now\nWent live at (Eastern)\nSave\nLive length (minutes)\nSave\nBOARD\nMake the board final\n\nSpot checks are still running.\n\nReplay video ID\nSave\nSTATUS MESSAGE\nTitle\nSentence\n\nShown on /status. Leave both blank to clear it.\n\nSave"
+}
+== control 390 dark
+{
+ "title": "Meet control · First Meet",
+ "theme": "dark",
+ "sw": 390,
+ "fonts": [
+  "Anybody",
+  "\"Atkinson Hyperlegible Next\""
+ ],
+ "round": [
+  "B. r50%",
+  "B. r50%",
+  "B. r50%"
+ ],
+ "reds": [],
+ "btns": [
+  "Open the platform h64 rgb(241, 239, 232) 0px Anybody 20px",
+  "Save the times h56 rgba(0, 0, 0, 0) 0px Anybody 19px",
+  "Save h56 rgba(0, 0, 0, 0) 0px Anybody 19px",
+  "Soo went live now h64 rgb(241, 239, 232) 0px Anybody 20px",
+  "Save h56 rgba(0, 0, 0, 0) 0px Anybody 19px",
+  "Save h56 rgba(0, 0, 0, 0) 0px Anybody 19px",
+  "Make the board final h64 rgb(33, 36, 45) 0px Anybody 20px disabled",
+  "Save h56 rgba(0, 0, 0, 0) 0px Anybody 19px",
+  "Save h56 rgba(0, 0, 0, 0) 0px Anybody 19px"
+ ],
+ "vids": [],
+ "text": "Meet control\n\nTest meet (test meet)\n\nPLATFORM\n\nThe platform is closed.\n\nOpen the platform\nOpens (Eastern)\nCloses (Eastern)\nMeet night live (Eastern)\n\nOpens Tue, Dec 1, 6:24 am · closes Tue, Dec 1, 8:24 am · live Tue, Dec 1, 10:24 am\n\nSave the times\nSOO'S LIVE\nYouTube live video ID\nSave\nSoo went live now\nWent live at (Eastern)\nSave\nLive length (minutes)\nSave\nBOARD\nMake the board final\n\nSpot checks are still running.\n\nReplay video ID\nSave\nSTATUS MESSAGE\nTitle\nSentence\n\nShown on /status. Leave both blank to clear it.\n\nSave"
+}
+== control 390 light
+{
+ "title": "Meet control · First Meet",
+ "theme": "light",
+ "sw": 390,
+ "fonts": [
+  "Anybody",
+  "\"Atkinson Hyperlegible Next\""
+ ],
+ "round": [
+  "B. r50%",
+  "B. r50%",
+  "B. r50%"
+ ],
+ "reds": [],
+ "btns": [
+  "Open the platform h64 rgb(22, 24, 31) 0px Anybody 20px",
+  "Save the times h56 rgba(0, 0, 0, 0) 0px Anybody 19px",
+  "Save h56 rgba(0, 0, 0, 0) 0px Anybody 19px",
+  "Soo went live now h64 rgb(22, 24, 31) 0px Anybody 20px",
+  "Save h56 rgba(0, 0, 0, 0) 0px Anybody 19px",
+  "Save h56 rgba(0, 0, 0, 0) 0px Anybody 19px",
+  "Make the board final h64 rgb(231, 233, 229) 0px Anybody 20px disabled",
+  "Save h56 rgba(0, 0, 0, 0) 0px Anybody 19px",
+  "Save h56 rgba(0, 0, 0, 0) 0px Anybody 19px"
+ ],
+ "vids": [],
+ "text": "Meet control\n\nTest meet (test meet)\n\nPLATFORM\n\nThe platform is closed.\n\nOpen the platform\nOpens (Eastern)\nCloses (Eastern)\nMeet night live (Eastern)\n\nOpens Tue, Dec 1, 6:24 am · closes Tue, Dec 1, 8:24 am · live Tue, Dec 1, 10:24 am\n\nSave the times\nSOO'S LIVE\nYouTube live video ID\nSave\nSoo went live now\nWent live at (Eastern)\nSave\nLive length (minutes)\nSave\nBOARD\nMake the board final\n\nSpot checks are still running.\n\nReplay video ID\nSave\nSTATUS MESSAGE\nTitle\nSentence\n\nShown on /status. Leave both blank to clear it.\n\nSave"
+}
+== spot 1280 dark
+{
+ "title": "Spot checks · First Meet",
+ "theme": "dark",
+ "sw": 1280,
+ "fonts": [
+  "Anybody",
+  "\"Atkinson Hyperlegible Next\""
+ ],
+ "round": [
+  "B. r50%",
+  "B. r50%",
+  "B. r50%"
+ ],
+ "reds": [],
+ "btns": [
+  "Checked h48 rgba(0, 0, 0, 0) 0px Anybody 17px",
+  "Problem h48 rgba(0, 0, 0, 0) 0px Anybody 17px",
+  "Checked h48 rgba(0, 0, 0, 0) 0px Anybody 17px",
+  "Problem h48 rgba(0, 0, 0, 0) 0px Anybody 17px",
+  "Checked h48 rgba(0, 0, 0, 0) 0px Anybody 17px",
+  "Problem h48 rgba(0, 0, 0, 0) 0px Anybody 17px",
+  "Checked h48 rgba(0, 0, 0, 0) 0px Anybody 17px",
+  "Problem h48 rgba(0, 0, 0, 0) 0px Anybody 17px"
+ ],
+ "vids": [
+  "controls=true w238",
+  "controls=true w238",
+  "controls=true w238",
+  "controls=true w238",
+  "controls=true w238",
+  "controls=true w238",
+  "controls=true w238",
+  "controls=true w238",
+  "controls=true w238",
+  "controls=true w238",
+  "controls=true w238",
+  "controls=true w238",
+  "controls=true w238",
+  "controls=true w238",
+  "controls=true w238",
+  "controls=true w238",
+  "controls=true w238",
+  "controls=true w238",
+  "controls=true w238",
+  "controls=true w238",
+  "controls=true w238",
+  "controls=true w238",
+  "controls=true w238",
+  "controls=true w238",
+  "controls=true w238",
+  "controls=true w238",
+  "controls=true w238",
+  "controls=true w238",
+  "controls=true w238",
+  "controls=true w238",
+  "controls=true w238",
+  "controls=true w238",
+  "controls=true w238",
+  "controls=true w238",
+  "controls=true w238",
+  "controls=true w238"
+ ],
+ "text": "Spot checks\n\n3 to check · 1 checked\n\nCheck the weight is visible and it's the same lifter in every clip.\n\nBARBELL · OPEN\n1st · 540 kg\n\nWaiting for a referee.\n\nChecked\nProblem\nSQUAT · 1\n160 kg\nSQUAT · 2\n170 kg\nSQUAT · 3\n180 kg\nBENCH PRESS · 1\n160 kg\nBENCH PRESS · 2\n170 kg\nBENCH PRESS · 3\n180 kg\nDEADLIFT · 1\n160 kg\nDEADLIFT · 2\n170 kg\nDEADLIFT · 3\n180 kg\n2nd · 510 kg\n\nWaiting for a referee.\n\nChecked\nProblem\nSQUAT · 1\n150 kg\nSQUAT · 2\n160 kg\nSQUAT · 3\n170 kg\nBENCH PRESS · 1\n150 kg\nBENCH PRESS · 2\n160 kg\nBENCH PRESS · 3\n170 kg\nDEADLIFT · 1\n150 kg\nDEADLIFT · 2\n160 kg\nDEADLIFT · 3\n170 kg\n3rd · 480 kg\n\nWaiting for a referee.\n\nChecked\nProblem\nSQUAT · 1\n140 kg\nSQUAT · 2\n150 kg\nSQUAT · 3\n160 kg\nBENCH PRESS · 1\n140 kg\nBENCH PRESS · 2\n150 kg\nBENCH PRESS · 3\n160 kg\nDEADLIFT · 1\n140 kg\nDEADLIFT · 2\n150 kg\nDEADLIFT · 3\n160 kg\nNo total\n\nReferee bot: weight not visible on Squat 1.\n\nChecked\nProblem\nSQUAT · 1\n200 kg\nSQUAT · 2\n210 kg\nSQUAT · 3\n210 kg\nBENCH PRESS · 1\n100 kg\nBENCH PRESS · 2\n105 kg\nBENCH PRESS · 3\n110 kg\nDEADLIFT · 1\n250 kg\nDEADLIFT · 2\n260 kg\nDEADLIFT · 3\n270 kg"
+}
+== spot 1280 light
+{
+ "title": "Spot checks · First Meet",
+ "theme": "light",
+ "sw": 1280,
+ "fonts": [
+  "Anybody",
+  "\"Atkinson Hyperlegible Next\""
+ ],
+ "round": [
+  "B. r50%",
+  "B. r50%",
+  "B. r50%"
+ ],
+ "reds": [],
+ "btns": [
+  "Checked h48 rgba(0, 0, 0, 0) 0px Anybody 17px",
+  "Problem h48 rgba(0, 0, 0, 0) 0px Anybody 17px",
+  "Checked h48 rgba(0, 0, 0, 0) 0px Anybody 17px",
+  "Problem h48 rgba(0, 0, 0, 0) 0px Anybody 17px",
+  "Checked h48 rgba(0, 0, 0, 0) 0px Anybody 17px",
+  "Problem h48 rgba(0, 0, 0, 0) 0px Anybody 17px",
+  "Checked h48 rgba(0, 0, 0, 0) 0px Anybody 17px",
+  "Problem h48 rgba(0, 0, 0, 0) 0px Anybody 17px"
+ ],
+ "vids": [
+  "controls=true w238",
+  "controls=true w238",
+  "controls=true w238",
+  "controls=true w238",
+  "controls=true w238",
+  "controls=true w238",
+  "controls=true w238",
+  "controls=true w238",
+  "controls=true w238",
+  "controls=true w238",
+  "controls=true w238",
+  "controls=true w238",
+  "controls=true w238",
+  "controls=true w238",
+  "controls=true w238",
+  "controls=true w238",
+  "controls=true w238",
+  "controls=true w238",
+  "controls=true w238",
+  "controls=true w238",
+  "controls=true w238",
+  "controls=true w238",
+  "controls=true w238",
+  "controls=true w238",
+  "controls=true w238",
+  "controls=true w238",
+  "controls=true w238",
+  "controls=true w238",
+  "controls=true w238",
+  "controls=true w238",
+  "controls=true w238",
+  "controls=true w238",
+  "controls=true w238",
+  "controls=true w238",
+  "controls=true w238",
+  "controls=true w238"
+ ],
+ "text": "Spot checks\n\n3 to check · 1 checked\n\nCheck the weight is visible and it's the same lifter in every clip.\n\nBARBELL · OPEN\n1st · 540 kg\n\nWaiting for a referee.\n\nChecked\nProblem\nSQUAT · 1\n160 kg\nSQUAT · 2\n170 kg\nSQUAT · 3\n180 kg\nBENCH PRESS · 1\n160 kg\nBENCH PRESS · 2\n170 kg\nBENCH PRESS · 3\n180 kg\nDEADLIFT · 1\n160 kg\nDEADLIFT · 2\n170 kg\nDEADLIFT · 3\n180 kg\n2nd · 510 kg\n\nWaiting for a referee.\n\nChecked\nProblem\nSQUAT · 1\n150 kg\nSQUAT · 2\n160 kg\nSQUAT · 3\n170 kg\nBENCH PRESS · 1\n150 kg\nBENCH PRESS · 2\n160 kg\nBENCH PRESS · 3\n170 kg\nDEADLIFT · 1\n150 kg\nDEADLIFT · 2\n160 kg\nDEADLIFT · 3\n170 kg\n3rd · 480 kg\n\nWaiting for a referee.\n\nChecked\nProblem\nSQUAT · 1\n140 kg\nSQUAT · 2\n150 kg\nSQUAT · 3\n160 kg\nBENCH PRESS · 1\n140 kg\nBENCH PRESS · 2\n150 kg\nBENCH PRESS · 3\n160 kg\nDEADLIFT · 1\n140 kg\nDEADLIFT · 2\n150 kg\nDEADLIFT · 3\n160 kg\nNo total\n\nReferee bot: weight not visible on Squat 1.\n\nChecked\nProblem\nSQUAT · 1\n200 kg\nSQUAT · 2\n210 kg\nSQUAT · 3\n210 kg\nBENCH PRESS · 1\n100 kg\nBENCH PRESS · 2\n105 kg\nBENCH PRESS · 3\n110 kg\nDEADLIFT · 1\n250 kg\nDEADLIFT · 2\n260 kg\nDEADLIFT · 3\n270 kg"
+}
+== spot 390 dark
+{
+ "title": "Spot checks · First Meet",
+ "theme": "dark",
+ "sw": 435,
+ "fonts": [
+  "Anybody",
+  "\"Atkinson Hyperlegible Next\""
+ ],
+ "round": [
+  "B. r50%",
+  "B. r50%",
+  "B. r50%"
+ ],
+ "reds": [],
+ "btns": [
+  "Checked h48 rgba(0, 0, 0, 0) 0px Anybody 17px",
+  "Problem h48 rgba(0, 0, 0, 0) 0px Anybody 17px",
+  "Checked h48 rgba(0, 0, 0, 0) 0px Anybody 17px",
+  "Problem h48 rgba(0, 0, 0, 0) 0px Anybody 17px",
+  "Checked h48 rgba(0, 0, 0, 0) 0px Anybody 17px",
+  "Problem h48 rgba(0, 0, 0, 0) 0px Anybody 17px",
+  "Checked h48 rgba(0, 0, 0, 0) 0px Anybody 17px",
+  "Problem h48 rgba(0, 0, 0, 0) 0px Anybody 17px"
+ ],
+ "vids": [
+  "controls=true w111",
+  "controls=true w111",
+  "controls=true w111",
+  "controls=true w111",
+  "controls=true w111",
+  "controls=true w111",
+  "controls=true w111",
+  "controls=true w111",
+  "controls=true w111",
+  "controls=true w111",
+  "controls=true w111",
+  "controls=true w111",
+  "controls=true w111",
+  "controls=true w111",
+  "controls=true w111",
+  "controls=true w111",
+  "controls=true w111",
+  "controls=true w111",
+  "controls=true w111",
+  "controls=true w111",
+  "controls=true w111",
+  "controls=true w111",
+  "controls=true w111",
+  "controls=true w111",
+  "controls=true w111",
+  "controls=true w111",
+  "controls=true w111",
+  "controls=true w111",
+  "controls=true w111",
+  "controls=true w111",
+  "controls=true w111",
+  "controls=true w111",
+  "controls=true w111",
+  "controls=true w111",
+  "controls=true w111",
+  "controls=true w111"
+ ],
+ "text": "Spot checks\n\n3 to check · 1 checked\n\nCheck the weight is visible and it's the same lifter in every clip.\n\nBARBELL · OPEN\n1st · 540 kg\n\nWaiting for a referee.\n\nChecked\nProblem\nSQUAT · 1\n160 kg\nSQUAT · 2\n170 kg\nSQUAT · 3\n180 kg\nBENCH PRESS · 1\n160 kg\nBENCH PRESS · 2\n170 kg\nBENCH PRESS · 3\n180 kg\nDEADLIFT · 1\n160 kg\nDEADLIFT · 2\n170 kg\nDEADLIFT · 3\n180 kg\n2nd · 510 kg\n\nWaiting for a referee.\n\nChecked\nProblem\nSQUAT · 1\n150 kg\nSQUAT · 2\n160 kg\nSQUAT · 3\n170 kg\nBENCH PRESS · 1\n150 kg\nBENCH PRESS · 2\n160 kg\nBENCH PRESS · 3\n170 kg\nDEADLIFT · 1\n150 kg\nDEADLIFT · 2\n160 kg\nDEADLIFT · 3\n170 kg\n3rd · 480 kg\n\nWaiting for a referee.\n\nChecked\nProblem\nSQUAT · 1\n140 kg\nSQUAT · 2\n150 kg\nSQUAT · 3\n160 kg\nBENCH PRESS · 1\n140 kg\nBENCH PRESS · 2\n150 kg\nBENCH PRESS · 3\n160 kg\nDEADLIFT · 1\n140 kg\nDEADLIFT · 2\n150 kg\nDEADLIFT · 3\n160 kg\nNo total\n\nReferee bot: weight not visible on Squat 1.\n\nChecked\nProblem\nSQUAT · 1\n200 kg\nSQUAT · 2\n210 kg\nSQUAT · 3\n210 kg\nBENCH PRESS · 1\n100 kg\nBENCH PRESS · 2\n105 kg\nBENCH PRESS · 3\n110 kg\nDEADLIFT · 1\n250 kg\nDEADLIFT · 2\n260 kg\nDEADLIFT · 3\n270 kg"
+}
+== spot 390 light
+{
+ "title": "Spot checks · First Meet",
+ "theme": "light",
+ "sw": 435,
+ "fonts": [
+  "Anybody",
+  "\"Atkinson Hyperlegible Next\""
+ ],
+ "round": [
+  "B. r50%",
+  "B. r50%",
+  "B. r50%"
+ ],
+ "reds": [],
+ "btns": [
+  "Checked h48 rgba(0, 0, 0, 0) 0px Anybody 17px",
+  "Problem h48 rgba(0, 0, 0, 0) 0px Anybody 17px",
+  "Checked h48 rgba(0, 0, 0, 0) 0px Anybody 17px",
+  "Problem h48 rgba(0, 0, 0, 0) 0px Anybody 17px",
+  "Checked h48 rgba(0, 0, 0, 0) 0px Anybody 17px",
+  "Problem h48 rgba(0, 0, 0, 0) 0px Anybody 17px",
+  "Checked h48 rgba(0, 0, 0, 0) 0px Anybody 17px",
+  "Problem h48 rgba(0, 0, 0, 0) 0px Anybody 17px"
+ ],
+ "vids": [
+  "controls=true w111",
+  "controls=true w111",
+  "controls=true w111",
+  "controls=true w111",
+  "controls=true w111",
+  "controls=true w111",
+  "controls=true w111",
+  "controls=true w111",
+  "controls=true w111",
+  "controls=true w111",
+  "controls=true w111",
+  "controls=true w111",
+  "controls=true w111",
+  "controls=true w111",
+  "controls=true w111",
+  "controls=true w111",
+  "controls=true w111",
+  "controls=true w111",
+  "controls=true w111",
+  "controls=true w111",
+  "controls=true w111",
+  "controls=true w111",
+  "controls=true w111",
+  "controls=true w111",
+  "controls=true w111",
+  "controls=true w111",
+  "controls=true w111",
+  "controls=true w111",
+  "controls=true w111",
+  "controls=true w111",
+  "controls=true w111",
+  "controls=true w111",
+  "controls=true w111",
+  "controls=true w111",
+  "controls=true w111",
+  "controls=true w111"
+ ],
+ "text": "Spot checks\n\n3 to check · 1 checked\n\nCheck the weight is visible and it's the same lifter in every clip.\n\nBARBELL · OPEN\n1st · 540 kg\n\nWaiting for a referee.\n\nChecked\nProblem\nSQUAT · 1\n160 kg\nSQUAT · 2\n170 kg\nSQUAT · 3\n180 kg\nBENCH PRESS · 1\n160 kg\nBENCH PRESS · 2\n170 kg\nBENCH PRESS · 3\n180 kg\nDEADLIFT · 1\n160 kg\nDEADLIFT · 2\n170 kg\nDEADLIFT · 3\n180 kg\n2nd · 510 kg\n\nWaiting for a referee.\n\nChecked\nProblem\nSQUAT · 1\n150 kg\nSQUAT · 2\n160 kg\nSQUAT · 3\n170 kg\nBENCH PRESS · 1\n150 kg\nBENCH PRESS · 2\n160 kg\nBENCH PRESS · 3\n170 kg\nDEADLIFT · 1\n150 kg\nDEADLIFT · 2\n160 kg\nDEADLIFT · 3\n170 kg\n3rd · 480 kg\n\nWaiting for a referee.\n\nChecked\nProblem\nSQUAT · 1\n140 kg\nSQUAT · 2\n150 kg\nSQUAT · 3\n160 kg\nBENCH PRESS · 1\n140 kg\nBENCH PRESS · 2\n150 kg\nBENCH PRESS · 3\n160 kg\nDEADLIFT · 1\n140 kg\nDEADLIFT · 2\n150 kg\nDEADLIFT · 3\n160 kg\nNo total\n\nReferee bot: weight not visible on Squat 1.\n\nChecked\nProblem\nSQUAT · 1\n200 kg\nSQUAT · 2\n210 kg\nSQUAT · 3\n210 kg\nBENCH PRESS · 1\n100 kg\nBENCH PRESS · 2\n105 kg\nBENCH PRESS · 3\n110 kg\nDEADLIFT · 1\n250 kg\nDEADLIFT · 2\n260 kg\nDEADLIFT · 3\n270 kg"
+}

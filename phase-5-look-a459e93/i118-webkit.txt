@@ -1,0 +1,20 @@
+light 360: col 320 row 320 | Share 20–340 w320 top 647 | Save 20–340 w320 top 707 | gap 12 stacked | shows Share | wide false | Anybody
+light 360 sharing: col 320 row 320 | Share 20–340 w320 top 647 | Save 20–340 w320 top 707 | gap 12 stacked | shows Sharing | wide false | Anybody
+light 375: col 335 row 335 | Share 20–355 w335 top 647 | Save 20–355 w335 top 707 | gap 12 stacked | shows Share | wide false | Anybody
+light 375 sharing: col 335 row 335 | Share 20–355 w335 top 647 | Save 20–355 w335 top 707 | gap 12 stacked | shows Sharing | wide false | Anybody
+light 389: col 349 row 349 | Share 20–369 w349 top 647 | Save 20–369 w349 top 707 | gap 12 stacked | shows Share | wide false | Anybody
+light 389 sharing: col 349 row 349 | Share 20–369 w349 top 647 | Save 20–369 w349 top 707 | gap 12 stacked | shows Sharing | wide false | Anybody
+light 390: col 350 row 350 | Share 20–137 w117 top 647 | Save 149–358.8 w209.9 top 647 | gap 12 side | shows Share | wide false | Anybody
+light 390 sharing: col 350 row 350 | Share 20–137 w117 top 647 | Save 149–358.8 w209.9 top 647 | gap 12 side | shows Sharing | wide false | Anybody
+light 391: col 351 row 351 | Share 20–137 w117 top 647 | Save 149–358.8 w209.9 top 647 | gap 12 side | shows Share | wide false | Anybody
+light 391 sharing: col 351 row 351 | Share 20–137 w117 top 647 | Save 149–358.8 w209.9 top 647 | gap 12 side | shows Sharing | wide false | Anybody
+dark 360: col 320 row 320 | Share 20–340 w320 top 647 | Save 20–340 w320 top 707 | gap 12 stacked | shows Share | wide false | Anybody
+dark 360 sharing: col 320 row 320 | Share 20–340 w320 top 647 | Save 20–340 w320 top 707 | gap 12 stacked | shows Sharing | wide false | Anybody
+dark 375: col 335 row 335 | Share 20–355 w335 top 647 | Save 20–355 w335 top 707 | gap 12 stacked | shows Share | wide false | Anybody
+dark 375 sharing: col 335 row 335 | Share 20–355 w335 top 647 | Save 20–355 w335 top 707 | gap 12 stacked | shows Sharing | wide false | Anybody
+dark 389: col 349 row 349 | Share 20–369 w349 top 647 | Save 20–369 w349 top 707 | gap 12 stacked | shows Share | wide false | Anybody
+dark 389 sharing: col 349 row 349 | Share 20–369 w349 top 647 | Save 20–369 w349 top 707 | gap 12 stacked | shows Sharing | wide false | Anybody
+dark 390: col 350 row 350 | Share 20–137 w117 top 647 | Save 149–358.8 w209.9 top 647 | gap 12 side | shows Share | wide false | Anybody
+dark 390 sharing: col 350 row 350 | Share 20–137 w117 top 647 | Save 149–358.8 w209.9 top 647 | gap 12 side | shows Sharing | wide false | Anybody
+dark 391: col 351 row 351 | Share 20–137 w117 top 647 | Save 149–358.8 w209.9 top 647 | gap 12 side | shows Share | wide false | Anybody
+dark 391 sharing: col 351 row 351 | Share 20–137 w117 top 647 | Save 149–358.8 w209.9 top 647 | gap 12 side | shows Sharing | wide false | Anybody
