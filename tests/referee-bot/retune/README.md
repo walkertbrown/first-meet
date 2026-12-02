@@ -61,7 +61,7 @@ the way down) and the three bench-demo reps (no track, as before).
 
 | | result |
 |---|---|
-| held-back benches (25 attempts) | all pass at 0.13 |
+| held-back benches (19 attempts) | all pass at 0.13 |
 | seen benches, smallest margin | 0.115, Nv9h-r3 |
 
 The 0.13 margin came from the free check, which took the raw track's lowest point. With the worker's smoothed lowest
