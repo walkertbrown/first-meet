@@ -1,0 +1,17 @@
+==== America/Chicago
+  320: line1 cell 78 shown 78 | line2 cell 132 shown 100 (+1 blank line, set by "(midnight Wednesday night your time)")
+  340: line1 cell 78 shown 78 | line2 cell 107 shown 75 (+1 blank line, set by "(midnight Wednesday night your time)")
+  360: line1 cell 52 shown 52 | line2 cell 107 shown 75 (+1 blank line, set by "(midnight Wednesday night your time)")
+  375: line1 cell 52 shown 52 | line2 cell 107 shown 75 (+1 blank line, set by "(midnight Wednesday night your time)")
+  390: line1 cell 52 shown 52 | line2 cell 107 shown 75 (+1 blank line, set by "(midnight Wednesday night your time)")
+  414: line1 cell 52 shown 52 | line2 cell 107 shown 75 (+1 blank line, set by "(midnight Wednesday night your time)")
+  430: line1 cell 52 shown 52 | line2 cell 107 shown 75 (+1 blank line, set by "(midnight Wednesday night your time)")
+==== Atlantic/Azores
+  320: line1 cell 78 shown 78 | line2 cell 132 shown 100 (+1 blank line, set by "(midnight Wednesday night your time)")
+  340: line1 cell 78 shown 78 | line2 cell 107 shown 75 (+1 blank line, set by "(midnight Wednesday night your time)")
+  360: line1 cell 52 shown 52 | line2 cell 107 shown 75 (+1 blank line, set by "(midnight Wednesday night your time)")
+  375: line1 cell 52 shown 52 | line2 cell 107 shown 75 (+1 blank line, set by "(midnight Wednesday night your time)")
+  390: line1 cell 52 shown 52 | line2 cell 107 shown 75 (+1 blank line, set by "(midnight Wednesday night your time)")
+  414: line1 cell 52 shown 52 | line2 cell 107 shown 75 (+1 blank line, set by "(midnight Wednesday night your time)")
+  430: line1 cell 52 shown 52 | line2 cell 107 shown 75 (+1 blank line, set by "(midnight Wednesday night your time)")
+/rules: straight 0 [] | ‘Press!’ 1

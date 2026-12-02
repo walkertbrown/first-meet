@@ -1,0 +1,61 @@
+==== America/Chicago  frames: 96 h88 h78 h132
+   texts: ["Soo is live in 88·days","Saturday, February·27, at 8 pm Eastern (7·pm·your·time).","No totals yet. The platform opens Friday, February·26, at 6 am Eastern (5·am·your·time)."]
+   rooms: ["(midnight·Thursday·night your·time)","(midnight·Friday·night your·time)","(midnight·Saturday·night your·time)","(12:45·am·Friday·your·time)","(12:45·am·Sunday·your·time)","(midnight·Wednesday·night your·time)","(midnight·Thursday·night your·time)","(midnight·Friday·night your·time)","(12:45·am·Thursday·your·time)","(12:45·am·Saturday·your·time)"]
+   sweep 320–430: every width clean (one line each, no sideways scroll)
+==== Europe/London  frames: 328 h88 h78 h132
+   texts: ["Soo is live in 88·days","Saturday, February·27, at 8 pm Eastern (1·am·Sunday·your·time).","No totals yet. The platform opens Friday, February·26, at 6 am Eastern (11·am·your·time)."]
+   rooms: ["(midnight·Thursday·night your·time)","(midnight·Friday·night your·time)","(midnight·Saturday·night your·time)","(12:45·am·Friday·your·time)","(12:45·am·Sunday·your·time)","(midnight·Wednesday·night your·time)","(midnight·Thursday·night your·time)","(midnight·Friday·night your·time)","(12:45·am·Thursday·your·time)","(12:45·am·Saturday·your·time)"]
+   sweep 320–430: every width clean (one line each, no sideways scroll)
+==== Pacific/Auckland  frames: 100 h88 h78 h132
+   texts: ["Soo is live in 88·days","Saturday, February·27, at 8 pm Eastern (2·pm·Sunday·your·time).","No totals yet. The platform opens Friday, February·26, at 6 am Eastern (midnight·Friday·night your·time)."]
+   rooms: ["(midnight·Thursday·night your·time)","(midnight·Friday·night your·time)","(midnight·Saturday·night your·time)","(12:45·am·Friday·your·time)","(12:45·am·Sunday·your·time)","(midnight·Wednesday·night your·time)","(midnight·Thursday·night your·time)","(midnight·Friday·night your·time)","(12:45·am·Thursday·your·time)","(12:45·am·Saturday·your·time)"]
+   sweep 320–430: 
+     429: sw 429/429 "(midnight Friday night your time)" 2 lines
+     430: sw 430/430 "(midnight Friday night your time)" 2 lines
+==== Atlantic/Azores  frames: 114 h88 h78 h132
+   texts: ["Soo is live in 88·days","Saturday, February·27, at 8 pm Eastern (midnight·Saturday·night your·time).","No totals yet. The platform opens Friday, February·26, at 6 am Eastern (10·am·your·time)."]
+   rooms: ["(midnight·Thursday·night your·time)","(midnight·Friday·night your·time)","(midnight·Saturday·night your·time)","(12:45·am·Friday·your·time)","(12:45·am·Sunday·your·time)","(midnight·Wednesday·night your·time)","(midnight·Thursday·night your·time)","(midnight·Friday·night your·time)","(12:45·am·Thursday·your·time)","(12:45·am·Saturday·your·time)"]
+   sweep 320–430: 
+     320: sw 320/320 "(midnight Saturday night your time)" 2 lines
+     321: sw 321/321 "(midnight Saturday night your time)" 2 lines
+     322: sw 322/322 "(midnight Saturday night your time)" 2 lines
+     323: sw 323/323 "(midnight Saturday night your time)" 2 lines
+     324: sw 324/324 "(midnight Saturday night your time)" 2 lines
+     325: sw 325/325 "(midnight Saturday night your time)" 2 lines
+     326: sw 326/326 "(midnight Saturday night your time)" 2 lines
+     327: sw 327/327 "(midnight Saturday night your time)" 2 lines
+     328: sw 328/328 "(midnight Saturday night your time)" 2 lines
+     329: sw 329/329 "(midnight Saturday night your time)" 2 lines
+     330: sw 330/330 "(midnight Saturday night your time)" 2 lines
+     331: sw 331/331 "(midnight Saturday night your time)" 2 lines
+     332: sw 332/332 "(midnight Saturday night your time)" 2 lines
+     333: sw 333/333 "(midnight Saturday night your time)" 2 lines
+     334: sw 334/334 "(midnight Saturday night your time)" 2 lines
+     335: sw 335/335 "(midnight Saturday night your time)" 2 lines
+     336: sw 336/336 "(midnight Saturday night your time)" 2 lines
+     337: sw 337/337 "(midnight Saturday night your time)" 2 lines
+     338: sw 338/338 "(midnight Saturday night your time)" 2 lines
+     339: sw 339/339 "(midnight Saturday night your time)" 2 lines
+     340: sw 340/340 "(midnight Saturday night your time)" 2 lines
+     341: sw 341/341 "(midnight Saturday night your time)" 2 lines
+     342: sw 342/342 "(midnight Saturday night your time)" 2 lines
+     343: sw 343/343 "(midnight Saturday night your time)" 2 lines
+     344: sw 344/344 "(midnight Saturday night your time)" 2 lines
+     345: sw 345/345 "(midnight Saturday night your time)" 2 lines
+     346: sw 346/346 "(midnight Saturday night your time)" 2 lines
+     347: sw 347/347 "(midnight Saturday night your time)" 2 lines
+     348: sw 348/348 "(midnight Saturday night your time)" 2 lines
+     349: sw 349/349 "(midnight Saturday night your time)" 2 lines
+     350: sw 350/350 "(midnight Saturday night your time)" 2 lines
+==== Pacific/Pago_Pago  frames: 181 h88 h78 h132
+   texts: ["Soo is live in 88·days","Saturday, February·27, at 8 pm Eastern (2·pm·your·time).","No totals yet. The platform opens Friday, February·26, at 6 am Eastern (midnight·Thursday·night your·time)."]
+   rooms: ["(midnight·Thursday·night your·time)","(midnight·Friday·night your·time)","(midnight·Saturday·night your·time)","(12:45·am·Friday·your·time)","(12:45·am·Sunday·your·time)","(midnight·Wednesday·night your·time)","(midnight·Thursday·night your·time)","(midnight·Friday·night your·time)","(12:45·am·Thursday·your·time)","(12:45·am·Saturday·your·time)"]
+   sweep 320–430: every width clean (one line each, no sideways scroll)
+==== Asia/Tokyo  frames: 244 h88 h78 h132
+   texts: ["Soo is live in 88·days","Saturday, February·27, at 8 pm Eastern (10·am·Sunday·your·time).","No totals yet. The platform opens Friday, February·26, at 6 am Eastern (8·pm·your·time)."]
+   rooms: ["(midnight·Thursday·night your·time)","(midnight·Friday·night your·time)","(midnight·Saturday·night your·time)","(12:45·am·Friday·your·time)","(12:45·am·Sunday·your·time)","(midnight·Wednesday·night your·time)","(midnight·Thursday·night your·time)","(midnight·Friday·night your·time)","(12:45·am·Thursday·your·time)","(12:45·am·Saturday·your·time)"]
+   sweep 320–430: every width clean (one line each, no sideways scroll)
+==== America/New_York  frames: 212 h88 h78 h132
+   texts: ["Soo is live in 88·days","Saturday, February·27, at 8 pm Eastern · 5 pm Pacific.","No totals yet. The platform opens Friday, February·26, at 6 am Eastern."]
+   rooms: ["(midnight·Thursday·night your·time)","(midnight·Friday·night your·time)","(midnight·Saturday·night your·time)","(12:45·am·Friday·your·time)","(12:45·am·Sunday·your·time)","(midnight·Wednesday·night your·time)","(midnight·Thursday·night your·time)","(midnight·Friday·night your·time)","(12:45·am·Thursday·your·time)","(12:45·am·Saturday·your·time)"]
+   sweep 320–430: every width clean (one line each, no sideways scroll)

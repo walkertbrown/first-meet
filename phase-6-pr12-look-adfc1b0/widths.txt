@@ -1,0 +1,24 @@
+main .body-l.live-time > span:first-child: column 280.0 px; "Atkinson Hyperlegible Next" 18px wght 400 stretch 100% opsz auto var "normal" feat "normal" ls normal
+  (midnight Saturday night your time).     282.9 px TOO WIDE
+  (midnight Saturday night your time)      279.1 px fits
+  (midnight Friday night your time).       262.5 px fits
+  (midnight Thursday night your time).     285.6 px TOO WIDE
+  (midnight Wednesday night your time).    304.1 px TOO WIDE
+  (midnight Sunday night your time).       271.5 px fits
+  (12:45 am Wednesday your time).          268.3 px fits
+  (12:45 am Thursday your time).           249.8 px fits
+  (12:45 am Saturday your time).           247.0 px fits
+  (1 am Sunday your time).                 197.8 px fits
+  (7 pm your time).                        135.7 px fits
+main .board-empty.live-time > span:first-child: column 280.0 px; "Atkinson Hyperlegible Next" 17px wght 400 stretch 100% opsz auto var "normal" feat "normal" ls normal
+  (midnight Saturday night your time).     267.1 px fits
+  (midnight Saturday night your time)      263.6 px fits
+  (midnight Friday night your time).       248.0 px fits
+  (midnight Thursday night your time).     269.8 px fits
+  (midnight Wednesday night your time).    287.2 px TOO WIDE
+  (midnight Sunday night your time).       256.5 px fits
+  (12:45 am Wednesday your time).          253.4 px fits
+  (12:45 am Thursday your time).           235.9 px fits
+  (12:45 am Saturday your time).           233.3 px fits
+  (1 am Sunday your time).                 186.8 px fits
+  (7 pm your time).                        128.1 px fits
