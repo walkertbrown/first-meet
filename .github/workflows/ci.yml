@@ -88,7 +88,8 @@ jobs:
           WORKER_PYTHON: python
   mail-list:
     # CT-ITEM-121 (plan 3.1): staging's "Emails it would have sent", checked on the built app run here with no
-    # RESEND_API_KEY, so it keeps being checked once staging sends real email. Never skipped by E2E_RESEND_ON.
+    # RESEND_API_KEY, so it keeps being checked once staging sends real email. The step fails unless the test passed
+    # (on 9c0dca2 it was skipped, and the job still went green).
     # The screenshots (the admin's list, and a lifter's page without it) are kept on every run.
     name: Emails it would have sent (Chromium, local)
     needs: check
@@ -126,7 +127,12 @@ jobs:
       - run: node scripts/migrate.mjs
       - run: npm run build
       - name: The list, with no RESEND_API_KEY
-        run: npm run test:e2e -- --grep @mail-list
+        env:
+          E2E_MAIL_LIST: '1'
+        run: |
+          set -o pipefail
+          npm run test:e2e -- --grep @mail-list 2>&1 | tee mail-list.out
+          grep -qE '^\s*1 passed' mail-list.out || { echo "the mail-list test didn't pass (skipped?)"; exit 1; }
       - name: Keep the screenshots
         if: always()
         uses: actions/upload-artifact@v4
@@ -178,6 +184,8 @@ jobs:
         run: npm run test:e2e -- --grep-invert @remake
         env:
           E2E_BASE_URL: ${{ env.STAGING_URL }}
+          # '1' once staging's STRIPE_SECRET_KEY is a test key (tests/e2e/join.spec.ts)
+          E2E_STRIPE_TEST: ${{ vars.STAGING_STRIPE_TEST }}
       - name: End-to-end tests on the built site
         if: github.event_name != 'pull_request'
         timeout-minutes: 40

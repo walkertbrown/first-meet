@@ -6,6 +6,10 @@ import { expect, test, type Page } from '@playwright/test';
 
 test.skip(!process.env.E2E_BASE_URL, 'needs staging: the database and Stripe test mode');
 
+// E2E_STRIPE_TEST=1 (the repo variable STAGING_STRIPE_TEST) once staging's STRIPE_SECRET_KEY is a test key.
+// Until then staging holds a live key, which the site treats as no key (6468abb): no test-mode line, and
+// "Pay with Stripe" comes back with 3.11's line and nothing charged.
+const stripeTest = process.env.E2E_STRIPE_TEST === '1';
 const runId = () => `${Date.now().toString(36)}${Math.random().toString(36).slice(2, 6)}`;
 
 async function stepsToPay(page: Page, o: { email: string; cardName: string; yes?: boolean }) {
@@ -68,17 +72,23 @@ async function stepsToPay(page: Page, o: { email: string; cardName: string; yes?
   await expect(page.getByText('STEP 5 OF 5')).toBeVisible();
   await expect(page.getByRole('radio', { name: /One block · \$59/ })).toBeChecked();
   await expect(page.getByText('Four blocks and four meets. Save $87.')).toBeVisible();
-  await expect(page.getByText(/^Test mode: no real money is taken during the contest\./)).toBeVisible();
+  await expect(page.getByText(/^Test mode: no real money is taken during the contest\./)).toHaveCount(stripeTest ? 1 : 0);
 }
 
 test('joining: the five steps, then Stripe’s page; cancel comes back with nothing charged', async ({ page }) => {
   await stepsToPay(page, { email: `join-${runId()}@first-meet.invalid`, cardName: 'E2E Joiner', yes: true });
   await page.getByRole('button', { name: 'Pay with Stripe' }).click();
-  await page.waitForURL(/^https:\/\/checkout\.stripe\.com\//, { timeout: 60_000 });
-  // Stripe's own page has her email and the $59 price; its back link is the cancel URL
-  await expect(page.getByText('$59.00').first()).toBeVisible({ timeout: 60_000 });
-  await page.goto(`${process.env.E2E_BASE_URL}/join/pay?cancelled=1`);
-  await expect(page.getByText('Nothing was charged. You can try again when you’re ready.')).toBeVisible();
+  if (stripeTest) {
+    await page.waitForURL(/^https:\/\/checkout\.stripe\.com\//, { timeout: 60_000 });
+    // Stripe's own page has her email and the $59 price; its back link is the cancel URL
+    await expect(page.getByText('$59.00').first()).toBeVisible({ timeout: 60_000 });
+    await page.goto(`${process.env.E2E_BASE_URL}/join/pay?cancelled=1`);
+    await expect(page.getByText('Nothing was charged. You can try again when you’re ready.')).toBeVisible();
+  } else {
+    // no test key: never Stripe's page, and the line says nothing was charged
+    await expect(page).toHaveURL(/\/join\/pay\?e=stripe$/, { timeout: 30_000 });
+    await expect(page.getByRole('alert').filter({ hasText: 'Stripe didn’t answer, and nothing was charged. Try again in a minute.' })).toBeVisible();
+  }
   // a step she's done stays done: going back to /join/ready keeps her answers
   await page.goto('/join/ready');
   await expect(page.locator('.ready-q .segments').nth(5).getByRole('radio', { name: 'Yes' })).toBeChecked();
@@ -102,65 +112,6 @@ test('sign-in: the same "Check your email" for any address, and a used link says
   await page.goto('/signin/link?t=aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa');
   await expect(page.getByText('That link has expired. Links work for 15 minutes, once.')).toBeVisible();
   await expect(page.getByRole('button', { name: 'Email me a new one' })).toBeVisible();
-});
-
-// staging's "Emails it would have sent" (3.1, CT-ITEM-121): only while staging has no RESEND_API_KEY (#resend-signin).
-// CI's `mail-list` job runs it on the built app with no key, every time, so it's never skipped there; only a run
-// against a staging that sends (E2E_BASE_URL with E2E_RESEND_ON) leaves it out, since that staging has no such list.
-const easternMinute = (d: Date) => d.toLocaleString('en-US', { timeZone: 'America/New_York', month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' });
-
-async function askForLink(page: Page, email: string) {
-  await page.goto('/signin');
-  await page.getByLabel('Email').fill(email);
-  await page.getByRole('button', { name: 'Email me a link' }).click();
-  await expect(page.getByText(/^Check your email\./)).toBeVisible();
-}
-
-test('Emails it would have sent @mail-list: the test admin sees the sign-in emails just asked for, newest first; a lifter doesn\'t', async ({ page }, info) => {
-  test.skip(!!process.env.E2E_BASE_URL && process.env.E2E_RESEND_ON === '1', 'staging sends email now, so it has no such list');
-  const older = `logged-${runId()}@first-meet.invalid`, newer = `logged-${runId()}@first-meet.invalid`;
-  const asked = new Date();
-  await askForLink(page, older);
-  await page.context().clearCookies();
-  await askForLink(page, newer);
-  await page.context().clearCookies();
-
-  // nobody signed in, and a signed-in lifter, never see the list
-  await page.goto('/signin/test');
-  await expect(page.getByRole('heading', { name: 'Test sign-in' })).toBeVisible();
-  await expect(page.getByRole('heading', { name: 'Emails it would have sent' })).toHaveCount(0);
-  await page.getByRole('button', { name: 'Sign in as a test lifter', exact: true }).click();
-  await page.waitForLoadState();
-  await page.goto('/signin/test');
-  await expect(page.getByRole('heading', { name: 'Test sign-in' })).toBeVisible();
-  await expect(page.getByRole('heading', { name: 'Emails it would have sent' })).toHaveCount(0);
-  await expect(page.locator('[data-test="logged-email"]')).toHaveCount(0);
-  await page.screenshot({ path: info.outputPath('mail-list-lifter.png'), fullPage: true });
-  await page.context().clearCookies();
-
-  await page.goto('/signin/test');
-  await page.getByRole('button', { name: 'Sign in as the test admin' }).click();
-  await expect(page).toHaveURL(/\/ops/);
-  // the mailer logs them within a few seconds
-  const rows = page.locator('[data-test="logged-email"]');
-  await expect(async () => {
-    await page.goto('/signin/test');
-    await expect(page.getByRole('heading', { name: 'Emails it would have sent' })).toBeVisible({ timeout: 3000 });
-    await expect(rows.nth(0)).toContainText(`${newer} · `, { timeout: 2000 });
-    await expect(rows.nth(1)).toContainText(`${older} · `, { timeout: 2000 });
-  }).toPass({ timeout: 60_000 });
-  await page.screenshot({ path: info.outputPath('mail-list-admin.png'), fullPage: true });
-
-  // at most 20, newest first
-  expect(await rows.count()).toBeLessThanOrEqual(20);
-  // "<to> · <subject> · <time>", the time in Eastern time
-  const line = (await rows.nth(0).locator('strong').innerText()).trim();
-  const minutes = [-1, 0, 1, 2].map(m => easternMinute(new Date(asked.getTime() + m * 60_000)));
-  expect(minutes.some(m => line.endsWith(` · ${m}`)), `${line} is in Eastern time (${minutes.join(' / ')})`).toBe(true);
-  // its link is a tap target, 44 px or taller
-  const link = rows.nth(0).getByRole('link', { name: /\/join$|\/signin\/link/ }).first();
-  await expect(link).toBeVisible();
-  expect((await link.boundingBox())!.height).toBeGreaterThanOrEqual(44);
 });
 
 test('the webhook turns away an unsigned call', async ({ request }) => {

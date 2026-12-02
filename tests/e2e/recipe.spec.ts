@@ -79,7 +79,8 @@ test('the recipe page\'s eyebrow and Small line keep their sizes inside the page
   await expect(page.getByRole('listitem').first()).toHaveCSS('font-size', '17px');
 });
 
-for (const path of ['/does-not-exist', '/recipes/2', '/privacy']) {
+// /privacy was here until phase 6 made it a page (5.38); /rules/nope is a path under a page that exists
+for (const path of ['/does-not-exist', '/recipes/2', '/rules/nope']) {
   test(`a page that doesn't exist is 3.11's "Not here", in the site's frame (${path})`, async ({ page }) => {
     const res = await page.goto(path);
     expect(res?.status()).toBe(404);
