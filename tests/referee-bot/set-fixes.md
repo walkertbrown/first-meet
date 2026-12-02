@@ -122,9 +122,8 @@ stupified007 and Warden are new clips with attempts in the set. A third of 2, ro
 back stupified007 (`yz-deadlift`).
 
 **Found on the way: two product bugs.**
-- **The worker saw nobody in stupified007's clip** (0 poses of 859 frames). PyAV pads each row of a frame to 32 bytes,
-  so a frame whose width × 3 isn't a multiple of 32 comes out strided. That covers 600, 1080 and 360 wide, among
-  others, and MediaPipe's `Image` misreads a strided array. Fixed in `worker/poses.py` (`upright_rgb`, with a test).
+- **The worker saw nobody in stupified007's clip** (0 poses of 859 frames). PyAV pads each row of a frame, so a frame
+  whose width isn't a multiple of 16 comes out strided. That covers 600 and 1080 wide, among others, and MediaPipe's `Image` misreads a strided array. Fixed in `worker/poses.py` (`upright_rgb`, with a test).
   After the fix: 731 of 859 frames have a pose. No other clip in the set changes. Its frames come through PIL,
   which reads strides right.
 - **The phone's lockout rule misses real lockouts.** On every new clip, the phone's "Down!" came from its 12 s
