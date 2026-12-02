@@ -182,9 +182,9 @@ test(`the demo meet to a total on staging: her card's clip is ${expectFailed ? "
       expect(ok.bytes).toBeGreaterThan(50_000);
 
       // item 99: the demo's clips are "Only the judges", so her clip isn't on her card link until she shares it
-      // item 119: once her clip is made again, its src carries ?v=<version>
+      // item 119: its src carries ?v=<the card's content hash> (card/page.tsx's clip.version), so a clip made again is fetched anew
       const src = (await frame.locator('video').getAttribute('src')) ?? '';
-      expect(src, 'her clip is the card link\'s .mp4').toMatch(/^\/api\/card\/[^/.?]+\.mp4(\?v=\d+)?$/);
+      expect(src, 'her clip is the card link\'s .mp4').toMatch(/^\/api\/card\/[^/.?]+\.mp4(\?v=[\w-]+)?$/);
       const token = src.match(/^\/api\/card\/([^/.?]+)\.mp4/)![1];
       await expect(page.getByText('Your clip is only for you until you share it. Sharing it makes this clip, and only this clip, public.', { exact: true })).toBeVisible();
       const anon = await browser.newContext();
