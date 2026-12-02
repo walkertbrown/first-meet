@@ -1,0 +1,72 @@
+PR #10 look check, live on staging at 0bc21ea, 2026-12-02T08:28:34Z. /signin/test signed out; /ops as the test admin. No test-meet buttons pressed.
+Note: the 'lines' column is height/line-height and counts the 16 px padding; the buttons are one line (white-space: nowrap).
+
+-- /signin/test 390 dark: sw 517 bg rgb(14, 15, 20)
+   "Make the test lifter's next clip re-make fail" 20,992 350.0x56.0 bg rgba(0, 0, 0, 0) fg rgb(241, 239, 232) ring rgb(241, 239, 232) 0px 0px 0px 1.5px ins bw 0px r 4px Anybody 800 19px/24px ta center lines 2
+   "Give the test meet five Barbell totals past its clip deadline" 20,1060 350.0x56.0 bg rgba(0, 0, 0, 0) fg rgb(241, 239, 232) ring rgb(241, 239, 232) 0px 0px 0px 1.5px ins bw 0px r 4px Anybody 800 19px/24px ta center lines 2
+   "Make the test lifter's next referee frames go over the cap" 20,1128 350.0x56.0 bg rgba(0, 0, 0, 0) fg rgb(241, 239, 232) ring rgb(241, 239, 232) 0px 0px 0px 1.5px ins bw 0px r 4px Anybody 800 19px/24px ta center lines 2
+-- /signin/test 390 light: sw 517 bg rgb(243, 244, 241)
+   "Make the test lifter's next clip re-make fail" 20,445 350.0x56.0 bg rgba(0, 0, 0, 0) fg rgb(22, 24, 31) ring rgb(22, 24, 31) 0px 0px 0px 1.5px inset bw 0px r 4px Anybody 800 19px/24px ta center lines 2
+   "Give the test meet five Barbell totals past its clip deadline" 20,513 350.0x56.0 bg rgba(0, 0, 0, 0) fg rgb(22, 24, 31) ring rgb(22, 24, 31) 0px 0px 0px 1.5px inset bw 0px r 4px Anybody 800 19px/24px ta center lines 2
+   "Make the test lifter's next referee frames go over the cap" 20,581 350.0x56.0 bg rgba(0, 0, 0, 0) fg rgb(22, 24, 31) ring rgb(22, 24, 31) 0px 0px 0px 1.5px inset bw 0px r 4px Anybody 800 19px/24px ta center lines 2
+-- /signin/test 360 light: sw 502 bg rgb(243, 244, 241)
+   "Make the test lifter's next clip re-make fail" 20,445 320.0x56.0 bg rgba(0, 0, 0, 0) fg rgb(22, 24, 31) ring rgb(22, 24, 31) 0px 0px 0px 1.5px inset bw 0px r 4px Anybody 800 19px/24px ta center lines 2
+   "Give the test meet five Barbell totals past its clip deadline" 20,513 320.0x56.0 bg rgba(0, 0, 0, 0) fg rgb(22, 24, 31) ring rgb(22, 24, 31) 0px 0px 0px 1.5px inset bw 0px r 4px Anybody 800 19px/24px ta center lines 2
+   "Make the test lifter's next referee frames go over the cap" 20,581 320.0x56.0 bg rgba(0, 0, 0, 0) fg rgb(22, 24, 31) ring rgb(22, 24, 31) 0px 0px 0px 1.5px inset bw 0px r 4px Anybody 800 19px/24px ta center lines 2
+-- /signin/test 1280 dark: sw 1280 bg rgb(14, 15, 20)
+   "Make the test lifter's next clip re-make fail" 80,545 680.0x56.0 bg rgba(0, 0, 0, 0) fg rgb(241, 239, 232) ring rgb(241, 239, 232) 0px 0px 0px 1.5px ins bw 0px r 4px Anybody 800 19px/24px ta center lines 2
+   "Give the test meet five Barbell totals past its clip deadline" 80,613 680.0x56.0 bg rgba(0, 0, 0, 0) fg rgb(241, 239, 232) ring rgb(241, 239, 232) 0px 0px 0px 1.5px ins bw 0px r 4px Anybody 800 19px/24px ta center lines 2
+   "Make the test lifter's next referee frames go over the cap" 80,681 680.0x56.0 bg rgba(0, 0, 0, 0) fg rgb(241, 239, 232) ring rgb(241, 239, 232) 0px 0px 0px 1.5px ins bw 0px r 4px Anybody 800 19px/24px ta center lines 2
+-- over-cap focus: frames-over-cap outline 3px solid rgb(255, 244, 216) offset 3px
+ops url https://first-meet-web-staging.onrender.com/ops
+-- /ops 390 dark: sw 390 bg rgb(14, 15, 20)
+   "Referee bot test answers" 20,2888 163.0x34.0 bg rgba(0, 0, 0, 0) fg rgb(169, 172, 182) ring none bw 0px r 0px "Atkinson Hyperlegible Next" 400 15px/22px ta start lines 2
+   "Real" 20,2922 350.0x44.0 bg rgba(0, 0, 0, 0) fg rgb(241, 239, 232) ring none bw 0px r 0px "Atkinson Hyperlegible Next" 400 17px/24px ta start lines 2
+   "No key" 20,2966 350.0x44.0 bg rgba(0, 0, 0, 0) fg rgb(241, 239, 232) ring none bw 0px r 0px "Atkinson Hyperlegible Next" 400 17px/24px ta start lines 2
+   "Spend limit reached" 20,3010 350.0x44.0 bg rgba(0, 0, 0, 0) fg rgb(241, 239, 232) ring none bw 0px r 0px "Atkinson Hyperlegible Next" 400 17px/24px ta start lines 2
+   "Errors for 30 minutes" 20,3054 350.0x44.0 bg rgba(0, 0, 0, 0) fg rgb(241, 239, 232) ring none bw 0px r 0px "Atkinson Hyperlegible Next" 400 17px/24px ta start lines 2
+   "Red, white, white" 20,3098 350.0x44.0 bg rgba(0, 0, 0, 0) fg rgb(241, 239, 232) ring none bw 0px r 0px "Atkinson Hyperlegible Next" 400 17px/24px ta start lines 2
+   "Not sure, twice" 20,3142 350.0x44.0 bg rgba(0, 0, 0, 0) fg rgb(241, 239, 232) ring none bw 0px r 0px "Atkinson Hyperlegible Next" 400 17px/24px ta start lines 2
+   "Spot check: weight not visible on attempt 1" 20,3186 350.0x49.0 bg rgba(0, 0, 0, 0) fg rgb(241, 239, 232) ring none bw 0px r 0px "Atkinson Hyperlegible Next" 400 17px/24px ta start lines 2
+   "Frames fail" 20,3235 350.0x44.0 bg rgba(0, 0, 0, 0) fg rgb(241, 239, 232) ring none bw 0px r 0px "Atkinson Hyperlegible Next" 400 17px/24px ta start lines 2
+   "For the next job only. Each fakes only what comes back from Anthropic." 20,3291 350.0x44.0 bg rgba(0, 0, 0, 0) fg rgb(169, 172, 182) ring none bw 0px r 0px "Atkinson Hyperlegible Next" 400 15px/22px ta start lines 2
+   "Use for the next job" 20,3347 256.9x56.0 bg rgba(0, 0, 0, 0) fg rgb(241, 239, 232) ring rgb(241, 239, 232) 0px 0px 0px 1.5px ins bw 0px r 4px Anybody 800 19px/24px ta center lines 2
+-- /ops 390 light: sw 390 bg rgb(243, 244, 241)
+   "Referee bot test answers" 20,164 163.0x34.0 bg rgba(0, 0, 0, 0) fg rgb(74, 78, 89) ring none bw 0px r 0px "Atkinson Hyperlegible Next" 400 15px/22px ta start lines 2
+   "Real" 20,198 350.0x44.0 bg rgba(0, 0, 0, 0) fg rgb(22, 24, 31) ring none bw 0px r 0px "Atkinson Hyperlegible Next" 400 17px/24px ta start lines 2
+   "No key" 20,242 350.0x44.0 bg rgba(0, 0, 0, 0) fg rgb(22, 24, 31) ring none bw 0px r 0px "Atkinson Hyperlegible Next" 400 17px/24px ta start lines 2
+   "Spend limit reached" 20,286 350.0x44.0 bg rgba(0, 0, 0, 0) fg rgb(22, 24, 31) ring none bw 0px r 0px "Atkinson Hyperlegible Next" 400 17px/24px ta start lines 2
+   "Errors for 30 minutes" 20,330 350.0x44.0 bg rgba(0, 0, 0, 0) fg rgb(22, 24, 31) ring none bw 0px r 0px "Atkinson Hyperlegible Next" 400 17px/24px ta start lines 2
+   "Red, white, white" 20,374 350.0x44.0 bg rgba(0, 0, 0, 0) fg rgb(22, 24, 31) ring none bw 0px r 0px "Atkinson Hyperlegible Next" 400 17px/24px ta start lines 2
+   "Not sure, twice" 20,418 350.0x44.0 bg rgba(0, 0, 0, 0) fg rgb(22, 24, 31) ring none bw 0px r 0px "Atkinson Hyperlegible Next" 400 17px/24px ta start lines 2
+   "Spot check: weight not visible on attempt 1" 20,462 350.0x49.0 bg rgba(0, 0, 0, 0) fg rgb(22, 24, 31) ring none bw 0px r 0px "Atkinson Hyperlegible Next" 400 17px/24px ta start lines 2
+   "Frames fail" 20,511 350.0x44.0 bg rgba(0, 0, 0, 0) fg rgb(22, 24, 31) ring none bw 0px r 0px "Atkinson Hyperlegible Next" 400 17px/24px ta start lines 2
+   "For the next job only. Each fakes only what comes back from Anthropic." 20,567 350.0x44.0 bg rgba(0, 0, 0, 0) fg rgb(74, 78, 89) ring none bw 0px r 0px "Atkinson Hyperlegible Next" 400 15px/22px ta start lines 2
+   "Use for the next job" 20,623 256.9x56.0 bg rgba(0, 0, 0, 0) fg rgb(22, 24, 31) ring rgb(22, 24, 31) 0px 0px 0px 1.5px inset bw 0px r 4px Anybody 800 19px/24px ta center lines 2
+-- /ops 360 light: sw 360 bg rgb(243, 244, 241)
+   "Referee bot test answers" 20,164 163.0x34.0 bg rgba(0, 0, 0, 0) fg rgb(74, 78, 89) ring none bw 0px r 0px "Atkinson Hyperlegible Next" 400 15px/22px ta start lines 2
+   "Real" 20,198 320.0x44.0 bg rgba(0, 0, 0, 0) fg rgb(22, 24, 31) ring none bw 0px r 0px "Atkinson Hyperlegible Next" 400 17px/24px ta start lines 2
+   "No key" 20,242 320.0x44.0 bg rgba(0, 0, 0, 0) fg rgb(22, 24, 31) ring none bw 0px r 0px "Atkinson Hyperlegible Next" 400 17px/24px ta start lines 2
+   "Spend limit reached" 20,286 320.0x44.0 bg rgba(0, 0, 0, 0) fg rgb(22, 24, 31) ring none bw 0px r 0px "Atkinson Hyperlegible Next" 400 17px/24px ta start lines 2
+   "Errors for 30 minutes" 20,330 320.0x44.0 bg rgba(0, 0, 0, 0) fg rgb(22, 24, 31) ring none bw 0px r 0px "Atkinson Hyperlegible Next" 400 17px/24px ta start lines 2
+   "Red, white, white" 20,374 320.0x44.0 bg rgba(0, 0, 0, 0) fg rgb(22, 24, 31) ring none bw 0px r 0px "Atkinson Hyperlegible Next" 400 17px/24px ta start lines 2
+   "Not sure, twice" 20,418 320.0x44.0 bg rgba(0, 0, 0, 0) fg rgb(22, 24, 31) ring none bw 0px r 0px "Atkinson Hyperlegible Next" 400 17px/24px ta start lines 2
+   "Spot check: weight not visible on attempt 1" 20,462 320.0x49.0 bg rgba(0, 0, 0, 0) fg rgb(22, 24, 31) ring none bw 0px r 0px "Atkinson Hyperlegible Next" 400 17px/24px ta start lines 2
+   "Frames fail" 20,511 320.0x44.0 bg rgba(0, 0, 0, 0) fg rgb(22, 24, 31) ring none bw 0px r 0px "Atkinson Hyperlegible Next" 400 17px/24px ta start lines 2
+   "For the next job only. Each fakes only what comes back from Anthropic." 20,567 320.0x44.0 bg rgba(0, 0, 0, 0) fg rgb(74, 78, 89) ring none bw 0px r 0px "Atkinson Hyperlegible Next" 400 15px/22px ta start lines 2
+   "Use for the next job" 20,623 256.9x56.0 bg rgba(0, 0, 0, 0) fg rgb(22, 24, 31) ring rgb(22, 24, 31) 0px 0px 0px 1.5px inset bw 0px r 4px Anybody 800 19px/24px ta center lines 2
+-- /ops 1280 dark: sw 1280 bg rgb(14, 15, 20)
+   "Referee bot test answers" 853,-690 163.0x34.0 bg rgba(0, 0, 0, 0) fg rgb(169, 172, 182) ring none bw 0px r 0px "Atkinson Hyperlegible Next" 400 15px/22px ta start lines 2
+   "Real" 853,-656 346.7x44.0 bg rgba(0, 0, 0, 0) fg rgb(241, 239, 232) ring none bw 0px r 0px "Atkinson Hyperlegible Next" 400 17px/24px ta start lines 2
+   "No key" 853,-612 346.7x44.0 bg rgba(0, 0, 0, 0) fg rgb(241, 239, 232) ring none bw 0px r 0px "Atkinson Hyperlegible Next" 400 17px/24px ta start lines 2
+   "Spend limit reached" 853,-568 346.7x44.0 bg rgba(0, 0, 0, 0) fg rgb(241, 239, 232) ring none bw 0px r 0px "Atkinson Hyperlegible Next" 400 17px/24px ta start lines 2
+   "Errors for 30 minutes" 853,-524 346.7x44.0 bg rgba(0, 0, 0, 0) fg rgb(241, 239, 232) ring none bw 0px r 0px "Atkinson Hyperlegible Next" 400 17px/24px ta start lines 2
+   "Red, white, white" 853,-480 346.7x44.0 bg rgba(0, 0, 0, 0) fg rgb(241, 239, 232) ring none bw 0px r 0px "Atkinson Hyperlegible Next" 400 17px/24px ta start lines 2
+   "Not sure, twice" 853,-436 346.7x44.0 bg rgba(0, 0, 0, 0) fg rgb(241, 239, 232) ring none bw 0px r 0px "Atkinson Hyperlegible Next" 400 17px/24px ta start lines 2
+   "Spot check: weight not visible on attempt 1" 853,-392 346.7x49.0 bg rgba(0, 0, 0, 0) fg rgb(241, 239, 232) ring none bw 0px r 0px "Atkinson Hyperlegible Next" 400 17px/24px ta start lines 2
+   "Frames fail" 853,-343 346.7x44.0 bg rgba(0, 0, 0, 0) fg rgb(241, 239, 232) ring none bw 0px r 0px "Atkinson Hyperlegible Next" 400 17px/24px ta start lines 2
+   "For the next job only. Each fakes only what comes back from Anthropic." 853,-287 346.7x44.0 bg rgba(0, 0, 0, 0) fg rgb(169, 172, 182) ring none bw 0px r 0px "Atkinson Hyperlegible Next" 400 15px/22px ta start lines 2
+   "Use for the next job" 853,-231 256.9x56.0 bg rgba(0, 0, 0, 0) fg rgb(241, 239, 232) ring rgb(241, 239, 232) 0px 0px 0px 1.5px ins bw 0px r 4px Anybody 800 19px/24px ta center lines 2
+-- frames_fail radio focus: frames_fail checked=false outline 3px solid rgb(255, 244, 216) | label outline 3px none shadow none
+-- /signin/test 390, boxes whose content is wider than they are:
+BUTTON.btn ghost sw404..497 cw350 (five buttons); page scrollWidth 517 at 390, 502 at 360
