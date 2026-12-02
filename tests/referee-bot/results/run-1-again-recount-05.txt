@@ -1,0 +1,64 @@
+attempt          key              eye  bot read still (s)       was    -> now
+Nazt-lost        red:no_lockout  1.03  -, 1.13, -               white  -> white
+6K8v-r2          red:no_pause    0.24  0.40, 0.47, 0.40         white  -> red
+6K8v-r3          red:no_pause    0.17  0.47, 0.40, 0.47         white  -> red
+6K8v-r3-lost     red:no_pause    0.17  0.47, 0.47, 0.40         white  -> red
+Nv9h-r1          red:no_pause    0.23  0.40, -, -               white  -> white
+Nv9h-r1-lost     red:no_pause    0.23  0.33, -, 0.33            white  -> red
+Nv9h-r2          red:no_pause    0.24  -, -, -                  red    -> red
+Nv9h-r3          red:no_pause     0.2  -, 0.40, -               white  -> white
+Nv9h-r4          red:no_pause     0.2  0.20, 0.20, 0.20         red    -> red
+Nv9h-r5-lost     red:no_pause    0.17  0.13, -, 0.13            red    -> red
+VM_y-r1          red:no_pause     0.2  -, -, 0.33               white  -> white
+VM_y-r2          red:no_pause     0.2  0.20, 0.20, 0.13         red    -> red
+VM_y-r3          red:no_pause     0.2  0.13, 0.20, 0.33         red    -> red
+VM_y-r4          red:no_pause     0.2  -, -, 0.20               red    -> red
+VM_y-r4-lost     red:no_pause     0.2  0.20, -, 0.20            red    -> red
+xXFj-r1          red:no_pause     0.2  0.33, 0.33, 0.33         white  -> red
+xXFj-r1-lost     red:no_pause     0.2  0.33, 0.33, 0.20         white  -> red
+xXFj-r2          red:no_pause    0.17  -, -, -                  red    -> red
+xXFj-r3          red:no_pause    0.16  0.20, 0.20, -            red    -> red
+xXFj-r4          red:no_pause    0.23  -, 0.40, 0.33            white  -> red
+83WA-r1-lost     white            0.7  0.60, 0.60, 0.60         white  -> white
+83WA-r2-lost     white           0.64  0.60, 0.67, 0.60         white  -> white
+8qzW-r1-lost     white           0.67  0.67, 0.67, 0.73         white  -> white
+Ecs1-lost        white           0.67  -, -, -                  white  -> white
+Ecs2-lost        white           0.66  0.87, 0.73, 0.67         white  -> white
+IA0P-r2-lost     white            0.6  -, 0.53, 0.47            white  -> white
+cE2t-lost        white           0.88  0.87, 1.00, 0.93         white  -> white
+uGCh-lost        white           1.07  0.67, -, 1.13            white  -> white
+
+lamps re-read: {'read': 58, 'no time, kept': 17, 'no time, kept (not sure)': 9}
+frame-judged sure reds caught: 16 of 20 (was 9)
+sure whites turned red: 0: none
+
+white lamps turned red: IA0P-r2-lost right (0.47 s); its call stays white (left gave no time, head 0.53)
+not-sure lamps that gave no time, kept white (frozen rule): 9, on Nv9h-r1 (2), Nv9h-r3 (2), VM_y-r1 (2), VM_y-r4, xXFj-r2, xXFj-r4
+  Nv9h-r1, Nv9h-r3 and VM_y-r1 stay white only on those lamps
+
+score.py on the recount (not a run: no API call):
+   -- run: 59 attempts
+   FAIL  no wrong light on a sure call: 6 wrong (allowed 1): Nazt, Nazt-lost, Nv9h-r1, Nv9h-r3, VM_y-r1, CppI-t1
+   FAIL  majority red on 80% of sure reds: 20 of 26 (need 21)
+   pass  majority red on at least 3 sure bench reds: 18 of 23 (need 3)
+   FAIL  majority red on 80% of sure bench reds with a Press!: 6 of 8 (need 7); missed: Nazt, Nazt-lost
+   FAIL  no majority red on a lost-track white (beyond the 1 allowed): 0 of 8 red: none; with 6 other wrong lights
+   pass  85% of attempts agree: 53 of 59 (89.8%)
+   pass  80% of lamps sure: 167 of 177 (94.4%)
+   pass  median time to three lamps under 2 minutes: median 10.7 s over 59 of 59
+   pass  the cache works on every attempt: 0 without: 
+   pass  cost written matches the tokens: $7.07 at step 10 prices; 0 off: 
+   pass  no pause figure or sinking line on a lost bar: 0: none
+   note: bench reds, lost-track reds: 5 of 6 caught; missed: Nazt-lost
+   note: bench reds, Nazt (a lockout red): 0 of 1 caught; missed: Nazt
+   note: bench reds, sure reds with no Press!: 12 of 15 caught; missed: Nv9h-r1, Nv9h-r3, VM_y-r1
+   note: bench reds, sure reds with an on-time Press!: 1 of 1 caught
+   note: Press! inside a stuck stretch: IA0P-r3-stuck -> white (answer white)
+   -- item 113's allowance: the planted cuts (recorded) and the three pauses on the line
+  AMih             counted   eye 0.57 s, sent: Pause: the bar was still 0.3 s before Press!  ->  left red (no_lockout), head red (no_lockout), right red (no_lockout)
+  83WA-r2          counted   eye 0.64 s, sent: Pause: the bar was still 0.3 s before Press!  ->  left white, head white, right white
+  8qzW-r1-planted  recorded  eye 0.67 s, sent: Pause: the bar was still 0.0 s before Press!  ->  left white, head white, right white
+   no red for the pause on any of them
+   cost written: $7.22
+
+A LINE FAILS
