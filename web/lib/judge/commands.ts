@@ -3,6 +3,7 @@
 import { type Dims, type Frame, type Measures, type Side, measure, nearSide } from './pose';
 import { checkSpot } from './frame-check';
 import { RULES, type Rules } from './rules';
+import { StillTop } from './deadlift';
 
 type Sample = { t: number; m: Measures };
 
@@ -100,29 +101,39 @@ export class SquatCaller {
   }
 }
 
-export type DeadliftCommand = { cmd: 'start-window' | 'down'; t: number; noLockout?: boolean } | { cmd: 'rep'; t: number; k: number };
+export type DeadliftCommand =
+  | { cmd: 'start-window'; t: number }
+  | { cmd: 'down'; t: number; noLockout?: boolean; soft?: boolean }
+  | { cmd: 'rep'; t: number; k: number; soft?: boolean };
 
 /**
- * Deadlift: no start command. The window starts when the hip rises 2% of torso
- * length above where it was during "Bar is loaded."; "Down!" when the hip and
- * knee angles are both over 165° for 0.4 s; "Down!" anyway 12 s after the window
- * starts with no lockout.
+ * Deadlift (plan 3.4, item 122). No start command.
+ * - The window opens only after she's been seen bent (hip under 90°) after "Bar is loaded.",
+ *   and then her hip rises 2% of her torso above its loaded place and passes 90°. Standing
+ *   at the bar before she bends opens nothing.
+ * - "Down!" as soon as she's still at the top (`StillTop`: hip past 140°, still for 0.2 s when
+ *   hip and knee are both 160° or more, or 0.8 s when they aren't). `soft` says it came with
+ *   her hip or knee under 160°, so the referees are told it may be the phone's mistake.
+ * - "Down!" anyway 12 s after the window opens with no top: only a fallback.
  *
- * `reps` (a Home attempt, 3.8a): each lockout is a rep ("rep", k, and the stage says "Down!"); the
- * next starts once the hip bends below 150° again. "Down!" ends it at the declared reps, or 8 s
- * after a rep with no new one.
+ * `reps` (a Home attempt, 3.8a): each still top is a rep ("rep", k, and the stage says "Down!");
+ * the next starts once her hip bends back under 120° (Buildnanafest's choice; the plan doesn't
+ * say). "Down!" ends it at the declared reps, or 8 s after a rep with no new one.
  */
 export class DeadliftCaller {
   state: 'loaded' | 'lifting' | 'done' = 'loaded';
   windowAt: number | null = null;
   downAt: number | null = null;
+  /** True when "Down!" came with her hip or knee under 160° (any rep, on a Home attempt). */
+  downSoft = false;
   repsDone = 0;
   private base: { y: number; torso: number; n: number } = { y: 0, torso: 0, n: 0 };
-  private lockSince: number | null = null;
+  private bent = false;
+  private top: StillTop;
   private lastRepAt: number | null = null;
   private armed = true;
   private side: Side | null = null;
-  constructor(private d: Dims, private rules: Rules = RULES, private reps = 1) {}
+  constructor(private d: Dims, private rules: Rules = RULES, private reps = 1) { this.top = new StillTop(rules); }
 
   feed(f: Frame): DeadliftCommand | null {
     const r = this.rules.deadlift;
@@ -139,29 +150,27 @@ export class DeadliftCaller {
     const side = this.side ?? nearSide(f);
     const m = measure(f.p, this.d, side);
     if (this.state === 'loaded') {
-      if (this.base.n >= 3 && this.base.y - m.hip.y > r.windowStartHipRiseTorso * (this.base.torso / this.base.n)) {
+      if (m.hip_deg < r.windowBentBelowDeg) this.bent = true;
+      if (this.bent && m.hip_deg > r.windowBentBelowDeg && this.base.n >= 3
+        && this.base.y - m.hip.y > r.windowStartHipRiseTorso * (this.base.torso / this.base.n)) {
         this.state = 'lifting'; this.windowAt = f.t; this.side = side;
         return { cmd: 'start-window', t: f.t };
       }
-      // the baseline is the hip's lowest steady place while loaded (largest y)
+      // the baseline is the hip's lowest place while loaded (largest y)
       if (this.base.n === 0 || m.hip.y > this.base.y) this.base.y = m.hip.y;
       this.base.torso += m.torso; this.base.n++;
       return null;
     }
     if (!this.armed) {
-      if (m.hip_deg < r.rearmBelowDeg) this.armed = true;
+      if (m.hip_deg < r.rearmBelowDeg) { this.armed = true; this.top.reset(); }
       return null;
     }
-    if (m.hip_deg > r.lockoutMinDeg && m.knee_deg > r.lockoutMinDeg) {
-      if (this.lockSince === null) this.lockSince = f.t;
-      if (f.t - this.lockSince >= r.lockoutHoldMs) {
-        this.lockSince = null;
-        if (this.reps <= 1) { this.state = 'done'; this.downAt = f.t; return { cmd: 'down', t: f.t }; }
-        this.repsDone++; this.lastRepAt = f.t; this.armed = false;
-        if (this.repsDone >= this.reps) { this.state = 'done'; this.downAt = f.t; }
-        return { cmd: 'rep', t: f.t, k: this.repsDone };
-      }
-    } else this.lockSince = null;
-    return null;
+    const still = this.top.push({ t: f.t, hip: m.hip_deg, knee: m.knee_deg });
+    if (!still) return null;
+    if (still.soft) this.downSoft = true;
+    if (this.reps <= 1) { this.state = 'done'; this.downAt = f.t; return { cmd: 'down', t: f.t, soft: still.soft }; }
+    this.repsDone++; this.lastRepAt = f.t; this.armed = false;
+    if (this.repsDone >= this.reps) { this.state = 'done'; this.downAt = f.t; }
+    return { cmd: 'rep', t: f.t, k: this.repsDone, soft: still.soft };
   }
 }

@@ -40,6 +40,11 @@ export function queueLine(rows: { waitingS: number }[]) {
   return `${rows.length} waiting · oldest ${minutes(Math.max(...rows.map(r => r.waitingS)))} min`;
 }
 
+/** 3.4's deadlift line (item 122): "Down!" came with her hip or knee under 160°. The bot is sent it too. */
+export const DEADLIFT_LINES = {
+  softDown: "The phone called Down! before her hips and knees read straight. If she was still pulling up when Down! came, that's the phone's mistake: don't give a red for the lockout.",
+};
+
 /** 5.33's bench lines (3.4b). The pause is the bar's, and Press! is the phone's: its mistakes are never her red. */
 export const BENCH_LINES = {
   every: "If she pressed on the phone's Press! before the bar had stopped, that's the phone's mistake: don't give a red for the pause.",
@@ -91,6 +96,7 @@ export function measuredLines(reason: string | null, m: Record<string, unknown> 
   if (depth !== null) out.push(`Depth: hip ${Math.abs(depth).toFixed(2)} thigh-lengths ${depth > 0 ? 'below' : 'above'} the knee`);
   const hip = n('lockout_hip_deg'), knee = n('lockout_knee_deg');
   if (hip !== null && knee !== null) out.push(`Lockout: hips ${Math.round(hip)}°, knees ${Math.round(knee)}°`);
+  if (m?.down_soft === true) out.push(DEADLIFT_LINES.softDown);
   const pause = n('pause_s');
   if (pause !== null) out.push(`Pause: ${pause.toFixed(1)} s`);
   return out;

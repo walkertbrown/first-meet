@@ -21,12 +21,22 @@
     "redDepthMax": -0.1
   },
   "deadlift": {
-    "lockoutMinDeg": 165,
-    "lockoutHoldMs": 400,
     "windowStartHipRiseTorso": 0.02,
+    "windowBentBelowDeg": 90,
+    "topDeg": 140,
+    "straightDeg": 160,
+    "redBelowHipDeg": 140,
+    "stillShortMs": 200,
+    "stillLongMs": 800,
+    "stillRangeDeg": 10,
+    "stillGainDeg": 2,
+    "stillMinFrames": 3,
+    "stillSlackMs": 70,
+    "topAfterDownMs": 500,
     "noLockoutMs": 12000,
     "hitchDropDeg": 8,
-    "rearmBelowDeg": 150,
+    "hitchTopDeg": 140,
+    "rearmBelowDeg": 120,
     "homeNoRepMs": 8000
   },
   "bench": {

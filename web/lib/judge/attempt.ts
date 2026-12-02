@@ -81,6 +81,7 @@ export function judgeAttempt(frames: Frame[], d: Dims & { duration: number }, li
   const soft = ct.loaded ?? ct.ready;
   let result: AttemptResult;
   let window: { start: number; end: number };
+  let downSoft = false;
   if (lift === 'squat') {
     window = { start: ct.squat, end: ct.rack ?? durationMs };
     result = judgeSquat(frames, d, window, rules);
@@ -98,7 +99,10 @@ export function judgeAttempt(frames: Frame[], d: Dims & { duration: number }, li
       window = { start: soft, end };
     } else {
       window = { start: caller.windowAt, end };
-      result = judgeDeadlift(frames, d, window, rules);
+      const dl = judgeDeadlift(frames, d, window, rules);
+      result = dl;
+      // 3.4: "Down!" came with her hip or knee under 160°, so the referees (and the bot) are told
+      if (dl.downSoft) downSoft = true;
     }
   } else {
     window = { start: ct.start, end: ct.rack ?? durationMs };
@@ -119,6 +123,7 @@ export function judgeAttempt(frames: Frame[], d: Dims & { duration: number }, li
   if (rep?.bottomKneeDeg !== undefined) measures.bottom_knee_deg = +rep.bottomKneeDeg.toFixed(1);
   if (rep?.lockoutHipDeg !== undefined) measures.lockout_hip_deg = +rep.lockoutHipDeg.toFixed(1);
   if (rep?.lockoutKneeDeg !== undefined) measures.lockout_knee_deg = +rep.lockoutKneeDeg.toFixed(1);
+  if (downSoft) measures.down_soft = true;
   const press = rep as (PressRep & OverheadRep) | undefined;
   if (press?.pressMs !== undefined) measures.press_ms = press.pressMs;
   if (press?.pauseMs !== undefined) measures.pause_ms = press.pauseMs;

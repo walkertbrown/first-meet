@@ -10,6 +10,9 @@ import { RULES, type Rules } from './rules';
 export type ClipVerdict = {
   frameCheck: ReturnType<typeof frameCheckClip>;
   windowStart: number | null;
+  /** Deadlift: when the phone's caller said "Down!" (null if it never did), and whether it came soft. */
+  downAt?: number | null;
+  downSoft?: boolean;
   result: AttemptResult | null;
 };
 
@@ -34,11 +37,14 @@ export function judgeClip(frames: Frame[], d: Dims, lift: 'squat' | 'deadlift', 
   }
   // deadlift: the spot passes, then "Bar is loaded." starts the baseline
   const caller = new DeadliftCaller(d, rules);
+  // the phone's own caller runs on to its "Down!", and the window ends there (3.4)
   for (const f of frames) {
     if (!opts.skipFrameCheck && fc.passedAt !== null && f.t < fc.passedAt) continue;
     caller.feed(f);
-    if (caller.windowAt !== null) break;
+    if (caller.downAt !== null) break;
   }
   if (caller.windowAt === null) return { frameCheck: fc, windowStart: null, result: null };
-  return { frameCheck: fc, windowStart: caller.windowAt, result: judgeDeadlift(frames, d, { start: caller.windowAt, end }, rules) };
+  const downAt = caller.downAt ?? end;
+  return { frameCheck: fc, windowStart: caller.windowAt, downAt: caller.downAt, downSoft: caller.downSoft,
+    result: judgeDeadlift(frames, d, { start: caller.windowAt, end: downAt }, rules) };
 }

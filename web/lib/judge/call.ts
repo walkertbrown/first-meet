@@ -2,6 +2,7 @@
 // white, red (with a reason), or a close call (with a reason only referees see).
 import { type Dims, type Frame, type Pt, type Side, type SidePts, measure, nearSide, SIDES } from './pose';
 import { RULES, type Rules } from './rules';
+import { StillTop } from './deadlift';
 
 export type RedReason = 'depth' | 'no_lockout' | 'no_pause';
 export type CloseReason = 'borderline_depth' | 'borderline_lockout' | 'visibility' | 'short_pause' | 'hitch';
@@ -14,9 +15,9 @@ export type RepResult = {
   call: Call;
   /** When the rep began: the knee going under 140° (squat), the bar starting up (deadlift). */
   startMs: number;
-  /** The frame the call is about: the lowest frame (squat), the first lockout frame (deadlift). */
+  /** The frame the call is about: the lowest frame (squat), her top (deadlift; for a red, her highest-hip frame). */
   judgedFrameMs: number;
-  /** When the rep was over: standing back up (squat), the lockout held (deadlift). Absent if it never was. */
+  /** When the rep was over: standing back up (squat), still at the top (deadlift). Absent if it never was. */
   endMs?: number;
   depth?: number;
   bottomKneeDeg?: number;
@@ -122,47 +123,86 @@ export function judgeSquat(all: Frame[], d: Dims, w: Window, rules: Rules = RULE
   return { call, judgedFrameMs: reps[0]?.judgedFrameMs ?? null, reps, side, lowVisShare, noRep: !reps.length };
 }
 
+type DeadliftSeen = { t: number; hip: number; knee: number; p: Pt[] };
+
 /**
- * Deadlift. A lockout is both the hip angle (shoulder-hip-knee) and the knee angle
- * over 165° for 0.4 s. After a lockout, the next rep starts once the hip angle goes
- * back under 150°. A hitch (the hip angle going down more than 8° on the way up) is a close call.
+ * Deadlift (plan 3.4, item 122). The window runs from its opening to "Down!" (`w.end`); her
+ * top is looked for until "Down!" plus 0.5 s.
+ *
+ * Each rep runs from the window's opening (or the re-arm, hip back under 120°, on a Home
+ * attempt) to the next re-arm. Her top is the frame in it where the lower of her hip and knee
+ * angles is highest:
+ * - white when hip and knee are both 160° or more on her top;
+ * - red `no_lockout` only when the poses are seen and her highest hip stays under 140° (the
+ *   knee reads low when the plate hides the shin, so the red rests on the hip alone);
+ * - every other top is a close call `borderline_lockout`, and a top the phone can't see is a
+ *   close call `visibility`. Never a straight red.
+ * - a hitch, the hip going down more than 8° on the way up, is a close call `hitch`. It's
+ *   looked for until her hip first passes 140°, or until "Down!" if it never does, so
+ *   stillness at a 140–150° top is never read as a hitch (The Playner, Dec 2).
+ * `downSoft`: "Down!" came with her hip or knee under 160° (the referees' line, 3.4).
  */
-export function judgeDeadlift(all: Frame[], d: Dims, w: Window, rules: Rules = RULES): AttemptResult {
+export function judgeDeadlift(all: Frame[], d: Dims, w: Window, rules: Rules = RULES): AttemptResult & { downSoft: boolean } {
+  const r = rules.deadlift;
   const frames = inWindow(all, w);
   const side = nearSide(frames);
   const lowVisShare = lowVisibilityShare(frames, side, rules);
-  const r = rules.deadlift;
+  const span = inWindow(all, { start: w.start, end: w.end + r.topAfterDownMs });
   const reps: RepResult[] = [];
-  let lockSince: number | null = null, lockFirst: { t: number; hip: number; knee: number; p: Pt[] } | null = null;
-  let armed = true;
-  let startMs = frames[0]?.t ?? w.start;
-  let peakHip = -Infinity, lowHip = Infinity, hitch = false;
-  for (const f of frames) {
+  const top = new StillTop(rules);
+  let downSoft = false;
+  let seg: DeadliftSeen[] = [], segStart = span[0]?.t ?? w.start;
+  let stillAt: { t: number; soft: boolean } | null = null;
+  let peakHip = -Infinity, lowHip = Infinity, hitch = false, passed = false;
+  const close = (endMs: number | undefined) => {
+    if (!seg.length) return;
+    const best = seg.reduce((a, b) => (Math.min(b.hip, b.knee) > Math.min(a.hip, a.knee) ? b : a));
+    const high = seg.reduce((a, b) => (b.hip > a.hip ? b : a));
+    let call: Call, judged = best;
+    if (high.hip < r.redBelowHipDeg) {
+      judged = high;
+      call = judgedFrameSeen(high.p, side, JUDGED_POINTS.deadlift, rules) ? { light: 'red', reason: 'no_lockout' } : VISIBILITY;
+    } else if (!judgedFrameSeen(best.p, side, JUDGED_POINTS.deadlift, rules)) call = VISIBILITY;
+    else if (hitch) call = { light: 'close', reason: 'hitch' };
+    else if (best.hip >= r.straightDeg && best.knee >= r.straightDeg) call = { light: 'white' };
+    else call = { light: 'close', reason: 'borderline_lockout' };
+    reps.push({ call, startMs: segStart, judgedFrameMs: judged.t, endMs, lockoutHipDeg: judged.hip, lockoutKneeDeg: judged.knee });
+  };
+  for (const f of span) {
     if (!f.p) continue;
     const m = measure(f.p, d, side);
-    if (!armed) {
-      if (m.hip_deg < r.rearmBelowDeg) { armed = true; startMs = f.t; peakHip = m.hip_deg; lowHip = m.hip_deg; hitch = false; }
-      continue;
+    if (stillAt && m.hip_deg < r.rearmBelowDeg) {
+      // she has bent back down: the rep is over, and the next one starts here
+      close(stillAt.t);
+      seg = []; segStart = f.t; stillAt = null; top.reset();
+      peakHip = -Infinity; lowHip = Infinity; hitch = false; passed = false;
     }
-    // On the way up the hip angle should only open; a drop of more than 8° is a hitch.
-    // Lowering the bar after a lockout isn't the way up: while the hip angle keeps
-    // reaching new lows she is still going down, so the count starts again from there.
-    if (m.hip_deg < lowHip) { lowHip = m.hip_deg; peakHip = m.hip_deg; hitch = false; }
-    else if (m.hip_deg > peakHip) peakHip = m.hip_deg;
-    else if (peakHip - m.hip_deg > r.hitchDropDeg && peakHip < r.lockoutMinDeg) hitch = true;
-    if (m.hip_deg > r.lockoutMinDeg && m.knee_deg > r.lockoutMinDeg) {
-      if (lockSince === null) { lockSince = f.t; lockFirst = { t: f.t, hip: m.hip_deg, knee: m.knee_deg, p: f.p }; }
-      if (f.t - lockSince >= r.lockoutHoldMs && lockFirst) {
-        const call: Call = !judgedFrameSeen(lockFirst.p, side, JUDGED_POINTS.deadlift, rules) ? VISIBILITY
-          : hitch ? { light: 'close', reason: 'hitch' } : { light: 'white' };
-        reps.push({ call, startMs, judgedFrameMs: lockFirst.t, endMs: f.t, lockoutHipDeg: lockFirst.hip, lockoutKneeDeg: lockFirst.knee });
-        armed = false; lockSince = null; lockFirst = null;
-      }
-    } else { lockSince = null; lockFirst = null; }
+    seg.push({ t: f.t, hip: m.hip_deg, knee: m.knee_deg, p: f.p });
+    // On the way up the hip angle should only open; a drop of more than 8° before it first
+    // passes 140° (or before "Down!") is a hitch. While the hip keeps reaching new lows she is still going down
+    // (into her set-up, or lowering), so the count starts again from there.
+    if (!passed && f.t <= w.end) {
+      if (m.hip_deg < lowHip) { lowHip = m.hip_deg; peakHip = m.hip_deg; hitch = false; }
+      else if (m.hip_deg > peakHip) peakHip = m.hip_deg;
+      else if (peakHip - m.hip_deg > r.hitchDropDeg) hitch = true;
+      if (m.hip_deg > r.hitchTopDeg) passed = true;
+    }
+    if (!stillAt && f.t <= w.end) {
+      const s = top.push({ t: f.t, hip: m.hip_deg, knee: m.knee_deg });
+      if (s) { stillAt = s; if (s.soft) downSoft = true; }
+    }
   }
+  // "Down!" itself (the end of the window, the 12 s clock's too): her last seen frame by then
+  const atDown = [...frames].reverse().find(f => f.p);
+  if (atDown) {
+    const m = measure(atDown.p!, d, side);
+    if (m.hip_deg < r.straightDeg || m.knee_deg < r.straightDeg) downSoft = true;
+  }
+  // the last stretch is a rep when she reached a still top in it, or when it's the only one
+  if (stillAt || !reps.length) close(stillAt?.t);
   let call: Call;
   if (lowVisShare > rules.visibilityCloseCallShare) call = VISIBILITY;
-  else if (!reps.length) call = { light: 'red', reason: 'no_lockout' };
+  else if (!reps.length) call = VISIBILITY;
   else call = reps[0].call;
-  return { call, judgedFrameMs: reps[0]?.judgedFrameMs ?? null, reps, side, lowVisShare, noRep: !reps.length };
+  return { call, judgedFrameMs: reps[0]?.judgedFrameMs ?? null, reps, side, lowVisShare, noRep: !reps.length, downSoft };
 }

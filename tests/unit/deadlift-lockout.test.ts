@@ -1,0 +1,152 @@
+// The deadlift lockout (plan 3.4, item 122): "Down!" once she's still at her top, and her top judged.
+// On every licensed deadlift clip, with the worker's poses (tests/deadlift-lockout/), and on two
+// made-up tracks for the stall and the still soft top.
+import { describe, expect, it } from 'vitest';
+import { ATTEMPTS, runAttempt, type Outcome } from '../deadlift-lockout/lockout';
+import { body } from './body';
+import { DeadliftCaller, judgeAttempt, RULES, type Frame } from '../../web/lib/judge';
+import { DEADLIFT_LINES, measuredLines } from '../../web/lib/referee-view';
+
+const by = new Map<string, Outcome>();
+const out = (id: string) => {
+  if (!by.has(id)) by.set(id, runAttempt(ATTEMPTS.find(a => a.id === id)!));
+  return by.get(id)!;
+};
+
+describe('the licensed deadlift clips (item 122)', () => {
+  // Down! (s), the frame of her top (s) and its hip and knee: the measured table (Dec 2, 5:55 AM)
+  const table: [string, number, number, number, number][] = [
+    ['demo rep 1', 2.53, 2.47, 175, 175],
+    ['demo rep 2', 6.27, 6.20, 176, 176],
+    ['dvids-deadlift', 20.00, 19.93, 168, 167],
+    ['raj-200', 10.73, 10.67, 167, 167],
+    ['raj-220', 25.80, 25.73, 169, 170],
+    ['yz-deadlift', 17.87, 17.67, 178, 180],
+    ['warden-350', 26.73, 27.00, 166, 157],
+    ['warden-360', 56.40, 56.07, 169, 153],
+  ];
+  it.each(table)('%s: Down! at %s s, still at her top; her top at %s s reads hip %s, knee %s', (id, down, top, hip, knee) => {
+    const o = out(id);
+    expect(o.downWhy).toBe('still');
+    expect(o.downS).toBeCloseTo(down, 2);
+    expect(o.topS).toBeCloseTo(top, 2);
+    expect(Math.round(o.topHip!)).toBe(hip);
+    expect(Math.round(o.topKnee!)).toBe(knee);
+  });
+
+  it.each(['demo rep 1', 'demo rep 2', 'dvids-deadlift', 'raj-220', 'yz-deadlift'])('%s: white, as by eye, and Down! not soft', id => {
+    expect(out(id).call).toBe('white');
+    expect(out(id).soft).toBe(false);
+  });
+
+  it('DVIDS: his set-up hip rise (about 4.3 s) does not open the window; his pull (about 19 s) does', () => {
+    expect(out('dvids-deadlift').windowS).toBeCloseTo(19.0, 1);
+  });
+
+  it('raj-200: the clip opens mid-pull, and Down! comes at his second top, which reads white', () => {
+    const o = out('raj-200');
+    expect(o.downS).toBeGreaterThan(10);
+    expect(o.repCall).toBe('white');
+  });
+
+  it('raj-200: the attempt is still a visibility close call, as the plan stands: his near ankle is under 0.5 on 68% of the window', () => {
+    // "Visibility: if any of the near shoulder, hip, knee or ankle is under 0.5 for more than 20% of
+    // the window, it is a close call" (3.4). Reported to The Playner, Dec 2.
+    const o = out('raj-200');
+    expect(o.lowVisShare).toBeGreaterThan(RULES.visibilityCloseCallShare);
+    expect(o.call).toBe('close visibility');
+  });
+
+  it('the Wardens: Down! after 0.8 s still (his knee reads under 160), soft, and a close call, never red', () => {
+    for (const id of ['warden-350', 'warden-360']) {
+      const o = out(id);
+      expect(o.soft).toBe(true);
+      expect(o.afterTopS).toBeGreaterThanOrEqual(RULES.deadlift.stillLongMs / 1000 - 0.07);
+      expect(o.call).toBe('close borderline_lockout');
+    }
+  });
+
+  it('warden-350-fail: cut at 13.93 s, then no one seen out to 16 s: Down! from the 12 s clock, and his hip never reaches 140°', () => {
+    // The clip is spliced at 14.0 s: its 14.00 s frame is the next scene, him standing (174°/177°). So the
+    // stretch is cut at 13.93 s and padded with empty frames, as the phone would see if he walked off.
+    const o = out('warden-350-fail');
+    expect(o.windowS).toBeCloseTo(3.67, 2);
+    expect(o.downWhy).toBe('clock');
+    expect(o.downS! - o.windowS!).toBeCloseTo(RULES.deadlift.noLockoutMs / 1000, 1);
+    expect(o.highestHip!).toBeLessThan(RULES.deadlift.redBelowHipDeg);
+  });
+
+  it('warden-350-fail: a visibility close call, not red, as the plan stands: his near ankle is under 0.5 on his highest-hip frame', () => {
+    // Judged points for the deadlift are the near hip, knee and ankle (3.4, "Visibility on the judged
+    // frame"), and the ankle is also under 0.5 on most of the window. Reported to The Playner, Dec 2.
+    const o = out('warden-350-fail');
+    expect(o.repCall).toBe('close visibility');
+    expect(o.call).toBe('close visibility');
+  });
+});
+
+/** A made-up side-on deadlift at 30 fps: `track` gives her hip and knee at each time (ms). */
+function madeUp(track: (t: number) => [number, number], untilMs: number): Frame[] {
+  const out: Frame[] = [];
+  for (let t = 0; t <= untilMs; t += 1000 / 30) {
+    const [hipDeg, kneeDeg] = track(t);
+    out.push({ t: Math.round(t), p: body({ hipDeg, kneeDeg }) } as Frame);
+  }
+  return out;
+}
+const D = { w: 1000, h: 1000, fps: 30 };
+const ramp = (t: number, t0: number, t1: number, a: number, b: number) => a + (b - a) * Math.min(1, Math.max(0, (t - t0) / (t1 - t0)));
+
+function runMadeUp(frames: Frame[]) {
+  const caller = new DeadliftCaller(D, RULES);
+  let cmd: { cmd: string; t: number; noLockout?: boolean; soft?: boolean } | null = null;
+  for (const f of frames) { const c = caller.feed(f); if (c?.cmd === 'down') { cmd = c; break; } }
+  const ct: Record<string, number> = { loaded: 0 };
+  if (caller.downAt !== null) ct.down = caller.downAt;
+  const v = judgeAttempt(frames, { ...D, duration: frames[frames.length - 1].t / 1000 } as never, 'deadlift', ct as never);
+  return { caller, cmd, v };
+}
+
+describe('made-up tracks (item 122, The Playner, Dec 2)', () => {
+  it('a stall at 155° for 0.3 s, then up to 175°: Down! only at the top, and white', () => {
+    // set-up bent 1 s, pull to 155° by 1.7 s, stall to 2.0 s, finish to 175° by 2.4 s, then stand
+    const frames = madeUp(t => {
+      if (t < 1000) return [70, 100];
+      if (t < 1700) return [ramp(t, 1000, 1700, 70, 155), ramp(t, 1000, 1700, 100, 165)];
+      if (t < 2000) return [155, 165];
+      return [ramp(t, 2000, 2400, 155, 175), ramp(t, 2000, 2400, 165, 178)];
+    }, 6000);
+    const { cmd, v } = runMadeUp(frames);
+    expect(cmd?.noLockout).toBeFalsy();
+    expect(cmd!.t).toBeGreaterThanOrEqual(2400 + RULES.deadlift.stillShortMs - RULES.deadlift.stillSlackMs);
+    expect(cmd!.t).toBeLessThan(2400 + RULES.deadlift.stillLongMs);
+    expect(cmd!.soft).toBeFalsy();
+    expect(v.call.light).toBe('white');
+    expect(v.measures.down_soft).toBeUndefined();
+  });
+
+  it('a still top at 145°: Down! 0.8 s after she stops opening, soft, a close call, and the 12 s clock never fires', () => {
+    const frames = madeUp(t => {
+      if (t < 1000) return [70, 100];
+      if (t < 1800) return [ramp(t, 1000, 1800, 70, 145), ramp(t, 1000, 1800, 100, 170)];
+      return [145, 170];
+    }, 15000);
+    const { caller, cmd, v } = runMadeUp(frames);
+    expect(cmd?.noLockout).toBeFalsy();
+    expect(cmd!.t).toBeGreaterThanOrEqual(1800 + RULES.deadlift.stillLongMs - RULES.deadlift.stillSlackMs);
+    expect(cmd!.t).toBeLessThanOrEqual(1800 + RULES.deadlift.stillLongMs + 34);
+    expect(cmd!.soft).toBe(true);
+    expect(caller.downAt! - caller.windowAt!).toBeLessThan(RULES.deadlift.noLockoutMs);
+    expect(v.call).toEqual({ light: 'close', reason: 'borderline_lockout' });
+    expect(v.measures.down_soft).toBe(true);
+  });
+});
+
+describe('the referee line on a soft Down! (item 122)', () => {
+  it('shows when Down! came with her hip or knee under 160°, and not otherwise', () => {
+    const soft = measuredLines('borderline_lockout', { lockout_hip_deg: 166, lockout_knee_deg: 157, down_soft: true });
+    expect(soft).toContain(DEADLIFT_LINES.softDown);
+    const firm = measuredLines('borderline_lockout', { lockout_hip_deg: 175, lockout_knee_deg: 175 });
+    expect(firm).not.toContain(DEADLIFT_LINES.softDown);
+  });
+});
