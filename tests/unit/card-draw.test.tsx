@@ -25,6 +25,16 @@ describe('card PNGs, drawn off the server thread', () => {
     expect(worst, `the longest the server thread was held, in a ${Math.round(took)} ms drawing`).toBeLessThan(250);
   }, 90_000);
 
+  it.runIf(process.platform === 'linux')('the drawing thread runs at the lowest CPU priority, and the server thread keeps its own', async () => {
+    const { readdirSync, readFileSync } = await import('node:fs');
+    await drawPng(<PostCard v={{ ...june, name: 'Nice Check' }} />, FORMATS.post);
+    // field 19 of /proc/<pid>/task/<tid>/stat is the thread's nice (after the name, which may hold spaces)
+    const nice = (tid: string) => Number(readFileSync(`/proc/self/task/${tid}/stat`, 'utf8').split(') ')[1].split(' ')[16]);
+    const tids = readdirSync('/proc/self/task');
+    expect(tids.filter(t => nice(t) === 19).length, 'threads at nice 19').toBeGreaterThanOrEqual(1);
+    expect(nice(String(process.pid)), 'the server thread').toBe(0);
+  }, 90_000);
+
   it('draws the same PNG as Satori in the request did', async () => {
     const v = { ...june, name: 'Same Pixels' };
     const off = await drawPng(<StoryCard v={v} />, FORMATS.story);
