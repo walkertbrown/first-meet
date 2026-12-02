@@ -1,24 +1,47 @@
 # The retune's frames check (plan 3.4d step 11.3)
 
-Step 11.3: read the 10 bench reds' frames first; if they can't show a 0.3 s pause apart from a 0.5 s
-one, the frames change too. These strips are the proposed change, drafted here for The Playner to
-approve. Nothing in the bot uses them yet.
+`up_close.py` makes "the bar up close": crops around the server bar track's lowest point, frames
+picked by time (15 a second, whatever the clip's frame rate) from 0.6 s before that point to just under
+0.6 s after (18 frames, 6 across and 3 down), each with its time, and a fixed yellow line in the same
+place in every frame (the track's lowest point). The crop's side is `UP_CLOSE_SIDE` (default 0.36 of
+the frame's height). Held-back attempts are skipped: no held-back attempt chooses or tests the retune.
 
-`up_close.py` cuts around the bar at its lowest point (from the server's bar track): a square 0.28
-of the frame's height, at 2×, every other frame (15 a second) from 0.6 s before the lowest point to
-0.6 s after, each with its time, and a yellow line at the track's lowest height.
+    python -I tests/referee-bot/retune/up_close.py <calls.json> <holdout.json> tests/bench-commands/data/server <clips> <out dir> [attempt ...]
 
-| strip | key | by eye | still in the strip |
+## The free check (Dec 2), on the two thirds' Barbell benches
+
+26 attempts have a server track (the 27 clips less bench-demo, which has none). Every one is from
+the scored two thirds; the tools skip held-back attempts.
+
+**Sure whites' still time.** By eye from the strips, checked with `still_measure.py` (a patch at the
+track point, matched in every frame) where the match is clean. Times are in the cut.
+
+| attempt | key, by eye | still | how read |
 |---|---|---|---|
-| 6K8v-r3 | red `no_pause` | 0.17 s | about 2.73–2.86 s (0.13 s); sinking from 2.33 to 2.73 |
-| VM_y-r3 | red `no_pause` | 0.20 s | about 1.30–1.50 s (0.20 s) |
-| VM_y-r4 | red `no_pause` | 0.20 s | about 1.37–1.50 s (0.13 s) |
-| Nv9h-r2 | red `no_pause` | 0.24 s | about 2.03–2.30 s (0.27 s) |
-| xXFj-r1 | red `no_pause` | 0.20 s | about 2.30–2.57 s (0.27 s) |
-| 83WA-r1 | white | 0.70 s | about 2.40–3.07 s (0.67 s) |
-| 83WA-r2 | white | 0.64 s | about 2.33–2.87 s (0.54 s) |
+| cE2t | 0.88 s | about 0.9 s (2.58–3.46) | measured, within 2 px |
+| Ecs1 | 0.67 s | about 0.8 s (2.10–2.90, to the strip's end) | by eye; the match sits on her hand |
+| Ecs2 | 0.66 s | about 0.6 s (1.97–2.60) | by eye; measured within 5 px on a 360p meet clip |
+| uGCh | 1.07 s | about 0.9 s (2.27–3.07) | measured, within 2 px |
+| 83WA-r1 | 0.70 s | 0.53 s (2.47–2.94) | measured, within 2 px |
+| 83WA-r2 | 0.64 s | 0.53 s (2.37–2.83) | measured, within 2 px |
+| 8qzW-r1 | 0.67 s | about 0.67 s (2.80–3.47) | by eye at side 0.5; dark clip, the track is off the bar |
+| IA0P-r2 | 0.60 s | about 0.4 s (3.07–3.47); sinking slowly from 2.67 | by eye, sleeve tip |
+| IA0P-r3-stuck | 0.30 s | about 0.27–0.33 s (2.67–2.94); sinking slowly from 2.34 | by eye, strip re-centred at 2.95 s (the track's lowest, 3.39 s, is during the slow rise) |
 
-At the frames' sent size (512 px, the whole picture), 6K8v-r3 looks still from about 2.60 to 2.93 s
-(0.33 s): the sink is about 4 px a frame and doesn't show.
+**The crop.** "The bar's end" read as the end of the bar at the plate (the collar, or the hub where
+the bar points at the camera). `gaps.json` holds the gap from the track point to it, read by eye at
+the lowest frame on a 0.05 H grid (`hub`), and to the sleeve's tip (`tip`). `crop_fit.py` finds the
+smallest side that holds it:
 
-Run: `python3 -I up_close.py <calls.json> tests/bench-commands/data/server <clips dir> <attempt> <out.jpg>`
+| from the lowest point back | holds the bar's end at the plate | holds the sleeve's tip |
+|---|---|---|
+| 0.3 s | 0.45 (8qzW-r1; the rest 0.36) | 0.55 |
+| 0.6 s (the strip's first frame) | 0.8 (Nv9h-r5, xXFj-r2) | 0.8 |
+
+At 0.36 the bar's end leaves the crop on 13 of 26: 8qzW-r1 for the whole strip (at the left edge),
+and on 12 fast reds (Nv9h-r2 to -r5, xXFj-r1 to -r4, VM_y-r4) in the first one to three frames,
+where the bar is still dropping in from above.
+
+`blind_need.py`: the blind rule (the track kept a margin inside the crop) on these 26 needs a side of
+0.74 at a margin of 0.25 and 0.6 at 0.18, from 0.3 s back. At 0.45 the smallest margin seen is 0.105
+(Nv9h-r3).
