@@ -83,8 +83,9 @@ sends the saved bar path (`attempts.barKey`) on every bench; `worker/bench_path.
 - **Lost partway** (before Press!, or Rack!): the path's points before the loss and the wrists'
   after it. A path lost after Press! keeps its touch; the lockout uses the wrists after the loss.
 - **Else the wrists:** when seen on at least half the frames from Start! to Press! (or Rack!).
-- **Either way:** every frame from 0.4 s before to 0.4 s after the touch and the lockout, and with
-  a Press!, from the touch to 0.3 s after Press!, within the 60 cap.
+- **Either way:** every frame from 0.7 s before to 0.4 s after the touch, from 0.4 s before to
+  0.4 s after the lockout, and with a Press!, from the touch to 0.3 s after Press!, within the 60
+  cap.
 - **Else a fixed window:** with a Press!, every frame from 1 s before it to 0.5 s after; without
   one, from Start! + 0.5 s for 1.5 s; either way, plus every frame from 0.6 s before Rack!.
 - **The readings,** now in the plan's 3.4d step 1 word for word:
@@ -103,7 +104,10 @@ sends the saved bar path (`attempts.barKey`) on every bench; `worker/bench_path.
 `frames/frames.json` are committed): on every bench with a reference track (CSRT, not our
 tracker), the frames sent must hold every frame within 0.2 s of the reference's lowest point from
 Start! to Press! (or Rack!). It checks what the bot sees, not where the frames job put its touch.
-It passes on every bench. On the frames cut before the bar-path rule it fails on 15 benches.
+It passes on every bench in the Dec 2 recut (98 attempts, 62 benches with a reference). With
+0.4 s before the touch it failed on Ecs2 cut 1 and 8qzW rep 1's lost-track cut; on the frames cut
+before the bar-path rule it failed on 15 benches. Every bench with a bar path is within the 60
+cap (most: KrDo, 58).
 
 The table below isn't checked; it shows how far each touch is from the reference. Every cut-1
 path here is whole, so it is no proof of the 80% rule; the worker tests thin a real trace for
@@ -113,52 +117,60 @@ that. Each bench's way in and its touch minus the reference's lowest point (nega
 | bench | Press! | cut 1: way, ms from the reference | lost track: way, ms |
 |---|---|---|---|
 | AMih | yes | path, -100 | — |
-| ak3m2 | yes | path, -67 | — |
-| ak3m3 | yes | path, +133 | path, +133 |
-| cE2t | yes | path, +167 | path, +167 |
-| Ecs1 | yes | path, +33 | path, +67 |
-| Ecs2 | yes | path, -33 | path, +33 |
-| KrDo | yes | path, -100 | path, 0 |
-| Lj0X | yes | path, 0 | path, 0 |
-| Nazt | yes | path, -33 | path, -267 |
-| uGCh | yes | path, +167 | path, +167 |
-| 6K8v-r2 | no | path, -34 | — |
-| 6K8v-r3 | no | wrists, +67 | path, 0 |
-| 83WA-r1 | yes | path, +67 | path, +67 |
-| 83WA-r2 | yes | path, +66 | path, +66 |
-| 8qzW-r1 | yes | path, -33 | path, -33 |
-| hIuj-r1 | yes | path, +67 | path, +67 |
-| IA0P-r2 | yes | path, -934 **(the phone's trace froze)** | path, -934 **(the phone's trace froze)** |
-| IKuX-r2 | no | path, 0 | — |
-| IKuX-r3 | no | path, +67 | — |
-| IKuX-r4 | no | path, 0 | — |
-| IKuX-r5 | no | path, 0 | path, 0 |
-| m-k8-r1 | no | path, -33 | path, -33 |
-| NFjK-r3 | no | path, -33 | path, -33 |
-| Nv9h-r1 | no | path, +200 | path, +200 |
-| Nv9h-r2 | no | path, -33 | — |
-| Nv9h-r3 | no | path, 0 | — |
-| Nv9h-r4 | no | path, 0 | — |
-| Nv9h-r5 | no | path, 0 | path, 0 |
+| ak3m2 | yes | path, +3 | — |
+| ak3m3 | yes | path, +87 | path, +154 |
+| cE2t | yes | path, +200 | path, +200 |
+| Ecs1 | yes | path, -367 | path, -367 |
+| Ecs2 | yes | path, +300 | path, -34 |
+| KrDo | yes | path, -1300 | path, -500 |
+| Lj0X | yes | path, +30 | path, +30 |
+| Nazt | yes | path, -633 | path, -67 |
+| uGCh | yes | path, -467 | path, -467 |
+| 6K8v-r2 | no | path, -67 | — |
+| 6K8v-r3 | no | wrists, 0 | path, 0 |
+| 83WA-r1 | yes | path, +91 | path, +91 |
+| 83WA-r2 | yes | path, +48 | path, +48 |
+| 8qzW-r1 | yes | path, +57 | path, +457 |
+| hIuj-r1 | yes | wrists, -70 | wrists, -70 |
+| IA0P-r2 | yes | path, +21 | path, +21 |
+| IKuX-r2 | no | path, -34 | — |
+| IKuX-r3 | no | path, +100 | — |
+| IKuX-r4 | no | path, -34 | — |
+| IKuX-r5 | no | path, -34 | path, -34 |
+| m-k8-r1 | no | path, -34 | path, -34 |
+| NFjK-r3 | no | path, +19 | path, +19 |
+| Nv9h-r1 | no | path, +133 | path, +133 |
+| Nv9h-r2 | no | path, -34 | — |
+| Nv9h-r3 | no | path, -33 | — |
+| Nv9h-r4 | no | path, -33 | — |
+| Nv9h-r5 | no | path, -33 | path, -33 |
 | VM_y-r1 | no | path, +33 | — |
-| VM_y-r2 | no | path, +33 | — |
-| VM_y-r3 | no | path, 0 | — |
+| VM_y-r2 | no | path, -1 | — |
+| VM_y-r3 | no | path, -34 | — |
 | VM_y-r4 | no | path, 0 | path, 0 |
 | xXFj-r1 | no | path, -33 | path, -33 |
-| xXFj-r2 | no | path, -133 | — |
-| xXFj-r3 | no | path, 0 | — |
-| xXFj-r4 | no | path, 0 | — |
-| z838-r1 | yes | path, +34 | path, -34 |
+| xXFj-r2 | no | path, -66 | — |
+| xXFj-r3 | no | path, -33 | — |
+| xXFj-r4 | no | path, +1 | — |
+| z838-r1 | yes | partway, -133 | partway, -267 |
 | bench-demo-r1 | yes | wrists, no reference | — |
 | bench-demo-r2 | yes | wrists, no reference | — |
 | bench-demo-r3 | yes | wrists, no reference | — |
 
-**More than 0.4 s off:**
-- **IA0P rep 2, both cuts (934 ms early):** the phone's plate trace froze for 1.5 s (x and y still
-  to 0.002, confidence 0.85 or more) and rose 0.4–0.5 s late, with a sideways jump. The reference
-  keeps sinking through it. Don't tune toward the stuck track. Its frames still hold every frame
-  within 0.2 s of the reference's touch, since the bench gets every frame from the touch to 0.3 s
-  after Press!.
+**More than 0.4 s off** (the frames still hold every frame within 0.2 s of the reference's touch on
+all of them: an early touch gets every frame from it to 0.3 s after Press!, a late one every frame
+from 0.7 s before it):
+- **Early:** KrDo cut 1 (-1300) and lost track (-500), Nazt cut 1 (-633), uGCh both cuts (-467),
+  and IA0P-r3-stuck (-817, its own row, not in the table). Not yet looked into
+  one by one.
+- **Late:** 8qzW rep 1, lost track (+457): the bar sinks slowly through the pause (the "still 0.0 s"
+  rep), so the path's lowest points are its last before Press!. Ecs2 cut 1 (+300) is the same
+  shape: the path stays within 0.008 of its lowest from 2033 to 2367 ms. These two are why the
+  frames reach 0.7 s before the touch (plan 3.4d, Dec 2).
+- **IA0P rep 2** is now 21 ms off on both cuts. The phone's trace freezes there (1.5 s still, then
+  a late rise), but the frames read the server's guarded track (`build-set.ts` `benchCut`), which
+  doesn't.
+- **hIuj rep 1 takes the wrists, and z838 rep 1 the path lost partway,** on both cuts.
 
 **6K8v rep 3, cut 1, takes the wrists** only because the committed trace ends at 11.2 s of the
 clip, before the cut does (12.77 s). It isn't a tracker loss. In the product the server's path

@@ -7,7 +7,8 @@ and returns them as JPEGs 512 px wide at quality 80.
 Which frames:
 - 2 a second from the first command to "Rack!" (or the end);
 - every frame from 0.4 s before to 0.4 s after each moment (each rep's bottom and lockout);
-- on the bench, the touch and the lockout, each with every frame 0.4 s either side, and with a "Press!" every
+- on the bench, every frame from 0.7 s before the touch to 0.4 s after it (plan 3.4d, Dec 2: a flat or slowly
+  sinking path puts its lowest point late), every frame 0.4 s either side of the lockout, and with a "Press!" every
   frame from the touch to 0.3 s after it (the pause). `bench_path.bench_way` finds them: from the saved bar path
   first, else the path up to where it was lost and the wrists after, else the wrists alone (poses run here).
   With none of those, fixed spans of every frame: 1.0 s before "Press!" to 0.5 s after, or with no "Press!",
@@ -26,6 +27,7 @@ from PIL import Image, ImageDraw, ImageFont
 CAP = 60
 EVERY_MS = 500
 AROUND_MS = 400
+TOUCH_BEFORE_MS = 700  # the bench touch, every way in (plan 3.4d)
 WIDTH = 512
 QUALITY = 80
 # 5.14d: #F1EFE8 with a 2 px #0D0E13 outline, Atkinson Hyperlegible Next 700 at 22 px, 12 px in
@@ -54,7 +56,7 @@ def frame_times(fps: float, duration_ms: int) -> list[int]:
 
 def pick(fps: float, duration_ms: int, commands: list[tuple[int, str]], moments: list[dict],
          pause: tuple[int, int] | None = None, fallback: list[tuple[int, int]] | None = None, cap: int = CAP) -> list[int]:
-    """The frame times to send, sorted. `commands`: [(ms, word)], in time order. `moments`: [{ms, flagged}].
+    """The frame times to send, sorted. `commands`: [(ms, word)], in time order. `moments`: [{ms, flagged, before?}] (`before`: ms of every frame before it, else AROUND_MS).
     `pause`: the bench's (lowest point, "Press!") when poses found it; `fallback`: spans of every frame."""
     frames = frame_times(fps, duration_ms)
     first = commands[0][0] if commands else 0
@@ -72,7 +74,7 @@ def pick(fps: float, duration_ms: int, commands: list[tuple[int, str]], moments:
     for m in moments:
         keep = FLAGGED if m.get('flagged') else CLEAN
         for f in frames:
-            if m['ms'] - AROUND_MS <= f <= m['ms'] + AROUND_MS:
+            if m['ms'] - m.get('before', AROUND_MS) <= f <= m['ms'] + AROUND_MS:
                 add(f, keep)
     spans = list(fallback or [])
     if pause:
@@ -196,7 +198,7 @@ def make_frames(video: str, commands: list[tuple[int, str]], moments: list[dict]
             low, top = how['touch'], how['lockout']
             if press is not None:
                 pause = (low, press)
-            moments.append({'ms': low, 'flagged': True})
+            moments.append({'ms': low, 'flagged': True, 'before': TOUCH_BEFORE_MS})
             if top is not None:
                 moments.append({'ms': top, 'flagged': True})
         else:

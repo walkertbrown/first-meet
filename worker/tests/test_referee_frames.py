@@ -270,17 +270,18 @@ class BenchFrames(unittest.TestCase):
             self.assertTrue(any(abs(t - u) <= 34 for u in times), t)   # within half a frame: pick merges closer ones
 
     def around(self, times, how, touch, lockout):
-        """The touch and lockout found within a frame of where the bar was, and every frame 0.4 s either side."""
+        """The touch and lockout found within a frame of where the bar was; every frame from 0.7 s before the touch
+        to 0.4 s after it, and 0.4 s either side of the lockout (plan 3.4d, Dec 2)."""
         self.assertLessEqual(abs(how['touch'] - touch), 70, how)
         self.assertLessEqual(abs(how['lockout'] - lockout), 70, how)
-        self.has(times, how['touch'] - 400, how['touch'] + 400)
+        self.has(times, how['touch'] - 700, how['touch'] + 400)
         self.has(times, how['lockout'] - 400, how['lockout'] + 400)
 
     def extra(self, times, a, b):
         """Frames between a and b beyond the 2-a-second ones."""
         return [t for t in times if a <= t <= b and t % 500]
 
-    def test_from_the_path_every_frame_0_4_s_either_side_of_the_touch_and_the_lockout(self):
+    def test_from_the_path_every_frame_from_0_7_s_before_the_touch_and_0_4_s_either_side_of_the_lockout(self):
         cases = ((NO_PRESS, {'start_ms': 1000, 'press_ms': None, 'rack_ms': 4000}),
                  (PRESS, {'start_ms': 1000, 'press_ms': 2600, 'rack_ms': 5600}))
         for commands, bench in cases:
@@ -292,7 +293,7 @@ class BenchFrames(unittest.TestCase):
             self.around(times, how, 2000, lock)
             if bench['press_ms'] is not None:
                 self.has(times, how['touch'], 2900)   # the pause: the touch to 0.3 s after Press!
-            self.assertFalse(self.extra(times, 1000, 1550))
+            self.assertFalse(self.extra(times, 1000, 1250))   # nothing extra before 0.7 s ahead of the touch
 
     def test_from_the_wrists(self):
         for commands, bench in ((NO_PRESS, {'start_ms': 1000, 'press_ms': None, 'rack_ms': 4000}),
@@ -302,7 +303,7 @@ class BenchFrames(unittest.TestCase):
             self.assertEqual(min(asked), 1000)
             self.assertGreaterEqual(max(asked), (4000 if bench['press_ms'] is None else 5600) - 67)
             self.around(times, how, 2100, 3100)
-            self.assertFalse(self.extra(times, 1000, 1650))
+            self.assertFalse(self.extra(times, 1000, 1350))
 
     def test_partway(self):
         for commands, bench in ((NO_PRESS, {'start_ms': 1000, 'press_ms': None, 'rack_ms': 4000}),
