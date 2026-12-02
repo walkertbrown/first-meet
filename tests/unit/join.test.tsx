@@ -9,7 +9,7 @@ import {
   ageGroupFor, birthYears, decodeJoin, encodeJoin, mondayOnOrAfter, offerFor, offerWords, parseAbout, parseReady, planLine,
   READY_QUESTIONS, stepFor, suggestDivision, type RealMeet,
 } from '../../web/lib/join';
-import { signWebhook, stripeTestMode, verifyWebhook } from '../../web/lib/stripe';
+import { signWebhook, stripe, stripeTestMode, verifyWebhook } from '../../web/lib/stripe';
 import { hashToken, noAccountBody, signinBody, siteOrigin, SIGNIN_SUBJECT } from '../../web/lib/auth';
 import { refundRowWords } from '../../web/lib/ops-money';
 import { AboutForm, AgreeNext, DivisionPicker, ReadyForm } from '../../web/components/join-forms';
@@ -180,6 +180,12 @@ describe('pay (5.12) and Stripe', () => {
     expect(stripeTestMode({ STRIPE_SECRET_KEY: 'sk_test_x' } as NodeJS.ProcessEnv)).toBe(true);
     expect(stripeTestMode({ STRIPE_SECRET_KEY: 'sk_live_x' } as NodeJS.ProcessEnv)).toBe(false);
     expect(stripeTestMode({} as NodeJS.ProcessEnv)).toBe(false);
+  });
+  it('a live key is treated as no key: nothing is charged during the contest', () => {
+    expect(stripe({ STRIPE_SECRET_KEY: 'sk_live_x' } as NodeJS.ProcessEnv)).toBeNull();
+    expect(stripe({ STRIPE_SECRET_KEY: 'rk_live_x' } as NodeJS.ProcessEnv)).toBeNull();
+    expect(stripe({} as NodeJS.ProcessEnv)).toBeNull();
+    expect(stripe({ STRIPE_SECRET_KEY: 'sk_test_x' } as NodeJS.ProcessEnv)).not.toBeNull();
   });
   it('the webhook takes only Stripe’s signature, inside 5 minutes', () => {
     const body = '{"type":"checkout.session.completed"}';

@@ -82,7 +82,8 @@ export function setStripeForTests(s: StripeApi | null | undefined) { forTests = 
 
 export function stripe(env = process.env): StripeApi | null {
   if (forTests !== undefined) return forTests;
-  return env.STRIPE_SECRET_KEY ? realStripe(env.STRIPE_SECRET_KEY, env) : null;
+  // Test mode only during the contest (plan 2, #stripe-signin): a live key is treated as no key, so nothing is charged.
+  return stripeTestMode(env) ? realStripe(env.STRIPE_SECRET_KEY!, env) : null;
 }
 
 // ---------- the webhook's signature (Stripe's scheme: "t=<unix>,v1=<hex hmac of `${t}.${payload}`>") ----------
