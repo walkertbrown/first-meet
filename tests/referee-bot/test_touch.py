@@ -5,6 +5,10 @@ phone's tracker), the frames sent (`frames.json`, from `recut.py`) must hold eve
 reference's lowest point from Start! to Press! (or Rack!). It checks what the bot sees, not where the frames job put
 its touch: two trackers can disagree about where the bar stopped (IA0P rep 2), and the frames must show both.
 
+It holds only on attempts whose flagged frames fit in the cap of 60 (plan 3.4d step 1, Dec 2). An attempt whose
+flagged frames alone were over it (`capped` in frames.json, from `recut.py`) has every flagged span shrunk to fit;
+the cap wins over the touch window, so it's named here as capped, with its spans, and that counts as a pass.
+
 `calls.json` and `frames/frames.json` are committed with Walker's yes to item 107; until then this skips, unless
 REFEREE_SET points at a built set (`build-set.ts --out`) and REFEREE_FRAMES at the folder `recut.py --out` wrote.
 
@@ -83,11 +87,16 @@ class FramesShowTheTouch(unittest.TestCase):
             frames = json.load(f)['attempts']
         rows = [r for r in touches(attempts) if r[3] is not None]
         self.assertTrue(rows, 'no bench has a reference')
-        gaps = []
+        gaps, capped = [], []
         for a, _, _, low in rows:
+            if (c := frames[a['id']].get('capped')):
+                capped.append((a['id'], c['flagged'], c['spans_ms']))
+                continue
             times = [x['t_ms'] for x in frames[a['id']]['frames']]
             if (g := missing(times, low, a['window_ms'][1] - a['window_ms'][0])):
                 gaps.append((a['id'], round(low), g))
+        for id_, n, spans in capped:
+            print(f'capped, not checked: {id_} ({n} flagged frames over the cap; spans {spans})', file=sys.stderr)
         self.assertEqual(gaps, [], 'frames missing near the reference\'s touch: mail The Playner before any paid run')
 
 

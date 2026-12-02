@@ -86,6 +86,11 @@ sends the saved bar path (`attempts.barKey`) on every bench; `worker/bench_path.
 - **Either way:** every frame from 0.7 s before to 0.4 s after the touch, from 0.4 s before to
   0.4 s after the lockout, and with a Press!, from the touch to 0.3 s after Press!, within the 60
   cap.
+- **The 60 cap** (3.4d step 1, The Playner's option A, Dec 2): at most 60 frames, always. The
+  2-a-second frames thin evenly first, then the moments of reps the judge called white. When the
+  flagged moments alone are over 60, every flagged span shrinks evenly about its own frame, the
+  touch and the pause last, until the total is 60. Each moment keeps its own frame. Over the cap
+  anyway, the worker uploads nothing and reports `over_cap`, and the job goes to doubt at once.
 - **Else a fixed window:** with a Press!, every frame from 1 s before it to 0.5 s after; without
   one, from Start! + 0.5 s for 1.5 s; either way, plus every frame from 0.6 s before Rack!.
 - **The readings,** now in the plan's 3.4d step 1 word for word:
@@ -104,10 +109,12 @@ sends the saved bar path (`attempts.barKey`) on every bench; `worker/bench_path.
 `frames/frames.json` are committed): on every bench with a reference track (CSRT, not our
 tracker), the frames sent must hold every frame within 0.2 s of the reference's lowest point from
 Start! to Press! (or Rack!). It checks what the bot sees, not where the frames job put its touch.
-It passes on every bench in the Dec 2 recut (98 attempts, 62 benches with a reference). With
-0.4 s before the touch it failed on Ecs2 cut 1 and 8qzW rep 1's lost-track cut; on the frames cut
-before the bar-path rule it failed on 15 benches. Every bench with a bar path is within the 60
-cap (most: KrDo, 58).
+It passes on every bench in the Dec 2 recut with the cap (98 attempts, 62 benches with a
+reference). With 0.4 s before the touch it failed on Ecs2 cut 1 and 8qzW rep 1's lost-track cut; on
+the frames cut before the bar-path rule it failed on 15 benches. No attempt is over 60. Three are
+capped, all Home bench sets with every rep flagged: CppI-t1 (177 flagged frames), 0rCh (100) and
+Ql6G-t2 (73). None of the three has a reference track. A capped attempt would be named by the
+check with its spans and count as a pass, since the cap wins over the touch window.
 
 The table below isn't checked; it shows how far each touch is from the reference. Every cut-1
 path here is whole, so it is no proof of the 80% rule; the worker tests thin a real trace for

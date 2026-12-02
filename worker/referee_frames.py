@@ -13,8 +13,9 @@ Which frames:
   first, else the path up to where it was lost and the wrists after, else the wrists alone (poses run here).
   With none of those, fixed spans of every frame: 1.0 s before "Press!" to 0.5 s after, or with no "Press!",
   0.5 s after "Start!" for 1.5 s; either way, plus every frame from 0.6 s before "Rack!".
-- At most 60: the 2-a-second frames thin evenly first, then the moments of reps the judge passed
-  cleanly. The flagged rep's frames are always kept.
+- At most 60, always (plan 3.4d step 1, Dec 2): the 2-a-second frames thin evenly first, then the moments of reps
+  the judge passed cleanly. If the flagged frames alone are still over 60, every flagged moment keeps its own frame
+  and the ones nearest it, and all their spans shrink evenly to fit; on the bench, the touch and the pause last.
 """
 from __future__ import annotations
 
@@ -55,50 +56,99 @@ def frame_times(fps: float, duration_ms: int) -> list[int]:
 
 
 def pick(fps: float, duration_ms: int, commands: list[tuple[int, str]], moments: list[dict],
-         pause: tuple[int, int] | None = None, fallback: list[tuple[int, int]] | None = None, cap: int = CAP) -> list[int]:
+         pause: tuple[int, int] | None = None, fallback: list[tuple[int, int]] | None = None, cap: int = CAP,
+         report: dict | None = None) -> list[int]:
     """The frame times to send, sorted. `commands`: [(ms, word)], in time order. `moments`: [{ms, flagged, before?}] (`before`: ms of every frame before it, else AROUND_MS).
-    `pause`: the bench's (lowest point, "Press!") when poses found it; `fallback`: spans of every frame."""
+    `pause`: the bench's (lowest point, "Press!") when poses found it; `fallback`: spans of every frame.
+    `report` (recut.py): given a dict, it gets 'capped' when the flagged frames alone were over the cap:
+    {'flagged': how many they were, 'spans_ms': [[from, to]] each flagged moment's and span's every frame as cut}."""
     frames = frame_times(fps, duration_ms)
     first = commands[0][0] if commands else 0
     rack = next((t for t, w in commands if w in ('Rack!', 'Down!')), duration_ms)
-    got: dict[int, int] = {}
-
-    def add(t: int, keep: int) -> None:
-        t = max(0, min(duration_ms, t))
-        got[t] = max(got.get(t, -1), keep)
-
-    t = first
-    while t <= rack:
-        add(t, EVERY)
-        t += EVERY_MS
-    for m in moments:
-        keep = FLAGGED if m.get('flagged') else CLEAN
-        for f in frames:
-            if m['ms'] - m.get('before', AROUND_MS) <= f <= m['ms'] + AROUND_MS:
-                add(f, keep)
     spans = list(fallback or [])
     if pause:
         spans.append((pause[0], pause[1] + 300))
-    for a, b in spans:
-        for f in frames:
-            if a <= f <= b:
-                add(f, FLAGGED)
-    # two picks closer than half a frame show the same frame: keep the more important
     step = 1000 / max(1.0, fps)
-    merged: dict[int, int] = {}
-    for t in sorted(got):
-        near = next((k for k in merged if abs(k - t) < step / 2), None)
-        if near is None:
-            merged[t] = got[t]
+
+    def collect(s_rep: float, s_last: float) -> dict[int, int]:
+        """The picks with each flagged span scaled: `s_rep` for the reps' moments, `s_last` for the bench's touch
+        (a moment with `before`), the pause and the fixed spans, which shrink last. A moment always keeps its own frame."""
+        got: dict[int, int] = {}
+
+        def add(t: int, keep: int) -> None:
+            t = max(0, min(duration_ms, t))
+            got[t] = max(got.get(t, -1), keep)
+
+        def own(ms: float, keep: int) -> None:
+            if frames:
+                add(min(frames, key=lambda f: abs(f - ms)), keep)
+
+        t = first
+        while t <= rack:
+            add(t, EVERY)
+            t += EVERY_MS
+        for m in moments:
+            flagged = bool(m.get('flagged'))
+            keep = FLAGGED if flagged else CLEAN
+            s = (s_last if 'before' in m else s_rep) if flagged else 1.0
+            lo, hi = m['ms'] - m.get('before', AROUND_MS) * s, m['ms'] + AROUND_MS * s
+            own(m['ms'], keep)
+            for f in frames:
+                if lo <= f <= hi:
+                    add(f, keep)
+        for a, b in spans:
+            mid, half = (a + b) / 2, (b - a) / 2 * s_last
+            own(mid, FLAGGED)
+            for f in frames:
+                if mid - half <= f <= mid + half:
+                    add(f, FLAGGED)
+        # two picks closer than half a frame show the same frame: keep the more important
+        merged: dict[int, int] = {}
+        for t in sorted(got):
+            near = next((k for k in merged if abs(k - t) < step / 2), None)
+            if near is None:
+                merged[t] = got[t]
+            else:
+                merged[near] = max(merged[near], got[t])
+        return merged
+
+    def flagged_n(got: dict[int, int]) -> int:
+        return sum(1 for k in got.values() if k == FLAGGED)
+
+    def widest(at) -> float:
+        """The largest scale in [0, 1] whose flagged frames fit the cap (they only grow with it)."""
+        lo, hi = 0.0, 1.0
+        for _ in range(24):
+            mid = (lo + hi) / 2
+            if flagged_n(at(mid)) <= cap:
+                lo = mid
+            else:
+                hi = mid
+        return lo
+
+    # plan 3.4d step 1 (Dec 2): the cap is 60, always. Over it the 2-a-second frames thin, then the clean reps';
+    # if the flagged frames alone are still over, every flagged span shrinks evenly, the bench's touch and pause last
+    got = collect(1.0, 1.0)
+    if flagged_n(got) > cap:
+        before = flagged_n(got)
+        if flagged_n(collect(0.0, 1.0)) <= cap:
+            s_rep, s_last = widest(lambda s: collect(s, 1.0)), 1.0
         else:
-            merged[near] = max(merged[near], got[t])
-    return sorted(thin(merged, cap))
+            s_rep, s_last = 0.0, widest(lambda s: collect(0.0, s))
+        got = collect(s_rep, s_last)
+        if report is not None:
+            cut = [[m['ms'] - m.get('before', AROUND_MS) * (s_last if 'before' in m else s_rep), m['ms'] + AROUND_MS * (s_last if 'before' in m else s_rep)]
+                   for m in moments if m.get('flagged')]
+            cut += [[(a + b) / 2 - (b - a) / 2 * s_last, (a + b) / 2 + (b - a) / 2 * s_last] for a, b in spans]
+            report['capped'] = {'flagged': before, 'spans_ms': [[round(x), round(y)] for x, y in cut]}
+    return sorted(thin(got, cap))
 
 
 def thin(got: dict[int, int], cap: int) -> list[int]:
-    """Drop the least important evenly until `cap` are left: the 2-a-second ones, then clean reps'."""
+    """Drop the least important evenly until `cap` are left: the 2-a-second ones, then clean reps', then (only
+    when the flagged moments' own frames alone are over the cap) the flagged ones."""
     out = dict(got)
-    for level in (EVERY, CLEAN):
+    for level in (EVERY, CLEAN, FLAGGED):   # the flagged only when their own frames alone are over the cap
         over = len(out) - cap
         if over <= 0:
             break
@@ -157,14 +207,14 @@ NO_PRESS_FOR_MS = 1500
 
 
 def make_frames(video: str, commands: list[tuple[int, str]], moments: list[dict], bench: dict | None,
-                cap: int = CAP, window: tuple[int, int] | None = None) -> tuple[list[tuple[int, bytes]], dict | None]:
+                cap: int = CAP, window: tuple[int, int] | None = None, report: dict | None = None) -> tuple[list[tuple[int, bytes]], dict | None]:
     """One attempt's frames from a clip on disk: [(t_ms, jpeg)] in time order, and on the bench how its touch was
     found ({'way', 'touch', 'lockout', 'cover', 'lost'}, from `bench_path.bench_way`; None off the bench). The
     worker's job and tests/referee-bot/recut.py both run this, so the referee bot test sees exactly the frames the
     product sends.
 
     `window` (ms of the clip, recut.py only) treats that stretch of a longer clip as the attempt:
-    every time in and out is from the window's start, as if the phone had filmed only that."""
+    every time in and out is from the window's start, as if the phone had filmed only that. `report`: as `pick`'s."""
     import av
     import poses
     from bench_path import LOCKOUT_MS, bench_way
@@ -207,7 +257,7 @@ def make_frames(video: str, commands: list[tuple[int, str]], moments: list[dict]
                 fallback = [(press - 1000, press + 500)] + racked
             else:
                 fallback = [(start + NO_PRESS_FROM_MS, start + NO_PRESS_FROM_MS + NO_PRESS_FOR_MS)] + racked
-    times = pick(fps, duration_ms, commands, moments, pause=pause, fallback=fallback, cap=cap)
+    times = pick(fps, duration_ms, commands, moments, pause=pause, fallback=fallback, cap=cap, report=report)
     imgs = grab(video, [t + w0 for t in times])
     out = [(t, jpeg(burn(img, label(t, commands)))) for t, img in zip(times, imgs)]
     return out, how

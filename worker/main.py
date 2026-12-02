@@ -87,6 +87,23 @@ def post(path: str, payload: dict, timeout: float = 30) -> tuple[int, dict | Non
         return 0, None
 
 
+# Render's edge, not the app, answers these before any work is done (staging, Dec 1 23:12: a finished
+# frames report got a 429 and its 18 frames were lost; Dec 2 00:12, a 503), so the referee frames
+# posts ask again a few times before they count as failed.
+EDGE_AGAIN = (429, 502, 503, 504)
+AGAIN_WAITS_S = (2, 5, 10)
+
+
+def post_again(path: str, payload: dict, sleep=time.sleep) -> tuple[int, dict | None]:
+    status, body = post(path, payload)
+    for wait in AGAIN_WAITS_S:
+        if status not in EDGE_AGAIN:
+            break
+        sleep(wait)
+        status, body = post(path, payload)
+    return status, body
+
+
 def one_attempt(job: dict) -> dict:
     """Two passes on one attempt (plan 2.3). The web service judges after pass 2."""
     t0 = time.monotonic()
@@ -305,7 +322,9 @@ def one_referee_frames(job: dict) -> dict:
     with tempfile.TemporaryDirectory() as d:
         video = os.path.join(d, 'attempt')
         urllib.request.urlretrieve(job['video_url'], video)
-        frames, how = rf.make_frames(video, commands, job.get('moments') or [], job.get('bench'), cap=min(rf.CAP, len(urls)))
+        frames, how = rf.make_frames(video, commands, job.get('moments') or [], job.get('bench'), cap=rf.CAP if job.get('cut_to_cap') else min(rf.CAP, len(urls)))
+        if len(frames) > len(urls):   # plan 3.4d step 1: fail loudly, before any upload
+            raise RuntimeError(f'over_cap: {len(frames)} frames, over the cap of {len(urls)}')
         out = []
         for n, (t, data) in enumerate(frames):
             put = urllib.request.Request(urls[n], data=data, method='PUT', headers={'content-type': 'image/jpeg', 'content-length': str(len(data))})
@@ -319,19 +338,21 @@ def one_referee_frames(job: dict) -> dict:
 def referee_frames_or_report(job_id: str, run=None) -> dict:
     """Whatever happens, the web service hears: the frames, or why there are none."""
     try:
-        status, job = post('/api/internal/referee-frames-job', {'job_id': job_id})
+        status, job = post_again('/api/internal/referee-frames-job', {'job_id': job_id})
         if status != 200 or not job or not (job.get('video_url') or job.get('clips')):
             print(f'referee frames {job_id}: skipped, the job fetch answered {status}', flush=True)
             return {'job_id': job_id, 'skipped': status}
+        if job.get('fault') == 'frames_fail':   # staging's "Frames fail" test answer (3.4d step 7)
+            raise RuntimeError('the cut failed: test answer "Frames fail"')
         if job.get('fault'):
             raise RuntimeError('FAULT=referee set')
         out = (run or one_referee_frames)(job)
-        posted, _ = post('/api/internal/referee-frames', {'job_id': job_id, 'ok': True, 'frames': out['frames'],
+        posted, _ = post_again('/api/internal/referee-frames', {'job_id': job_id, 'ok': True, 'frames': out['frames'],
                                                          'bench_way': out.get('bench_way'), 'secs': out.get('secs'), 'commit': COMMIT})
         return {'job_id': job_id, 'frames': len(out['frames']), 'posted': posted}
     except Exception as e:  # noqa: BLE001 - the web service decides what a failure means
         why = f'{type(e).__name__}: {e}'[:300]
-        post('/api/internal/referee-frames', {'job_id': job_id, 'ok': False, 'error': why, 'commit': COMMIT})
+        post_again('/api/internal/referee-frames', {'job_id': job_id, 'ok': False, 'error': why, 'commit': COMMIT})
         return {'job_id': job_id, 'error': why}
 
 

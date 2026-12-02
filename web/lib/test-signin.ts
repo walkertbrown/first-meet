@@ -319,3 +319,24 @@ export async function testRemakeFault(db: Db): Promise<boolean> {
     .onConflictDoUpdate({ target: opsSettings.key, set: { value: l.id, updatedAt: new Date() } });
   return true;
 }
+
+/** 3.4d step 1's staging check (Dec 2): the over-cap road, through the real worker. Read by `framesJob`. */
+export const OVER_CAP_TEST_KEY = 'test_referee_frames_over_cap';
+export const OVER_CAP_LABEL = "Make the test lifter's next referee frames go over the cap";
+
+/**
+ * "Make the test lifter's next referee frames go over the cap": the next referee frames job for a meet-week test
+ * lifter (Barbell or Home) goes over the cap in the worker, so it lands on ERRORS on /ops and the job is `doubt` at
+ * once: three whites. The bot only takes a close call with a test answer set or the bot on. Used up after one go.
+ */
+export async function testFramesOverCap(db: Db): Promise<boolean> {
+  const [m] = await db.select().from(meets).where(and(eq(meets.slug, TEST_MEET_SLUG), eq(meets.kind, 'test')));
+  if (!m) return false;
+  const ls = await db.select({ id: lifters.id }).from(lifters)
+    .where(and(eq(lifters.meetId, m.id), inArray(lifters.email, Object.values(MEET_WEEK_ACCOUNTS).map(a => a.email))));
+  if (!ls.length) return false;
+  const value = ls.map(l => l.id).join(',');
+  await db.insert(opsSettings).values({ key: OVER_CAP_TEST_KEY, value })
+    .onConflictDoUpdate({ target: opsSettings.key, set: { value, updatedAt: new Date() } });
+  return true;
+}

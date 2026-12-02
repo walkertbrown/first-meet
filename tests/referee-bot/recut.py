@@ -40,10 +40,13 @@ def clip_path(clip: str, clips_dir: str | None) -> str:
     raise FileNotFoundError(clip)
 
 
-def cut(a: dict, clips_dir: str | None) -> tuple[list[tuple[int, bytes]], bool | None]:
+def cut(a: dict, clips_dir: str | None) -> tuple[list[tuple[int, bytes]], dict | None, dict | None]:
+    """The attempt's frames, how its touch was found (bench), and `pick`'s 'capped' report when its flagged frames were over the cap."""
     commands = [(int(t), str(w)) for t, w in a.get('commands') or []]
     window = tuple(a['window_ms']) if a.get('window_ms') else None
-    return rf.make_frames(clip_path(a['clip'], clips_dir), commands, a.get('moments') or [], a.get('bench'), window=window)
+    report: dict = {}
+    frames, how = rf.make_frames(clip_path(a['clip'], clips_dir), commands, a.get('moments') or [], a.get('bench'), window=window, report=report)
+    return frames, how, report.get('capped')
 
 
 def main(argv: list[str] | None = None) -> int:
@@ -66,9 +69,10 @@ def main(argv: list[str] | None = None) -> int:
     for a in attempts:
         if o.only and a['id'] not in o.only:
             continue
-        frames, how = cut(a, o.clips)
+        frames, how, capped = cut(a, o.clips)
         rows[a['id']] = {
             'bench': how,
+            **({'capped': capped} if capped else {}),
             'frames': [{'n': n, 't_ms': t, 'sha256': hashlib.sha256(j).hexdigest()} for n, (t, j) in enumerate(frames)],
         }
         d = os.path.join(o.out, 'jpeg', a['id'])
@@ -76,7 +80,8 @@ def main(argv: list[str] | None = None) -> int:
         for n, (_, j) in enumerate(frames):
             with open(os.path.join(d, f'{n:02d}.jpg'), 'wb') as f:
                 f.write(j)
-        print(f"{a['id']}: {len(frames)} frames" + ('' if how is None else f", touch from {how['way']}"), flush=True)
+        print(f"{a['id']}: {len(frames)} frames" + ('' if how is None else f", touch from {how['way']}")
+              + ('' if not capped else f", capped ({capped['flagged']} flagged)"), flush=True)
         with open(out_json, 'w') as f:
             json.dump(done, f, indent=1, sort_keys=True)
     return 0
