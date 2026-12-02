@@ -203,6 +203,21 @@ describe.skipIf(!URL_)('the referee bot', () => {
     expect(await attempt(sq)).toMatchObject({ status: 'judged', call: 'white' });
   });
 
+  it('the bar up close (3.4d step 11.3): a frame the worker marks up_close keeps the mark; anything but true is dropped', async () => {
+    await setSetting(db, TEST_ANSWERS_KEY, 'red_white_white');
+    const sq = await closeCall();
+    const [id] = await enqueue(db, STAGING);
+    await framesStarted(db, id);
+    for (const n of [0, 1, 2, 3]) store.objects.set(keys.refereeFrame(sq, n), 'jpeg');
+    const frames = [
+      { n: 0, t_ms: 1500 }, { n: 1, t_ms: 2000 },
+      { n: 2, t_ms: 2000, up_close: true }, { n: 3, t_ms: 2500, up_close: 'yes' as unknown as boolean },
+    ];
+    expect(await takeFrames(db, { job_id: id, ok: true, frames })).toMatchObject({ status: 200, ready: true });
+    const kept = (await job(id)).frames as { n: number; up_close?: boolean }[];
+    expect(kept.map(f => [f.n, f.up_close ?? null])).toEqual([[0, null], [1, null], [2, true], [3, null]]);
+  });
+
   it("the same report twice (the worker asks again after an edge 502 or 504): the second is a 409 and changes nothing", async () => {
     await setSetting(db, TEST_ANSWERS_KEY, 'red_white_white');
     const sq = await closeCall();
