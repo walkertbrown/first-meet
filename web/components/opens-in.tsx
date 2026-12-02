@@ -2,8 +2,9 @@
 // 5.24 before the window: "The platform opens in <d h m>", and "Friday at 6 am Eastern (<local time>)."
 import { useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
+import { keep, midnight } from '@/lib/own-time';
 
-const lower = (s: string) => s.replace(':00', '').replace(' AM', ' am').replace(' PM', ' pm');
+const lower = (s: string) => s.replace(/[\u202f\u00a0]/g, ' ').replace(':00', '').replace(' AM', ' am').replace(' PM', ' pm');
 
 export function opensInText(ms: number) {
   const m = Math.max(0, Math.ceil(ms / 60_000));
@@ -27,7 +28,7 @@ export function OpensIn({ at }: { at: string }) {
   return (
     <>
       <h1 className="page-title">{`The platform opens in ${opensInText(t - (now ?? t))}`}</h1>
-      <p className="body-l">{`${day} at ${time} Eastern${local ? ` (${local.split(', ').join(' at ')})` : ''}.`}</p>
+      <p className="body-l">{`${day} at ${time} Eastern${local ? ` ${keep(`(${midnight(local).split(', ').join(' at ')})`)}` : ''}.`}</p>
     </>
   );
 }

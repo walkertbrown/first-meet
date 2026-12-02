@@ -4,7 +4,7 @@
 import { useRouter } from 'next/navigation';
 import { useEffect, useMemo, useState } from 'react';
 import { AGE_GROUPS, BOARD_EMPTY, boardRows, shownRows, type BoardLifter, type Division } from '@/lib/board';
-import { boardEmpty, liveIn, liveWhen, noStreamYet } from '@/lib/live-page';
+import { boardEmpty, liveIn, liveWhen, noStreamYet, YOUR_TIME_ROOM } from '@/lib/live-page';
 import { Board } from './board';
 
 export const LIVE_POLL_MS = 10_000;
@@ -59,10 +59,16 @@ export function LiveTime({ kind, at, now, className }: { kind: 'when' | 'stream'
   const d = at ? new Date(at) : null, n = new Date(now);
   const text = kind === 'when' ? liveWhen(d!, n, zone) : kind === 'stream' ? noStreamYet(d, zone) : boardEmpty(d, n, zone);
   // the room the longest "your time" can take, stacked under the words and hidden, so the swap never moves the page
-  const room = (kind === 'when' ? liveWhen(d!, n) : kind === 'stream' ? noStreamYet(d) : boardEmpty(d, n))
-    .replace(/ Eastern( · | \()\d{1,2}(:\d{2})? [ap]m Pacific\)?/, ' Eastern (12:45 am your time)')
-    .replace(/ Eastern\.$/, ' Eastern (12:45 am your time).');
-  return <p className={`${className} live-time`}><span>{text}</span><span className="live-time-room" aria-hidden="true">{room}</span></p>;
+  const plain = kind === 'when' ? liveWhen(d!, n) : kind === 'stream' ? noStreamYet(d) : boardEmpty(d, n);
+  const rooms = YOUR_TIME_ROOM.map(r => plain
+    .replace(/ Eastern( · | \()\d{1,2}(:\d{2})?[ \u00a0][ap]m[ \u00a0]Pacific\)?/, ` Eastern ${r}`)
+    .replace(/ Eastern\.$/, ` Eastern ${r}.`));
+  return (
+    <p className={`${className} live-time`}>
+      <span>{text}</span>
+      {rooms.map(r => <span key={r} className="live-time-room" aria-hidden="true">{r}</span>)}
+    </p>
+  );
 }
 
 const AGES = [null, ...AGE_GROUPS] as const;

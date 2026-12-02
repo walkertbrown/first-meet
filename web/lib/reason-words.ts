@@ -27,7 +27,7 @@ export function reasonSentence(code: ReasonCode, lift: string, division: string)
         : "Your arms didn’t straighten all the way. Next time, press until your elbows lock and hold for the command.";
     case 'no_pause':
       // the Barbell bench only: the overhead press has no "Press!"
-      return "You pressed before the 'Press!' call. Next time, let it rest on your chest, wait for the call, then press.";
+      return "You pressed before the ‘Press!’ call. Next time, let it rest on your chest, wait for the call, then press.";
     case 'moved_feet':
       return 'Your feet moved during the lift. Keep them planted from the command to the finish.';
     case 'downward':

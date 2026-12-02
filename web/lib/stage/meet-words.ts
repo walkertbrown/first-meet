@@ -4,6 +4,7 @@ import type { VoidWhy } from '@/lib/judge/bar-caller';
 import type { LampState } from '@/components/lamps';
 import { REASON_EYEBROW, reasonEyebrow, reasonSentence, spotSentence, type ReasonCode } from '@/lib/reason-words';
 import { refereeWords, UNAVAILABLE_SMALL } from '@/lib/referee/words';
+import { keep, midnight } from '@/lib/own-time';
 
 export const MEET_WORDS = {
   soft: { barbell: 'Bar is loaded.', home: 'Weights ready.' },
@@ -214,7 +215,7 @@ export function nextButton(lift: string, number: number, division: 'barbell' | '
 const ORDINAL = ['first', 'second', 'third'];
 /** 5.26's "Take it again" fix, by reason (3 words at most): every red reason has one. */
 const FIX: Record<string, string> = {
-  depth: 'deeper', no_lockout: 'lock out', no_pause: "wait for 'Press!'",
+  depth: 'deeper', no_lockout: 'lock out', no_pause: 'wait for ‘Press!’',
   moved_feet: 'feet planted', downward: 'one smooth line', weight_not_shown: 'show the weight', not_whole_lift: 'check your spot',
 };
 export const reasonFix = (reason: string | null): string | null => (reason && FIX[reason]) ?? null;
@@ -335,7 +336,7 @@ export function capSentence(division: 'barbell' | 'home', same: boolean): string
 
 const clock = (d: Date, timeZone: string | undefined, weekday: boolean) =>
   d.toLocaleString('en-US', { ...(weekday ? { weekday: 'long' as const } : {}), hour: 'numeric', minute: '2-digit', ...(timeZone ? { timeZone } : {}) })
-    .replace(':00', '').replace(' AM', ' am').replace(' PM', ' pm');
+    .replace(/[\u202f\u00a0]/g, ' ').replace(':00', '').replace(' AM', ' am').replace(' PM', ' pm');
 
 /**
  * A meet time as 5.24 writes it: Eastern first, then her own time in brackets when it differs
@@ -349,7 +350,7 @@ export function windowTime(iso: string, o: { weekday?: boolean; local?: string |
   if (o.local === null) return `${et} Eastern`;
   const sameDay = clock(d, 'America/New_York', true).split(' ')[0] === clock(d, o.local, true).split(' ')[0];
   const local = clock(d, o.local, !!o.weekday || !sameDay);
-  return `${et} Eastern${local !== et ? ` (${local})` : ''}`;
+  return `${et} Eastern${local !== et ? ` ${keep(`(${midnight(local)})`)}` : ''}`;
 }
 
 /** 3.11's two sheets, and what her Primary does. With no judged lift, "OK" goes to the closed page. */

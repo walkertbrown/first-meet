@@ -11,6 +11,7 @@ import { CheerBanner, useBanners } from '@/components/cheer-banner';
 import { DemoFlightStrip } from '@/components/flight-strip';
 import { apiFetch } from '@/lib/stage/server-clock';
 import { notJudgedLabel } from '@/lib/stage/meet-words';
+import { keep, midnight } from '@/lib/own-time';
 import type { CardAttempt, RowCell } from '@/lib/platform-view';
 import type { DeclareSheet } from '@/lib/meet-flow';
 import { LightsBanner } from '@/components/banner-layer';
@@ -204,8 +205,8 @@ function untilLine(iso: string, here: boolean) {
   const d = new Date(iso);
   const et = d.toLocaleString('en-US', { weekday: 'long', hour: 'numeric', minute: '2-digit', timeZone: 'America/New_York' }).replace(':00', '').replace(' AM', ' am').replace(' PM', ' pm');
   if (!here) return `Until ${et} Eastern`;
-  const local = d.toLocaleString('en-US', { weekday: 'long', hour: 'numeric', minute: '2-digit' }).replace(':00', '').replace(' AM', ' am').replace(' PM', ' pm');
-  return `Until ${et} Eastern${local !== et ? ` (${local})` : ''}`;
+  const local = d.toLocaleString('en-US', { weekday: 'long', hour: 'numeric', minute: '2-digit' }).replace(/[\u202f\u00a0]/g, ' ').replace(':00', '').replace(' AM', ' am').replace(' PM', ' pm');
+  return `Until ${et} Eastern${local !== et ? ` ${keep(`(${midnight(local)})`)}` : ''}`;
 }
 
 /** The demo's welcome sheet (5.36, look 5.10): her corner page opens in a new tab; "Go to the platform" closes it. */

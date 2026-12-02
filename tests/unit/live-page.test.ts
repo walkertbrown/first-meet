@@ -1,6 +1,9 @@
 // Meet night, live (plan 5.6): the part of the night, its words, the countdown and the ticker's lamps.
 import { describe, expect, it } from 'vitest';
-import { boardEmpty, countdown, liveEnds, liveIn, livePhase, liveWhen, meetEyebrow, noStreamYet, tickerLamps } from '@/lib/live-page';
+import { boardEmpty, countdown, liveEnds, liveIn, livePhase, liveWhen, meetEyebrow, noStreamYet, tickerLamps, yourTime } from '@/lib/live-page';
+
+/** An expected line with its no-break spaces written as `_` (look 8: these phrases never break across a line). */
+const nb = (s: string) => s.replace(/_/g, '\u00a0');
 
 const liveAt = new Date('2027-02-28T01:00:00Z'); // Saturday 8 pm Eastern
 const m = { liveAt, streamStartedAt: null, liveMinutes: 60 };
@@ -28,36 +31,57 @@ describe('the words', () => {
   it('says the day and both coasts', () => {
     const week = new Date('2027-02-24T12:00:00Z');
     expect(liveWhen(liveAt, week)).toBe('Saturday at 8 pm Eastern · 5 pm Pacific.');
-    expect(noStreamYet(liveAt)).toBe("Soo’s live starts at 8 pm Eastern (5 pm Pacific).");
+    expect(noStreamYet(liveAt)).toBe(nb('Soo’s live starts at 8 pm Eastern (5_pm_Pacific).'));
     expect(liveWhen(new Date('2027-02-28T01:30:00Z'), week)).toBe('Saturday at 8:30 pm Eastern · 5:30 pm Pacific.');
   });
   // 5.6, approved Dec 2, 1:35 AM (LookieBot) and 1:40 AM (VibeSearch), built in phase 6's PR
   it('more than 6 days out it names the date (Eastern)', () => {
-    expect(liveWhen(liveAt, new Date('2026-12-01T17:00:00Z'))).toBe('Saturday, February 27, at 8 pm Eastern · 5 pm Pacific.');
+    expect(liveWhen(liveAt, new Date('2026-12-01T17:00:00Z'))).toBe(nb('Saturday, February_27, at 8 pm Eastern · 5 pm Pacific.'));
     expect(liveWhen(liveAt, new Date(liveAt.getTime() - 6 * 86_400_000))).toBe('Saturday at 8 pm Eastern · 5 pm Pacific.');
   });
   it('outside Eastern and Pacific, her own time in brackets; in either coast, no bracket', () => {
     const week = new Date('2027-02-24T12:00:00Z');
-    expect(liveWhen(liveAt, week, 'America/Chicago')).toBe('Saturday at 8 pm Eastern (7 pm your time).');
-    expect(liveWhen(liveAt, week, 'Europe/London')).toBe('Saturday at 8 pm Eastern (1 am your time).');
+    expect(liveWhen(liveAt, week, 'America/Chicago')).toBe(nb('Saturday at 8 pm Eastern (7_pm_your_time).'));
+    expect(liveWhen(liveAt, week, 'Europe/London')).toBe(nb('Saturday at 8 pm Eastern (1_am_Sunday_your_time).'));
     for (const z of ['America/New_York', 'America/Detroit', 'America/Los_Angeles']) expect(liveWhen(liveAt, week, z)).toBe('Saturday at 8 pm Eastern · 5 pm Pacific.');
-    expect(noStreamYet(liveAt, 'America/Denver')).toBe("Soo’s live starts at 8 pm Eastern (6 pm your time).");
-    expect(noStreamYet(liveAt, 'America/Los_Angeles')).toBe("Soo’s live starts at 8 pm Eastern (5 pm Pacific).");
+    expect(noStreamYet(liveAt, 'America/Denver')).toBe(nb('Soo’s live starts at 8 pm Eastern (6_pm_your_time).'));
+    expect(noStreamYet(liveAt, 'America/Los_Angeles')).toBe(nb('Soo’s live starts at 8 pm Eastern (5_pm_Pacific).'));
     expect(liveWhen(liveAt, week, 'Not/AZone')).toBe('Saturday at 8 pm Eastern · 5 pm Pacific.');
+  });
+  // 5.6, "Her own time" (NerdCider's note on 094e84c; ruled Dec 2, 9:35 AM, examples and "midnight" 9:40 AM):
+  // when her day isn't the Eastern day the bracket names hers, and 12 am reads "midnight".
+  it.each([
+    ['Europe/London', '1_am_Sunday', '11_am'],
+    ['Asia/Tokyo', '10_am_Sunday', '8_pm'],
+    ['Pacific/Auckland', '2_pm_Sunday', 'midnight_Saturday'],
+    ['Pacific/Kiritimati', '3_pm_Sunday', '1_am_Saturday'],
+    ['Pacific/Honolulu', '3_pm', '1_am'],
+    ['Pacific/Pago_Pago', '2_pm', 'midnight'],
+    ['America/Chicago', '7_pm', '5_am'],
+  ])('in %s: the meet is (%s your time), the platform opens (%s your time)', (zone, meet, board) => {
+    const opens = new Date('2027-02-26T11:00:00Z'), week = new Date('2027-02-24T12:00:00Z');
+    expect(yourTime(liveAt, zone)).toBe(nb(`(${meet}_your_time)`));
+    expect(yourTime(opens, zone)).toBe(nb(`(${board}_your_time)`));
+    expect(liveWhen(liveAt, week, zone)).toBe(nb(`Saturday at 8 pm Eastern (${meet}_your_time).`));
+    expect(boardEmpty(opens, week, zone)).toBe(nb(`No totals yet. The platform opens Friday at 6 am Eastern (${board}_your_time).`));
+  });
+  it('Kolkata and Denver: Sunday for one, no weekday for the other', () => {
+    expect(yourTime(liveAt, 'Asia/Kolkata')).toBe(nb('(6:30_am_Sunday_your_time)'));
+    expect(yourTime(liveAt, 'America/Denver')).toBe(nb('(6_pm_your_time)'));
   });
   it('the empty board: the platform’s day, dated more than 6 days before it opens, her time, and "No totals yet." once open', () => {
     const opens = new Date('2027-02-26T11:00:00Z');
     expect(boardEmpty(opens, new Date('2027-02-24T12:00:00Z'))).toBe('No totals yet. The platform opens Friday at 6 am Eastern.');
-    expect(boardEmpty(opens, new Date('2026-12-02T12:00:00Z'))).toBe('No totals yet. The platform opens Friday, February 26, at 6 am Eastern.');
-    expect(boardEmpty(opens, new Date('2027-02-24T12:00:00Z'), 'America/Chicago')).toBe('No totals yet. The platform opens Friday at 6 am Eastern (5 am your time).');
+    expect(boardEmpty(opens, new Date('2026-12-02T12:00:00Z'))).toBe(nb('No totals yet. The platform opens Friday, February_26, at 6 am Eastern.'));
+    expect(boardEmpty(opens, new Date('2027-02-24T12:00:00Z'), 'America/Chicago')).toBe(nb('No totals yet. The platform opens Friday at 6 am Eastern (5_am_your_time).'));
     expect(boardEmpty(opens, new Date('2027-02-24T12:00:00Z'), 'America/Los_Angeles')).toBe('No totals yet. The platform opens Friday at 6 am Eastern.');
     expect(boardEmpty(opens, new Date('2027-02-26T12:00:00Z'))).toBe('No totals yet.');
     expect(boardEmpty(null)).toBe('No totals yet. The platform opens Friday at 6 am Eastern.');
   });
   it('the title: whole days more than 24 hours out, never "1 day", and the ticking clock inside 24 hours', () => {
     const D = 86_400_000;
-    expect(liveIn(87.2 * D)).toEqual({ text: '88 days', ticking: false });
-    expect(liveIn(D + 1000)).toEqual({ text: '2 days', ticking: false });
+    expect(liveIn(87.2 * D)).toEqual({ text: nb('88_days'), ticking: false });
+    expect(liveIn(D + 1000)).toEqual({ text: nb('2_days'), ticking: false });
     expect(liveIn(D)).toEqual({ text: '24:00:00', ticking: true });
     expect(liveIn(3 * 3600_000 + 5000)).toEqual({ text: '3:00:05', ticking: true });
   });

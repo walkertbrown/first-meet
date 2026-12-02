@@ -38,7 +38,7 @@ for (const [zone, mine] of [['America/Chicago', true], ['Europe/London', true], 
     const h1 = page.getByRole('heading', { level: 1 });
     test.skip(!/^Soo is live in /.test(await h1.innerText()), 'the meet is live or over');
     const body = page.locator('main > p.body-l.live-time > span').first();
-    if (mine) await expect(body).toHaveText(/^\w+day(, \w+ \d{1,2},)? at \d{1,2}(:\d{2})? [ap]m Eastern \(\d{1,2}(:\d{2})? [ap]m your time\)\.$/);
+    if (mine) await expect(body).toHaveText(/^\w+day(, \w+\s\d{1,2},)? at \d{1,2}(:\d{2})? [ap]m Eastern \((\d{1,2}(:\d{2})?\s[ap]m|midnight)(\s\w+day)?\syour\stime\)\.$/);
     else await expect(body).toHaveText(/^\w+day(, \w+ \d{1,2},)? at \d{1,2}(:\d{2})? [ap]m Eastern · \d{1,2}(:\d{2})? [ap]m Pacific\.$/);
     // no height jump: the line is as tall as its hidden "your time" twin, before and after the swap
     if (mine) {
@@ -48,7 +48,43 @@ for (const [zone, mine] of [['America/Chicago', true], ['Europe/London', true], 
     }
     const empty = page.locator('.board-empty > span:first-child');
     if (await empty.count() && /opens/.test(await empty.innerText())) {
-      await expect(empty).toHaveText(mine ? /Eastern \(\d{1,2}(:\d{2})? [ap]m your time\)\.$/ : /Eastern\.$/);
+      await expect(empty).toHaveText(mine ? /Eastern \((\d{1,2}(:\d{2})?\s[ap]m|midnight)(\s\w+day)?\syour\stime\)\.$/ : /Eastern\.$/);
+    }
+    await ctx.close();
+  });
+}
+
+// Look 8 (LookieBot's check of 094e84c; the Playner, Dec 2): "88 days", "February 27" and "(7 pm your time)" never
+// break across a line. Each phrase on the page is measured as a Range: one line box, at every phone width.
+const PHRASES = String.raw`\d+\s+days|\b(?:January|February|March|April|May|June|July|August|September|October|November|December)\s+\d{1,2}\b|\([^()]*\syour\stime\)`;
+for (const zone of ['America/Chicago', 'Europe/London', 'Pacific/Auckland']) {
+  test(`/live in ${zone}: "88 days", the date and "(… your time)" never break across a line, 320 to 390 px`, async ({ browser }) => {
+    const ctx = await browser.newContext({ timezoneId: zone, viewport: { width: 320, height: 800 } });
+    const page = await ctx.newPage();
+    await page.goto('/live');
+    const h1 = page.getByRole('heading', { level: 1 });
+    test.skip(!/^Soo is live in \d+\sdays$/.test(await h1.innerText()), 'the meet is less than a day out, live or over');
+    await expect(page.locator('main > p.body-l.live-time > span').first()).toHaveText(/your\stime/);
+    for (const width of [320, 360, 375, 390]) {
+      await page.setViewportSize({ width, height: 800 });
+      const seen = await page.evaluate((src) => {
+        const re = new RegExp(src, 'g');
+        const out: { text: string; lines: number }[] = [];
+        const walk = document.createTreeWalker(document.querySelector('main')!, NodeFilter.SHOW_TEXT);
+        for (let n = walk.nextNode(); n; n = walk.nextNode()) {
+          if (n.parentElement?.closest('.live-time-room')) continue;
+          for (const m of (n.textContent ?? '').matchAll(re)) {
+            const r = document.createRange();
+            r.setStart(n, m.index!); r.setEnd(n, m.index! + m[0].length);
+            const tops = new Set([...r.getClientRects()].filter(b => b.width > 0).map(b => Math.round(b.top)));
+            out.push({ text: m[0], lines: tops.size });
+          }
+        }
+        return out;
+      }, PHRASES);
+      expect(seen.some(p => /days/.test(p.text)), `"days" at ${width}`).toBe(true);
+      expect(seen.some(p => /your\stime/.test(p.text)), `"your time" at ${width}`).toBe(true);
+      expect(seen.filter(p => p.lines !== 1), `phrases broken across a line at ${width} px`).toEqual([]);
     }
     await ctx.close();
   });

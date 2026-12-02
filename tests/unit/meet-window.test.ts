@@ -78,7 +78,10 @@ describe('the meet window', () => {
   it('words: the sheets, the lists and the row', () => {
     expect(WINDOW_WORDS.closedBody(closesAt.toISOString(), null)).toBe("It closed at 6 pm Eastern, before this lift started, so this one isn’t judged. Your judged lifts stand.");
     expect(WINDOW_WORDS.lateBody('2027-02-28T05:00:00Z', null)).toMatch(/^The judges took clips until Sunday 12 am Eastern, and this one didn’t reach us in time/);
-    expect(windowTime(closesAt.toISOString(), { local: 'America/Los_Angeles' })).toBe('6 pm Eastern (3 pm)');
+    expect(windowTime(closesAt.toISOString(), { local: 'America/Los_Angeles' })).toBe('6 pm Eastern (3\u00a0pm)');
+    // 5.24 as 5.6 (ruled Dec 2, 9:40 AM): her bracket stays on one line, and 12 am reads "midnight"
+    expect(windowTime('2027-02-27T05:00:00Z', { local: 'Europe/London' })).toBe('12 am Eastern (5\u00a0am)');
+    expect(windowTime('2027-02-27T11:00:00Z', { local: 'Pacific/Auckland' })).toBe('6 am Eastern (Sunday\u00a0midnight)');
     expect(notJudgedLine('after_close')).toBe('Not judged · after the close');
     expect(notJudgedLine('upload_late')).toBe('Not judged · sent too late');
     expect(notJudgedLabel('Squat', 3, 'upload_late')).toBe('Squat 3, not judged, sent too late');
