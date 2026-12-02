@@ -9,6 +9,20 @@ sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 import poses  # noqa: E402
 
 
+class UprightRgb(unittest.TestCase):
+    """MediaPipe's Image misreads a strided array, and PyAV pads rows to 32 bytes (Dec 2: no poses on a 600-wide clip)."""
+
+    def test_contiguous_at_every_width(self):
+        import av
+        import numpy as np
+        for w in (360, 480, 600, 720, 1080, 1280):
+            f = av.VideoFrame(w, 64, 'yuv420p')
+            self.assertFalse(f.to_ndarray(format='rgb24').flags['C_CONTIGUOUS'] and w in (360, 600, 1080), f'{w}: PyAV no longer pads')
+            a = poses.upright_rgb(f, np)
+            self.assertTrue(a.flags['C_CONTIGUOUS'], w)
+            self.assertEqual(a.shape, (64, w, 3))
+
+
 class VendorGl(unittest.TestCase):
     def test_reads_a_deb(self):
         import io

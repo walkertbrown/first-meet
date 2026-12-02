@@ -1,20 +1,20 @@
 {
  "$comment": "Held back before any run (3.4d step 11): a third of the clips in each group, rounded up, by build-set.ts's seeded shuffle.",
  "seed": 1,
+ "pinned_from": "calls.json sha256 f896cfdc38af684934f09b42298e1f1a4b87603cdfd2f36a55f5948f33bd7ac0",
  "clips": [
   "IKuXsXyFqUQ",
   "KrDoQOTlE0k",
   "Lj0XctxFP9U",
   "NFjKcUxgqzA",
   "StqcOeYgmhY",
+  "YZynz4JM3YY",
   "aI2hGzsAMXs",
   "ak3m1Ra_5dw",
   "bmy7tIopNt4",
-  "close-call-box-squat-king-18s",
   "eHdnwJwqbM0",
   "goblet-squat",
   "m-k8mm8-HTg",
-  "qHNrS6M4Npk",
   "racked-squats-side",
   "z838WQVSBmk"
  ],
@@ -42,10 +42,8 @@
   "eHdn",
   "aI2h",
   "bmy7",
-  "qHNr-t1",
-  "qHNr-t2",
   "racked-squats",
   "goblet-squat",
-  "sample-close"
+  "yz-deadlift"
  ]
 }

@@ -324,6 +324,8 @@ type PressCall = { id: string; take?: number; group: string; win?: [number, numb
 type OtherCall = {
   id: string; source: string; clip: string; free: boolean; poses: string; group: Group; lift: MeetLiftName; division: 'barbell' | 'home';
   weight: number; reps_declared: number | null; from_s: number; until_s: number; call: string; command_times?: Record<string, number>; note?: string;
+  /** set by tests/referee-bot/frame-check.ts's result: a new clip that fails the frame check is left out and listed (4:19 AM ruling) */
+  frame_check_fail?: string;
 };
 
 export function otherAttempts(posesDir: string): { attempts: Attempt[]; left_out: { id: string; why: string }[]; judged: Record<string, string> } {
@@ -340,6 +342,7 @@ export function otherAttempts(posesDir: string): { attempts: Attempt[]; left_out
     return poses.get(id)!;
   };
   const add = (o: OtherCall) => {
+    if (o.frame_check_fail) { left_out.push({ id: o.id, why: `fails the frame check: ${o.frame_check_fail}` }); return; }
     const c = phoneCut(posesOf(o.poses), o.lift, o.reps_declared, r3(o.from_s), r3(o.until_s), o.command_times);
     if (!c) { left_out.push({ id: o.id, why: 'the phone never said the soft command on its stretch' }); return; }
     const { judge, ...cut } = c;
@@ -396,19 +399,19 @@ function mulberry32(a: number) {
 }
 
 /** The held-back side every clip had when run 1 was cut: `known` is every clip in that set, `clips` those held back. */
-export type Pin = { from: string; known: string[]; clips: string[] };
+export type Pin = { from: string; known: string[]; clips: string[]; /** --any-reds: the new clips are split with no sure-red minimum (The Playner, Dec 2, 4:19 AM) */ anyReds?: boolean };
 
 /**
  * A third of the clips in each group, rounded up, by a seeded shuffle; all of a clip's attempts go together.
- * At least 2 sure reds are held back, or the next seed is taken.
+ * At least `minReds` sure reds (2 unless said) are held back, or the next seed is taken.
  */
 export type Held = { seed: number; pinned_from?: string; clips: string[]; attempts: string[] };
 
-export function holdout(attempts: Attempt[], seed0: number, pin?: Pin): Held {
+export function holdout(attempts: Attempt[], seed0: number, pin?: Pin, minReds = 2): Held {
   // pinned (after run 1): the clips run 1 knew keep their side; only clips new since then are shuffled, by group
   if (pin) {
     const fresh = attempts.filter(a => !pin.known.includes(a.source));
-    const h: Pick<Held, 'seed' | 'clips'> = fresh.length ? holdout(fresh, seed0) : { seed: seed0, clips: [] };
+    const h: Pick<Held, 'seed' | 'clips'> = fresh.length ? holdout(fresh, seed0, undefined, pin.anyReds ? 0 : 2) : { seed: seed0, clips: [] };
     const held = new Set([...pin.clips.filter(c => attempts.some(a => a.source === c)), ...h.clips]);
     return { seed: h.seed, pinned_from: pin.from, clips: [...held].sort(), attempts: attempts.filter(a => held.has(a.source)).map(a => a.id) };
   }
@@ -428,9 +431,9 @@ export function holdout(attempts: Attempt[], seed0: number, pin?: Pin): Held {
     }
     const ids = attempts.filter(a => held.has(a.source)).map(a => a.id);
     const reds = attempts.filter(a => held.has(a.source) && a.call.startsWith('red')).length;
-    if (reds >= 2) return { seed, clips: [...held].sort(), attempts: ids };
+    if (reds >= minReds) return { seed, clips: [...held].sort(), attempts: ids };
   }
-  throw new Error('no seed holds back 2 sure reds');
+  throw new Error(`no seed holds back ${minReds} sure reds`);
 }
 
 /**
@@ -480,7 +483,9 @@ async function main() {
     from: `calls.json sha256 ${createHash('sha256').update(readFileSync(join(pinDir, 'calls.json'))).digest('hex')}`,
     known: [...new Set(json<{ attempts: Attempt[] }>(join(pinDir, 'calls.json')).attempts.map(a => a.source))],
     clips: json<{ clips: string[] }>(join(pinDir, 'holdout.json')).clips,
+    ...(process.argv.includes('--any-reds') ? { anyReds: true } : {}),
   } : undefined;
+  if (!pin && process.argv.includes('--any-reds')) throw new Error('--any-reds goes with --pin: it splits only the new clips');
   const h = holdout(attempts, Number(arg('seed') ?? 1), pin);
   writeFileSync(join(out, 'holdout.json'), JSON.stringify({ $comment: 'Held back before any run (3.4d step 11): a third of the clips in each group, rounded up, by build-set.ts\'s seeded shuffle.', ...h }, null, 1) + '\n');
   const by = new Map<string, { n: number; red: number; white: number; either: number }>();

@@ -75,6 +75,19 @@ call is about (the lowest point). There is no white.
 Before the judged-frame visibility rule (3.4, item 48), 62.93 s and 70.13 s
 were whites. Neither is a squat. That's what the rule was added for.
 
+## The referee bot's licensed deadlifts (3.4d step 11, Dec 2)
+
+VibeSearch found and called these by eye (`projects/hack-the-audience/vibesearch/squat-deadlift-clips/README.md`)
+and supplied the downloads (its SHA256SUMS checked). Each repo copy has its sound removed. Only the referee bot test
+(`tests/referee-bot/data/squat-deadlift.json`) uses them.
+
+| Test file | Source | Licence | By | Repo copy | Attempts |
+|---|---|---|---|---|---|
+| `dvids-548431.webm` | [DVIDS 548431](https://www.dvidshub.net/video/548431/barbell-deadlift) | public domain (US government work) | Marine Corps Training and Education Command, via DVIDS | scaled from 1920×1080 to 1024×576 | `dvids-deadlift` (left out: fails the frame check) |
+| `kG2ZVHfO1Rw.webm` | [YouTube kG2ZVHfO1Rw](https://www.youtube.com/watch?v=kG2ZVHfO1Rw) | CC BY | Strong with Raj (youtube.com/channel/UCvTNsjE9WdvBQLK2enqsfpg) | the first 27.88 s, the side-on part | `raj-200`, `raj-220` (both left out: fail the frame check) |
+| `YZynz4JM3YY.webm` | [YouTube YZynz4JM3YY](https://www.youtube.com/watch?v=YZynz4JM3YY) | CC BY | stupified007 (youtube.com/channel/UCyNN-WHmDpc7F-m2wL3F5Ng) | whole | `yz-deadlift` |
+| `dreuqd5qrvs.webm` | [YouTube dreuqd5qrvs](https://www.youtube.com/watch?v=dreuqd5qrvs) | CC BY | Jesse Warden (youtube.com/channel/UCzBDmYcmynHX7mELvD0sWEA) | x 0–436 blanked black in every frame: the on-screen text there gives the call away (4:21 AM ruling) | `warden-350-fail` (left out), `warden-350`, `warden-360` |
+
 ## How the poses are measured
 
 `EXTRACT=1 npm run test:judge -- extract` runs MediaPipe Pose (tasks-vision
