@@ -19,6 +19,7 @@ type Runs = {
   attempt_id: string; status: string | null; card_hash: string | null; remake_failed: boolean;
   waiting: { remake: boolean; due: string; running: boolean } | null;
   queued: string[]; runs: { kind: string; at: string; remake: boolean }[];
+  bench: Record<string, string>;
 };
 
 async function notEdgeCheck(p: Page) {
@@ -68,22 +69,19 @@ async function plays(page: Page, src: string) {
 }
 
 /**
- * The test referee turns two lights on her bench <n> red, so it's no lift and her total changes, from the bot's
- * queue (5.33) and "Change the lights". The good presses are the newest bot-decided rows, so hers come first.
+ * The test referee turns two lights on her bench <n> red, so it's no lift and her total changes: "Change the
+ * lights" (item 88), through the route its button calls, with the referee's own session. Staging runs with the
+ * referee bot off, so /referee shows the person's close-call queue and never lists her good presses (NerdCider,
+ * c2629f8); her bench ids come from /api/me/clip-runs.
  */
-async function benchNoLift(desk: Page, n: 2 | 3) {
-  await desk.goto('/referee');
-  await notEdgeCheck(desk);
-  await desk.getByRole('link', { name: `Bench press ${n}`, exact: true }).first().click();
-  await expect(desk).toHaveURL(/\/referee\/[0-9a-f-]{36}$/);
-  for (const lamp of ['Left', 'Right']) {
-    const g = desk.getByRole('group', { name: lamp, exact: true });
-    await g.getByRole('button', { name: 'Red light', exact: true }).click();
-    await g.getByRole('radio').first().check();
-  }
-  const saved = desk.waitForResponse(r => r.request().method() === 'POST' && /\/api\/referee\/[0-9a-f-]{36}$/.test(r.url()));
-  await desk.getByRole('button', { name: 'Change the lights', exact: true }).click();
-  expect((await saved).status(), `bench ${n}'s change`).toBe(200);
+async function benchNoLift(desk: Page, her: Page, n: 2 | 3) {
+  const id = (await runs(her)).bench[String(n)];
+  expect(id, `her bench ${n}`).toMatch(/^[0-9a-f-]{36}$/);
+  const r = await desk.request.post(`/api/referee/${id}`, {
+    data: { action: 'change', lights: ['red', 'white', 'red'], reasons: ['depth', null, 'depth'] },
+  });
+  expect(r.status(), `bench ${n}'s change: ${await r.text()}`).toBe(200);
+  expect((await r.json()).call, `bench ${n}`).toBe('red');
   return Date.now();
 }
 
@@ -144,7 +142,7 @@ test('@remake item 119 on staging: one re-make a minute after a referee\'s chang
 
   // a referee turns her bench 3 red: one re-make, queued a minute on
   const desk = await signedIn(browser, 'Sign in as the test referee', /\/referee/);
-  const changedAt = await benchNoLift(desk, 3);
+  const changedAt = await benchNoLift(desk, her, 3);
   step('bench 3: no lift (referee)');
   const queued = await runs(her);
   expect(queued.waiting, 'a re-make waits').toMatchObject({ remake: true, running: false });
@@ -187,7 +185,7 @@ test('@remake item 119 on staging: one re-make a minute after a referee\'s chang
   const ops = await signedIn(browser, 'Sign in as the test admin', /\/ops$/);
   await testButton(ops, "Make the test lifter's next clip re-make fail");
   await expect(ops).toHaveURL(/\/ops$/);
-  await benchNoLift(desk, 2);
+  await benchNoLift(desk, her, 2);
   step('switch on; bench 2: no lift (referee)');
   await expect(async () => {
     const r = await runs(her);

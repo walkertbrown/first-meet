@@ -1,5 +1,6 @@
 // GET /api/me/clip-runs (staging only, item 119's staging run): her card clip's runs, so the e2e can count them.
-// {attempt_id, status, card_hash, remake_failed, waiting: {remake, due, running} | null, queued: [at...], runs: [{kind, at, remake}]}
+// {attempt_id, status, card_hash, remake_failed, waiting: {remake, due, running} | null, queued: [at...], runs: [{kind, at, remake}],
+//  bench: {"1": id, ...}} (her bench attempts on the meet, so the test referee can change one: /referee lists them only with the bot on)
 // Anywhere but staging, a 404, as /signin/test.
 import { and, asc, eq, inArray } from 'drizzle-orm';
 import { db, hasDb } from '@/db';
@@ -26,10 +27,13 @@ export async function GET(req: Request) {
   const ev = await db().select().from(events)
     .where(and(eq(events.attemptId, id), inArray(events.kind, [...RUN_KINDS, 'clip_remake_queued'])))
     .orderBy(asc(events.id));
+  const benches = l.meetId ? await db().select({ id: attempts.id, n: attempts.number }).from(attempts)
+    .where(and(eq(attempts.lifterId, l.id), eq(attempts.meetId, l.meetId), eq(attempts.lift, 'bench'))) : [];
   return Response.json({
     attempt_id: id, status: a?.status ?? null, card_hash: a?.hash ?? null, remake_failed: a?.failed ?? false,
     waiting: q ? { remake: q.remake, due: q.nextTryAt.toISOString(), running: !!q.workerId } : null,
     queued: ev.filter(e => e.kind === 'clip_remake_queued').map(e => e.at.toISOString()),
     runs: ev.filter(e => e.kind !== 'clip_remake_queued').map(e => ({ kind: e.kind, at: e.at.toISOString(), remake: e.kind.startsWith('clip_remake') || (e.detail as { remake?: boolean } | null)?.remake === true })),
+    bench: Object.fromEntries(benches.map(b => [String(b.n), b.id])),
   }, { headers: { 'Cache-Control': 'no-store' } });
 }
