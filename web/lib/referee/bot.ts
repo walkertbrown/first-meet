@@ -306,6 +306,9 @@ export async function takeFrames(db: Db, p: FramesPost) {
   return { status: 200 as const, ready: false };
 }
 
+/** The sentence of 5.33's by-eye pause lines the bot isn't sent (3.4d step 11, Run 1 again's miss, item 2). */
+export const BOT_DROPS = ' In between, give her the benefit of the doubt.';
+
 /** What it's told about this attempt (step 2): never her name. */
 export function attemptWords(o: {
   lift: string; division: string; ageGroup: string | null; weight: number; units: string; repsDeclared: number | null;
@@ -319,7 +322,9 @@ export function attemptWords(o: {
     `Why it was sent: ${WHY[o.reason ?? ''] ?? WHY.judge_unavailable}.`,
     `The red-light reasons for this lift: ${refereeReasons(o.lift, o.division).join(', ')}.`,
   ];
-  const measured = measuredLines(o.reason, o.measures, o.bench ? { commandTimes: o.commandTimes } : null);
+  // 3.4d step 11, Run 1 again's miss, item 2: the bot gets 5.33's lines without their last sentence, which stays for people
+  const measured = measuredLines(o.reason, o.measures, o.bench ? { commandTimes: o.commandTimes } : null)
+    .map(l => l.replace(BOT_DROPS, ''));
   if (measured.length) lines.push('What the judge measured:', ...measured.map(l => `- ${l}`));
   lines.push(`${o.frames} frames follow, in time order.${o.upClose ? ' Then the bar up close.' : ''}`);
   return lines.join('\n');

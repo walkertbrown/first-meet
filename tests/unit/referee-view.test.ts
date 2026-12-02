@@ -140,6 +140,24 @@ describe('a Barbell bench (3.4b, 5.33, look 5.13)', () => {
     expect(words('up')).not.toContain('called Rack! 3 s later');
     expect(words('no_rep')).not.toContain('called Rack! 3 s later');
   });
+  it("3.4d step 11 (Run 1 again's miss, item 2): the bot gets the by-eye pause lines without their last sentence; people keep it", async () => {
+    const { attemptWords, BOT_DROPS, promptMd } = await import('@/lib/referee/bot');
+    expect(BENCH_LINES.noPress.endsWith(BOT_DROPS)).toBe(true);
+    expect(BENCH_LINES.lateLost.endsWith(BOT_DROPS)).toBe(true);
+    const words = (ct: Record<string, unknown>) => attemptWords({ lift: 'bench', division: 'barbell', ageGroup: null, weight: 60, units: 'kg', repsDeclared: null,
+      reason: 'bench_referee', measures: {}, commandTimes: ct, bench: true, frames: 12 });
+    const none = words({ start: 1000, rack: 4000 });
+    expect(none).toContain(`- ${BENCH_LINES.noPress.slice(0, -BOT_DROPS.length)}\n`);
+    expect(none).not.toContain('In between');
+    const lost = words({ start: 1000, press_late: 3000, press_late_why: 'lost', rack: 6000 });
+    expect(lost).toContain(`- ${BENCH_LINES.lateLost.slice(0, -BOT_DROPS.length)}\n`);
+    expect(lost).not.toContain('In between');
+    // the prompt: 0.5 s counted as (still frames - 1) / 15, and no band
+    const p = promptMd().replace(/\s+/g, ' ');
+    expect(p).toContain('counted as (still frames − 1) ÷ 15 s in the bar up close');
+    expect(p).toContain('Anything shorter is red `no_pause`.');
+    expect(p).not.toContain('Between 0.3 and 0.5 s');
+  });
   it('a command_times bench is still only the commands line', () => {
     expect(measuredLines('command_times', { command_times: 'missing_start' }, { commandTimes: {} })).toEqual(['Commands: the start command is missing. Judge this one by eye, from the clip.']);
   });

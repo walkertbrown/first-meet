@@ -170,5 +170,90 @@ class ScoreLines(unittest.TestCase):
             self.assertIn('AMih             counted   eye 0.57 s', out.stdout)
 
 
+def safe(rows, st=SET):
+    by = {a['id']: a for a in st}
+    for r in rows:
+        r['key'] = by[r['id']]['call']
+    return {name: ok for name, ok, _ in score.safe_lines(rows, by, 'run')}
+
+
+class SafeToSwitchOn(unittest.TestCase):
+    """3.4d step 11, Run 1 again's miss, item 7: no majority red on any sure white, half the sure reds caught."""
+
+    def test_a_good_run_is_safe(self):
+        got = safe([dict(r) for r in GOOD])
+        self.assertTrue(all(got.values()), got)
+
+    def test_one_red_on_a_sure_white_is_not_safe_though_step_11_allows_it(self):
+        rows = [dict(r) for r in GOOD]
+        rows[0] = row('w1', R)
+        self.assertTrue(result([dict(r) for r in rows])['no wrong light on a sure call'])
+        self.assertFalse(safe(rows)['no majority red on any sure white'])
+        rows = [dict(r) for r in GOOD]
+        rows[7] = row('lw', R)
+        got = safe(rows)
+        self.assertFalse(got['no majority red on any sure white'])
+        self.assertFalse(got['no majority red on a lost-track white'])
+
+    def test_half_the_reds_caught_is_safe_though_it_fails_80_percent(self):
+        rows = [dict(r) for r in GOOD]
+        rows[3] = row('r1', W)
+        rows[4] = row('r2', W)  # 2 of 4 sure reds caught, 2 of 4 bench reds
+        self.assertFalse(result([dict(r) for r in rows])['majority red on 80% of sure reds'])
+        got = safe(rows)
+        self.assertTrue(got['majority red on half the sure reds'], got)
+        self.assertTrue(got['majority red on half the sure bench reds'], got)
+        rows[5] = row('r3', W)  # 1 of 4
+        got = safe(rows)
+        self.assertFalse(got['majority red on half the sure reds'])
+        self.assertFalse(got['majority red on half the sure bench reds'])
+
+    def test_it_keeps_step_11s_lamps_median_cache_and_cost_lines(self):
+        got = safe([row(r['id'], r['lights'], sure=False) for r in GOOD])
+        self.assertFalse(got['80% of lamps sure'])
+        rows = [dict(r) for r in GOOD]
+        rows[2] = row('w3', W, calls=calls(read=0))
+        self.assertFalse(safe(rows)['the cache works on every attempt'])
+        self.assertNotIn('85% of attempts agree', safe([dict(r) for r in GOOD]))
+
+    def test_every_red_lamp_on_a_white_or_an_either_of_0_4_s_is_named_even_on_a_white_call(self):
+        st = SET + [dict(attempt('e2', 'either'), eye_pause_s=0.47), dict(attempt('e3', 'either'), eye_pause_s=0.33)]
+        by = {a['id']: a for a in st}
+        one = ['white', 'red', 'white']
+        rows = [dict(r) for r in GOOD] + [row('e2', one), row('e3', one)]
+        rows[0] = row('w1', one)
+        for r in rows:
+            r['key'] = by[r['id']]['call']
+        named = score.named_red_lamps(rows, by)
+        self.assertEqual(len(named), 2, named)
+        self.assertIn('w1', named[0])
+        self.assertIn('sure white: head red', named[0])
+        self.assertIn('the call white', named[0])
+        self.assertIn('either, eye pause 0.47 s', named[1])
+
+    def test_the_cli_exits_3_when_only_safe_to_switch_on_passes(self):
+        with tempfile.TemporaryDirectory() as d:
+            set_path = os.path.join(d, 'calls.json')
+            with open(set_path, 'w') as f:
+                json.dump({'attempts': SET}, f)
+            with open(os.path.join(d, 'holdout.json'), 'w') as f:
+                json.dump({'attempts': []}, f)
+            run = os.path.join(d, 'run-1.json')
+
+            def cli(rows):
+                with open(run, 'w') as f:
+                    json.dump({'calls_sha256': score.sha256(set_path), 'runs': 'run_1', 'attempts': rows}, f)
+                return subprocess.run([sys.executable, '-I', os.path.join(HERE, 'score.py'), '--set', set_path, run], capture_output=True, text=True)
+            rows = [dict(r) for r in GOOD]
+            rows[3] = row('r1', W)
+            rows[4] = row('r2', W)
+            out = cli(rows)
+            self.assertEqual(out.returncode, 3, out.stdout + out.stderr)
+            self.assertIn('"safe to switch on" passes', out.stdout)
+            rows[0] = row('w1', R)
+            out = cli(rows)
+            self.assertEqual(out.returncode, 1, out.stdout + out.stderr)
+
+
 if __name__ == '__main__':
     unittest.main()

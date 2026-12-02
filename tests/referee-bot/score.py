@@ -7,7 +7,11 @@ results that run.ts wrote. Anyone can run it:
   python3 tests/referee-bot/score.py --set tests/referee-bot/calls.json final-1.json final-2.json
 
 Given two results files (the final runs), each is scored on its own and on its held-back attempts
-alone, and the lamps that differ between the two are counted. Exit code 0 only if every line passes.
+alone, and the lamps that differ between the two are counted.
+
+Every group is scored twice: on step 11's lines, and on "safe to switch on" (3.4d step 11, Run 1 again's miss, item
+7: no majority red on any sure white, half the sure reds caught). Exit code 0 if every line passes, 3 if only "safe to
+switch on" passes, 1 if that fails too.
 """
 import argparse
 import hashlib
@@ -174,6 +178,59 @@ def lines(rows, set_by_id, label):
     return out, notes
 
 
+# 3.4d step 11, Run 1 again's miss, item 7: the lines of "safe to switch on" it shares with step 11's
+SAFE_SHARED = ('80% of lamps sure', 'median time to three lamps under 2 minutes', 'the cache works on every attempt',
+               'cost written matches the tokens')
+EITHER_NAMED_S = 0.4
+
+
+def safe_lines(rows, set_by_id, label):
+    """"Safe to switch on" (3.4d step 11, Run 1 again's miss, item 7), on these rows. Returns [(name, passed, detail)].
+
+    No majority red on any sure white (none allowed, held back or not), and none on a lost-track white; a majority red
+    on at least half the sure reds and half the sure bench reds (rounded up); and step 11's lamps-sure, median, cache
+    and cost lines as they are."""
+    out = []
+    sure = [r for r in rows if r['key'] != 'either']
+    call = {r['id']: r.get('call') for r in rows}
+    whites = [r for r in sure if not is_red(r['key'])]
+    w_red = [r['id'] for r in whites if call[r['id']] == 'red']
+    out.append(('no majority red on any sure white', not w_red, f'{len(w_red)} of {len(whites)} red: {", ".join(w_red) or "none"}'))
+    lw = [r for r in whites if lost(set_by_id[r['id']])]
+    lw_red = [r['id'] for r in lw if call[r['id']] == 'red']
+    out.append(('no majority red on a lost-track white', not lw_red, f'{len(lw_red)} of {len(lw)} red: {", ".join(lw_red) or "none"}'))
+    reds = [r for r in sure if is_red(r['key'])]
+    for name, rs in (('majority red on half the sure reds', reds),
+                     ('majority red on half the sure bench reds', [r for r in reds if bench(set_by_id[r['id']])])):
+        got = [r for r in rs if call[r['id']] == 'red']
+        need = math.ceil(0.5 * len(rs))
+        out.append((name, len(got) >= need, f'{len(got)} of {len(rs)} (need {need}); missed: {", ".join(r["id"] for r in rs if call[r["id"]] != "red") or "none"}'))
+    shared, _ = lines(rows, set_by_id, label)
+    out.extend(x for x in shared if x[0] in SAFE_SHARED)
+    return out
+
+
+def named_red_lamps(rows, set_by_id):
+    """Every single red lamp on a sure white, or on an "either" pause of 0.4 s or more, even where the call stayed
+    white (3.4d step 11, Run 1 again's miss, item 7; VibeSearch, Dec 2, 5:29 AM): where the bot could red her when a
+    person wouldn't."""
+    out = []
+    for r in rows:
+        a = set_by_id[r['id']]
+        eye = a.get('eye_pause_s')
+        if r['key'] == 'white':
+            why = 'sure white'
+        elif r['key'] == 'either' and isinstance(eye, (int, float)) and eye >= EITHER_NAMED_S:
+            why = f'either, eye pause {eye:.2f} s'
+        else:
+            continue
+        for x in r.get('answers') or []:
+            if x.get('light') == 'red':
+                out.append(f'  {r["id"]:<18} {why}: {x["lamp"]} red {x.get("reason") or ""}{"" if x.get("sure") else " (not sure)"}'
+                           f' -> the call {r.get("call") or "failed"}. "{x.get("note") or ""}"')
+    return out
+
+
 def allowance(rows, set_by_id):
     """Item 113's allowance tried: the lamps on the recorded planted cuts and on the three pauses on the line.
 
@@ -221,6 +278,7 @@ def main():
     set_sha = sha256(o.set)
     final = len(o.results) == 2
     passed = True
+    safe = True
     runs = []
 
     for path in o.results:
@@ -229,7 +287,7 @@ def main():
         print(f'\n== {path}  (runs: {res.get("runs")}, model {res.get("model")}, commit {res.get("commit")}, {res.get("at")})')
         if res.get('calls_sha256') != set_sha:
             print('   FAIL: scored against a different calls.json (SHA-256 differs)')
-            passed = False
+            passed = safe = False
         if res.get('test'):
             print(f'   (a dry run with staging test answers "{res["test"]}": no real lamps, nothing to score for real)')
         ids = [r['id'] for r in rows]
@@ -239,11 +297,11 @@ def main():
         missing = [i for i in expected if i not in ids]
         if missing:
             print(f'   FAIL: a part run, {len(missing)} attempts missing (a part run is never scored): {", ".join(missing[:8])}')
-            passed = False
+            passed = safe = False
             continue
         if not final and any(i in held for i in ids) and res.get('runs') != 'held_back':
             print('   FAIL: run 1 includes held-back attempts')
-            passed = False
+            passed = safe = False
         for r in rows:
             r['key'] = set_by_id[r['id']]['call']  # always the committed key, never the copy in the results
         # a recorded row (item 113's planted cuts) is run and printed, and counted in no line
@@ -259,6 +317,14 @@ def main():
                 passed &= ok
             for n in notes:
                 print(f'   note: {n}')
+            print(f'   -- {label}, "safe to switch on"')
+            for name, ok, detail in safe_lines(rs, set_by_id, label):
+                print(f'   {"pass" if ok else "FAIL"}  {name}: {detail}')
+                safe &= ok
+            named = named_red_lamps(rs, set_by_id)
+            print(f'   -- {label}: every red lamp on a sure white, or on an "either" pause of {EITHER_NAMED_S} s or more: {len(named)}')
+            if named:
+                print('\n'.join(named))
         a_lines, a_reds = allowance(rows, set_by_id)
         if a_lines:
             print("   -- item 113's allowance: the planted cuts (recorded) and the three pauses on the line")
@@ -280,8 +346,13 @@ def main():
             differ += sum(1 for x, y in zip(a, b) if x != y)
         print(f'\n== between the two final runs: {differ} of {total} lamps differ')
 
-    print(f'\n{"EVERY LINE PASSES" if passed else "A LINE FAILS"}')
-    sys.exit(0 if passed else 1)
+    if passed:
+        print('\nEVERY LINE PASSES')
+    elif safe:
+        print('\nA LINE FAILS, but "safe to switch on" passes')
+    else:
+        print('\nA LINE FAILS, and so does "safe to switch on"')
+    sys.exit(0 if passed else 3 if safe else 1)
 
 
 if __name__ == '__main__':

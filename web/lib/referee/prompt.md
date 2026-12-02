@@ -49,11 +49,11 @@ back up and held.
   early.** If the phone called "Press!" early, or while the bar was still
   sinking, she pressed on its call: never give a red for the pause then.
 - **A late "Press!", or none at all, never excuses a bar that didn't
-  stop.** Judge the pause by eye, from the frames' own times. If the bar is
-  still on her chest for 0.5 s or more, that's a good pause: white. If it
-  touches and goes straight back up (still for less than 0.3 s, a touch and
-  go or a bounce), that's red `no_pause`. Between 0.3 and 0.5 s, give her the
-  benefit of the doubt: white.
+  stop.** Judge the pause by eye, from the frames' own times. White needs
+  the bar still on her chest for 0.5 s or more, counted as (still frames −
+  1) ÷ 15 s in the bar up close, where a frame counts as still only if the
+  bar hasn't moved at all against the yellow line or the bench. Anything
+  shorter is red `no_pause`.
 
 **Overhead press** (Home, with dumbbells, filmed from the front). The phone
 calls "Start!" when the dumbbells are at her shoulders and still. There is
