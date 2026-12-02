@@ -10,7 +10,7 @@ import { Ticker } from '@/components/ticker';
 import { db } from '@/db';
 import { awards, boardRows, ordinal, placeOf, type BoardLifter } from '@/lib/board';
 import { meetLifters, type MeetRow } from '@/lib/host-data';
-import { BOARD_EMPTY } from '@/components/board';
+import { BOARD_EMPTY } from '@/lib/board';
 import { latestLights, livePhase, liveWhen, meetEyebrow, noStreamYet } from '@/lib/live-page';
 import { currentViewer } from '@/lib/roles';
 

@@ -3,9 +3,9 @@
 // poll that keeps the page live (anyone can watch, signed in or not, so it re-reads every 10 s).
 import { useRouter } from 'next/navigation';
 import { useEffect, useMemo, useState } from 'react';
-import { AGE_GROUPS, boardRows, shownRows, type BoardLifter, type Division } from '@/lib/board';
+import { AGE_GROUPS, BOARD_EMPTY, boardRows, shownRows, type BoardLifter, type Division } from '@/lib/board';
 import { countdown } from '@/lib/live-page';
-import { Board, BOARD_EMPTY } from './board';
+import { Board } from './board';
 
 export const LIVE_POLL_MS = 10_000;
 

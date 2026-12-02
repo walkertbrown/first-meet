@@ -76,3 +76,6 @@ export function cornerBlock(list: HerCheer[]): { line: Part[]; count: string } |
   return list.length ? { line: cheeredYouOn(namesOf(list), 5, ' this weekend'), count: cheerCount(list.length) } : null;
 }
 
+
+/** The corner's own name, kept in her browser so the page remembers it. */
+export const NAME_COOKIE = 'fm_corner_name';

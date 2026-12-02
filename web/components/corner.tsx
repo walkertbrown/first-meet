@@ -8,12 +8,11 @@ import { useRouter } from 'next/navigation';
 import { X } from '@phosphor-icons/react';
 import { NineRow } from '@/components/platform';
 import type { CornerRow, CornerView } from '@/lib/corner-view';
-import { CHEERS, CHEER_KINDS, cheerEyebrow, cleanCornerName, type CheerKind } from '@/lib/cheer-words';
+import { CHEERS, CHEER_KINDS, cheerEyebrow, cleanCornerName, NAME_COOKIE, type CheerKind } from '@/lib/cheer-words';
 import { notJudgedLine } from '@/lib/stage/meet-words';
 import { LightsBanner } from '@/components/banner-layer';
 import { useRefereeWords } from '@/components/referee-bot';
 
-export const NAME_COOKIE = 'fm_corner_name';
 type Live = Exclude<CornerView, { kind: 'gone' } | { kind: 'before' } | { kind: 'closed' }>;
 
 export function saveCornerName(name: string) {

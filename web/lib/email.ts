@@ -67,8 +67,9 @@ async function limitHit(db: Db, now: Date) {
 }
 
 /** Queues one email. `sendAfter` lets a read-out's wait for her phone to say it showed it. */
-export async function queueEmail(db: Db, e: { lifterId: string; kind: EmailKind; subject: string; body: string; readoutId?: string | null; sendAfter?: Date }) {
-  const [row] = await db.insert(emails).values({ ...e, readoutId: e.readoutId ?? null, sendAfter: e.sendAfter ?? new Date() }).returning({ id: emails.id });
+/** One email in the queue: to a lifter, or (5.13's "no account" email only) to an address with no account. */
+export async function queueEmail(db: Db, e: ({ lifterId: string; toEmail?: undefined } | { lifterId?: undefined; toEmail: string }) & { kind: EmailKind; subject: string; body: string; readoutId?: string | null; sendAfter?: Date }) {
+  const [row] = await db.insert(emails).values({ ...e, lifterId: e.lifterId ?? null, toEmail: e.toEmail ?? null, readoutId: e.readoutId ?? null, sendAfter: e.sendAfter ?? new Date() }).returning({ id: emails.id });
   return row.id;
 }
 
@@ -121,8 +122,8 @@ export async function sendDue(db: Db, send: Sender | null, now = new Date(), env
     const stop = await db.transaction(async tx => {
       const [{ sent }] = await tx.execute<{ sent: number }>(sql`select count(*)::int as sent from emails where status = 'sent' and sent_at >= ${day.toISOString()}`);
       const [row] = await tx.execute<{ id: string; kind: EmailKind; subject: string; body: string; email: string | null; tries: number }>(sql`
-        select e.id, e.kind, e.subject, e.body, l.email, e.tries
-        from emails e join lifters l on l.id = e.lifter_id
+        select e.id, e.kind, e.subject, e.body, coalesce(e.to_email, l.email) as email, e.tries
+        from emails e left join lifters l on l.id = e.lifter_id
         where e.status = 'waiting' and e.send_after <= ${now.toISOString()}
           and (e.retry_at is null or e.retry_at <= ${now.toISOString()})
         order by array_position(${sql.raw(`array[${KIND_ORDER.map(k => `'${k}'`).join(',')}]`)}::text[], e.kind), e.send_after, e.created_at
