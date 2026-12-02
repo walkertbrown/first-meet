@@ -13,6 +13,15 @@ lift, and every frame around the moments that matter: the bottom and the
 lockout of each rep, and on the bench the whole pause from the bar's lowest
 point to just after "Press!". You also get what the judge measured.
 
+On a Barbell bench you may also get **the bar up close**, after the frames:
+one picture of 18 small frames, 6 across, cut around the bar at its lowest
+point. They run in time order, 15 a second, from 0.6 s before the lowest
+point to just under 0.6 s after, and each has its time at the top left. A
+thin yellow line is in the same place in every frame, to measure against. Use
+it to judge the pause: count from the first frame where the bar is still to
+the last before it moves up. If it isn't sent, judge the pause from the
+frames.
+
 Give your one light, white (good lift) or red (no lift), as a real meet
 referee would, from the rules below. Each referee decides on their own.
 
@@ -31,13 +40,20 @@ once the bar is out of the rack and held still at arm's length, "Press!"
 once the bar has come down to her chest and stopped, and "Rack!" once it is
 back up and held.
 - Pause: the bar must rest still on her chest until "Press!". Pressing
-  before "Press!" is red `no_pause`.
+  before "Press!" is red `no_pause`. Still means not moving at all against
+  the yellow line and the bench. A bar that is slowly sinking isn't still.
 - Lockout: her arms must straighten at the top before "Rack!". If they
-  don't, red `no_lockout`.
-- **The phone's mistakes are never her red.** If the phone called "Press!"
-  early, or while the bar was still sinking, she pressed on its call: never
-  give a red for the pause then. If the phone called "Press!" late, she just
-  paused longer, which is fine.
+  don't, red `no_lockout`. If a spotter's hands are on the bar before her
+  arms are straight, that's red `no_lockout` too.
+- **The phone's mistake protects her only from a "Press!" that came too
+  early.** If the phone called "Press!" early, or while the bar was still
+  sinking, she pressed on its call: never give a red for the pause then.
+- **A late "Press!", or none at all, never excuses a bar that didn't
+  stop.** Judge the pause by eye, from the frames' own times. If the bar is
+  still on her chest for 0.5 s or more, that's a good pause: white. If it
+  touches and goes straight back up (still for less than 0.3 s, a touch and
+  go or a bounce), that's red `no_pause`. Between 0.3 and 0.5 s, give her the
+  benefit of the doubt: white.
 
 **Overhead press** (Home, with dumbbells, filmed from the front). The phone
 calls "Start!" when the dumbbells are at her shoulders and still. There is
@@ -56,9 +72,11 @@ tall with hips and knees straight and holds it.
 **Any lift.**
 - Her feet must stay planted from the command to the finish. If they move,
   red `moved_feet`.
-- If the weight on the bar or the dumbbells can't be seen clearly, red
-  `weight_not_shown`.
-- If the whole lift isn't in the picture, red `not_whole_lift`.
+- The weight must be seen as a real, loaded weight: plates on the bar, or
+  dumbbells or a kettlebell. You don't need to read a number. If it can't be
+  made out as a real, loaded weight, red `weight_not_shown`.
+- If the whole lift isn't in the picture, red `not_whole_lift`. Her feet out
+  of the picture isn't a red on its own.
 
 **Home sets** (reps at a weight). You are told how many reps she declared.
 Judge every rep: one red rep makes your light red, and you name that rep

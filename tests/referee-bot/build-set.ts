@@ -86,10 +86,11 @@ function benchCut(tr: Trace, server: BarPoint[], w0s: number, w1s: number, ct: R
   const phone = markStuck(pathIn(tr.pts, w0, w1), rel as never);
   const measures = problem ? { command_times: problem } : { ...measureBar(phone.path, rel as never, { w: tr.w, h: tr.h }), stuck: phone.stuck };
   // the frames still find the touch on the server's guarded track (test_touch.py's numbers are on it)
-  const { path } = problem ? { path: pathIn(server, w0, w1) } : markStuck(pathIn(server, w0, w1), rel as never);
+  const { path, stuck } = problem ? { path: pathIn(server, w0, w1), stuck: [] } : markStuck(pathIn(server, w0, w1), rel as never);
   return {
-    // as framesJob: the saved path goes with it, and the frames find the touch from it first
-    window_ms: [w0, w1] as [number, number], command_times: rel, commands: commandList(times), bench: benchBlock(rel, { path }),
+    // as framesJob: the saved path goes with it, and the frames find the touch from it first; the server's track, with
+    // its x and its stuck stretches, is what "the bar up close" is cut around (3.4d step 11.3)
+    window_ms: [w0, w1] as [number, number], command_times: rel, commands: commandList(times), bench: benchBlock(rel, { path }, { path, stuck }),
     moments: [], measures: measures as unknown as Record<string, unknown>, reason: problem ? 'command_times' : 'bench_referee',
   };
 }

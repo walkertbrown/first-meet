@@ -411,6 +411,99 @@ if __name__ == '__main__':
     unittest.main()
 
 
+def track_of(f, a=0, b=7000, step=1000 / 15, score=0.9, x=0.5):
+    """The server's track as framesJob sends it: [t, x, y, score], no stuck stretches."""
+    return {'path': [[t, x, y, sc] for t, y, sc in path_of(f, a, b, step, score)], 'stuck': []}
+
+
+class UpClose(unittest.TestCase):
+    """"The bar up close" (3.4d step 11.3, The Playner, Dec 2, 4:05-4:15 AM)."""
+
+    def test_18_frames_by_time_at_15_a_second_from_0_6_s_before_to_just_under_0_6_s_after(self):
+        ts = rf.up_close_times(3000, 8000)
+        self.assertEqual(len(ts), 18)
+        self.assertEqual(ts[0], 2400)
+        self.assertTrue(all(66 <= b - a <= 67 for a, b in zip(ts, ts[1:])), ts)
+        self.assertLess(ts[-1], 3600)
+        self.assertIn(3000, ts)
+        # inside the clip at either end
+        self.assertEqual(rf.up_close_times(200, 8000)[0], 0)
+        self.assertEqual(max(rf.up_close_times(7900, 8000)), 8000)
+
+    def test_the_square_is_half_the_frames_height_around_the_bar_and_stays_inside_the_frame(self):
+        self.assertEqual(rf.up_close_crop(1280, 720, 0.5, 0.5), (460, 180, 360))
+        self.assertEqual(rf.up_close_crop(1280, 720, 0.02, 0.98), (0, 360, 360))
+        self.assertEqual(rf.up_close_crop(1280, 720, 0.99, 0.01), (920, 0, 360))
+        self.assertEqual(rf.up_close_crop(720, 1280, 0.5, 0.5)[2], 640)   # upright: still half the height
+
+    def test_the_picture_6_across_with_a_fixed_yellow_line_and_each_time(self):
+        imgs = [Image.new('RGB', (1280, 720), (90, 90, 90)) for _ in range(18)]
+        ts = rf.up_close_times(3000, 8000)
+        sheet = rf.up_close_sheet(imgs, ts, 0.5, 0.6)
+        self.assertEqual(sheet.size, (6 * 261, 3 * 261))
+        # the bar's point, 0.6 of 720 = 432 px; the square's top is 432 - 180 = 252, so 180 of 360 px down: the middle
+        ly = round(180 * 261 / 360)
+        for i in range(18):
+            ox, oy = (i % 6) * 261, (i // 6) * 261
+            self.assertEqual(sheet.getpixel((ox + 200, oy + ly)), rf.UP_LINE, i)   # the same place in every frame
+            self.assertNotEqual(sheet.getpixel((ox + 200, oy + ly + 3)), rf.UP_LINE, i)   # thin
+            label = sheet.crop((ox, oy, ox + 90, oy + 30)).convert('L').getextrema()
+            self.assertGreater(label[1], 200, i)   # the time is written at the top left
+
+    def test_the_lowest_point_is_before_the_first_steady_rise(self):
+        # down to 0.6 at 2.0 s, still to 2.6 s, then up (rep with a pause), then a deeper dip after the rise
+        f = lambda t: rep(t, 2000, 3600) if t <= 2000 else (0.6 if t <= 2600 else (rep(t - 600) if t <= 4500 else 0.7))
+        at = rf.up_close_at(track_of(f), 1000, 6000)
+        self.assertIsInstance(at, tuple)
+        self.assertLessEqual(abs(at[0] - 2000), 70, at)   # the first point of the flat bottom
+        self.assertEqual(at[1], 0.5)
+        self.assertAlmostEqual(at[2], 0.6, places=3)
+
+    def test_a_one_frame_jump_is_never_the_lowest_point(self):
+        tr = track_of(lambda t: rep(t))
+        for p in tr['path']:
+            if 1500 <= p[0] <= 1540:
+                p[2] = 0.95   # one frame far below the rest, on the way down
+        at = rf.up_close_at(tr, 1000, 4000)
+        self.assertLessEqual(abs(at[0] - 2000), 70, at)
+        self.assertLess(at[2], 0.7)
+
+    def test_a_stuck_way_down_sends_no_picture(self):
+        tr = track_of(lambda t: rep(t))
+        tr['stuck'] = [[1300, 1700]]
+        self.assertEqual(rf.up_close_at(tr, 1000, 4000), 'stuck')
+        # stuck only after the rise begins: the way down is clear, so the picture is made
+        tr['stuck'] = [[2600, 2900]]
+        self.assertIsInstance(rf.up_close_at(tr, 1000, 4000), tuple)
+
+    def test_no_track_no_picture(self):
+        self.assertEqual(rf.up_close_at(None, 1000, 4000), 'no_track')
+        self.assertEqual(rf.up_close_at({'path': [], 'stuck': []}, 1000, 4000), 'no_track')
+        self.assertEqual(rf.up_close_at(track_of(lambda t: rep(t), score=0.4), 1000, 4000), 'no_track')   # under 0.5
+
+    def run_frames(self, bench, cap=rf.CAP):
+        import poses
+        with unittest.mock.patch.object(poses, 'find_at', lambda video, times: [unseen(t) for t in times]):
+            return rf.make_frames(BENCH_CLIP, NO_PRESS, [], bench, cap=cap)
+
+    def test_make_frames_puts_it_last_and_counts_it_against_the_cap(self):
+        bench = {'start_ms': 1000, 'press_ms': None, 'rack_ms': 4000, 'path': path_of(lambda t: rep(t)), 'track': track_of(lambda t: rep(t))}
+        frames, how = self.run_frames(bench, cap=20)
+        self.assertLessEqual(len(frames), 20)
+        self.assertIsNotNone(how['up_close'])
+        self.assertEqual(frames[-1][0], how['up_close'])
+        big = Image.open(__import__('io').BytesIO(frames[-1][1]))
+        self.assertEqual(big.size, (6 * 261, 3 * 261))
+        without, how2 = self.run_frames({k: v for k, v in bench.items() if k != 'track'}, cap=20)
+        self.assertIsNone(how2['up_close'])
+        self.assertEqual(how2['up_close_why'], 'no_track')
+        self.assertEqual(len(frames) - 1, min(len(without), 19))   # the others under a cap one less
+        stuck, how3 = self.run_frames({**bench, 'track': {**bench['track'], 'stuck': [[1300, 1700]]}}, cap=20)
+        self.assertIsNone(how3['up_close'])
+        self.assertEqual(how3['up_close_why'], 'stuck')
+        self.assertTrue(all(Image.open(__import__('io').BytesIO(j)).size != (6 * 261, 3 * 261) for _, j in stuck))
+
+
 class Spot(unittest.TestCase):
     def test_start_and_the_clearest_weight_once_each_in_time_order(self):
         self.assertEqual(rf.spot_times({'start_ms': 1500, 'weight_ms': 900}), [900, 1500])

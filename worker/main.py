@@ -332,12 +332,14 @@ def one_referee_frames(job: dict) -> dict:
         if len(frames) > len(urls):   # plan 3.4d step 1: fail loudly, before any upload
             raise RuntimeError(f'over_cap: {len(frames)} frames, over the cap of {len(urls)}')
         out = []
+        # "the bar up close" (3.4d step 11.3) is the last, for the bot only
+        up = len(frames) - 1 if how and how.get('up_close') is not None else -1
         for n, (t, data) in enumerate(frames):
             put = urllib.request.Request(urls[n], data=data, method='PUT', headers={'content-type': 'image/jpeg', 'content-length': str(len(data))})
             with urllib.request.urlopen(put, timeout=60) as r:
                 if r.status >= 300:
                     raise RuntimeError(f'upload {n}: {r.status}')
-            out.append({'n': n, 't_ms': t, 'sha256': hashlib.sha256(data).hexdigest()})
+            out.append({'n': n, 't_ms': t, 'sha256': hashlib.sha256(data).hexdigest(), **({'up_close': True} if n == up else {})})
     return {'frames': out, 'bench_way': how and how['way'], 'secs': round(time.monotonic() - t0, 2)}
 
 

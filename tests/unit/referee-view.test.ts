@@ -82,7 +82,17 @@ describe('a Barbell bench (3.4b, 5.33, look 5.13)', () => {
     const still = measuredLines('bench_referee', {}, { commandTimes: { start: 1000, press_late: 3000, press_late_why: 'still', rack: 4000 } });
     expect(still).toEqual(['The phone called Press! late, after 1.5 s still.']);
     const lost = measuredLines('bench_referee', {}, { commandTimes: { start: 1000, press_late: 3000, press_late_why: 'lost', rack: 4000 } });
-    expect(lost).toEqual(['Pause: not measured. The phone lost the bar.', 'The phone lost the bar and called Press! late. Judge the pause by eye, from the clip.']);
+    expect(lost).toEqual(['Pause: not measured. The phone lost the bar.', "The phone lost the bar and called Press! late. A late Press! doesn't excuse a bar that didn't stop: judge the pause by eye, from the clip. If the bar stays still on her chest for 0.5 s or more, that's a good pause. If it touches and goes straight back up (still for less than 0.3 s), that's red for the pause. In between, give her the benefit of the doubt."]);
+  });
+  it('no Press! at all, with the track not lost (3.4d step 11.3): the pause by eye, with its numbers', () => {
+    expect(BENCH_LINES.noPress).toBe("The phone never called Press! Judge the pause by eye, from the clip. If the bar stays still on her chest for 0.5 s or more, that's a good pause. If it touches and goes straight back up (still for less than 0.3 s), that's red for the pause. In between, give her the benefit of the doubt.");
+    expect(measuredLines('bench_referee', { pause_s: null }, { commandTimes: { start: 1000, rack: 3800 } })).toEqual([BENCH_LINES.noPress]);
+    // not with a Press! on time or late, and not when the bar was lost (its own lines say so)
+    expect(measuredLines('bench_referee', { pause_s: 0.62 }, { commandTimes: ct })).not.toContain(BENCH_LINES.noPress);
+    expect(measuredLines('bench_referee', {}, { commandTimes: { start: 1000, press_late: 3000, press_late_why: 'still', rack: 4000 } })).not.toContain(BENCH_LINES.noPress);
+    expect(measuredLines('bench_referee', {}, { commandTimes: { start: 1000, press_late: 3000, press_late_why: 'lost', rack: 4000 } })).not.toContain(BENCH_LINES.noPress);
+    expect(measuredLines('bench_referee', { pause_lost: true }, { commandTimes: { start: 1000, rack: 3800 } })).not.toContain(BENCH_LINES.noPress);
+    expect(measuredLines('bench_referee', { bar_path: 'none' }, { commandTimes: { start: 1000, rack: 3800 } })).not.toContain(BENCH_LINES.noPress);
   });
   it('a lost bar never shows a pause or a sinking line, even from measures stored before 5.33 said so (item 107)', () => {
     const lostCt = { start: 1000, press_late: 3000, press_late_why: 'lost', rack: 4000 };

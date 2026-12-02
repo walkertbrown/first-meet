@@ -70,10 +70,12 @@ def main(argv: list[str] | None = None) -> int:
         if o.only and a['id'] not in o.only:
             continue
         frames, how, capped = cut(a, o.clips)
+        up = len(frames) - 1 if how and how.get('up_close') is not None else -1
         rows[a['id']] = {
             'bench': how,
             **({'capped': capped} if capped else {}),
-            'frames': [{'n': n, 't_ms': t, 'sha256': hashlib.sha256(j).hexdigest()} for n, (t, j) in enumerate(frames)],
+            'frames': [{'n': n, 't_ms': t, 'sha256': hashlib.sha256(j).hexdigest(), **({'up_close': True} if n == up else {})}
+                       for n, (t, j) in enumerate(frames)],
         }
         d = os.path.join(o.out, 'jpeg', a['id'])
         os.makedirs(d, exist_ok=True)

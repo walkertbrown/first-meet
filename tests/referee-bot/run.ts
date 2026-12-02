@@ -40,7 +40,7 @@ async function main() {
   if (!setPath || !framesDir || !outPath) throw new Error('--set, --frames and --out are needed');
   const setRaw = readFileSync(setPath);
   const set: { attempts: SetAttempt[] } = JSON.parse(setRaw.toString('utf8'));
-  const frames: { set_sha256: string; attempts: Record<string, { frames: { n: number; t_ms: number; sha256: string }[] }> } =
+  const frames: { set_sha256: string; attempts: Record<string, { frames: { n: number; t_ms: number; sha256: string; up_close?: boolean }[] }> } =
     JSON.parse(readFileSync(join(framesDir, 'frames.json'), 'utf8'));
   if (frames.set_sha256 !== sha(setRaw)) throw new Error('frames.json was cut from a different set file: run recut.py again');
   const holdout: string[] = JSON.parse(readFileSync(join(dirname(setPath), 'holdout.json'), 'utf8')).attempts;
@@ -67,12 +67,13 @@ async function main() {
         return new Response(jpg);
       },
     };
-    const refFrames: RefereeFrame[] = got.frames.map(f => ({ n: f.n, t_ms: f.t_ms, key: String(f.n), sha256: f.sha256 }));
+    const refFrames: RefereeFrame[] = got.frames.map(f => ({ n: f.n, t_ms: f.t_ms, key: String(f.n), sha256: f.sha256, ...(f.up_close ? { up_close: true as const } : {}) }));
+    const upClose = refFrames.some(f => f.up_close);
     const bench = a.lift === 'bench' && a.division === 'barbell';
     const home = !!a.reps_declared;
     const words = attemptWords({
       lift: a.lift, division: a.division, ageGroup: null, weight: a.weight, units: a.units, repsDeclared: a.reps_declared,
-      reason: a.reason, measures: a.measures ?? null, commandTimes: a.command_times, bench, frames: refFrames.length,
+      reason: a.reason, measures: a.measures ?? null, commandTimes: a.command_times, bench, frames: refFrames.length - (upClose ? 1 : 0), upClose,
     });
     const prefix = await buildPrefix(store, words, refFrames);
     const reasons = refereeReasons(a.lift, a.division);
@@ -84,11 +85,11 @@ async function main() {
     const cost = out.calls.reduce((s, c) => s + c.cost_usd, 0);
     const row = out.kind === 'lamps'
       ? {
-          id: a.id, group: a.group, key: a.call, held_back: holdout.includes(a.id), eye_pause_s: a.eye_pause_s ?? null, measured, frames: refFrames.length, words,
+          id: a.id, group: a.group, key: a.call, held_back: holdout.includes(a.id), eye_pause_s: a.eye_pause_s ?? null, measured, frames: refFrames.length, up_close: upClose, words,
           lights: out.lamps.map(l => l.answer.light), call: callOf(out.lamps.map(l => l.answer.light)),
           answers: out.lamps.map(l => ({ lamp: l.lamp, ...l.answer })), cost_usd: +cost.toFixed(4), ms: Date.now() - t0, calls: out.calls,
         }
-      : { id: a.id, group: a.group, key: a.call, held_back: holdout.includes(a.id), eye_pause_s: a.eye_pause_s ?? null, measured, frames: refFrames.length, words, failed: out.why, cost_usd: +cost.toFixed(4), calls: out.calls };
+      : { id: a.id, group: a.group, key: a.call, held_back: holdout.includes(a.id), eye_pause_s: a.eye_pause_s ?? null, measured, frames: refFrames.length, up_close: upClose, words, failed: out.why, cost_usd: +cost.toFixed(4), calls: out.calls };
     rows.push(row);
     console.log(`${a.id} (${a.call}): ${out.kind === 'lamps' ? `${out.lamps.map(l => l.answer.light).join(' ')} -> ${callOf(out.lamps.map(l => l.answer.light))}` : `failed: ${out.why}`}, $${row.cost_usd}`);
   }

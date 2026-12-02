@@ -72,6 +72,18 @@ describe.skipIf(!URL_)('the referee bot', () => {
   const job = async (id: string) => (await db.select().from(refereeJobs).where(eq(refereeJobs.id, id)))[0];
   const attempt = async (id: string) => (await db.select().from(attempts).where(eq(attempts.id, id)))[0];
 
+  it("3.4d step 11.3: the worker's up_close flag is kept on its frame, and only there", async () => {
+    const id = await closeCall('bench');
+    const [jobId] = await enqueue(db, { ...STAGING, REFEREE_BOT: 'on', ANTHROPIC_API_KEY: 'k' });
+    const j = await job(jobId);
+    expect(j.attemptId).toBe(id);
+    await framesStarted(db, j.id);
+    const r = await takeFrames(db, { job_id: j.id, ok: true, frames: [0, 1, 2].map(n => ({ n, t_ms: 1500 + n * 500, sha256: 'ab'.repeat(32), ...(n === 2 ? { up_close: true } : {}) })) });
+    expect(r).toMatchObject({ status: 200, ready: true });
+    const got = (await job(j.id)).frames!;
+    expect(got.filter(f => f.up_close).map(f => f.n)).toEqual([2]);
+  });
+
   it('item 103: with REFEREE_BOT off and no test answer, close calls wait in /referee: no job', async () => {
     await closeCall();
     expect(await enqueue(db, { ...STAGING, ANTHROPIC_API_KEY: 'k' })).toEqual([]);

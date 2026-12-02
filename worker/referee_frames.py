@@ -16,6 +16,8 @@ Which frames:
 - At most 60, always (plan 3.4d step 1, Dec 2): the 2-a-second frames thin evenly first, then the moments of reps
   the judge passed cleanly. If the flagged frames alone are still over 60, every flagged moment keeps its own frame
   and the ones nearest it, and all their spans shrink evenly to fit; on the bench, the touch and the pause last.
+- On a Barbell bench with the server's bar track, one more picture, last: "the bar up close" (plan 3.4d step 11.3,
+  Dec 2). It counts as one frame against the 60, and is for the bot only (`up_close`).
 """
 from __future__ import annotations
 
@@ -206,6 +208,80 @@ NO_PRESS_FROM_MS = 500
 NO_PRESS_FOR_MS = 1500
 
 
+# "The bar up close" (plan 3.4d step 11.3, The Playner, Dec 2, 4:05 and 4:12 AM)
+UP_SIDE = 0.5            # the crop's side, a share of the frame's height (the free check: 0.5 over the last 0.3 s down)
+UP_STEP_MS = 1000 / 15   # frames by time, 15 a second, whatever the clip's frame rate
+UP_HALF_MS = 600         # from 0.6 s before the lowest point to just under 0.6 s after: 18 frames
+UP_COLS = 6              # 6 across and 3 down, so each frame reaches the bot at about 260 px
+UP_TILE = 261
+UP_TEXT_PX = 18
+UP_LINE = (255, 230, 0)  # the thin yellow line, in the same place in every frame
+# the first steady rise: the smoothed track going up on every point, at least this share of the frame's height over at
+# least this long (Buildnanafest's numbers; the plan gives none)
+RISE_H = 0.03
+RISE_MS = 300
+
+
+def up_close_at(track: dict | None, start: int, end: int) -> tuple[int, float, float] | str:
+    """Where the bar up close centres, (t ms, x, y), on the server's track (`{'path': [[t, x, y, score], ...],
+    'stuck': [[a, b], ...]}`, from the attempt's start), or why there's no picture: 'no_track' (no point that counts
+    from Start! to `end`) or 'stuck'.
+
+    The lowest point is the track's lowest before its first steady rise, never a point inside the rise; a single frame
+    that jumps away from the frames on both sides never counts (The Playner, Dec 2, 4:15 AM). So the track is smoothed
+    as measureBar smooths it (the median within SMOOTH_MS either side), and on a flat bottom it's the first point. If
+    the track is stuck anywhere in the way down (a stuck stretch from Start! to the rise's start), no picture: inside
+    one, the track doesn't know where the bar is."""
+    from bench_path import PATH_SCORE, _smooth
+    track = track or {}
+    pts = sorted((float(p[0]), float(p[1]), float(p[2])) for p in (track.get('path') or []) if p[3] >= PATH_SCORE and start <= p[0] <= end)
+    if not pts:
+        return 'no_track'
+    sm = [y for _, y in _smooth([(t, y) for t, _, y in pts])]
+    rise = len(pts) - 1
+    for i in range(len(pts) - 1):
+        j = i
+        while j + 1 < len(pts) and sm[j + 1] < sm[j] and not (pts[j][0] - pts[i][0] >= RISE_MS and sm[i] - sm[j] >= RISE_H):
+            j += 1
+        if pts[j][0] - pts[i][0] >= RISE_MS and sm[i] - sm[j] >= RISE_H:
+            rise = i
+            break
+    if any(a <= pts[rise][0] and b >= start for a, b in (track.get('stuck') or [])):
+        return 'stuck'
+    k = max(range(rise + 1), key=lambda n: (sm[n], -n))
+    return round(pts[k][0]), pts[k][1], sm[k]
+
+
+def up_close_times(t_low: int, duration_ms: int) -> list[int]:
+    """The 18 times, by time: 15 a second from 0.6 s before the lowest point, inside the clip."""
+    n = round(2 * UP_HALF_MS / UP_STEP_MS)
+    return [min(max(0, round(t_low - UP_HALF_MS + i * UP_STEP_MS)), duration_ms) for i in range(n)]
+
+
+def up_close_crop(w: int, h: int, x: float, y: float, side: float = UP_SIDE) -> tuple[int, int, int]:
+    """The square (left, top, side in px) around the bar's point, kept inside the frame."""
+    s = max(1, min(round(side * h), w, h))
+    cx, cy = x * w, y * h
+    return int(min(max(0, cx - s / 2), w - s)), int(min(max(0, cy - s / 2), h - s)), s
+
+
+def up_close_sheet(imgs: list[Image.Image], times: list[int], x: float, y: float, side: float = UP_SIDE) -> Image.Image:
+    """The picture: each frame cut to the square, 261 px, its time at the top left, and the yellow line at the bar's point."""
+    font = ImageFont.truetype(str(FONT), UP_TEXT_PX)
+    rows = -(-len(imgs) // UP_COLS)
+    sheet = Image.new('RGB', (UP_COLS * UP_TILE, rows * UP_TILE), OUTLINE)
+    for i, (img, t) in enumerate(zip(imgs, times)):
+        w, h = img.size
+        x0, y0, s = up_close_crop(w, h, x, y, side)
+        tile = img.convert('RGB').crop((x0, y0, x0 + s, y0 + s)).resize((UP_TILE, UP_TILE), Image.Resampling.BICUBIC)
+        d = ImageDraw.Draw(tile)
+        ly = round((y * h - y0) * UP_TILE / s)
+        d.line([(0, ly), (UP_TILE, ly)], fill=UP_LINE, width=1)
+        d.text((6, 6), f'{t / 1000:.2f} s', font=font, fill=INK, stroke_width=2, stroke_fill=OUTLINE, anchor='lt')
+        sheet.paste(tile, ((i % UP_COLS) * UP_TILE, (i // UP_COLS) * UP_TILE))
+    return sheet
+
+
 def make_frames(video: str, commands: list[tuple[int, str]], moments: list[dict], bench: dict | None,
                 cap: int = CAP, window: tuple[int, int] | None = None, report: dict | None = None) -> tuple[list[tuple[int, bytes]], dict | None]:
     """One attempt's frames from a clip on disk: [(t_ms, jpeg)] in time order, and on the bench how its touch was
@@ -214,7 +290,11 @@ def make_frames(video: str, commands: list[tuple[int, str]], moments: list[dict]
     product sends.
 
     `window` (ms of the clip, recut.py only) treats that stretch of a longer clip as the attempt:
-    every time in and out is from the window's start, as if the phone had filmed only that. `report`: as `pick`'s."""
+    every time in and out is from the window's start, as if the phone had filmed only that. `report`: as `pick`'s.
+
+    With the server's bar track (`bench['track']`), the last frame is the bar up close, at its lowest point's time,
+    and `how['up_close']` is that time; the rest are picked under a cap one less. With no track, or one stuck on the
+    way down, it isn't made (`how['up_close']` None, `how['up_close_why']` says which)."""
     import av
     import poses
     from bench_path import LOCKOUT_MS, bench_way
@@ -244,6 +324,10 @@ def make_frames(video: str, commands: list[tuple[int, str]], moments: list[dict]
             return ran[0]
 
         how = bench_way(bench.get('path'), wrists, start, press, rack, duration_ms)
+        at = up_close_at(bench.get('track'), start, rack if rack is not None else duration_ms)
+        how['up_close'] = at[0] if isinstance(at, tuple) else None
+        if not isinstance(at, tuple):
+            how['up_close_why'] = at
         if how['touch'] is not None:
             low, top = how['touch'], how['lockout']
             if press is not None:
@@ -257,9 +341,14 @@ def make_frames(video: str, commands: list[tuple[int, str]], moments: list[dict]
                 fallback = [(press - 1000, press + 500)] + racked
             else:
                 fallback = [(start + NO_PRESS_FROM_MS, start + NO_PRESS_FROM_MS + NO_PRESS_FOR_MS)] + racked
-    times = pick(fps, duration_ms, commands, moments, pause=pause, fallback=fallback, cap=cap, report=report)
+    up = how.get('up_close') if how else None
+    times = pick(fps, duration_ms, commands, moments, pause=pause, fallback=fallback, cap=cap - (1 if up is not None else 0), report=report)
     imgs = grab(video, [t + w0 for t in times])
     out = [(t, jpeg(burn(img, label(t, commands)))) for t, img in zip(times, imgs)]
+    if up is not None:
+        _, x, y = at
+        ts = up_close_times(up, duration_ms)
+        out.append((up, jpeg(up_close_sheet(grab(video, [t + w0 for t in ts]), ts, x, y))))
     return out, how
 
 

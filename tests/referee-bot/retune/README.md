@@ -45,3 +45,27 @@ where the bar is still dropping in from above.
 `blind_need.py`: the blind rule (the track kept a margin inside the crop) on these 26 needs a side of
 0.74 at a margin of 0.25 and 0.6 at 0.18, from 0.3 s back. At 0.45 the smallest margin seen is 0.105
 (Nv9h-r3).
+
+## The build (Dec 2, after The Playner's 4:05-4:15 AM rulings)
+
+`worker/referee_frames.py` makes "the bar up close" on every Barbell bench with a server track: the square is 0.5 of
+the frame's height, 18 frames at 15 a second from 0.6 s before the lowest point, 6 across at 261 px, each with its
+time, and a fixed yellow line at the lowest point's height. The lowest point is the smoothed track's lowest before its
+first steady rise (going up on every point, 0.03 of the height over at least 0.3 s), so a one-frame jump never counts.
+A track stuck anywhere on the way down sends no picture (`up_close_why: stuck`), nor does no track (`no_track`).
+
+On the recut set (`calls.json` as built at this commit), every bench has the picture except IA0P-r3-stuck (stuck on
+the way down) and the three bench-demo reps (no track, as before).
+
+### The blind check (`blind_check.py`), with the worker's own lowest point and square
+
+| | result |
+|---|---|
+| held-back benches (25 attempts) | all pass at 0.13 |
+| seen benches, smallest margin | 0.115, Nv9h-r3 |
+
+The 0.13 margin came from the free check, which took the raw track's lowest point. With the worker's smoothed lowest
+point, Nv9h-r3 keeps 0.115: it comes down fast, and 0.3 s before the lowest point the bar is near the square's top.
+Its picture still holds the hub through the last 0.3 s down. Every held-back bench passes the stricter 0.13, so it
+passes 0.115 too. The check can't promise the bar's end on a held-back clip with a gap between track and bar end as
+wide as 8qzW-r1's: its sleeve leaves the square's left edge after 3.6 s, on the way back up.

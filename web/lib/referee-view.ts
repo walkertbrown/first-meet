@@ -45,7 +45,9 @@ export const BENCH_LINES = {
   every: "If she pressed on the phone's Press! before the bar had stopped, that's the phone's mistake: don't give a red for the pause.",
   sinking: "The phone called Press! while the bar was still going down. That's the phone's mistake: don't give a red for the pause.",
   lateStill: 'The phone called Press! late, after 1.5 s still.',
-  lateLost: 'The phone lost the bar and called Press! late. Judge the pause by eye, from the clip.',
+  // 3.4d step 11.3 (The Playner, Dec 2): a late Press! or none never excuses a bar that didn't stop
+  lateLost: "The phone lost the bar and called Press! late. A late Press! doesn't excuse a bar that didn't stop: judge the pause by eye, from the clip. If the bar stays still on her chest for 0.5 s or more, that's a good pause. If it touches and goes straight back up (still for less than 0.3 s), that's red for the pause. In between, give her the benefit of the doubt.",
+  noPress: "The phone never called Press! Judge the pause by eye, from the clip. If the bar stays still on her chest for 0.5 s or more, that's a good pause. If it touches and goes straight back up (still for less than 0.3 s), that's red for the pause. In between, give her the benefit of the doubt.",
   pauseLost: 'Pause: not measured. The phone lost the bar.',
   noPath: "We didn't get the phone's bar path, so the pause wasn't measured. Judge the pause by eye, from the clip.",
   pauseNoPath: 'Pause: not measured. No bar path from the phone.',
@@ -82,6 +84,8 @@ export function measuredLines(reason: string | null, m: Record<string, unknown> 
     if (!lost && m?.press_while_sinking === true) out.push(BENCH_LINES.sinking);
     if (why === 'still') out.push(BENCH_LINES.lateStill);
     if (why === 'lost') out.push(BENCH_LINES.lateLost);
+    // 3.4d step 11.3: no Press! at all, with the track not lost
+    else if (!lost && typeof bench.commandTimes?.press !== 'number' && typeof bench.commandTimes?.press_late !== 'number') out.push(BENCH_LINES.noPress);
     // item 108: the server's path lost or stuck near the pause, with Press! not late from a loss
     else if (!none && m?.pause_lost === true) out.push(BENCH_LINES.lostNear);
     // item 116: Rack! 3 s after a loss, so the phone didn't judge the lockout; only on rack_why lost, never up or no_rep

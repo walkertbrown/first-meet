@@ -31,6 +31,18 @@ describe('benchBlock', () => {
     expect(benchBlock({ loaded: 0, start: 1500, press: 3400, rack: 6100 }, { path: [] })).not.toHaveProperty('path');
     expect(benchBlock({ loaded: 0, start: 1500, press: 3400, rack: 6100 }, null)).not.toHaveProperty('path');
   });
+  it("sends the server's track with its x and stuck stretches, for the bar up close (3.4d step 11.3)", () => {
+    const b = benchBlock({ loaded: 0, start: 1500, press: 3400, rack: 6100 }, { path: BOUNCE }, { path: [[1000.4, 0.51234, 0.3, 0.9]], stuck: [[2000.2, 2500.7]] })!;
+    expect(b.track).toEqual({ path: [[1000, 0.5123, 0.3, 0.9]], stuck: [[2000, 2501]] });
+    // the frames' path stays [t, y, confidence]
+    expect(b.path![0]).toHaveLength(3);
+    // no stuck stretches saved: none sent
+    expect(benchBlock({ loaded: 0, start: 1500, rack: 6100 }, null, { path: [[1000, 0.5, 0.3, 0.9]] })!.track!.stuck).toEqual([]);
+  });
+  it('sends no track when there is none', () => {
+    expect(benchBlock({ loaded: 0, start: 1500, rack: 6100 }, { path: BOUNCE })).not.toHaveProperty('track');
+    expect(benchBlock({ loaded: 0, start: 1500, rack: 6100 }, { path: BOUNCE }, { path: [] })).not.toHaveProperty('track');
+  });
   it('has no Rack! when the phone gave none', () => {
     expect(benchBlock({ loaded: 0, start: 1500, press: 4200 })).toEqual({ start_ms: 1500, press_ms: 4200, rack_ms: null });
   });
