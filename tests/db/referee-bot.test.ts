@@ -250,6 +250,23 @@ describe.skipIf(!URL_)('the referee bot', () => {
     expect(sq).not.toBe(sq2);
   });
 
+  it('two reports at once (3.4d step 7): the job row is locked, so one is taken and the other is a 409', async () => {
+    // several pairs, each sent together, so the two of a pair really overlap on the pool's connections
+    for (const ok of [true, false, true, false]) {
+      await setSetting(db, TEST_ANSWERS_KEY, 'red_white_white');
+      const sq = await closeCall();
+      const [id] = await enqueue(db, STAGING);
+      await framesStarted(db, id);
+      for (const n of [0, 1, 2]) store.objects.set(keys.refereeFrame(sq, n), 'jpeg');
+      const post = ok ? { job_id: id, ok, frames: [0, 1, 2].map(n => ({ n, t_ms: 1500 + n * 500 })) } : { job_id: id, ok, error: 'HTTPError: HTTP Error 503' };
+      const both = await Promise.all([takeFrames(db, post), takeFrames(db, post)]);
+      expect(both.map(r => r.status).sort()).toEqual([200, 409]);
+      const [{ n }] = await db.execute<{ n: number }>(sql`select count(*)::int as n from events where kind = 'referee_frames' and detail->>'job_id' = ${id}`);
+      expect(n).toBe(1);
+      expect(await job(id)).toMatchObject(ok ? { status: 'ready' } : { status: 'waiting_frames', framesTries: 1 });
+    }
+  });
+
   it('frames over the cap (3.4d step 1): never dropped quietly, an ERRORS line on /ops, and the job is doubt at once, three whites', async () => {
     await setSetting(db, TEST_ANSWERS_KEY, 'red_white_white');
     const sq = await closeCall();
@@ -290,7 +307,7 @@ describe.skipIf(!URL_)('the referee bot', () => {
     expect(e.message).toBe('Referee bot frames: RuntimeError: over_cap: 177 frames, over the cap of 60');
   });
 
-  it("staging's over-the-cap switch: the test lifter's next frames job gets 4 links and a cut to the full cap, once", async () => {
+  it("staging's over-the-cap switch: the test lifter's next frames job gets 4 links and a cut to the full cap, once: kept across a retried fetch, used up when the report lands", async () => {
     await setSetting(db, TEST_ANSWERS_KEY, 'red_white_white');
     const sq = await closeCall();
     const [id] = await enqueue(db, STAGING);
@@ -299,9 +316,20 @@ describe.skipIf(!URL_)('the referee bot', () => {
     const j = await framesJob(db, store, id, {});
     expect(j).toMatchObject({ cut_to_cap: true });
     expect(j!.upload_urls).toHaveLength(OVER_CAP_TEST_LINKS);
-    // used up: the next run (there is none on this road) would be as usual
+    // an edge retry of the fetch keeps it: the same job asked again still gets the cut to the cap
+    const retried = await framesJob(db, store, id, {});
+    expect(retried).toMatchObject({ cut_to_cap: true });
+    expect(retried!.upload_urls).toHaveLength(OVER_CAP_TEST_LINKS);
+    // used up when the job's report lands: the next fetch is as usual
+    await framesStarted(db, id);
+    await takeFrames(db, { job_id: id, ok: false, error: 'RuntimeError: over_cap: 60 frames, over the cap of 4' });
     expect(await db.select().from(opsSettings).where(eq(opsSettings.key, OVER_CAP_TEST_KEY))).toEqual([]);
-    const again = await framesJob(db, store, id, {});
+    expect(await job(id)).toMatchObject({ status: 'doubt', doubtReason: 'no_frames' });
+    // her next close call's frames job is as usual
+    await setSetting(db, TEST_ANSWERS_KEY, 'red_white_white');
+    await closeCall();
+    const [id2] = await enqueue(db, STAGING);
+    const again = await framesJob(db, store, id2, {});
     expect(again).not.toHaveProperty('cut_to_cap');
     expect(again!.upload_urls).toHaveLength(FRAME_CAP);
   });

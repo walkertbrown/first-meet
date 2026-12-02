@@ -41,7 +41,7 @@ export const TEST_ANSWERS_KEY = 'referee_test_answers';
 /**
  * Staging's "Make the test lifter's next referee frames go over the cap" (3.4d step 1, Dec 2): the meet-week test
  * lifters' ids, comma-separated. Her next frames job hands the worker only OVER_CAP_TEST_LINKS upload links and has it
- * cut to the full cap, so the real worker goes over on the real path. Used up by that job. Only /signin/test writes it
+ * cut to the full cap, so the real worker goes over on the real path. Used up when that job's report lands. Only /signin/test writes it
  * (`OVER_CAP_TEST_KEY`).
  */
 export const OVER_CAP_TEST_LINKS = 4;
@@ -218,10 +218,10 @@ export async function framesJob(db: Db, store: FrameStore, jobId: string, env: R
     }
   }
   if (a.judgedFrameMs !== null) moments.push({ ms: a.judgedFrameMs, flagged: true });
-  // staging's over-the-cap switch, used up here (the over-cap road has no retry)
-  const [over] = await db.delete(opsSettings)
-    .where(and(eq(opsSettings.key, OVER_CAP_TEST_KEY), sql`${a.lifterId}::text = any(string_to_array(${opsSettings.value}, ','))`))
-    .returning({ key: opsSettings.key });
+  // staging's over-the-cap switch: read here, used up when this job's report lands (`takeFrames`), so an edge retry
+  // of this fetch still finds it (NerdCider, Dec 2)
+  const [over] = await db.select({ key: opsSettings.key }).from(opsSettings)
+    .where(and(eq(opsSettings.key, OVER_CAP_TEST_KEY), sql`${a.lifterId}::text = any(string_to_array(${opsSettings.value}, ','))`));
   const upload_urls = await Promise.all(Array.from({ length: over ? OVER_CAP_TEST_LINKS : FRAME_CAP }, (_, n) => store.signedPut(keys.refereeFrame(a.id, n))));
   return {
     job_id: jobId, attempt_id: a.id, video_url: await store.signedGet(a.videoKey!),
@@ -252,44 +252,56 @@ export const OVER_CAP = 'over_cap';
 
 /** POST /api/internal/referee-frames: the frames are ready, or the run failed (a retry, then `no_frames`; over the cap: at once). */
 export async function takeFrames(db: Db, p: FramesPost) {
-  const [row] = await db.select({ j: refereeJobs }).from(refereeJobs).where(eq(refereeJobs.id, p.job_id));
-  const spot = row?.j.kind === 'spot_check';
-  if (!row || !(row.j.attemptId || (spot && row.j.lifterId))) return { status: 404 as const };
-  if (row.j.status !== 'waiting_frames') return { status: 409 as const };
   // a report is taken once (3.4d step 7, Dec 2): the worker asks again after an edge 502 or 504 that may have come
-  // after the app saved it, so a second report for this run of the frames job is a 409 and changes nothing
-  const [had] = await db.execute<{ one: number }>(sql`select 1 as one from events where kind = 'referee_frames'
-    and detail->>'job_id' = ${p.job_id}
-    and at >= coalesce((select frames_started_at from referee_jobs where id = ${p.job_id}), 'epoch') limit 1`);
-  if (had) return { status: 409 as const };
-  const cap = spot ? SPOT_FRAME_CAP : FRAME_CAP;
-  // 3.4d step 1 (Dec 2): more frames than the cap fails loudly, never by quietly dropping the ones past it. It goes to
-  // ERRORS on /ops and the job is `doubt` at once (three whites, her total lands): the same cut would only fail again.
-  const posted = p.ok ? (p.frames ?? []) : [];
-  const overCap = posted.length > cap || posted.some(f => !(Number.isInteger(f.n) && f.n >= 0 && f.n < cap))
-    || (!p.ok && (p.error ?? '').includes(OVER_CAP));
-  if (overCap) {
-    const why = p.ok ? `${OVER_CAP}: ${posted.length} frames, over the cap of ${cap}` : (p.error ?? OVER_CAP).slice(0, 300);
-    await logEvent(db, 'error', { message: `Referee bot frames: ${why}`, job_id: p.job_id }, row.j.attemptId ?? undefined);
-    await logEvent(db, 'referee_frames', { job_id: p.job_id, ok: false, frames: 0, secs: p.secs ?? null, error: why, commit: p.commit ?? null, spot: spot || undefined }, row.j.attemptId ?? undefined);
-    await db.update(refereeJobs).set({ lastError: why }).where(eq(refereeJobs.id, p.job_id));
+  // after the app saved it. The check and the write are one step: the job's row is locked, so of two reports that
+  // arrive together the second waits, then finds the first one's `referee_frames` event and is a 409 that changes nothing
+  const took = await db.transaction(async tx => {
+    const t = tx as unknown as Db;
+    const [j] = await t.select().from(refereeJobs).where(eq(refereeJobs.id, p.job_id)).for('update');
+    const spot = j?.kind === 'spot_check';
+    if (!j || !(j.attemptId || (spot && j.lifterId))) return { status: 404 as const };
+    if (j.status !== 'waiting_frames') return { status: 409 as const };
+    const [had] = await t.execute<{ one: number }>(sql`select 1 as one from events where kind = 'referee_frames'
+      and detail->>'job_id' = ${p.job_id}
+      and at >= coalesce((select frames_started_at from referee_jobs where id = ${p.job_id}), 'epoch') limit 1`);
+    if (had) return { status: 409 as const };
+    // the report is taken: staging's over-the-cap switch for this lifter is used up now, not on the job fetch
+    if (j.attemptId) await t.delete(opsSettings).where(and(eq(opsSettings.key, OVER_CAP_TEST_KEY),
+      sql`(select lifter_id from attempts where id = ${j.attemptId})::text = any(string_to_array(${opsSettings.value}, ','))`));
+    const cap = spot ? SPOT_FRAME_CAP : FRAME_CAP;
+    // 3.4d step 1 (Dec 2): more frames than the cap fails loudly, never by quietly dropping the ones past it. It goes to
+    // ERRORS on /ops and the job is `doubt` at once (three whites, her total lands): the same cut would only fail again.
+    const posted = p.ok ? (p.frames ?? []) : [];
+    const overCap = posted.length > cap || posted.some(f => !(Number.isInteger(f.n) && f.n >= 0 && f.n < cap))
+      || (!p.ok && (p.error ?? '').includes(OVER_CAP));
+    if (overCap) {
+      const why = p.ok ? `${OVER_CAP}: ${posted.length} frames, over the cap of ${cap}` : (p.error ?? OVER_CAP).slice(0, 300);
+      await logEvent(t, 'referee_frames', { job_id: p.job_id, ok: false, frames: 0, secs: p.secs ?? null, error: why, commit: p.commit ?? null, spot: spot || undefined }, j.attemptId ?? undefined);
+      return { status: 200 as const, j, overCap: why };
+    }
+    const frames: RefereeFrame[] = p.ok ? (p.frames ?? []).filter(f => Number.isInteger(f.n) && f.n >= 0 && f.n < cap && Number.isFinite(f.t_ms))
+      .map(f => ({
+        n: f.n, t_ms: Math.round(f.t_ms), key: spot ? keys.spotFrame(j.id, f.n) : keys.refereeFrame(j.attemptId!, f.n),
+        ...(spot && f.attempt_id ? { attempt_id: String(f.attempt_id).slice(0, 36) } : {}),
+        ...(f.sha256 ? { sha256: String(f.sha256).slice(0, 64) } : {}),
+      })) : [];
+    await logEvent(t, 'referee_frames', { job_id: p.job_id, ok: p.ok && frames.length > 0, frames: frames.length, secs: p.secs ?? null, bench_way: p.bench_way ?? null, error: p.error?.slice(0, 300), commit: p.commit ?? null, spot: spot || undefined }, j.attemptId ?? undefined);
+    if (p.ok && frames.length) {
+      await t.update(refereeJobs).set({ status: 'ready', frames, framesReadyAt: sql`now()` }).where(eq(refereeJobs.id, p.job_id));
+      return { status: 200 as const, ready: true as const };
+    }
+    return { status: 200 as const, j };
+  });
+  if (took.status !== 200 || 'ready' in took) return took;
+  const { j } = took;
+  if ('overCap' in took && took.overCap) {
+    await logEvent(db, 'error', { message: `Referee bot frames: ${took.overCap}`, job_id: p.job_id }, j.attemptId ?? undefined);
+    await db.update(refereeJobs).set({ lastError: took.overCap }).where(eq(refereeJobs.id, p.job_id));
     await doubt(db, p.job_id, 'no_frames');
     return { status: 200 as const, ready: false };
   }
-  const frames: RefereeFrame[] = p.ok ? (p.frames ?? []).filter(f => Number.isInteger(f.n) && f.n >= 0 && f.n < cap && Number.isFinite(f.t_ms))
-    .map(f => ({
-      n: f.n, t_ms: Math.round(f.t_ms), key: spot ? keys.spotFrame(row.j.id, f.n) : keys.refereeFrame(row.j.attemptId!, f.n),
-      ...(spot && f.attempt_id ? { attempt_id: String(f.attempt_id).slice(0, 36) } : {}),
-      ...(f.sha256 ? { sha256: String(f.sha256).slice(0, 64) } : {}),
-    })) : [];
-  await logEvent(db, 'referee_frames', { job_id: p.job_id, ok: p.ok && frames.length > 0, frames: frames.length, secs: p.secs ?? null, bench_way: p.bench_way ?? null, error: p.error?.slice(0, 300), commit: p.commit ?? null, spot: spot || undefined }, row.j.attemptId ?? undefined);
-  if (p.ok && frames.length) {
-    await db.update(refereeJobs).set({ status: 'ready', frames, framesReadyAt: sql`now()` })
-      .where(and(eq(refereeJobs.id, p.job_id), eq(refereeJobs.status, 'waiting_frames')));
-    return { status: 200 as const, ready: true };
-  }
   await db.update(refereeJobs).set({ lastError: (p.error ?? 'no frames').slice(0, 300) }).where(eq(refereeJobs.id, p.job_id));
-  if (row.j.framesTries >= FRAMES_TRIES) await doubt(db, p.job_id, 'no_frames');
+  if (j.framesTries >= FRAMES_TRIES) await doubt(db, p.job_id, 'no_frames');
   return { status: 200 as const, ready: false };
 }
 
