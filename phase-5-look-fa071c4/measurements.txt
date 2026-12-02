@@ -1,0 +1,118 @@
+Phase 5 look check, live on staging at fa071c4 (healthz commit fa071c4), 2026-12-02T02:44:06Z
+
+
+##### /live → /live (200)
+-- /live 360 dark: scrollWidth 360
+   fieldset 320.0x88 in 320.0 border 0px rgb(241, 239, 232) r4px disp grid
+   All ages[20,0 106.7x44 bg rgb(241, 239, 232) sh -]
+   Open[127,0 106.7x44 bg rgba(0, 0, 0, 0) sh c 1.5px 0px 0px 0px inset]
+   40–49[233,0 106.7x44 bg rgba(0, 0, 0, 0) sh c 1.5px 0px 0px 0px inset]
+   50–59[20,44 106.7x44 bg rgba(0, 0, 0, 0) sh c 0px 1.5px 0px 0px inset]
+   60–69[127,44 106.7x44 bg rgba(0, 0, 0, 0) sh c 1.5px 1.5px 0px 0px inset]
+   70+[233,44 106.7x44 bg rgba(0, 0, 0, 0) sh c 1.5px 1.5px 0px 0px inset]
+-- /live 375 dark: scrollWidth 375
+   fieldset 335.0x88 in 335.0 border 0px rgb(241, 239, 232) r4px disp grid
+   All ages[20,0 111.7x44 bg rgb(241, 239, 232) sh -]
+   Open[132,0 111.7x44 bg rgba(0, 0, 0, 0) sh c 1.5px 0px 0px 0px inset]
+   40–49[243,0 111.7x44 bg rgba(0, 0, 0, 0) sh c 1.5px 0px 0px 0px inset]
+   50–59[20,44 111.7x44 bg rgba(0, 0, 0, 0) sh c 0px 1.5px 0px 0px inset]
+   60–69[132,44 111.7x44 bg rgba(0, 0, 0, 0) sh c 1.5px 1.5px 0px 0px inset]
+   70+[243,44 111.7x44 bg rgba(0, 0, 0, 0) sh c 1.5px 1.5px 0px 0px inset]
+-- /live 390 dark: scrollWidth 390
+   fieldset 350.0x88 in 350.0 border 0px rgb(241, 239, 232) r4px disp grid
+   All ages[20,0 116.7x44 bg rgb(241, 239, 232) sh -]
+   Open[137,0 116.7x44 bg rgba(0, 0, 0, 0) sh c 1.5px 0px 0px 0px inset]
+   40–49[253,0 116.7x44 bg rgba(0, 0, 0, 0) sh c 1.5px 0px 0px 0px inset]
+   50–59[20,44 116.7x44 bg rgba(0, 0, 0, 0) sh c 0px 1.5px 0px 0px inset]
+   60–69[137,44 116.7x44 bg rgba(0, 0, 0, 0) sh c 1.5px 1.5px 0px 0px inset]
+   70+[253,44 116.7x44 bg rgba(0, 0, 0, 0) sh c 1.5px 1.5px 0px 0px inset]
+-- /live 390 light: scrollWidth 390
+   fieldset 350.0x88 in 350.0 border 0px rgb(22, 24, 31) r4px disp grid
+   All ages[20,0 116.7x44 bg rgb(22, 24, 31) sh -]
+   Open[137,0 116.7x44 bg rgba(0, 0, 0, 0) sh c 1.5px 0px 0px 0px inset]
+   40–49[253,0 116.7x44 bg rgba(0, 0, 0, 0) sh c 1.5px 0px 0px 0px inset]
+   50–59[20,44 116.7x44 bg rgba(0, 0, 0, 0) sh c 0px 1.5px 0px 0px inset]
+   60–69[137,44 116.7x44 bg rgba(0, 0, 0, 0) sh c 1.5px 1.5px 0px 0px inset]
+   70+[253,44 116.7x44 bg rgba(0, 0, 0, 0) sh c 1.5px 1.5px 0px 0px inset]
+-- /live 430 dark: scrollWidth 430
+   fieldset 390.0x88 in 390.0 border 0px rgb(241, 239, 232) r4px disp grid
+   All ages[20,0 130.0x44 bg rgb(241, 239, 232) sh -]
+   Open[150,0 130.0x44 bg rgba(0, 0, 0, 0) sh c 1.5px 0px 0px 0px inset]
+   40–49[280,0 130.0x44 bg rgba(0, 0, 0, 0) sh c 1.5px 0px 0px 0px inset]
+   50–59[20,44 130.0x44 bg rgba(0, 0, 0, 0) sh c 0px 1.5px 0px 0px inset]
+   60–69[150,44 130.0x44 bg rgba(0, 0, 0, 0) sh c 1.5px 1.5px 0px 0px inset]
+   70+[280,44 130.0x44 bg rgba(0, 0, 0, 0) sh c 1.5px 1.5px 0px 0px inset]
+-- /live 599 dark: scrollWidth 599
+   fieldset 559.0x88 in 559.0 border 0px rgb(241, 239, 232) r4px disp grid
+   All ages[20,0 186.3x44 bg rgb(241, 239, 232) sh -]
+   Open[206,0 186.3x44 bg rgba(0, 0, 0, 0) sh c 1.5px 0px 0px 0px inset]
+   40–49[393,0 186.3x44 bg rgba(0, 0, 0, 0) sh c 1.5px 0px 0px 0px inset]
+   50–59[20,44 186.3x44 bg rgba(0, 0, 0, 0) sh c 0px 1.5px 0px 0px inset]
+   60–69[206,44 186.3x44 bg rgba(0, 0, 0, 0) sh c 1.5px 1.5px 0px 0px inset]
+   70+[393,44 186.3x44 bg rgba(0, 0, 0, 0) sh c 1.5px 1.5px 0px 0px inset]
+-- /live 600 dark: scrollWidth 600
+   fieldset 425.1x48 in 560.0 border 0px rgb(241, 239, 232) r4px disp flex
+   All ages[20,0 84.1x48 bg rgb(241, 239, 232) sh -]
+   Open[104,0 64.7x48 bg rgba(0, 0, 0, 0) sh c 1.5px 0px 0px 0px inset]
+   40–49[169,0 73.5x48 bg rgba(0, 0, 0, 0) sh c 1.5px 0px 0px 0px inset]
+   50–59[242,0 73.5x48 bg rgba(0, 0, 0, 0) sh c 1.5px 0px 0px 0px inset]
+   60–69[316,0 73.5x48 bg rgba(0, 0, 0, 0) sh c 1.5px 0px 0px 0px inset]
+   70+[389,0 55.9x48 bg rgba(0, 0, 0, 0) sh c 1.5px 0px 0px 0px inset]
+-- /live 1280 dark: scrollWidth 1280
+   fieldset 425.1x48 in 1120.0 border 0px rgb(241, 239, 232) r4px disp flex
+   All ages[238,0 84.1x48 bg rgb(241, 239, 232) sh -]
+   Open[322,0 64.7x48 bg rgba(0, 0, 0, 0) sh c 1.5px 0px 0px 0px inset]
+   40–49[387,0 73.5x48 bg rgba(0, 0, 0, 0) sh c 1.5px 0px 0px 0px inset]
+   50–59[460,0 73.5x48 bg rgba(0, 0, 0, 0) sh c 1.5px 0px 0px 0px inset]
+   60–69[533,0 73.5x48 bg rgba(0, 0, 0, 0) sh c 1.5px 0px 0px 0px inset]
+   70+[607,0 55.9x48 bg rgba(0, 0, 0, 0) sh c 1.5px 0px 0px 0px inset]
+   picked 4th label: All ages rgba(0, 0, 0, 0) rgb(241, 239, 232) | Open rgba(0, 0, 0, 0) rgb(241, 239, 232) | 40–49 rgba(0, 0, 0, 0) rgb(241, 239, 232) | 50–59 rgba(0, 0, 0, 0) rgb(241, 239, 232) | 60–69 rgb(241, 239, 232) rgb(14, 15, 20) | 70+ rgba(0, 0, 0, 0) rgb(241, 239, 232)
+
+##### /sample → /sample (200)
+-- /sample 390 dark: scrollWidth 390 play 48x48 r 4px bg rgb(241, 239, 232) fg rgb(14, 15, 20)
+-- /sample 390 light: scrollWidth 390 play 48x48 r 4px bg rgb(22, 24, 31) fg rgb(243, 244, 241)
+-- /sample 1280 dark: scrollWidth 1280 play 48x48 r 4px bg rgb(241, 239, 232) fg rgb(14, 15, 20)
+
+##### /platform/total → /platform/total (200)
+svg parent: <a class="link new-tab-link" href="/host/sample" target="_blank" rel="noopener" aria-label="Read your own name on the host desk, opens in a new tab">Read your own name on the host <span class="new-tab-end">desk<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" fill="currentColor" viewBox="0 0 256 256" aria-hidden="true"></path></svg></span></a>
+-- /platform/total 360 dark: scrollWidth 360 aria-label "Read your own name on the host desk, opens in a new tab" target _blank lines 2 text 20–57 svg 24x24 hidden true gap 2.0 svg mid 740.4 vs last line mid 740.3 | link h 47.0 p h 50.0 lh 24px | svg color rgb(241, 239, 232) link color rgb(241, 239, 232) margin-block -1px/-1px | deco underline
+-- /platform/total 360 light: scrollWidth 360 aria-label "Read your own name on the host desk, opens in a new tab" target _blank lines 2 text 20–57 svg 24x24 hidden true gap 2.0 svg mid 740.4 vs last line mid 740.3 | link h 47.0 p h 50.0 lh 24px | svg color rgb(22, 24, 31) link color rgb(22, 24, 31) margin-block -1px/-1px | deco underline
+-- /platform/total 375 dark: scrollWidth 375 aria-label "Read your own name on the host desk, opens in a new tab" target _blank lines 1 text 20–318 svg 24x24 hidden true gap 2.0 svg mid 715.4 vs last line mid 715.3 | link h 22.0 p h 25.0 lh 24px | svg color rgb(241, 239, 232) link color rgb(241, 239, 232) margin-block -1px/-1px | deco underline
+-- /platform/total 390 dark: scrollWidth 390 aria-label "Read your own name on the host desk, opens in a new tab" target _blank lines 1 text 20–318 svg 24x24 hidden true gap 2.0 svg mid 715.4 vs last line mid 715.3 | link h 22.0 p h 25.0 lh 24px | svg color rgb(241, 239, 232) link color rgb(241, 239, 232) margin-block -1px/-1px | deco underline
+-- /platform/total 390 light: scrollWidth 390 aria-label "Read your own name on the host desk, opens in a new tab" target _blank lines 1 text 20–318 svg 24x24 hidden true gap 2.0 svg mid 715.4 vs last line mid 715.3 | link h 22.0 p h 25.0 lh 24px | svg color rgb(22, 24, 31) link color rgb(22, 24, 31) margin-block -1px/-1px | deco underline
+-- /platform/total 1280 dark: scrollWidth 1280 aria-label "Read your own name on the host desk, opens in a new tab" target _blank lines 1 text 80–378 svg 24x24 hidden true gap 2.0 svg mid 685.4 vs last line mid 685.3 | link h 22.0 p h 25.0 lh 24px | svg color rgb(241, 239, 232) link color rgb(241, 239, 232) margin-block -1px/-1px | deco underline
+
+##### /status → /status (200)
+-- /status 360: scrollWidth 360
+-- /status 390: scrollWidth 390
+
+##### /me/card → /me/card (200)
+-- /me/card 360: scrollWidth 360
+-- /me/card 390: scrollWidth 390
+
+##### /host/control → /host/control (200)
+-- /host/control 360: scrollWidth 360
+-- /host/control 390: scrollWidth 390
+
+##### /host/sample → /host/sample (200)
+-- /host/sample 360: scrollWidth 360
+-- /host/sample 390: scrollWidth 390
+
+
+##### /referee/spot → /referee/spot (200)
+-- /referee/spot 360 dark: scrollWidth 360 col 101.3 hud 13px/16px 75% ws normal; overflowing captions 0
+   27× hud 16h | weight dy 20 | lamp dy 52 dx-from-right 89 lamp-mid−weight-mid 24.0 | cap h 64
+-- /referee/spot 390 dark: scrollWidth 390 col 111.3 hud 13px/16px 75% ws normal; overflowing captions 0
+   27× hud 16h | weight dy 20 | lamp dy 52 dx-from-right 99 lamp-mid−weight-mid 24.0 | cap h 64
+-- /referee/spot 390 light: scrollWidth 390 col 111.3 hud 13px/16px 75% ws normal; overflowing captions 0
+   27× hud 16h | weight dy 20 | lamp dy 52 dx-from-right 99 lamp-mid−weight-mid 24.0 | cap h 64
+-- /referee/spot 599 dark: scrollWidth 599 col 181.0 hud 13px/16px 75% ws normal; overflowing captions 0
+   27× hud 16h | weight dy 20 | lamp dy 52 dx-from-right 169 lamp-mid−weight-mid 24.0 | cap h 64
+-- /referee/spot 600 dark: scrollWidth 600 col 181.3 hud 17px/20px 112% ws nowrap; overflowing captions 0
+   27× hud 20h | weight dy 20 | lamp dy 28 dx-from-right 0 lamp-mid−weight-mid 0.0 | cap h 48
+-- /referee/spot 861 dark: scrollWidth 861 col 171.8 hud 17px/20px 112% ws nowrap; overflowing captions 0
+   27× hud 20h | weight dy 20 | lamp dy 28 dx-from-right 0 lamp-mid−weight-mid 0.0 | cap h 48
+-- /referee/spot 1280 dark: scrollWidth 1280 col 238.2 hud 17px/20px 112% ws nowrap; overflowing captions 0
+   27× hud 20h | weight dy 20 | lamp dy 28 dx-from-right 0 lamp-mid−weight-mid 0.0 | cap h 48
+-- /referee/spot 1280 light: scrollWidth 1280 col 238.2 hud 17px/20px 112% ws nowrap; overflowing captions 0
+   27× hud 20h | weight dy 20 | lamp dy 28 dx-from-right 0 lamp-mid−weight-mid 0.0 | cap h 48
