@@ -38,6 +38,9 @@ export async function seedRealMeets(url, schema = 'public') {
                 ${m.blockStartsOn}, ${cutoff}, ${clipDeadline})
         on conflict (slug) do nothing`;
       await sql`update meets set
+          opens_at = coalesce(opens_at, ${new Date(m.opensAt)}),
+          closes_at = coalesce(closes_at, ${new Date(m.closesAt)}),
+          live_at = coalesce(live_at, ${new Date(m.liveAt)}),
           clip_deadline_at = coalesce(clip_deadline_at, ${clipDeadline}),
           block_starts_on = coalesce(block_starts_on, ${m.blockStartsOn}),
           flight_hour_cutoff_at = coalesce(flight_hour_cutoff_at, ${cutoff})

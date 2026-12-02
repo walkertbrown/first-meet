@@ -257,7 +257,7 @@
 @media (min-width: 1024px) { .best-frame { width: 216px; height: 384px; } }
 /* the 1 px ring in Lights down only, as the card shows on #171920 */
 @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .best-frame { box-shadow: 0 0 0 1px var(--rule); } }
-:root[data-theme="dark"] .best-frame, :root:not([data-theme="light"]):has(.lights-down) .best-frame { box-shadow: 0 0 0 1px var(--rule); }
+:root[data-theme="dark"] .best-frame, :root:not([data-theme="light"]):has(.lights-down) .best-frame, :root:has(.lights-always) .best-frame { box-shadow: 0 0 0 1px var(--rule); }
 .best-frame:has(.best-play:focus-visible) { outline: 3px solid var(--focus); outline-offset: 3px; }
 .best-in { position: absolute; top: 12px; left: 12px; right: 12px; margin: 0; }
 .best-frame p.small { color: var(--stage-ink-2); }

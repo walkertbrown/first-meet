@@ -21,6 +21,10 @@ export async function ensureRealMeets(db: Db) {
     // item 86: the clip deadline is the close + 6 h (3.8)
     const clipDeadlineAt = new Date(m.closesAt.getTime() + CLIP_GRACE_MS);
     await db.insert(meets).values({ ...m, kind: 'real', status: 'upcoming', flightHourCutoffAt, clipDeadlineAt }).onConflictDoNothing();
+    // plan 3.2 (Dec 2): any date a real row lacks is filled, opens/closes/live included; a set one never moves
+    await db.update(meets).set({ opensAt: m.opensAt }).where(and(eq(meets.slug, m.slug), isNull(meets.opensAt)));
+    await db.update(meets).set({ closesAt: m.closesAt }).where(and(eq(meets.slug, m.slug), isNull(meets.closesAt)));
+    await db.update(meets).set({ liveAt: m.liveAt }).where(and(eq(meets.slug, m.slug), isNull(meets.liveAt)));
     await db.update(meets).set({ clipDeadlineAt }).where(and(eq(meets.slug, m.slug), isNull(meets.clipDeadlineAt)));
     await db.update(meets).set({ blockStartsOn: m.blockStartsOn }).where(and(eq(meets.slug, m.slug), isNull(meets.blockStartsOn)));
     await db.update(meets).set({ flightHourCutoffAt }).where(and(eq(meets.slug, m.slug), isNull(meets.flightHourCutoffAt)));

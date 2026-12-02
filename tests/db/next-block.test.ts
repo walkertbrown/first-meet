@@ -83,4 +83,26 @@ describe.skipIf(!URL_)("the deploy's seed of the real meets", () => {
       expect([w.flightHourCutoffAt?.toISOString(), w.clipDeadlineAt?.toISOString()]).toEqual(['2027-02-23T11:00:00.000Z', '2027-02-28T05:00:00.000Z']);
     } finally { await a.drop(); }
   });
+
+  it('a part-made Winter row with no opens_at, closes_at or live_at gets all three (3.2, Dec 2); a set one stays', async () => {
+    const a = await freshDb(2), b = await freshDb(2);
+    try {
+      await a.db.insert(meets).values({ slug: 'winter-2027', name: 'Winter 2027', kind: 'real', blockStartsOn: '2026-12-07' });
+      const springOpens = new Date('2027-05-28T10:00:00Z');
+      await a.db.insert(meets).values({ slug: 'spring-2027', name: 'Spring 2027', kind: 'real', opensAt: springOpens });
+      await b.db.insert(meets).values({ slug: 'winter-2027', name: 'Winter 2027', kind: 'real', blockStartsOn: '2026-12-07' });
+      await seedRealMeets(URL_!, a.schema);
+      await seedRealMeets(URL_!, a.schema);
+      await ensureRealMeets(b.db);
+      for (const d of [a.db, b.db]) {
+        const [w] = await d.select().from(meets).where(eq(meets.slug, 'winter-2027'));
+        expect([w.opensAt?.toISOString(), w.closesAt?.toISOString(), w.liveAt?.toISOString()])
+          .toEqual(['2027-02-26T11:00:00.000Z', '2027-02-27T23:00:00.000Z', '2027-02-28T01:00:00.000Z']);
+        expect([w.flightHourCutoffAt?.toISOString(), w.clipDeadlineAt?.toISOString()]).toEqual(['2027-02-23T11:00:00.000Z', '2027-02-28T05:00:00.000Z']);
+      }
+      const [sp] = await a.db.select().from(meets).where(eq(meets.slug, 'spring-2027'));
+      expect(sp.opensAt?.toISOString()).toBe(springOpens.toISOString());
+      expect(sp.closesAt?.toISOString()).toBe('2027-05-22T22:00:00.000Z');
+    } finally { await a.drop(); await b.drop(); }
+  });
 });
