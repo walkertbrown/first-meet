@@ -112,7 +112,10 @@ describe('the licensed deadlift clips (item 122)', () => {
     expect(o.repCall).toBe('red no_lockout');
     expect(o.call).toBe('close visibility');
     expect(lost(0.3).call).toBe('close visibility');
-    expect(lost(0.1).call).toBe('red no_lockout'); // a blip of a few frames is let through
+    // This pins the 0.2 s line only, not a case a lifter could hit: the splice jumps from 25.6 s to 31.45 s and skips his
+    // whole top, and no real lift goes from 126° up to lockout and back under 120° in 0.1 s. Under 0.2 s is let through.
+    // The edge itself (6 missing frames at 30 fps, about 200 ms) isn't pinned: on real timestamps it lands either side.
+    expect(lost(0.1).call).toBe('red no_lockout');
   });
 
   it('warden-350, a clean lift whose pose is lost on the way up (25.3 s, hip 126°) until the clock: close visibility, never red', () => {
