@@ -1,0 +1,6497 @@
+{
+ "calls_sha256": "f896cfdc38af684934f09b42298e1f1a4b87603cdfd2f36a55f5948f33bd7ac0",
+ "prompt_sha256": "f41b77529330b551470c7e1f2c7e1045251dc6d401f281c04c0e6aee574d27b5",
+ "model": "claude-opus-5-5",
+ "test": null,
+ "runs": "run_1",
+ "commit": "d5cde95",
+ "at": "2026-12-02T09:09:18.654Z",
+ "cost_usd": 8.6774,
+ "attempts": [
+  {
+   "id": "AMih",
+   "group": "bench white",
+   "key": "white",
+   "held_back": false,
+   "eye_pause_s": 0.57,
+   "measured": [
+    "- Pause: the bar was still 0.3 s before Press!",
+    "- If she pressed on the phone's Press! before the bar had stopped, that's the phone's mistake: don't give a red for the pause."
+   ],
+   "frames": 43,
+   "words": "Lift: Bench press, Barbell division.\nWeight: 100 kg.\nWhy it was sent: Every bench.\nThe red-light reasons for this lift: no_pause, no_lockout, moved_feet, weight_not_shown, not_whole_lift.\nWhat the judge measured:\n- Pause: the bar was still 0.3 s before Press!\n- If she pressed on the phone's Press! before the bar had stopped, that's the phone's mistake: don't give a red for the pause.\n43 frames follow, in time order.",
+   "lights": [
+    "red",
+    "red",
+    "red"
+   ],
+   "call": "red",
+   "answers": [
+    {
+     "lamp": "left",
+     "light": "red",
+     "reason": "no_lockout",
+     "rep": null,
+     "sure": true,
+     "note": "Bar stalled low from 6.00 to 7.50 s, then spotters had hands on the bar from 7.87 s; arms were not straightened unaided before Rack! at 8.40 s."
+    },
+    {
+     "lamp": "head",
+     "light": "red",
+     "reason": "no_lockout",
+     "rep": null,
+     "sure": true,
+     "note": "Press stalled with arms still bent, and the spotters took the bar at 7.87 s before any lockout; the bar was racked with their help at 8.40 s."
+    },
+    {
+     "lamp": "right",
+     "light": "red",
+     "reason": "no_lockout",
+     "rep": null,
+     "sure": true,
+     "note": "Bar stalled low from 6.00 to 7.50 s; spotters took the bar at 7.87 s and it only reached lockout with their help by 8.20 s."
+    }
+   ],
+   "cost_usd": 0.1231,
+   "ms": 16363,
+   "calls": [
+    {
+     "lamp": "left",
+     "try": 1,
+     "model": "claude-opus-5-5",
+     "stop": "end_turn",
+     "input": 11,
+     "cache_write": 11135,
+     "cache_read": 0,
+     "output": 1260,
+     "cost_usd": 0.08092,
+     "ms": 14378
+    },
+    {
+     "lamp": "head",
+     "try": 1,
+     "model": "claude-opus-5-5",
+     "stop": "end_turn",
+     "input": 11,
+     "cache_write": 0,
+     "cache_read": 11135,
+     "output": 618,
+     "cost_usd": 0.01463,
+     "ms": 7258
+    },
+    {
+     "lamp": "right",
+     "try": 1,
+     "model": "claude-opus-5-5",
+     "stop": "end_turn",
+     "input": 11,
+     "cache_write": 0,
+     "cache_read": 11135,
+     "output": 1265,
+     "cost_usd": 0.02757,
+     "ms": 14593
+    }
+   ]
+  },
+  {
+   "id": "cE2t",
+   "group": "bench white",
+   "key": "white",
+   "held_back": false,
+   "eye_pause_s": 0.88,
+   "measured": [
+    "- Pause: the bar was still 0.7 s before Press!",
+    "- If she pressed on the phone's Press! before the bar had stopped, that's the phone's mistake: don't give a red for the pause."
+   ],
+   "frames": 41,
+   "words": "Lift: Bench press, Barbell division.\nWeight: 100 kg.\nWhy it was sent: Every bench.\nThe red-light reasons for this lift: no_pause, no_lockout, moved_feet, weight_not_shown, not_whole_lift.\nWhat the judge measured:\n- Pause: the bar was still 0.7 s before Press!\n- If she pressed on the phone's Press! before the bar had stopped, that's the phone's mistake: don't give a red for the pause.\n41 frames follow, in time order.",
+   "lights": [
+    "white",
+    "white",
+    "white"
+   ],
+   "call": "white",
+   "answers": [
+    {
+     "lamp": "left",
+     "light": "white",
+     "reason": null,
+     "rep": null,
+     "sure": true,
+     "note": "Bar sat still on the chest from about 2.40 s until Press! at 3.27 s, and the arms look straight at the top by 6.40 s with the feet planted."
+    },
+    {
+     "lamp": "head",
+     "light": "white",
+     "reason": null,
+     "rep": null,
+     "sure": true,
+     "note": "Bar held still on the chest from about 2.5 s until Press! at 3.27 s, arms locked out by 5.87 s, and feet stayed planted throughout."
+    },
+    {
+     "lamp": "right",
+     "light": "white",
+     "reason": null,
+     "rep": null,
+     "sure": true,
+     "note": "Bar sat still on the chest from about 2.40 s until Press! at 3.27 s, and her arms were straight at the top by 6.47 s, with feet planted throughout."
+    }
+   ],
+   "cost_usd": 0.087,
+   "ms": 7374,
+   "calls": [
+    {
+     "lamp": "left",
+     "try": 1,
+     "model": "claude-opus-5-5",
+     "stop": "end_turn",
+     "input": 11,
+     "cache_write": 10711,
+     "cache_read": 0,
+     "output": 532,
+     "cost_usd": 0.06424,
+     "ms": 6779
+    },
+    {
+     "lamp": "head",
+     "try": 1,
+     "model": "claude-opus-5-5",
+     "stop": "end_turn",
+     "input": 11,
+     "cache_write": 0,
+     "cache_read": 10711,
+     "output": 466,
+     "cost_usd": 0.01151,
+     "ms": 5977
+    },
+    {
+     "lamp": "right",
+     "try": 1,
+     "model": "claude-opus-5-5",
+     "stop": "end_turn",
+     "input": 11,
+     "cache_write": 0,
+     "cache_read": 10711,
+     "output": 451,
+     "cost_usd": 0.01121,
+     "ms": 5661
+    }
+   ]
+  },
+  {
+   "id": "cE2t-lost",
+   "group": "bench white",
+   "key": "white",
+   "held_back": false,
+   "eye_pause_s": 0.88,
+   "measured": [
+    "- Pause: not measured. The phone lost the bar.",
+    "- If she pressed on the phone's Press! before the bar had stopped, that's the phone's mistake: don't give a red for the pause.",
+    "- The phone lost the bar and called Press! late. Judge the pause by eye, from the clip."
+   ],
+   "frames": 39,
+   "words": "Lift: Bench press, Barbell division.\nWeight: 100 kg.\nWhy it was sent: Every bench.\nThe red-light reasons for this lift: no_pause, no_lockout, moved_feet, weight_not_shown, not_whole_lift.\nWhat the judge measured:\n- Pause: not measured. The phone lost the bar.\n- If she pressed on the phone's Press! before the bar had stopped, that's the phone's mistake: don't give a red for the pause.\n- The phone lost the bar and called Press! late. Judge the pause by eye, from the clip.\n39 frames follow, in time order.",
+   "lights": [
+    "white",
+    "white",
+    "white"
+   ],
+   "call": "white",
+   "answers": [
+    {
+     "lamp": "left",
+     "light": "white",
+     "reason": null,
+     "rep": null,
+     "sure": true,
+     "note": "Bar sat still on the chest from about 2.33 s to the late Press! at 3.27 s, and her arms were straight before Rack! at 6.27 s."
+    },
+    {
+     "lamp": "head",
+     "light": "white",
+     "reason": null,
+     "rep": null,
+     "sure": true,
+     "note": "Bar held still on the chest from 2.33 s until the late Press! at 3.27 s, then pressed to straight arms by 5.80 s, before Rack! at 6.27 s."
+    },
+    {
+     "lamp": "right",
+     "light": "white",
+     "reason": null,
+     "rep": null,
+     "sure": true,
+     "note": "Bar sat still on the chest from 2.33 s until the Press! call at 3.27 s, and her arms were straight before Rack! at 6.27 s."
+    }
+   ],
+   "cost_usd": 0.0788,
+   "ms": 7601,
+   "calls": [
+    {
+     "lamp": "left",
+     "try": 1,
+     "model": "claude-opus-5-5",
+     "stop": "end_turn",
+     "input": 11,
+     "cache_write": 10317,
+     "cache_read": 0,
+     "output": 343,
+     "cost_usd": 0.05849,
+     "ms": 4574
+    },
+    {
+     "lamp": "head",
+     "try": 1,
+     "model": "claude-opus-5-5",
+     "stop": "end_turn",
+     "input": 11,
+     "cache_write": 0,
+     "cache_read": 10317,
+     "output": 465,
+     "cost_usd": 0.01141,
+     "ms": 6251
+    },
+    {
+     "lamp": "right",
+     "try": 1,
+     "model": "claude-opus-5-5",
+     "stop": "end_turn",
+     "input": 11,
+     "cache_write": 0,
+     "cache_read": 10317,
+     "output": 340,
+     "cost_usd": 0.00891,
+     "ms": 3507
+    }
+   ]
+  },
+  {
+   "id": "Ecs1",
+   "group": "bench white",
+   "key": "white",
+   "held_back": false,
+   "eye_pause_s": 0.67,
+   "measured": [
+    "- Pause: the bar was still 0.5 s before Press!",
+    "- If she pressed on the phone's Press! before the bar had stopped, that's the phone's mistake: don't give a red for the pause."
+   ],
+   "frames": 40,
+   "words": "Lift: Bench press, Barbell division.\nWeight: 100 kg.\nWhy it was sent: Every bench.\nThe red-light reasons for this lift: no_pause, no_lockout, moved_feet, weight_not_shown, not_whole_lift.\nWhat the judge measured:\n- Pause: the bar was still 0.5 s before Press!\n- If she pressed on the phone's Press! before the bar had stopped, that's the phone's mistake: don't give a red for the pause.\n40 frames follow, in time order.",
+   "lights": [
+    "white",
+    "white",
+    "white"
+   ],
+   "call": "white",
+   "answers": [
+    {
+     "lamp": "left",
+     "light": "white",
+     "reason": null,
+     "rep": null,
+     "sure": true,
+     "note": "Bar rested still on the chest from about 2.40 s until Press! at 2.73 s, and the arms were locked out by 4.40 s, before Rack! at 5.00 s."
+    },
+    {
+     "lamp": "head",
+     "light": "white",
+     "reason": null,
+     "rep": null,
+     "sure": true,
+     "note": "Bar held still on the chest from about 2.40 s until Press! at 2.73 s, and the arms were locked out before Rack! at 5.00 s."
+    },
+    {
+     "lamp": "right",
+     "light": "white",
+     "reason": null,
+     "rep": null,
+     "sure": true,
+     "note": "Bar held still on the chest before Press! at 2.73 s, and arms were straight at the top from about 4.60 s, before Rack! at 5.00 s."
+    }
+   ],
+   "cost_usd": 0.0822,
+   "ms": 6945,
+   "calls": [
+    {
+     "lamp": "left",
+     "try": 1,
+     "model": "claude-opus-5-5",
+     "stop": "end_turn",
+     "input": 11,
+     "cache_write": 10499,
+     "cache_read": 0,
+     "output": 364,
+     "cost_usd": 0.05982,
+     "ms": 4467
+    },
+    {
+     "lamp": "head",
+     "try": 1,
+     "model": "claude-opus-5-5",
+     "stop": "end_turn",
+     "input": 11,
+     "cache_write": 0,
+     "cache_read": 10499,
+     "output": 491,
+     "cost_usd": 0.01196,
+     "ms": 5463
+    },
+    {
+     "lamp": "right",
+     "try": 1,
+     "model": "claude-opus-5-5",
+     "stop": "end_turn",
+     "input": 11,
+     "cache_write": 0,
+     "cache_read": 10499,
+     "output": 414,
+     "cost_usd": 0.01042,
+     "ms": 5005
+    }
+   ]
+  },
+  {
+   "id": "Ecs1-lost",
+   "group": "bench white",
+   "key": "white",
+   "held_back": false,
+   "eye_pause_s": 0.67,
+   "measured": [
+    "- Pause: not measured. The phone lost the bar.",
+    "- If she pressed on the phone's Press! before the bar had stopped, that's the phone's mistake: don't give a red for the pause.",
+    "- The phone lost the bar and called Press! late. Judge the pause by eye, from the clip."
+   ],
+   "frames": 48,
+   "words": "Lift: Bench press, Barbell division.\nWeight: 100 kg.\nWhy it was sent: Every bench.\nThe red-light reasons for this lift: no_pause, no_lockout, moved_feet, weight_not_shown, not_whole_lift.\nWhat the judge measured:\n- Pause: not measured. The phone lost the bar.\n- If she pressed on the phone's Press! before the bar had stopped, that's the phone's mistake: don't give a red for the pause.\n- The phone lost the bar and called Press! late. Judge the pause by eye, from the clip.\n48 frames follow, in time order.",
+   "lights": [
+    "white",
+    "white",
+    "white"
+   ],
+   "call": "white",
+   "answers": [
+    {
+     "lamp": "left",
+     "light": "white",
+     "reason": null,
+     "rep": null,
+     "sure": true,
+     "note": "Bar rested still on the chest from about 2.40 s to the late Press! at 3.33 s, and the arms were locked out by 4.60 s before Rack!."
+    },
+    {
+     "lamp": "head",
+     "light": "white",
+     "reason": null,
+     "rep": null,
+     "sure": true,
+     "note": "Bar sits still on the chest from about 2.40 s to 3.20 s, then is pressed to straight arms by 4.60 s, before Rack! at 4.67 s."
+    },
+    {
+     "lamp": "right",
+     "light": "white",
+     "reason": null,
+     "rep": null,
+     "sure": false,
+     "note": "Not sure, so the benefit of the doubt."
+    }
+   ],
+   "cost_usd": 0.1299,
+   "ms": 23878,
+   "calls": [
+    {
+     "lamp": "left",
+     "try": 1,
+     "model": "claude-opus-5-5",
+     "stop": "end_turn",
+     "input": 11,
+     "cache_write": 12225,
+     "cache_read": 0,
+     "output": 658,
+     "cost_usd": 0.07433,
+     "ms": 7694
+    },
+    {
+     "lamp": "head",
+     "try": 1,
+     "model": "claude-opus-5-5",
+     "stop": "end_turn",
+     "input": 11,
+     "cache_write": 0,
+     "cache_read": 12225,
+     "output": 613,
+     "cost_usd": 0.01475,
+     "ms": 8113
+    },
+    {
+     "lamp": "right",
+     "try": 1,
+     "model": "claude-opus-5-5",
+     "stop": "end_turn",
+     "input": 11,
+     "cache_write": 0,
+     "cache_read": 12225,
+     "output": 1107,
+     "cost_usd": 0.02463,
+     "ms": 14406
+    },
+    {
+     "lamp": "right",
+     "try": 2,
+     "model": "claude-opus-5-5",
+     "stop": "end_turn",
+     "input": 11,
+     "cache_write": 0,
+     "cache_read": 12225,
+     "output": 685,
+     "cost_usd": 0.01619,
+     "ms": 8308
+    }
+   ]
+  },
+  {
+   "id": "Ecs2",
+   "group": "bench white",
+   "key": "white",
+   "held_back": false,
+   "eye_pause_s": 0.66,
+   "measured": [
+    "- Pause: the bar was still 0.5 s before Press!",
+    "- If she pressed on the phone's Press! before the bar had stopped, that's the phone's mistake: don't give a red for the pause."
+   ],
+   "frames": 37,
+   "words": "Lift: Bench press, Barbell division.\nWeight: 100 kg.\nWhy it was sent: Every bench.\nThe red-light reasons for this lift: no_pause, no_lockout, moved_feet, weight_not_shown, not_whole_lift.\nWhat the judge measured:\n- Pause: the bar was still 0.5 s before Press!\n- If she pressed on the phone's Press! before the bar had stopped, that's the phone's mistake: don't give a red for the pause.\n37 frames follow, in time order.",
+   "lights": [
+    "white",
+    "white",
+    "white"
+   ],
+   "call": "white",
+   "answers": [
+    {
+     "lamp": "left",
+     "light": "white",
+     "reason": null,
+     "rep": null,
+     "sure": true,
+     "note": "Bar sat still on the chest from about 2.00 s until Press! at 2.47 s, and the arms were straight and held from 4.93 s until Rack! at 5.47 s."
+    },
+    {
+     "lamp": "head",
+     "light": "white",
+     "reason": null,
+     "rep": null,
+     "sure": true,
+     "note": "Bar sat still on the chest from about 2.00 s until Press!, and the arms were straight from about 4.93 s, before Rack! at 5.47 s."
+    },
+    {
+     "lamp": "right",
+     "light": "white",
+     "reason": null,
+     "rep": null,
+     "sure": true,
+     "note": "Bar held still on the chest from about 1.87 s until Press! at 2.47 s, and the arms were locked out by 5.33 s, before Rack! at 5.47 s."
+    }
+   ],
+   "cost_usd": 0.0717,
+   "ms": 6474,
+   "calls": [
+    {
+     "lamp": "left",
+     "try": 1,
+     "model": "claude-opus-5-5",
+     "stop": "end_turn",
+     "input": 11,
+     "cache_write": 9863,
+     "cache_read": 0,
+     "output": 276,
+     "cost_usd": 0.05488,
+     "ms": 4596
+    },
+    {
+     "lamp": "head",
+     "try": 1,
+     "model": "claude-opus-5-5",
+     "stop": "end_turn",
+     "input": 11,
+     "cache_write": 0,
+     "cache_read": 9863,
+     "output": 289,
+     "cost_usd": 0.0078,
+     "ms": 3854
+    },
+    {
+     "lamp": "right",
+     "try": 1,
+     "model": "claude-opus-5-5",
+     "stop": "end_turn",
+     "input": 11,
+     "cache_write": 0,
+     "cache_read": 9863,
+     "output": 352,
+     "cost_usd": 0.00906,
+     "ms": 4693
+    }
+   ]
+  },
+  {
+   "id": "Ecs2-lost",
+   "group": "bench white",
+   "key": "white",
+   "held_back": false,
+   "eye_pause_s": 0.66,
+   "measured": [
+    "- Pause: not measured. The phone lost the bar.",
+    "- If she pressed on the phone's Press! before the bar had stopped, that's the phone's mistake: don't give a red for the pause.",
+    "- The phone lost the bar and called Press! late. Judge the pause by eye, from the clip."
+   ],
+   "frames": 44,
+   "words": "Lift: Bench press, Barbell division.\nWeight: 100 kg.\nWhy it was sent: Every bench.\nThe red-light reasons for this lift: no_pause, no_lockout, moved_feet, weight_not_shown, not_whole_lift.\nWhat the judge measured:\n- Pause: not measured. The phone lost the bar.\n- If she pressed on the phone's Press! before the bar had stopped, that's the phone's mistake: don't give a red for the pause.\n- The phone lost the bar and called Press! late. Judge the pause by eye, from the clip.\n44 frames follow, in time order.",
+   "lights": [
+    "white",
+    "white",
+    "white"
+   ],
+   "call": "white",
+   "answers": [
+    {
+     "lamp": "left",
+     "light": "white",
+     "reason": null,
+     "rep": null,
+     "sure": true,
+     "note": "Bar rested still on the chest from about 1.87 s to 2.80 s before the late Press! call, and the arms were locked out by 5.13 s."
+    },
+    {
+     "lamp": "head",
+     "light": "white",
+     "reason": null,
+     "rep": null,
+     "sure": true,
+     "note": "Bar sat still on the chest from 1.87 s to 2.73 s; the phone's Press! came late, near 3.07 s. Arms locked by 5.07 s, before Rack!."
+    },
+    {
+     "lamp": "right",
+     "light": "white",
+     "reason": null,
+     "rep": null,
+     "sure": true,
+     "note": "Bar sat still on the chest from about 1.87 s to 2.80 s before the press; the phone's late Press! at about 3.0 s is not her fault, arms locked by 5.13 s."
+    }
+   ],
+   "cost_usd": 0.1178,
+   "ms": 12262,
+   "calls": [
+    {
+     "lamp": "left",
+     "try": 1,
+     "model": "claude-opus-5-5",
+     "stop": "end_turn",
+     "input": 11,
+     "cache_write": 11377,
+     "cache_read": 0,
+     "output": 944,
+     "cost_usd": 0.07581,
+     "ms": 11293
+    },
+    {
+     "lamp": "head",
+     "try": 1,
+     "model": "claude-opus-5-5",
+     "stop": "end_turn",
+     "input": 11,
+     "cache_write": 0,
+     "cache_read": 11377,
+     "output": 917,
+     "cost_usd": 0.02066,
+     "ms": 9590
+    },
+    {
+     "lamp": "right",
+     "try": 1,
+     "model": "claude-opus-5-5",
+     "stop": "end_turn",
+     "input": 11,
+     "cache_write": 0,
+     "cache_read": 11377,
+     "output": 950,
+     "cost_usd": 0.02132,
+     "ms": 11090
+    }
+   ]
+  },
+  {
+   "id": "Nazt",
+   "group": "bench red",
+   "key": "red:no_lockout",
+   "held_back": false,
+   "eye_pause_s": 1.03,
+   "measured": [
+    "- Pause: the bar was still 0.8 s before Press!",
+    "- If she pressed on the phone's Press! before the bar had stopped, that's the phone's mistake: don't give a red for the pause."
+   ],
+   "frames": 51,
+   "words": "Lift: Bench press, Barbell division.\nWeight: 100 kg.\nWhy it was sent: Every bench.\nThe red-light reasons for this lift: no_pause, no_lockout, moved_feet, weight_not_shown, not_whole_lift.\nWhat the judge measured:\n- Pause: the bar was still 0.8 s before Press!\n- If she pressed on the phone's Press! before the bar had stopped, that's the phone's mistake: don't give a red for the pause.\n51 frames follow, in time order.",
+   "lights": [
+    "red",
+    "white",
+    "white"
+   ],
+   "call": "white",
+   "answers": [
+    {
+     "lamp": "left",
+     "light": "red",
+     "reason": "no_lockout",
+     "rep": null,
+     "sure": true,
+     "note": "Bar stalls with elbows still bent from about 5.0 s, no Rack! is called, and the spotters take the bar at 8.50 s."
+    },
+    {
+     "lamp": "head",
+     "light": "white",
+     "reason": null,
+     "rep": null,
+     "sure": true,
+     "note": "Bar held still on the chest before Press! at 4.13 s, pressed after the call, and arms locked out with the bar held overhead by 6.00 s."
+    },
+    {
+     "lamp": "right",
+     "light": "white",
+     "reason": null,
+     "rep": null,
+     "sure": true,
+     "note": "Bar held still on the chest from about 2.87 s to Press! near 4.10 s, and arms straight at the top from 5.00 s to 7.50 s."
+    }
+   ],
+   "cost_usd": 0.122,
+   "ms": 12555,
+   "calls": [
+    {
+     "lamp": "left",
+     "try": 1,
+     "model": "claude-opus-5-5",
+     "stop": "end_turn",
+     "input": 11,
+     "cache_write": 15738,
+     "cache_read": 0,
+     "output": 565,
+     "cost_usd": 0.09003,
+     "ms": 7321
+    },
+    {
+     "lamp": "head",
+     "try": 1,
+     "model": "claude-opus-5-5",
+     "stop": "end_turn",
+     "input": 11,
+     "cache_write": 0,
+     "cache_read": 15738,
+     "output": 807,
+     "cost_usd": 0.01933,
+     "ms": 11063
+    },
+    {
+     "lamp": "right",
+     "try": 1,
+     "model": "claude-opus-5-5",
+     "stop": "end_turn",
+     "input": 11,
+     "cache_write": 0,
+     "cache_read": 15738,
+     "output": 473,
+     "cost_usd": 0.01265,
+     "ms": 6893
+    }
+   ]
+  },
+  {
+   "id": "Nazt-lost",
+   "group": "bench red",
+   "key": "red:no_lockout",
+   "held_back": false,
+   "eye_pause_s": 1.03,
+   "measured": [
+    "- Pause: not measured. The phone lost the bar.",
+    "- If she pressed on the phone's Press! before the bar had stopped, that's the phone's mistake: don't give a red for the pause.",
+    "- The phone lost the bar and called Press! late. Judge the pause by eye, from the clip."
+   ],
+   "frames": 38,
+   "words": "Lift: Bench press, Barbell division.\nWeight: 100 kg.\nWhy it was sent: Every bench.\nThe red-light reasons for this lift: no_pause, no_lockout, moved_feet, weight_not_shown, not_whole_lift.\nWhat the judge measured:\n- Pause: not measured. The phone lost the bar.\n- If she pressed on the phone's Press! before the bar had stopped, that's the phone's mistake: don't give a red for the pause.\n- The phone lost the bar and called Press! late. Judge the pause by eye, from the clip.\n38 frames follow, in time order.",
+   "lights": [
+    "white",
+    "white",
+    "white"
+   ],
+   "call": "white",
+   "answers": [
+    {
+     "lamp": "left",
+     "light": "white",
+     "reason": null,
+     "rep": null,
+     "sure": true,
+     "note": "Bar rests still on the chest from about 2.73 s until the late Press! at 3.27 s, and the arms look straight at the top by 6.00 s."
+    },
+    {
+     "lamp": "head",
+     "light": "white",
+     "reason": null,
+     "rep": null,
+     "sure": true,
+     "note": "Bar sat still on the chest from about 2.73 s to 3.20 s, rose only after the late Press! at 3.27 s, and arms were locked by about 6.00 s."
+    },
+    {
+     "lamp": "right",
+     "light": "white",
+     "reason": null,
+     "rep": null,
+     "sure": true,
+     "note": "Bar rested still on the chest from about 2.67 s until after the late Press! at 3.27 s, and her arms are straight at the top by 6.00 s."
+    }
+   ],
+   "cost_usd": 0.0997,
+   "ms": 7885,
+   "calls": [
+    {
+     "lamp": "left",
+     "try": 1,
+     "model": "claude-opus-5-5",
+     "stop": "end_turn",
+     "input": 11,
+     "cache_write": 12271,
+     "cache_read": 0,
+     "output": 553,
+     "cost_usd": 0.07246,
+     "ms": 6960
+    },
+    {
+     "lamp": "head",
+     "try": 1,
+     "model": "claude-opus-5-5",
+     "stop": "end_turn",
+     "input": 11,
+     "cache_write": 0,
+     "cache_read": 12271,
+     "output": 518,
+     "cost_usd": 0.01286,
+     "ms": 6087
+    },
+    {
+     "lamp": "right",
+     "try": 1,
+     "model": "claude-opus-5-5",
+     "stop": "end_turn",
+     "input": 11,
+     "cache_write": 0,
+     "cache_read": 12271,
+     "output": 595,
+     "cost_usd": 0.0144,
+     "ms": 6346
+    }
+   ]
+  },
+  {
+   "id": "uGCh",
+   "group": "bench white",
+   "key": "white",
+   "held_back": false,
+   "eye_pause_s": 1.07,
+   "measured": [
+    "- Pause: the bar was still 1.0 s before Press!",
+    "- If she pressed on the phone's Press! before the bar had stopped, that's the phone's mistake: don't give a red for the pause."
+   ],
+   "frames": 48,
+   "words": "Lift: Bench press, Barbell division.\nWeight: 100 kg.\nWhy it was sent: Every bench.\nThe red-light reasons for this lift: no_pause, no_lockout, moved_feet, weight_not_shown, not_whole_lift.\nWhat the judge measured:\n- Pause: the bar was still 1.0 s before Press!\n- If she pressed on the phone's Press! before the bar had stopped, that's the phone's mistake: don't give a red for the pause.\n48 frames follow, in time order.",
+   "lights": [
+    "white",
+    "white",
+    "white"
+   ],
+   "call": "white",
+   "answers": [
+    {
+     "lamp": "left",
+     "light": "white",
+     "reason": null,
+     "rep": null,
+     "sure": true,
+     "note": "Bar still on chest 2.40-3.13 s before Press!, arms locked by 5.40 s before Rack!; plates shown look heavier than the 100 kg declared."
+    },
+    {
+     "lamp": "head",
+     "light": "white",
+     "reason": null,
+     "rep": null,
+     "sure": true,
+     "note": "Bar still on chest until Press! at 3.20 s, arms locked by 5.47 s before Rack!; plates look heavier than the declared 100 kg."
+    },
+    {
+     "lamp": "right",
+     "light": "white",
+     "reason": null,
+     "rep": null,
+     "sure": true,
+     "note": "Bar still on chest 2.40-3.13 s before Press!, arms locked by 5.40 s before Rack!; plates look heavier than 100 kg, worth a check."
+    }
+   ],
+   "cost_usd": 0.1418,
+   "ms": 22046,
+   "calls": [
+    {
+     "lamp": "left",
+     "try": 1,
+     "model": "claude-opus-5-5",
+     "stop": "end_turn",
+     "input": 11,
+     "cache_write": 12195,
+     "cache_read": 0,
+     "output": 968,
+     "cost_usd": 0.08038,
+     "ms": 11087
+    },
+    {
+     "lamp": "head",
+     "try": 1,
+     "model": "claude-opus-5-5",
+     "stop": "end_turn",
+     "input": 11,
+     "cache_write": 0,
+     "cache_read": 12195,
+     "output": 821,
+     "cost_usd": 0.0189,
+     "ms": 9153
+    },
+    {
+     "lamp": "right",
+     "try": 1,
+     "model": "claude-opus-5-5",
+     "stop": "end_turn",
+     "input": 11,
+     "cache_write": 0,
+     "cache_read": 12195,
+     "output": 821,
+     "cost_usd": 0.0189,
+     "ms": 8666
+    },
+    {
+     "lamp": "right",
+     "try": 2,
+     "model": "claude-opus-5-5",
+     "stop": "end_turn",
+     "input": 11,
+     "cache_write": 0,
+     "cache_read": 12195,
+     "output": 1057,
+     "cost_usd": 0.02362,
+     "ms": 11863
+    }
+   ]
+  },
+  {
+   "id": "uGCh-lost",
+   "group": "bench white",
+   "key": "white",
+   "held_back": false,
+   "eye_pause_s": 1.07,
+   "measured": [
+    "- Pause: not measured. The phone lost the bar.",
+    "- If she pressed on the phone's Press! before the bar had stopped, that's the phone's mistake: don't give a red for the pause.",
+    "- The phone lost the bar and called Press! late. Judge the pause by eye, from the clip."
+   ],
+   "frames": 47,
+   "words": "Lift: Bench press, Barbell division.\nWeight: 100 kg.\nWhy it was sent: Every bench.\nThe red-light reasons for this lift: no_pause, no_lockout, moved_feet, weight_not_shown, not_whole_lift.\nWhat the judge measured:\n- Pause: not measured. The phone lost the bar.\n- If she pressed on the phone's Press! before the bar had stopped, that's the phone's mistake: don't give a red for the pause.\n- The phone lost the bar and called Press! late. Judge the pause by eye, from the clip.\n47 frames follow, in time order.",
+   "lights": [
+    "white",
+    "white",
+    "white"
+   ],
+   "call": "white",
+   "answers": [
+    {
+     "lamp": "left",
+     "light": "white",
+     "reason": null,
+     "rep": null,
+     "sure": true,
+     "note": "Bar sat still on the chest from about 2.47 s until after Press! at 3.07 s, and the arms were straight by 5.00 s, before Rack!."
+    },
+    {
+     "lamp": "head",
+     "light": "white",
+     "reason": null,
+     "rep": null,
+     "sure": true,
+     "note": "Bar rests still on the chest from about 2.40 s until the late Press! at 3.07 s, and the arms are straight by 5.00 s, before Rack!."
+    },
+    {
+     "lamp": "right",
+     "light": "white",
+     "reason": null,
+     "rep": null,
+     "sure": true,
+     "note": "Bar still on chest from 2.53 s until after Press! at 3.07 s, arms locked by 5.47 s; plates look heavier than the declared 100 kg."
+    }
+   ],
+   "cost_usd": 0.1094,
+   "ms": 10641,
+   "calls": [
+    {
+     "lamp": "left",
+     "try": 1,
+     "model": "claude-opus-5-5",
+     "stop": "end_turn",
+     "input": 11,
+     "cache_write": 12013,
+     "cache_read": 0,
+     "output": 718,
+     "cost_usd": 0.07447,
+     "ms": 8333
+    },
+    {
+     "lamp": "head",
+     "try": 1,
+     "model": "claude-opus-5-5",
+     "stop": "end_turn",
+     "input": 11,
+     "cache_write": 0,
+     "cache_read": 12013,
+     "output": 652,
+     "cost_usd": 0.01549,
+     "ms": 8872
+    },
+    {
+     "lamp": "right",
+     "try": 1,
+     "model": "claude-opus-5-5",
+     "stop": "end_turn",
+     "input": 11,
+     "cache_write": 0,
+     "cache_read": 12013,
+     "output": 850,
+     "cost_usd": 0.01945,
+     "ms": 9130
+    }
+   ]
+  },
+  {
+   "id": "6K8v-r2",
+   "group": "bench red",
+   "key": "red:no_pause",
+   "held_back": false,
+   "eye_pause_s": 0.24,
+   "measured": [
+    "- If she pressed on the phone's Press! before the bar had stopped, that's the phone's mistake: don't give a red for the pause."
+   ],
+   "frames": 32,
+   "words": "Lift: Bench press, Barbell division.\nWeight: 60 kg.\nWhy it was sent: Every bench.\nThe red-light reasons for this lift: no_pause, no_lockout, moved_feet, weight_not_shown, not_whole_lift.\nWhat the judge measured:\n- If she pressed on the phone's Press! before the bar had stopped, that's the phone's mistake: don't give a red for the pause.\n32 frames follow, in time order.",
+   "lights": [
+    "red",
+    "red",
+    "red"
+   ],
+   "call": "red",
+   "answers": [
+    {
+     "lamp": "left",
+     "light": "red",
+     "reason": "no_pause",
+     "rep": null,
+     "sure": true,
+     "note": "Bar settled on the chest around 2.33 s and rose from 2.60 s, but no Press! was called; frames read after Start! until Rack! at 3.33 s."
+    },
+    {
+     "lamp": "head",
+     "light": "red",
+     "reason": "no_pause",
+     "rep": null,
+     "sure": true,
+     "note": "No Press! was ever called; the bar sat on the chest from 2.20 s and was pressed up by 2.67 s while the last command was still Start!."
+    },
+    {
+     "lamp": "right",
+     "light": "red",
+     "reason": "no_pause",
+     "rep": null,
+     "sure": true,
+     "note": "Bar rose off the chest at 2.60 s with no Press! called; the overlay reads after Start! until after Rack! at 3.33 s."
+    }
+   ],
+   "cost_usd": 0.1326,
+   "ms": 17429,
+   "calls": [
+    {
+     "lamp": "left",
+     "try": 1,
+     "model": "claude-opus-5-5",
+     "stop": "end_turn",
+     "input": 11,
+     "cache_write": 10606,
+     "cache_read": 0,
+     "output": 930,
+     "cost_usd": 0.07167,
+     "ms": 10660
+    },
+    {
+     "lamp": "head",
+     "try": 1,
+     "model": "claude-opus-5-5",
+     "stop": "end_turn",
+     "input": 11,
+     "cache_write": 0,
+     "cache_read": 10606,
+     "output": 1530,
+     "cost_usd": 0.03277,
+     "ms": 16096
+    },
+    {
+     "lamp": "right",
+     "try": 1,
+     "model": "claude-opus-5-5",
+     "stop": "end_turn",
+     "input": 11,
+     "cache_write": 0,
+     "cache_read": 10606,
+     "output": 1302,
+     "cost_usd": 0.02821,
+     "ms": 13375
+    }
+   ]
+  },
+  {
+   "id": "6K8v-r3",
+   "group": "bench red",
+   "key": "red:no_pause",
+   "held_back": false,
+   "eye_pause_s": 0.17,
+   "measured": [
+    "- If she pressed on the phone's Press! before the bar had stopped, that's the phone's mistake: don't give a red for the pause."
+   ],
+   "frames": 33,
+   "words": "Lift: Bench press, Barbell division.\nWeight: 60 kg.\nWhy it was sent: Every bench.\nThe red-light reasons for this lift: no_pause, no_lockout, moved_feet, weight_not_shown, not_whole_lift.\nWhat the judge measured:\n- If she pressed on the phone's Press! before the bar had stopped, that's the phone's mistake: don't give a red for the pause.\n33 frames follow, in time order.",
+   "lights": [
+    "red",
+    "white",
+    "white"
+   ],
+   "call": "white",
+   "answers": [
+    {
+     "lamp": "left",
+     "light": "red",
+     "reason": "no_pause",
+     "rep": null,
+     "sure": true,
+     "note": "Bar was still on the chest from 2.47 s, but the press began at 3.07 s and no Press! command was ever called; frames still show after Start!."
+    },
+    {
+     "lamp": "head",
+     "light": "white",
+     "reason": null,
+     "rep": null,
+     "sure": false,
+     "note": "Not sure, so the benefit of the doubt."
+    },
+    {
+     "lamp": "right",
+     "light": "white",
+     "reason": null,
+     "rep": null,
+     "sure": false,
+     "note": "Not sure, so the benefit of the doubt."
+    }
+   ],
+   "cost_usd": 0.1503,
+   "ms": 20358,
+   "calls": [
+    {
+     "lamp": "left",
+     "try": 1,
+     "model": "claude-opus-5-5",
+     "stop": "end_turn",
+     "input": 11,
+     "cache_write": 10875,
+     "cache_read": 0,
+     "output": 1055,
+     "cost_usd": 0.07552,
+     "ms": 12460
+    },
+    {
+     "lamp": "head",
+     "try": 1,
+     "model": "claude-opus-5-5",
+     "stop": "end_turn",
+     "input": 11,
+     "cache_write": 0,
+     "cache_read": 10875,
+     "output": 924,
+     "cost_usd": 0.0207,
+     "ms": 9941
+    },
+    {
+     "lamp": "head",
+     "try": 2,
+     "model": "claude-opus-5-5",
+     "stop": "end_turn",
+     "input": 11,
+     "cache_write": 0,
+     "cache_read": 10875,
+     "output": 876,
+     "cost_usd": 0.01974,
+     "ms": 8689
+    },
+    {
+     "lamp": "right",
+     "try": 1,
+     "model": "claude-opus-5-5",
+     "stop": "end_turn",
+     "input": 11,
+     "cache_write": 0,
+     "cache_read": 10875,
+     "output": 710,
+     "cost_usd": 0.01642,
+     "ms": 7598
+    },
+    {
+     "lamp": "right",
+     "try": 2,
+     "model": "claude-opus-5-5",
+     "stop": "end_turn",
+     "input": 11,
+     "cache_write": 0,
+     "cache_read": 10875,
+     "output": 786,
+     "cost_usd": 0.01794,
+     "ms": 9617
+    }
+   ]
+  },
+  {
+   "id": "6K8v-r3-lost",
+   "group": "bench red",
+   "key": "red:no_pause",
+   "held_back": false,
+   "eye_pause_s": 0.17,
+   "measured": [
+    "- Pause: not measured. The phone lost the bar.",
+    "- If she pressed on the phone's Press! before the bar had stopped, that's the phone's mistake: don't give a red for the pause.",
+    "- The phone lost the bar and called Press! late. Judge the pause by eye, from the clip."
+   ],
+   "frames": 37,
+   "words": "Lift: Bench press, Barbell division.\nWeight: 60 kg.\nWhy it was sent: Every bench.\nThe red-light reasons for this lift: no_pause, no_lockout, moved_feet, weight_not_shown, not_whole_lift.\nWhat the judge measured:\n- Pause: not measured. The phone lost the bar.\n- If she pressed on the phone's Press! before the bar had stopped, that's the phone's mistake: don't give a red for the pause.\n- The phone lost the bar and called Press! late. Judge the pause by eye, from the clip.\n37 frames follow, in time order.",
+   "lights": [
+    "white",
+    "white",
+    "white"
+   ],
+   "call": "white",
+   "answers": [
+    {
+     "lamp": "left",
+     "light": "white",
+     "reason": null,
+     "rep": null,
+     "sure": true,
+     "note": "Bar rested still on the chest from 2.47 s to 3.00 s, rose only after Press!, and arms were straight and held from 3.53 s."
+    },
+    {
+     "lamp": "head",
+     "light": "white",
+     "reason": null,
+     "rep": null,
+     "sure": true,
+     "note": "Bar sat still on the chest from 2.47 s to 3.00 s, pressed after the late Press!, and arms held straight from 3.53 s to 6.00 s."
+    },
+    {
+     "lamp": "right",
+     "light": "white",
+     "reason": null,
+     "rep": null,
+     "sure": true,
+     "note": "Bar sat still on the chest from 2.47 s to 3.00 s, rose after the late Press! at 3.07 s, and arms were straight and held from 3.53 s."
+    }
+   ],
+   "cost_usd": 0.1135,
+   "ms": 12271,
+   "calls": [
+    {
+     "lamp": "left",
+     "try": 1,
+     "model": "claude-opus-5-5",
+     "stop": "end_turn",
+     "input": 11,
+     "cache_write": 12002,
+     "cache_read": 0,
+     "output": 707,
+     "cost_usd": 0.07419,
+     "ms": 8447
+    },
+    {
+     "lamp": "head",
+     "try": 1,
+     "model": "claude-opus-5-5",
+     "stop": "end_turn",
+     "input": 11,
+     "cache_write": 0,
+     "cache_read": 12002,
+     "output": 772,
+     "cost_usd": 0.01788,
+     "ms": 9037
+    },
+    {
+     "lamp": "right",
+     "try": 1,
+     "model": "claude-opus-5-5",
+     "stop": "end_turn",
+     "input": 11,
+     "cache_write": 0,
+     "cache_read": 12002,
+     "output": 949,
+     "cost_usd": 0.02142,
+     "ms": 10645
+    }
+   ]
+  },
+  {
+   "id": "83WA-r1",
+   "group": "bench white",
+   "key": "white",
+   "held_back": false,
+   "eye_pause_s": 0.7,
+   "measured": [
+    "- Pause: the bar was still 0.5 s before Press!",
+    "- If she pressed on the phone's Press! before the bar had stopped, that's the phone's mistake: don't give a red for the pause."
+   ],
+   "frames": 35,
+   "words": "Lift: Bench press, Barbell division.\nWeight: 60 kg.\nWhy it was sent: Every bench.\nThe red-light reasons for this lift: no_pause, no_lockout, moved_feet, weight_not_shown, not_whole_lift.\nWhat the judge measured:\n- Pause: the bar was still 0.5 s before Press!\n- If she pressed on the phone's Press! before the bar had stopped, that's the phone's mistake: don't give a red for the pause.\n35 frames follow, in time order.",
+   "lights": [
+    "white",
+    "white",
+    "white"
+   ],
+   "call": "white",
+   "answers": [
+    {
+     "lamp": "left",
+     "light": "white",
+     "reason": null,
+     "rep": null,
+     "sure": true,
+     "note": "Bar rested still on the chest before Press! at about 2.93 s, and the arms were straight at the top by 4.00 s, before Rack!; feet stayed planted."
+    },
+    {
+     "lamp": "head",
+     "light": "white",
+     "reason": null,
+     "rep": null,
+     "sure": true,
+     "note": "Bar held still on the chest from about 2.40 s until Press! at 2.93 s, arms locked out by 4.00 s before Rack!, and feet stayed planted."
+    },
+    {
+     "lamp": "right",
+     "light": "white",
+     "reason": null,
+     "rep": null,
+     "sure": true,
+     "note": "Bar held still on the chest from about 2.40 s until Press! at about 2.90 s, and the arms were straight at the top by 4.00 s, before Rack!."
+    }
+   ],
+   "cost_usd": 0.0817,
+   "ms": 9031,
+   "calls": [
+    {
+     "lamp": "left",
+     "try": 1,
+     "model": "claude-opus-5-5",
+     "stop": "end_turn",
+     "input": 11,
+     "cache_write": 9439,
+     "cache_read": 0,
+     "output": 444,
+     "cost_usd": 0.05612,
+     "ms": 5913
+    },
+    {
+     "lamp": "head",
+     "try": 1,
+     "model": "claude-opus-5-5",
+     "stop": "end_turn",
+     "input": 11,
+     "cache_write": 0,
+     "cache_read": 9439,
+     "output": 493,
+     "cost_usd": 0.01179,
+     "ms": 5590
+    },
+    {
+     "lamp": "right",
+     "try": 1,
+     "model": "claude-opus-5-5",
+     "stop": "end_turn",
+     "input": 11,
+     "cache_write": 0,
+     "cache_read": 9439,
+     "output": 592,
+     "cost_usd": 0.01377,
+     "ms": 7639
+    }
+   ]
+  },
+  {
+   "id": "83WA-r1-lost",
+   "group": "bench white",
+   "key": "white",
+   "held_back": false,
+   "eye_pause_s": 0.7,
+   "measured": [
+    "- Pause: not measured. The phone lost the bar.",
+    "- If she pressed on the phone's Press! before the bar had stopped, that's the phone's mistake: don't give a red for the pause.",
+    "- The phone lost the bar and called Press! late. Judge the pause by eye, from the clip."
+   ],
+   "frames": 48,
+   "words": "Lift: Bench press, Barbell division.\nWeight: 60 kg.\nWhy it was sent: Every bench.\nThe red-light reasons for this lift: no_pause, no_lockout, moved_feet, weight_not_shown, not_whole_lift.\nWhat the judge measured:\n- Pause: not measured. The phone lost the bar.\n- If she pressed on the phone's Press! before the bar had stopped, that's the phone's mistake: don't give a red for the pause.\n- The phone lost the bar and called Press! late. Judge the pause by eye, from the clip.\n48 frames follow, in time order.",
+   "lights": [
+    "white",
+    "white",
+    "red"
+   ],
+   "call": "white",
+   "answers": [
+    {
+     "lamp": "left",
+     "light": "white",
+     "reason": null,
+     "rep": null,
+     "sure": true,
+     "note": "Bar sat still on the chest from 2.13 to 3.00 s; pressing at 3.07 s came before the late Press! at 3.53 s. Lockout held from 4.00 s."
+    },
+    {
+     "lamp": "head",
+     "light": "white",
+     "reason": null,
+     "rep": null,
+     "sure": true,
+     "note": "Bar rested still on the chest from about 2.00 s to 3.00 s; the phone's Press! came late at 3.53 s. Arms locked by 4.00 s and held to 6.07 s."
+    },
+    {
+     "lamp": "right",
+     "light": "red",
+     "reason": "no_pause",
+     "rep": null,
+     "sure": true,
+     "note": "Bar rested on the chest from 2.40 to 3.00 s but was already rising by 3.33-3.47 s, before Press! was called at 3.53 s."
+    }
+   ],
+   "cost_usd": 0.1508,
+   "ms": 25810,
+   "calls": [
+    {
+     "lamp": "left",
+     "try": 1,
+     "model": "claude-opus-5-5",
+     "stop": "end_turn",
+     "input": 11,
+     "cache_write": 12225,
+     "cache_read": 0,
+     "output": 1347,
+     "cost_usd": 0.08811,
+     "ms": 14895
+    },
+    {
+     "lamp": "left",
+     "try": 2,
+     "model": "claude-opus-5-5",
+     "stop": "end_turn",
+     "input": 11,
+     "cache_write": 0,
+     "cache_read": 12225,
+     "output": 977,
+     "cost_usd": 0.02203,
+     "ms": 10915
+    },
+    {
+     "lamp": "head",
+     "try": 1,
+     "model": "claude-opus-5-5",
+     "stop": "end_turn",
+     "input": 11,
+     "cache_write": 0,
+     "cache_read": 12225,
+     "output": 998,
+     "cost_usd": 0.02245,
+     "ms": 11849
+    },
+    {
+     "lamp": "right",
+     "try": 1,
+     "model": "claude-opus-5-5",
+     "stop": "end_turn",
+     "input": 11,
+     "cache_write": 0,
+     "cache_read": 12225,
+     "output": 784,
+     "cost_usd": 0.01817,
+     "ms": 9423
+    }
+   ]
+  },
+  {
+   "id": "83WA-r2",
+   "group": "bench white",
+   "key": "white",
+   "held_back": false,
+   "eye_pause_s": 0.64,
+   "measured": [
+    "- Pause: the bar was still 0.3 s before Press!",
+    "- If she pressed on the phone's Press! before the bar had stopped, that's the phone's mistake: don't give a red for the pause."
+   ],
+   "frames": 36,
+   "words": "Lift: Bench press, Barbell division.\nWeight: 60 kg.\nWhy it was sent: Every bench.\nThe red-light reasons for this lift: no_pause, no_lockout, moved_feet, weight_not_shown, not_whole_lift.\nWhat the judge measured:\n- Pause: the bar was still 0.3 s before Press!\n- If she pressed on the phone's Press! before the bar had stopped, that's the phone's mistake: don't give a red for the pause.\n36 frames follow, in time order.",
+   "lights": [
+    "white",
+    "white",
+    "white"
+   ],
+   "call": "white",
+   "answers": [
+    {
+     "lamp": "left",
+     "light": "white",
+     "reason": null,
+     "rep": null,
+     "sure": true,
+     "note": "Bar sat still on the chest from about 2.47 s until Press! at 2.80 s, and the arms were straight at the top by 4.00 s with feet planted."
+    },
+    {
+     "lamp": "head",
+     "light": "white",
+     "reason": null,
+     "rep": null,
+     "sure": true,
+     "note": "Bar still on the chest from about 2.47 s to Press! at 2.80 s, arms locked at 3.93 s before Rack! at 4.00 s, feet stayed planted."
+    },
+    {
+     "lamp": "right",
+     "light": "white",
+     "reason": null,
+     "rep": null,
+     "sure": true,
+     "note": "Bar held still on the chest from about 2.40 s until after Press! at 2.80 s; arms straight at the same height as Start before Rack! at 4.00 s."
+    }
+   ],
+   "cost_usd": 0.0857,
+   "ms": 8708,
+   "calls": [
+    {
+     "lamp": "left",
+     "try": 1,
+     "model": "claude-opus-5-5",
+     "stop": "end_turn",
+     "input": 11,
+     "cache_write": 9651,
+     "cache_read": 0,
+     "output": 502,
+     "cost_usd": 0.05834,
+     "ms": 6235
+    },
+    {
+     "lamp": "head",
+     "try": 1,
+     "model": "claude-opus-5-5",
+     "stop": "end_turn",
+     "input": 11,
+     "cache_write": 0,
+     "cache_read": 9651,
+     "output": 554,
+     "cost_usd": 0.01305,
+     "ms": 6697
+    },
+    {
+     "lamp": "right",
+     "try": 1,
+     "model": "claude-opus-5-5",
+     "stop": "end_turn",
+     "input": 11,
+     "cache_write": 0,
+     "cache_read": 9651,
+     "output": 618,
+     "cost_usd": 0.01433,
+     "ms": 7395
+    }
+   ]
+  },
+  {
+   "id": "83WA-r2-lost",
+   "group": "bench white",
+   "key": "white",
+   "held_back": false,
+   "eye_pause_s": 0.64,
+   "measured": [
+    "- Pause: not measured. The phone lost the bar.",
+    "- If she pressed on the phone's Press! before the bar had stopped, that's the phone's mistake: don't give a red for the pause.",
+    "- The phone lost the bar and called Press! late. Judge the pause by eye, from the clip."
+   ],
+   "frames": 52,
+   "words": "Lift: Bench press, Barbell division.\nWeight: 60 kg.\nWhy it was sent: Every bench.\nThe red-light reasons for this lift: no_pause, no_lockout, moved_feet, weight_not_shown, not_whole_lift.\nWhat the judge measured:\n- Pause: not measured. The phone lost the bar.\n- If she pressed on the phone's Press! before the bar had stopped, that's the phone's mistake: don't give a red for the pause.\n- The phone lost the bar and called Press! late. Judge the pause by eye, from the clip.\n52 frames follow, in time order.",
+   "lights": [
+    "white",
+    "white",
+    "red"
+   ],
+   "call": "white",
+   "answers": [
+    {
+     "lamp": "left",
+     "light": "white",
+     "reason": null,
+     "rep": null,
+     "sure": true,
+     "note": "Bar rested still on the chest from 2.13 s to 3.00 s before rising, so the late Press! call isn't on her; arms locked out by 4.50 s."
+    },
+    {
+     "lamp": "head",
+     "light": "white",
+     "reason": null,
+     "rep": null,
+     "sure": true,
+     "note": "Bar sat still on the chest from about 2.13 s to 3.00 s; the late Press! came at 3.53 s, and the arms were locked by 4.50 s."
+    },
+    {
+     "lamp": "right",
+     "light": "red",
+     "reason": "no_pause",
+     "rep": null,
+     "sure": true,
+     "note": "Bar rested on the chest from about 2.20 s, but she pressed at about 3.07 s, before the late Press! at 3.53 s."
+    }
+   ],
+   "cost_usd": 0.1484,
+   "ms": 21790,
+   "calls": [
+    {
+     "lamp": "left",
+     "try": 1,
+     "model": "claude-opus-5-5",
+     "stop": "end_turn",
+     "input": 11,
+     "cache_write": 13073,
+     "cache_read": 0,
+     "output": 814,
+     "cost_usd": 0.08169,
+     "ms": 10362
+    },
+    {
+     "lamp": "head",
+     "try": 1,
+     "model": "claude-opus-5-5",
+     "stop": "end_turn",
+     "input": 11,
+     "cache_write": 0,
+     "cache_read": 13073,
+     "output": 1738,
+     "cost_usd": 0.03742,
+     "ms": 19800
+    },
+    {
+     "lamp": "right",
+     "try": 1,
+     "model": "claude-opus-5-5",
+     "stop": "end_turn",
+     "input": 11,
+     "cache_write": 0,
+     "cache_read": 13073,
+     "output": 1334,
+     "cost_usd": 0.02934,
+     "ms": 15869
+    }
+   ]
+  },
+  {
+   "id": "8qzW-r1",
+   "group": "bench white",
+   "key": "white",
+   "held_back": false,
+   "eye_pause_s": 0.67,
+   "measured": [
+    "- Pause: the bar was still 0.5 s before Press!",
+    "- If she pressed on the phone's Press! before the bar had stopped, that's the phone's mistake: don't give a red for the pause."
+   ],
+   "frames": 39,
+   "words": "Lift: Bench press, Barbell division.\nWeight: 60 kg.\nWhy it was sent: Every bench.\nThe red-light reasons for this lift: no_pause, no_lockout, moved_feet, weight_not_shown, not_whole_lift.\nWhat the judge measured:\n- Pause: the bar was still 0.5 s before Press!\n- If she pressed on the phone's Press! before the bar had stopped, that's the phone's mistake: don't give a red for the pause.\n39 frames follow, in time order.",
+   "lights": [
+    "white",
+    "white",
+    "white"
+   ],
+   "call": "white",
+   "answers": [
+    {
+     "lamp": "left",
+     "light": "white",
+     "reason": null,
+     "rep": null,
+     "sure": true,
+     "note": "Bar rested still on the chest from about 2.3 s until after Press! at 3.27 s, and her arms were straight at the top from 5.20 s, before Rack!."
+    },
+    {
+     "lamp": "head",
+     "light": "white",
+     "reason": null,
+     "rep": null,
+     "sure": true,
+     "note": "Bar held still on the chest from about 2.70 s until Press! at 3.27 s, arms locked out by 5.27 s before Rack!, feet stayed planted."
+    },
+    {
+     "lamp": "right",
+     "light": "white",
+     "reason": null,
+     "rep": null,
+     "sure": true,
+     "note": "Bar rested on the chest from about 2.80 s until after Press! at 3.27 s; arms were straight at 5.60 s before Rack!, and the feet stayed put."
+    }
+   ],
+   "cost_usd": 0.0791,
+   "ms": 7824,
+   "calls": [
+    {
+     "lamp": "left",
+     "try": 1,
+     "model": "claude-opus-5-5",
+     "stop": "end_turn",
+     "input": 11,
+     "cache_write": 10287,
+     "cache_read": 0,
+     "output": 322,
+     "cost_usd": 0.05792,
+     "ms": 4233
+    },
+    {
+     "lamp": "head",
+     "try": 1,
+     "model": "claude-opus-5-5",
+     "stop": "end_turn",
+     "input": 11,
+     "cache_write": 0,
+     "cache_read": 10287,
+     "output": 437,
+     "cost_usd": 0.01084,
+     "ms": 6467
+    },
+    {
+     "lamp": "right",
+     "try": 1,
+     "model": "claude-opus-5-5",
+     "stop": "end_turn",
+     "input": 11,
+     "cache_write": 0,
+     "cache_read": 10287,
+     "output": 413,
+     "cost_usd": 0.01036,
+     "ms": 5209
+    }
+   ]
+  },
+  {
+   "id": "8qzW-r1-lost",
+   "group": "bench white",
+   "key": "white",
+   "held_back": false,
+   "eye_pause_s": 0.67,
+   "measured": [
+    "- Pause: not measured. The phone lost the bar.",
+    "- If she pressed on the phone's Press! before the bar had stopped, that's the phone's mistake: don't give a red for the pause.",
+    "- The phone lost the bar and called Press! late. Judge the pause by eye, from the clip."
+   ],
+   "frames": 40,
+   "words": "Lift: Bench press, Barbell division.\nWeight: 60 kg.\nWhy it was sent: Every bench.\nThe red-light reasons for this lift: no_pause, no_lockout, moved_feet, weight_not_shown, not_whole_lift.\nWhat the judge measured:\n- Pause: not measured. The phone lost the bar.\n- If she pressed on the phone's Press! before the bar had stopped, that's the phone's mistake: don't give a red for the pause.\n- The phone lost the bar and called Press! late. Judge the pause by eye, from the clip.\n40 frames follow, in time order.",
+   "lights": [
+    "white",
+    "white",
+    "white"
+   ],
+   "call": "white",
+   "answers": [
+    {
+     "lamp": "left",
+     "light": "white",
+     "reason": null,
+     "rep": null,
+     "sure": true,
+     "note": "Bar sat on the chest from 2.67 s, the press began only after Press! at 3.53 s, and the arms were straight before Rack! at 6.50 s."
+    },
+    {
+     "lamp": "head",
+     "light": "white",
+     "reason": null,
+     "rep": null,
+     "sure": true,
+     "note": "Bar sat still on the chest from about 2.67 s to the late Press! at 3.53 s, rose after the call, and the arms locked out by 6.00 s."
+    },
+    {
+     "lamp": "right",
+     "light": "white",
+     "reason": null,
+     "rep": null,
+     "sure": true,
+     "note": "Bar rests still on the chest from about 2.73 s until the late Press! at 3.53 s, and the arms are straight before Rack! at 6.27 s."
+    }
+   ],
+   "cost_usd": 0.0965,
+   "ms": 9385,
+   "calls": [
+    {
+     "lamp": "left",
+     "try": 1,
+     "model": "claude-opus-5-5",
+     "stop": "end_turn",
+     "input": 11,
+     "cache_write": 10529,
+     "cache_read": 0,
+     "output": 737,
+     "cost_usd": 0.06743,
+     "ms": 9179
+    },
+    {
+     "lamp": "head",
+     "try": 1,
+     "model": "claude-opus-5-5",
+     "stop": "end_turn",
+     "input": 11,
+     "cache_write": 0,
+     "cache_read": 10529,
+     "output": 614,
+     "cost_usd": 0.01443,
+     "ms": 7872
+    },
+    {
+     "lamp": "right",
+     "try": 1,
+     "model": "claude-opus-5-5",
+     "stop": "end_turn",
+     "input": 11,
+     "cache_write": 0,
+     "cache_read": 10529,
+     "output": 622,
+     "cost_usd": 0.01459,
+     "ms": 6627
+    }
+   ]
+  },
+  {
+   "id": "hIuj-r1",
+   "group": "bench white",
+   "key": "white",
+   "held_back": false,
+   "eye_pause_s": 0.8,
+   "measured": [
+    "- Pause: the bar was still 0.5 s before Press!",
+    "- If she pressed on the phone's Press! before the bar had stopped, that's the phone's mistake: don't give a red for the pause."
+   ],
+   "frames": 37,
+   "words": "Lift: Bench press, Barbell division.\nWeight: 60 kg.\nWhy it was sent: Every bench.\nThe red-light reasons for this lift: no_pause, no_lockout, moved_feet, weight_not_shown, not_whole_lift.\nWhat the judge measured:\n- Pause: the bar was still 0.5 s before Press!\n- If she pressed on the phone's Press! before the bar had stopped, that's the phone's mistake: don't give a red for the pause.\n37 frames follow, in time order.",
+   "lights": [
+    "red",
+    "red",
+    "red"
+   ],
+   "call": "red",
+   "answers": [
+    {
+     "lamp": "left",
+     "light": "red",
+     "reason": "weight_not_shown",
+     "rep": null,
+     "sure": true,
+     "note": "No loaded 60 kg barbell is visible; the frames from 0.50 s to 4.53 s show only a small dumbbell, so the weight can't be checked."
+    },
+    {
+     "lamp": "head",
+     "light": "red",
+     "reason": "weight_not_shown",
+     "rep": null,
+     "sure": true,
+     "note": "Every frame, e.g. 0.50 s and 4.33 s, shows one small dumbbell, not a barbell loaded to 60 kg, so the declared weight is never shown."
+    },
+    {
+     "lamp": "right",
+     "light": "red",
+     "reason": "weight_not_shown",
+     "rep": null,
+     "sure": true,
+     "note": "No loaded 60 kg barbell is visible in any frame; only a small dumbbell is pressed, e.g. at 3.13 s and 4.20 s, so the weight is not shown."
+    }
+   ],
+   "cost_usd": 0.0815,
+   "ms": 6439,
+   "calls": [
+    {
+     "lamp": "left",
+     "try": 1,
+     "model": "claude-opus-5-5",
+     "stop": "end_turn",
+     "input": 11,
+     "cache_write": 9863,
+     "cache_read": 0,
+     "output": 539,
+     "cost_usd": 0.06014,
+     "ms": 6416
+    },
+    {
+     "lamp": "head",
+     "try": 1,
+     "model": "claude-opus-5-5",
+     "stop": "end_turn",
+     "input": 11,
+     "cache_write": 0,
+     "cache_read": 9863,
+     "output": 444,
+     "cost_usd": 0.0109,
+     "ms": 4715
+    },
+    {
+     "lamp": "right",
+     "try": 1,
+     "model": "claude-opus-5-5",
+     "stop": "end_turn",
+     "input": 11,
+     "cache_write": 0,
+     "cache_read": 9863,
+     "output": 421,
+     "cost_usd": 0.01044,
+     "ms": 5358
+    }
+   ]
+  },
+  {
+   "id": "hIuj-r1-lost",
+   "group": "bench white",
+   "key": "white",
+   "held_back": false,
+   "eye_pause_s": 0.8,
+   "measured": [
+    "- Pause: not measured. The phone lost the bar.",
+    "- If she pressed on the phone's Press! before the bar had stopped, that's the phone's mistake: don't give a red for the pause.",
+    "- The phone lost the bar and called Press! late. Judge the pause by eye, from the clip."
+   ],
+   "frames": 46,
+   "words": "Lift: Bench press, Barbell division.\nWeight: 60 kg.\nWhy it was sent: Every bench.\nThe red-light reasons for this lift: no_pause, no_lockout, moved_feet, weight_not_shown, not_whole_lift.\nWhat the judge measured:\n- Pause: not measured. The phone lost the bar.\n- If she pressed on the phone's Press! before the bar had stopped, that's the phone's mistake: don't give a red for the pause.\n- The phone lost the bar and called Press! late. Judge the pause by eye, from the clip.\n46 frames follow, in time order.",
+   "lights": [
+    "red",
+    "red",
+    "red"
+   ],
+   "call": "red",
+   "answers": [
+    {
+     "lamp": "left",
+     "light": "red",
+     "reason": "weight_not_shown",
+     "rep": null,
+     "sure": true,
+     "note": "No loaded 60 kg barbell is visible: from 0.50 s to 5.50 s the frames show only a small dumbbell held in both hands."
+    },
+    {
+     "lamp": "head",
+     "light": "red",
+     "reason": "weight_not_shown",
+     "rep": null,
+     "sure": true,
+     "note": "From 0.50 s the frames show a dumbbell held over the chest, not a loaded barbell, so the declared 60 kg cannot be seen."
+    },
+    {
+     "lamp": "right",
+     "light": "red",
+     "reason": "weight_not_shown",
+     "rep": null,
+     "sure": true,
+     "note": "No loaded 60 kg barbell is ever in view; she presses a pair of small unmarked dumbbells, e.g. at 1.00 s, so the weight is not shown."
+    }
+   ],
+   "cost_usd": 0.095,
+   "ms": 7577,
+   "calls": [
+    {
+     "lamp": "left",
+     "try": 1,
+     "model": "claude-opus-5-5",
+     "stop": "end_turn",
+     "input": 11,
+     "cache_write": 11801,
+     "cache_read": 0,
+     "output": 497,
+     "cost_usd": 0.06899,
+     "ms": 5875
+    },
+    {
+     "lamp": "head",
+     "try": 1,
+     "model": "claude-opus-5-5",
+     "stop": "end_turn",
+     "input": 11,
+     "cache_write": 0,
+     "cache_read": 11801,
+     "output": 530,
+     "cost_usd": 0.013,
+     "ms": 6280
+    },
+    {
+     "lamp": "right",
+     "try": 1,
+     "model": "claude-opus-5-5",
+     "stop": "end_turn",
+     "input": 11,
+     "cache_write": 0,
+     "cache_read": 11801,
+     "output": 532,
+     "cost_usd": 0.01304,
+     "ms": 6000
+    }
+   ]
+  },
+  {
+   "id": "IA0P-r2",
+   "group": "bench white",
+   "key": "white",
+   "held_back": false,
+   "eye_pause_s": 0.6,
+   "measured": [
+    "- Pause: not measured. The phone lost the bar.",
+    "- If she pressed on the phone's Press! before the bar had stopped, that's the phone's mistake: don't give a red for the pause.",
+    "- The phone lost the bar around the pause, so its Press! may have come early. If she pressed on or after the call, don't give a red for the pause."
+   ],
+   "frames": 35,
+   "words": "Lift: Bench press, Barbell division.\nWeight: 60 kg.\nWhy it was sent: Every bench.\nThe red-light reasons for this lift: no_pause, no_lockout, moved_feet, weight_not_shown, not_whole_lift.\nWhat the judge measured:\n- Pause: not measured. The phone lost the bar.\n- If she pressed on the phone's Press! before the bar had stopped, that's the phone's mistake: don't give a red for the pause.\n- The phone lost the bar around the pause, so its Press! may have come early. If she pressed on or after the call, don't give a red for the pause.\n35 frames follow, in time order.",
+   "lights": [
+    "white",
+    "white",
+    "white"
+   ],
+   "call": "white",
+   "answers": [
+    {
+     "lamp": "left",
+     "light": "white",
+     "reason": null,
+     "rep": null,
+     "sure": true,
+     "note": "Bar rested on the chest until Press! at 3.33 s, rose from about 3.60 s, and her arms were straight and held from 4.67 s, before Rack! at 5.20 s."
+    },
+    {
+     "lamp": "head",
+     "light": "white",
+     "reason": null,
+     "rep": null,
+     "sure": true,
+     "note": "Bar held still on chest from about 3.07 s, rose only after Press! at 3.33 s, and arms were straight and held from 4.67 s before Rack! at 5.20 s."
+    },
+    {
+     "lamp": "right",
+     "light": "white",
+     "reason": null,
+     "rep": null,
+     "sure": true,
+     "note": "Bar sat still on the chest from about 2.60 s to after Press! at 3.33 s, rose from 3.53 s, and the arms were straight before Rack! at 5.20 s."
+    }
+   ],
+   "cost_usd": 0.0755,
+   "ms": 6610,
+   "calls": [
+    {
+     "lamp": "left",
+     "try": 1,
+     "model": "claude-opus-5-5",
+     "stop": "end_turn",
+     "input": 11,
+     "cache_write": 9483,
+     "cache_read": 0,
+     "output": 326,
+     "cost_usd": 0.05398,
+     "ms": 4583
+    },
+    {
+     "lamp": "head",
+     "try": 1,
+     "model": "claude-opus-5-5",
+     "stop": "end_turn",
+     "input": 11,
+     "cache_write": 0,
+     "cache_read": 9483,
+     "output": 447,
+     "cost_usd": 0.01088,
+     "ms": 4552
+    },
+    {
+     "lamp": "right",
+     "try": 1,
+     "model": "claude-opus-5-5",
+     "stop": "end_turn",
+     "input": 11,
+     "cache_write": 0,
+     "cache_read": 9483,
+     "output": 436,
+     "cost_usd": 0.01066,
+     "ms": 5296
+    }
+   ]
+  },
+  {
+   "id": "IA0P-r2-lost",
+   "group": "bench white",
+   "key": "white",
+   "held_back": false,
+   "eye_pause_s": 0.6,
+   "measured": [
+    "- Pause: not measured. The phone lost the bar.",
+    "- If she pressed on the phone's Press! before the bar had stopped, that's the phone's mistake: don't give a red for the pause.",
+    "- The phone lost the bar and called Press! late. Judge the pause by eye, from the clip."
+   ],
+   "frames": 38,
+   "words": "Lift: Bench press, Barbell division.\nWeight: 60 kg.\nWhy it was sent: Every bench.\nThe red-light reasons for this lift: no_pause, no_lockout, moved_feet, weight_not_shown, not_whole_lift.\nWhat the judge measured:\n- Pause: not measured. The phone lost the bar.\n- If she pressed on the phone's Press! before the bar had stopped, that's the phone's mistake: don't give a red for the pause.\n- The phone lost the bar and called Press! late. Judge the pause by eye, from the clip.\n38 frames follow, in time order.",
+   "lights": [
+    "white",
+    "white",
+    "white"
+   ],
+   "call": "white",
+   "answers": [
+    {
+     "lamp": "left",
+     "light": "white",
+     "reason": null,
+     "rep": null,
+     "sure": true,
+     "note": "The bar rested still on the chest from about 2.80 s to 3.53 s, rose after the late Press!, and the arms were straight and held from 4.60 s."
+    },
+    {
+     "lamp": "head",
+     "light": "white",
+     "reason": null,
+     "rep": null,
+     "sure": true,
+     "note": "Bar rested still on the chest from about 2.67 s to the late Press! at 3.53 s; arms were straight by 4.60 s and the feet stayed planted."
+    },
+    {
+     "lamp": "right",
+     "light": "white",
+     "reason": null,
+     "rep": null,
+     "sure": true,
+     "note": "Bar rests still on the chest from about 2.80 s until Press! at 3.53 s, and the arms are straight at the top from 4.67 s with feet planted."
+    }
+   ],
+   "cost_usd": 0.0863,
+   "ms": 7719,
+   "calls": [
+    {
+     "lamp": "left",
+     "try": 1,
+     "model": "claude-opus-5-5",
+     "stop": "end_turn",
+     "input": 11,
+     "cache_write": 10105,
+     "cache_read": 0,
+     "output": 526,
+     "cost_usd": 0.06109,
+     "ms": 6391
+    },
+    {
+     "lamp": "head",
+     "try": 1,
+     "model": "claude-opus-5-5",
+     "stop": "end_turn",
+     "input": 11,
+     "cache_write": 0,
+     "cache_read": 10105,
+     "output": 547,
+     "cost_usd": 0.013,
+     "ms": 6403
+    },
+    {
+     "lamp": "right",
+     "try": 1,
+     "model": "claude-opus-5-5",
+     "stop": "end_turn",
+     "input": 11,
+     "cache_write": 0,
+     "cache_read": 10105,
+     "output": 509,
+     "cost_usd": 0.01225,
+     "ms": 6285
+    }
+   ]
+  },
+  {
+   "id": "Nv9h-r1",
+   "group": "bench red",
+   "key": "red:no_pause",
+   "held_back": false,
+   "eye_pause_s": 0.23,
+   "measured": [
+    "- If she pressed on the phone's Press! before the bar had stopped, that's the phone's mistake: don't give a red for the pause."
+   ],
+   "frames": 31,
+   "words": "Lift: Bench press, Barbell division.\nWeight: 60 kg.\nWhy it was sent: Every bench.\nThe red-light reasons for this lift: no_pause, no_lockout, moved_feet, weight_not_shown, not_whole_lift.\nWhat the judge measured:\n- If she pressed on the phone's Press! before the bar had stopped, that's the phone's mistake: don't give a red for the pause.\n31 frames follow, in time order.",
+   "lights": [
+    "red",
+    "red",
+    "red"
+   ],
+   "call": "red",
+   "answers": [
+    {
+     "lamp": "left",
+     "light": "red",
+     "reason": "no_pause",
+     "rep": null,
+     "sure": true,
+     "note": "Bar reached the chest about 2.40 s and was pressed up from 2.67 s, but the phone never called Press!; the overlay goes from Start! straight to Rack!."
+    },
+    {
+     "lamp": "head",
+     "light": "red",
+     "reason": "no_pause",
+     "rep": null,
+     "sure": true,
+     "note": "The bar sat low from 2.40 to 2.60 s and rose from 2.67 s, but no Press! had been called; the last command until 3.53 s was Start!."
+    },
+    {
+     "lamp": "right",
+     "light": "red",
+     "reason": "no_pause",
+     "rep": null,
+     "sure": true,
+     "note": "No Press! was called; the bar sits low near the chest about 2.40-2.60 s, then is pressed up from 2.67 s while every frame still shows after Start!."
+    }
+   ],
+   "cost_usd": 0.1575,
+   "ms": 30571,
+   "calls": [
+    {
+     "lamp": "left",
+     "try": 1,
+     "model": "claude-opus-5-5",
+     "stop": "end_turn",
+     "input": 11,
+     "cache_write": 8570,
+     "cache_read": 0,
+     "output": 801,
+     "cost_usd": 0.05891,
+     "ms": 9650
+    },
+    {
+     "lamp": "left",
+     "try": 2,
+     "model": "claude-opus-5-5",
+     "stop": "end_turn",
+     "input": 11,
+     "cache_write": 0,
+     "cache_read": 8570,
+     "output": 862,
+     "cost_usd": 0.019,
+     "ms": 9181
+    },
+    {
+     "lamp": "head",
+     "try": 1,
+     "model": "claude-opus-5-5",
+     "stop": "end_turn",
+     "input": 11,
+     "cache_write": 0,
+     "cache_read": 8570,
+     "output": 1090,
+     "cost_usd": 0.02356,
+     "ms": 13243
+    },
+    {
+     "lamp": "right",
+     "try": 1,
+     "model": "claude-opus-5-5",
+     "stop": "end_turn",
+     "input": 11,
+     "cache_write": 0,
+     "cache_read": 8570,
+     "output": 1392,
+     "cost_usd": 0.0296,
+     "ms": 15419
+    },
+    {
+     "lamp": "right",
+     "try": 2,
+     "model": "claude-opus-5-5",
+     "stop": "end_turn",
+     "input": 11,
+     "cache_write": 0,
+     "cache_read": 8570,
+     "output": 1232,
+     "cost_usd": 0.0264,
+     "ms": 13629
+    }
+   ]
+  },
+  {
+   "id": "Nv9h-r1-lost",
+   "group": "bench red",
+   "key": "red:no_pause",
+   "held_back": false,
+   "eye_pause_s": 0.23,
+   "measured": [
+    "- Pause: not measured. The phone lost the bar.",
+    "- If she pressed on the phone's Press! before the bar had stopped, that's the phone's mistake: don't give a red for the pause.",
+    "- The phone lost the bar and called Press! late. Judge the pause by eye, from the clip."
+   ],
+   "frames": 33,
+   "words": "Lift: Bench press, Barbell division.\nWeight: 60 kg.\nWhy it was sent: Every bench.\nThe red-light reasons for this lift: no_pause, no_lockout, moved_feet, weight_not_shown, not_whole_lift.\nWhat the judge measured:\n- Pause: not measured. The phone lost the bar.\n- If she pressed on the phone's Press! before the bar had stopped, that's the phone's mistake: don't give a red for the pause.\n- The phone lost the bar and called Press! late. Judge the pause by eye, from the clip.\n33 frames follow, in time order.",
+   "lights": [
+    "red",
+    "red",
+    "white"
+   ],
+   "call": "red",
+   "answers": [
+    {
+     "lamp": "left",
+     "light": "red",
+     "reason": "no_pause",
+     "rep": null,
+     "sure": true,
+     "note": "Bar touched the chest at about 2.53 s, rose from 2.67 s and was back at arm's length by 3.27 s, before Press! was called at 3.53 s."
+    },
+    {
+     "lamp": "head",
+     "light": "red",
+     "reason": "no_pause",
+     "rep": null,
+     "sure": true,
+     "note": "Bar touched the chest at about 2.40 s and was rising by 2.67 s, but Press! came only at 3.53 s, after the bar was already locked out."
+    },
+    {
+     "lamp": "right",
+     "light": "white",
+     "reason": null,
+     "rep": null,
+     "sure": true,
+     "note": "Bar sat still on the chest from 2.40 s to 2.60 s before the press; the phone's late Press! at 3.53 s is not her fault, and the arms locked by 3.27 s."
+    }
+   ],
+   "cost_usd": 0.1124,
+   "ms": 18367,
+   "calls": [
+    {
+     "lamp": "left",
+     "try": 1,
+     "model": "claude-opus-5-5",
+     "stop": "end_turn",
+     "input": 11,
+     "cache_write": 9045,
+     "cache_read": 0,
+     "output": 676,
+     "cost_usd": 0.05879,
+     "ms": 8267
+    },
+    {
+     "lamp": "head",
+     "try": 1,
+     "model": "claude-opus-5-5",
+     "stop": "end_turn",
+     "input": 11,
+     "cache_write": 0,
+     "cache_read": 9045,
+     "output": 1648,
+     "cost_usd": 0.03481,
+     "ms": 16920
+    },
+    {
+     "lamp": "right",
+     "try": 1,
+     "model": "claude-opus-5-5",
+     "stop": "end_turn",
+     "input": 11,
+     "cache_write": 0,
+     "cache_read": 9045,
+     "output": 849,
+     "cost_usd": 0.01883,
+     "ms": 9803
+    }
+   ]
+  },
+  {
+   "id": "Nv9h-r2",
+   "group": "bench red",
+   "key": "red:no_pause",
+   "held_back": false,
+   "eye_pause_s": 0.24,
+   "measured": [
+    "- If she pressed on the phone's Press! before the bar had stopped, that's the phone's mistake: don't give a red for the pause."
+   ],
+   "frames": 31,
+   "words": "Lift: Bench press, Barbell division.\nWeight: 60 kg.\nWhy it was sent: Every bench.\nThe red-light reasons for this lift: no_pause, no_lockout, moved_feet, weight_not_shown, not_whole_lift.\nWhat the judge measured:\n- If she pressed on the phone's Press! before the bar had stopped, that's the phone's mistake: don't give a red for the pause.\n31 frames follow, in time order.",
+   "lights": [
+    "white",
+    "white",
+    "red"
+   ],
+   "call": "white",
+   "answers": [
+    {
+     "lamp": "left",
+     "light": "white",
+     "reason": null,
+     "rep": null,
+     "sure": false,
+     "note": "Not sure, so the benefit of the doubt."
+    },
+    {
+     "lamp": "head",
+     "light": "white",
+     "reason": null,
+     "rep": null,
+     "sure": false,
+     "note": "Not sure, so the benefit of the doubt."
+    },
+    {
+     "lamp": "right",
+     "light": "red",
+     "reason": "no_pause",
+     "rep": null,
+     "sure": true,
+     "note": "Bar touched the chest at about 2.13 s and was pressed up by 2.27 s; no Press! was called at any point before Rack! at 3.20 s."
+    }
+   ],
+   "cost_usd": 0.1456,
+   "ms": 21491,
+   "calls": [
+    {
+     "lamp": "left",
+     "try": 1,
+     "model": "claude-opus-5-5",
+     "stop": "end_turn",
+     "input": 11,
+     "cache_write": 8570,
+     "cache_read": 0,
+     "output": 1118,
+     "cost_usd": 0.06525,
+     "ms": 11859
+    },
+    {
+     "lamp": "left",
+     "try": 2,
+     "model": "claude-opus-5-5",
+     "stop": "end_turn",
+     "input": 11,
+     "cache_write": 0,
+     "cache_read": 8570,
+     "output": 979,
+     "cost_usd": 0.02134,
+     "ms": 9632
+    },
+    {
+     "lamp": "head",
+     "try": 1,
+     "model": "claude-opus-5-5",
+     "stop": "end_turn",
+     "input": 11,
+     "cache_write": 0,
+     "cache_read": 8570,
+     "output": 774,
+     "cost_usd": 0.01724,
+     "ms": 7806
+    },
+    {
+     "lamp": "head",
+     "try": 2,
+     "model": "claude-opus-5-5",
+     "stop": "end_turn",
+     "input": 11,
+     "cache_write": 0,
+     "cache_read": 8570,
+     "output": 1058,
+     "cost_usd": 0.02292,
+     "ms": 11300
+    },
+    {
+     "lamp": "right",
+     "try": 1,
+     "model": "claude-opus-5-5",
+     "stop": "end_turn",
+     "input": 11,
+     "cache_write": 0,
+     "cache_read": 8570,
+     "output": 854,
+     "cost_usd": 0.01884,
+     "ms": 10269
+    }
+   ]
+  },
+  {
+   "id": "Nv9h-r3",
+   "group": "bench red",
+   "key": "red:no_pause",
+   "held_back": false,
+   "eye_pause_s": 0.2,
+   "measured": [
+    "- If she pressed on the phone's Press! before the bar had stopped, that's the phone's mistake: don't give a red for the pause."
+   ],
+   "frames": 31,
+   "words": "Lift: Bench press, Barbell division.\nWeight: 60 kg.\nWhy it was sent: Every bench.\nThe red-light reasons for this lift: no_pause, no_lockout, moved_feet, weight_not_shown, not_whole_lift.\nWhat the judge measured:\n- If she pressed on the phone's Press! before the bar had stopped, that's the phone's mistake: don't give a red for the pause.\n31 frames follow, in time order.",
+   "lights": [
+    "white",
+    "red",
+    "red"
+   ],
+   "call": "red",
+   "answers": [
+    {
+     "lamp": "left",
+     "light": "white",
+     "reason": null,
+     "rep": null,
+     "sure": false,
+     "note": "Not sure, so the benefit of the doubt."
+    },
+    {
+     "lamp": "head",
+     "light": "red",
+     "reason": "no_pause",
+     "rep": null,
+     "sure": true,
+     "note": "Press! is never called in any frame; the bar leaves the chest at about 2.20 s, while frames still read after Start!, and is pressed up before Rack! at 3.13 s."
+    },
+    {
+     "lamp": "right",
+     "light": "red",
+     "reason": "no_pause",
+     "rep": null,
+     "sure": true,
+     "note": "Bar touched the chest about 1.93 to 2.13 s and was pressed at 2.20 s, but no Press! was ever called; the frames read after Start! until Rack! at 3.13 s."
+    }
+   ],
+   "cost_usd": 0.1676,
+   "ms": 26100,
+   "calls": [
+    {
+     "lamp": "left",
+     "try": 1,
+     "model": "claude-opus-5-5",
+     "stop": "end_turn",
+     "input": 11,
+     "cache_write": 8570,
+     "cache_read": 0,
+     "output": 734,
+     "cost_usd": 0.05757,
+     "ms": 9175
+    },
+    {
+     "lamp": "left",
+     "try": 2,
+     "model": "claude-opus-5-5",
+     "stop": "end_turn",
+     "input": 11,
+     "cache_write": 0,
+     "cache_read": 8570,
+     "output": 1219,
+     "cost_usd": 0.02614,
+     "ms": 12747
+    },
+    {
+     "lamp": "head",
+     "try": 1,
+     "model": "claude-opus-5-5",
+     "stop": "end_turn",
+     "input": 11,
+     "cache_write": 0,
+     "cache_read": 8570,
+     "output": 1281,
+     "cost_usd": 0.02738,
+     "ms": 13026
+    },
+    {
+     "lamp": "head",
+     "try": 2,
+     "model": "claude-opus-5-5",
+     "stop": "end_turn",
+     "input": 11,
+     "cache_write": 0,
+     "cache_read": 8570,
+     "output": 1146,
+     "cost_usd": 0.02468,
+     "ms": 11569
+    },
+    {
+     "lamp": "right",
+     "try": 1,
+     "model": "claude-opus-5-5",
+     "stop": "end_turn",
+     "input": 11,
+     "cache_write": 0,
+     "cache_read": 8570,
+     "output": 1504,
+     "cost_usd": 0.03184,
+     "ms": 15774
+    }
+   ]
+  },
+  {
+   "id": "Nv9h-r4",
+   "group": "bench red",
+   "key": "red:no_pause",
+   "held_back": false,
+   "eye_pause_s": 0.2,
+   "measured": [
+    "- If she pressed on the phone's Press! before the bar had stopped, that's the phone's mistake: don't give a red for the pause."
+   ],
+   "frames": 31,
+   "words": "Lift: Bench press, Barbell division.\nWeight: 60 kg.\nWhy it was sent: Every bench.\nThe red-light reasons for this lift: no_pause, no_lockout, moved_feet, weight_not_shown, not_whole_lift.\nWhat the judge measured:\n- If she pressed on the phone's Press! before the bar had stopped, that's the phone's mistake: don't give a red for the pause.\n31 frames follow, in time order.",
+   "lights": [
+    "red",
+    "white",
+    "red"
+   ],
+   "call": "red",
+   "answers": [
+    {
+     "lamp": "left",
+     "light": "red",
+     "reason": "no_pause",
+     "rep": null,
+     "sure": true,
+     "note": "No Press! was ever called: the bar touched the chest near 2.07 s and was pressed up from 2.20 s, with frames still reading after Start!."
+    },
+    {
+     "lamp": "head",
+     "light": "white",
+     "reason": null,
+     "rep": null,
+     "sure": false,
+     "note": "Not sure, so the benefit of the doubt."
+    },
+    {
+     "lamp": "right",
+     "light": "red",
+     "reason": "no_pause",
+     "rep": null,
+     "sure": true,
+     "note": "The bar rose from the chest at 2.27 s with no Press! called; the frames go straight from Start! (1.00 s) to Rack! (3.13 s)."
+    }
+   ],
+   "cost_usd": 0.151,
+   "ms": 24848,
+   "calls": [
+    {
+     "lamp": "left",
+     "try": 1,
+     "model": "claude-opus-5-5",
+     "stop": "end_turn",
+     "input": 11,
+     "cache_write": 8570,
+     "cache_read": 0,
+     "output": 1074,
+     "cost_usd": 0.06437,
+     "ms": 11910
+    },
+    {
+     "lamp": "head",
+     "try": 1,
+     "model": "claude-opus-5-5",
+     "stop": "end_turn",
+     "input": 11,
+     "cache_write": 0,
+     "cache_read": 8570,
+     "output": 828,
+     "cost_usd": 0.01832,
+     "ms": 8720
+    },
+    {
+     "lamp": "head",
+     "try": 2,
+     "model": "claude-opus-5-5",
+     "stop": "end_turn",
+     "input": 11,
+     "cache_write": 0,
+     "cache_read": 8570,
+     "output": 948,
+     "cost_usd": 0.02072,
+     "ms": 9171
+    },
+    {
+     "lamp": "right",
+     "try": 1,
+     "model": "claude-opus-5-5",
+     "stop": "end_turn",
+     "input": 11,
+     "cache_write": 0,
+     "cache_read": 8570,
+     "output": 1068,
+     "cost_usd": 0.02312,
+     "ms": 11354
+    },
+    {
+     "lamp": "right",
+     "try": 2,
+     "model": "claude-opus-5-5",
+     "stop": "end_turn",
+     "input": 11,
+     "cache_write": 0,
+     "cache_read": 8570,
+     "output": 1134,
+     "cost_usd": 0.02444,
+     "ms": 12114
+    }
+   ]
+  },
+  {
+   "id": "Nv9h-r5",
+   "group": "bench red",
+   "key": "red:no_pause",
+   "held_back": false,
+   "eye_pause_s": 0.17,
+   "measured": [
+    "- Pause: not measured. The phone lost the bar.",
+    "- If she pressed on the phone's Press! before the bar had stopped, that's the phone's mistake: don't give a red for the pause.",
+    "- The phone lost the bar around the pause, so its Press! may have come early. If she pressed on or after the call, don't give a red for the pause."
+   ],
+   "frames": 31,
+   "words": "Lift: Bench press, Barbell division.\nWeight: 60 kg.\nWhy it was sent: Every bench.\nThe red-light reasons for this lift: no_pause, no_lockout, moved_feet, weight_not_shown, not_whole_lift.\nWhat the judge measured:\n- Pause: not measured. The phone lost the bar.\n- If she pressed on the phone's Press! before the bar had stopped, that's the phone's mistake: don't give a red for the pause.\n- The phone lost the bar around the pause, so its Press! may have come early. If she pressed on or after the call, don't give a red for the pause.\n31 frames follow, in time order.",
+   "lights": [
+    "white",
+    "red",
+    "red"
+   ],
+   "call": "red",
+   "answers": [
+    {
+     "lamp": "left",
+     "light": "white",
+     "reason": null,
+     "rep": null,
+     "sure": false,
+     "note": "Not sure, so the benefit of the doubt."
+    },
+    {
+     "lamp": "head",
+     "light": "red",
+     "reason": "not_whole_lift",
+     "rep": null,
+     "sure": true,
+     "note": "A person walks in front of the camera from 2.60 s to 3.00 s, hiding the bar and arms, so the lockout before Rack! cannot be seen."
+    },
+    {
+     "lamp": "right",
+     "light": "red",
+     "reason": "not_whole_lift",
+     "rep": null,
+     "sure": true,
+     "note": "Someone walks in front of the camera from 2.40 s, and the bar and arms are hidden from 2.67 s to the Rack call at 3.00 s, so the lockout is not visible."
+    }
+   ],
+   "cost_usd": 0.1514,
+   "ms": 26015,
+   "calls": [
+    {
+     "lamp": "left",
+     "try": 1,
+     "model": "claude-opus-5-5",
+     "stop": "end_turn",
+     "input": 11,
+     "cache_write": 8635,
+     "cache_read": 0,
+     "output": 984,
+     "cost_usd": 0.0629,
+     "ms": 10414
+    },
+    {
+     "lamp": "left",
+     "try": 2,
+     "model": "claude-opus-5-5",
+     "stop": "end_turn",
+     "input": 11,
+     "cache_write": 0,
+     "cache_read": 8635,
+     "output": 1483,
+     "cost_usd": 0.03143,
+     "ms": 15600
+    },
+    {
+     "lamp": "head",
+     "try": 1,
+     "model": "claude-opus-5-5",
+     "stop": "end_turn",
+     "input": 11,
+     "cache_write": 0,
+     "cache_read": 8635,
+     "output": 1624,
+     "cost_usd": 0.03425,
+     "ms": 16802
+    },
+    {
+     "lamp": "right",
+     "try": 1,
+     "model": "claude-opus-5-5",
+     "stop": "end_turn",
+     "input": 11,
+     "cache_write": 0,
+     "cache_read": 8635,
+     "output": 1051,
+     "cost_usd": 0.02279,
+     "ms": 10487
+    }
+   ]
+  },
+  {
+   "id": "Nv9h-r5-lost",
+   "group": "bench red",
+   "key": "red:no_pause",
+   "held_back": false,
+   "eye_pause_s": 0.17,
+   "measured": [
+    "- Pause: not measured. The phone lost the bar.",
+    "- If she pressed on the phone's Press! before the bar had stopped, that's the phone's mistake: don't give a red for the pause.",
+    "- The phone lost the bar and called Press! late. Judge the pause by eye, from the clip."
+   ],
+   "frames": 47,
+   "words": "Lift: Bench press, Barbell division.\nWeight: 60 kg.\nWhy it was sent: Every bench.\nThe red-light reasons for this lift: no_pause, no_lockout, moved_feet, weight_not_shown, not_whole_lift.\nWhat the judge measured:\n- Pause: not measured. The phone lost the bar.\n- If she pressed on the phone's Press! before the bar had stopped, that's the phone's mistake: don't give a red for the pause.\n- The phone lost the bar and called Press! late. Judge the pause by eye, from the clip.\n47 frames follow, in time order.",
+   "lights": [
+    "red",
+    "white",
+    "red"
+   ],
+   "call": "red",
+   "answers": [
+    {
+     "lamp": "left",
+     "light": "red",
+     "reason": "no_pause",
+     "rep": null,
+     "sure": true,
+     "note": "Bar sat on the chest about 1.87-2.07 s, rose from 2.13 s and was near lockout by 2.40 s, well before the Press! call at 3.27 s."
+    },
+    {
+     "lamp": "head",
+     "light": "white",
+     "reason": null,
+     "rep": null,
+     "sure": true,
+     "note": "Bar sat still on the chest from 1.73 to 2.07 s; the phone called Press! late, and arms are straight at the top by 3.27 s."
+    },
+    {
+     "lamp": "right",
+     "light": "red",
+     "reason": "no_pause",
+     "rep": null,
+     "sure": true,
+     "note": "Bar sat on the chest about 1.73–2.07 s, then rose from 2.13 s and was near arm's length by 2.53 s, well before Press! at 3.27 s."
+    }
+   ],
+   "cost_usd": 0.1876,
+   "ms": 39729,
+   "calls": [
+    {
+     "lamp": "left",
+     "try": 1,
+     "model": "claude-opus-5-5",
+     "stop": "end_turn",
+     "input": 11,
+     "cache_write": 12013,
+     "cache_read": 0,
+     "output": 1349,
+     "cost_usd": 0.08709,
+     "ms": 15213
+    },
+    {
+     "lamp": "head",
+     "try": 1,
+     "model": "claude-opus-5-5",
+     "stop": "end_turn",
+     "input": 11,
+     "cache_write": 0,
+     "cache_read": 12013,
+     "output": 1859,
+     "cost_usd": 0.03963,
+     "ms": 20109
+    },
+    {
+     "lamp": "head",
+     "try": 2,
+     "model": "claude-opus-5-5",
+     "stop": "end_turn",
+     "input": 11,
+     "cache_write": 0,
+     "cache_read": 12013,
+     "output": 1685,
+     "cost_usd": 0.03615,
+     "ms": 18238
+    },
+    {
+     "lamp": "right",
+     "try": 1,
+     "model": "claude-opus-5-5",
+     "stop": "end_turn",
+     "input": 11,
+     "cache_write": 0,
+     "cache_read": 12013,
+     "output": 1115,
+     "cost_usd": 0.02475,
+     "ms": 12058
+    }
+   ]
+  },
+  {
+   "id": "VM_y-r1",
+   "group": "bench red",
+   "key": "red:no_pause",
+   "held_back": false,
+   "eye_pause_s": 0.2,
+   "measured": [
+    "- If she pressed on the phone's Press! before the bar had stopped, that's the phone's mistake: don't give a red for the pause."
+   ],
+   "frames": 28,
+   "words": "Lift: Bench press, Barbell division.\nWeight: 60 kg.\nWhy it was sent: Every bench.\nThe red-light reasons for this lift: no_pause, no_lockout, moved_feet, weight_not_shown, not_whole_lift.\nWhat the judge measured:\n- If she pressed on the phone's Press! before the bar had stopped, that's the phone's mistake: don't give a red for the pause.\n28 frames follow, in time order.",
+   "lights": [
+    "red",
+    "red",
+    "red"
+   ],
+   "call": "red",
+   "answers": [
+    {
+     "lamp": "left",
+     "light": "red",
+     "reason": "no_pause",
+     "rep": null,
+     "sure": true,
+     "note": "Bar reached the chest about 2.27 s and was pressed up by 2.60 s, but no Press! was ever called; the frames show only Start! until Rack! at 3.20 s."
+    },
+    {
+     "lamp": "head",
+     "light": "red",
+     "reason": "no_pause",
+     "rep": null,
+     "sure": true,
+     "note": "Bar left the chest at about 2.53 s with no Press! called; every frame until Rack! at 3.20 s still reads after Start!."
+    },
+    {
+     "lamp": "right",
+     "light": "red",
+     "reason": "no_pause",
+     "rep": null,
+     "sure": true,
+     "note": "The phone never called Press!: the bar touched the chest around 2.27-2.47 s and was pressed up by 2.60 s while the overlay still read after Start!."
+    }
+   ],
+   "cost_usd": 0.1104,
+   "ms": 17431,
+   "calls": [
+    {
+     "lamp": "left",
+     "try": 1,
+     "model": "claude-opus-5-5",
+     "stop": "end_turn",
+     "input": 11,
+     "cache_write": 7934,
+     "cache_read": 0,
+     "output": 932,
+     "cost_usd": 0.05835,
+     "ms": 10560
+    },
+    {
+     "lamp": "head",
+     "try": 1,
+     "model": "claude-opus-5-5",
+     "stop": "end_turn",
+     "input": 11,
+     "cache_write": 0,
+     "cache_read": 7934,
+     "output": 1382,
+     "cost_usd": 0.02927,
+     "ms": 16352
+    },
+    {
+     "lamp": "right",
+     "try": 1,
+     "model": "claude-opus-5-5",
+     "stop": "end_turn",
+     "input": 11,
+     "cache_write": 0,
+     "cache_read": 7934,
+     "output": 1058,
+     "cost_usd": 0.02279,
+     "ms": 11967
+    }
+   ]
+  },
+  {
+   "id": "VM_y-r2",
+   "group": "bench red",
+   "key": "red:no_pause",
+   "held_back": false,
+   "eye_pause_s": 0.2,
+   "measured": [
+    "- If she pressed on the phone's Press! before the bar had stopped, that's the phone's mistake: don't give a red for the pause."
+   ],
+   "frames": 25,
+   "words": "Lift: Bench press, Barbell division.\nWeight: 60 kg.\nWhy it was sent: Every bench.\nThe red-light reasons for this lift: no_pause, no_lockout, moved_feet, weight_not_shown, not_whole_lift.\nWhat the judge measured:\n- If she pressed on the phone's Press! before the bar had stopped, that's the phone's mistake: don't give a red for the pause.\n25 frames follow, in time order.",
+   "lights": [
+    "red",
+    "red",
+    "red"
+   ],
+   "call": "red",
+   "answers": [
+    {
+     "lamp": "left",
+     "light": "red",
+     "reason": "no_pause",
+     "rep": null,
+     "sure": true,
+     "note": "Bar sat on the chest from 1.33 s but was pressed up at 1.60 s while the last call was still Start!; no Press! command came first."
+    },
+    {
+     "lamp": "head",
+     "light": "red",
+     "reason": "no_pause",
+     "rep": null,
+     "sure": true,
+     "note": "Bar sat on the chest about 1.33-1.53 s, then was pressed at 1.60 s; the phone never called Press! before the press, and Rack! came at 2.13 s."
+    },
+    {
+     "lamp": "right",
+     "light": "red",
+     "reason": "no_pause",
+     "rep": null,
+     "sure": true,
+     "note": "Bar rested on the chest from 1.33 to 1.53 s, but she pressed at 1.60 s; no Press! was ever called, as frames read after Start! until Rack!."
+    }
+   ],
+   "cost_usd": 0.122,
+   "ms": 22273,
+   "calls": [
+    {
+     "lamp": "left",
+     "try": 1,
+     "model": "claude-opus-5-5",
+     "stop": "end_turn",
+     "input": 11,
+     "cache_write": 7298,
+     "cache_read": 0,
+     "output": 733,
+     "cost_usd": 0.05119,
+     "ms": 7898
+    },
+    {
+     "lamp": "head",
+     "try": 1,
+     "model": "claude-opus-5-5",
+     "stop": "end_turn",
+     "input": 11,
+     "cache_write": 0,
+     "cache_read": 7298,
+     "output": 1246,
+     "cost_usd": 0.02642,
+     "ms": 13190
+    },
+    {
+     "lamp": "head",
+     "try": 2,
+     "model": "claude-opus-5-5",
+     "stop": "end_turn",
+     "input": 11,
+     "cache_write": 0,
+     "cache_read": 7298,
+     "output": 770,
+     "cost_usd": 0.0169,
+     "ms": 7763
+    },
+    {
+     "lamp": "right",
+     "try": 1,
+     "model": "claude-opus-5-5",
+     "stop": "end_turn",
+     "input": 11,
+     "cache_write": 0,
+     "cache_read": 7298,
+     "output": 1297,
+     "cost_usd": 0.02744,
+     "ms": 15429
+    }
+   ]
+  },
+  {
+   "id": "VM_y-r3",
+   "group": "bench red",
+   "key": "red:no_pause",
+   "held_back": false,
+   "eye_pause_s": 0.2,
+   "measured": [
+    "- If she pressed on the phone's Press! before the bar had stopped, that's the phone's mistake: don't give a red for the pause."
+   ],
+   "frames": 26,
+   "words": "Lift: Bench press, Barbell division.\nWeight: 60 kg.\nWhy it was sent: Every bench.\nThe red-light reasons for this lift: no_pause, no_lockout, moved_feet, weight_not_shown, not_whole_lift.\nWhat the judge measured:\n- If she pressed on the phone's Press! before the bar had stopped, that's the phone's mistake: don't give a red for the pause.\n26 frames follow, in time order.",
+   "lights": [
+    "white",
+    "white",
+    "red"
+   ],
+   "call": "white",
+   "answers": [
+    {
+     "lamp": "left",
+     "light": "white",
+     "reason": null,
+     "rep": null,
+     "sure": true,
+     "note": "Bar rested still on the chest from about 1.13 to 1.60 s; the phone never called Press!, and her arms were straight at 2.13 s before Rack!."
+    },
+    {
+     "lamp": "head",
+     "light": "white",
+     "reason": null,
+     "rep": null,
+     "sure": false,
+     "note": "Not sure, so the benefit of the doubt."
+    },
+    {
+     "lamp": "right",
+     "light": "red",
+     "reason": "no_pause",
+     "rep": null,
+     "sure": true,
+     "note": "No Press! call appears before the press: the bar rises from the chest at about 1.60 s while the last command is still Start!, and Rack! comes at 2.20 s."
+    }
+   ],
+   "cost_usd": 0.143,
+   "ms": 28012,
+   "calls": [
+    {
+     "lamp": "left",
+     "try": 1,
+     "model": "claude-opus-5-5",
+     "stop": "end_turn",
+     "input": 11,
+     "cache_write": 7510,
+     "cache_read": 0,
+     "output": 953,
+     "cost_usd": 0.05665,
+     "ms": 12089
+    },
+    {
+     "lamp": "left",
+     "try": 2,
+     "model": "claude-opus-5-5",
+     "stop": "end_turn",
+     "input": 11,
+     "cache_write": 0,
+     "cache_read": 7510,
+     "output": 791,
+     "cost_usd": 0.01737,
+     "ms": 9539
+    },
+    {
+     "lamp": "head",
+     "try": 1,
+     "model": "claude-opus-5-5",
+     "stop": "end_turn",
+     "input": 11,
+     "cache_write": 0,
+     "cache_read": 7510,
+     "output": 989,
+     "cost_usd": 0.02133,
+     "ms": 11776
+    },
+    {
+     "lamp": "head",
+     "try": 2,
+     "model": "claude-opus-5-5",
+     "stop": "end_turn",
+     "input": 11,
+     "cache_write": 0,
+     "cache_read": 7510,
+     "output": 1393,
+     "cost_usd": 0.02941,
+     "ms": 14781
+    },
+    {
+     "lamp": "right",
+     "try": 1,
+     "model": "claude-opus-5-5",
+     "stop": "end_turn",
+     "input": 11,
+     "cache_write": 0,
+     "cache_read": 7510,
+     "output": 836,
+     "cost_usd": 0.01827,
+     "ms": 9114
+    }
+   ]
+  },
+  {
+   "id": "VM_y-r4",
+   "group": "bench red",
+   "key": "red:no_pause",
+   "held_back": false,
+   "eye_pause_s": 0.2,
+   "measured": [
+    "- If she pressed on the phone's Press! before the bar had stopped, that's the phone's mistake: don't give a red for the pause."
+   ],
+   "frames": 30,
+   "words": "Lift: Bench press, Barbell division.\nWeight: 60 kg.\nWhy it was sent: Every bench.\nThe red-light reasons for this lift: no_pause, no_lockout, moved_feet, weight_not_shown, not_whole_lift.\nWhat the judge measured:\n- If she pressed on the phone's Press! before the bar had stopped, that's the phone's mistake: don't give a red for the pause.\n30 frames follow, in time order.",
+   "lights": [
+    "red",
+    "white",
+    "white"
+   ],
+   "call": "white",
+   "answers": [
+    {
+     "lamp": "left",
+     "light": "red",
+     "reason": "no_pause",
+     "rep": null,
+     "sure": true,
+     "note": "Bar sat on the chest about 1.33-1.73 s, then was pressed up by 2.00 s with no Press! called; the frames go from Start! straight to Rack! at 2.40 s."
+    },
+    {
+     "lamp": "head",
+     "light": "white",
+     "reason": null,
+     "rep": null,
+     "sure": true,
+     "note": "The phone never called Press!; the bar rested on the chest from 1.40 to 1.60 s, and the arms were straight at 2.33 s before Rack!."
+    },
+    {
+     "lamp": "right",
+     "light": "white",
+     "reason": null,
+     "rep": null,
+     "sure": false,
+     "note": "Not sure, so the benefit of the doubt."
+    }
+   ],
+   "cost_usd": 0.1623,
+   "ms": 28676,
+   "calls": [
+    {
+     "lamp": "left",
+     "try": 1,
+     "model": "claude-opus-5-5",
+     "stop": "end_turn",
+     "input": 11,
+     "cache_write": 8358,
+     "cache_read": 0,
+     "output": 792,
+     "cost_usd": 0.05767,
+     "ms": 10813
+    },
+    {
+     "lamp": "left",
+     "try": 2,
+     "model": "claude-opus-5-5",
+     "stop": "end_turn",
+     "input": 11,
+     "cache_write": 0,
+     "cache_read": 8358,
+     "output": 958,
+     "cost_usd": 0.02088,
+     "ms": 9942
+    },
+    {
+     "lamp": "head",
+     "try": 1,
+     "model": "claude-opus-5-5",
+     "stop": "end_turn",
+     "input": 11,
+     "cache_write": 0,
+     "cache_read": 8358,
+     "output": 770,
+     "cost_usd": 0.01712,
+     "ms": 12140
+    },
+    {
+     "lamp": "head",
+     "try": 2,
+     "model": "claude-opus-5-5",
+     "stop": "end_turn",
+     "input": 11,
+     "cache_write": 0,
+     "cache_read": 8358,
+     "output": 648,
+     "cost_usd": 0.01468,
+     "ms": 9951
+    },
+    {
+     "lamp": "right",
+     "try": 1,
+     "model": "claude-opus-5-5",
+     "stop": "end_turn",
+     "input": 11,
+     "cache_write": 0,
+     "cache_read": 8358,
+     "output": 1337,
+     "cost_usd": 0.02846,
+     "ms": 14484
+    },
+    {
+     "lamp": "right",
+     "try": 2,
+     "model": "claude-opus-5-5",
+     "stop": "end_turn",
+     "input": 11,
+     "cache_write": 0,
+     "cache_read": 8358,
+     "output": 1090,
+     "cost_usd": 0.02352,
+     "ms": 11658
+    }
+   ]
+  },
+  {
+   "id": "VM_y-r4-lost",
+   "group": "bench red",
+   "key": "red:no_pause",
+   "held_back": false,
+   "eye_pause_s": 0.2,
+   "measured": [
+    "- Pause: not measured. The phone lost the bar.",
+    "- If she pressed on the phone's Press! before the bar had stopped, that's the phone's mistake: don't give a red for the pause.",
+    "- The phone lost the bar and called Press! late. Judge the pause by eye, from the clip."
+   ],
+   "frames": 50,
+   "words": "Lift: Bench press, Barbell division.\nWeight: 60 kg.\nWhy it was sent: Every bench.\nThe red-light reasons for this lift: no_pause, no_lockout, moved_feet, weight_not_shown, not_whole_lift.\nWhat the judge measured:\n- Pause: not measured. The phone lost the bar.\n- If she pressed on the phone's Press! before the bar had stopped, that's the phone's mistake: don't give a red for the pause.\n- The phone lost the bar and called Press! late. Judge the pause by eye, from the clip.\n50 frames follow, in time order.",
+   "lights": [
+    "white",
+    "white",
+    "white"
+   ],
+   "call": "white",
+   "answers": [
+    {
+     "lamp": "left",
+     "light": "white",
+     "reason": null,
+     "rep": null,
+     "sure": true,
+     "note": "Bar sat still on the chest from about 1.40 to 1.73 s before the press; the phone's Press! at 2.80 s came late. Arms locked out from 2.20 s."
+    },
+    {
+     "lamp": "head",
+     "light": "white",
+     "reason": null,
+     "rep": null,
+     "sure": true,
+     "note": "Bar sat still on the chest from 1.40 to 1.73 s; the late Press! at 2.80 s was the phone's error, and the arms were locked from 2.80 s."
+    },
+    {
+     "lamp": "right",
+     "light": "white",
+     "reason": null,
+     "rep": null,
+     "sure": true,
+     "note": "Bar sat still on the chest from 1.40 to 1.73 s before the press; Press! came late at 2.80 s, and the arms were locked out by 2.13 s."
+    }
+   ],
+   "cost_usd": 0.1539,
+   "ms": 23923,
+   "calls": [
+    {
+     "lamp": "left",
+     "try": 1,
+     "model": "claude-opus-5-5",
+     "stop": "end_turn",
+     "input": 11,
+     "cache_write": 12649,
+     "cache_read": 0,
+     "output": 1199,
+     "cost_usd": 0.08727,
+     "ms": 13311
+    },
+    {
+     "lamp": "left",
+     "try": 2,
+     "model": "claude-opus-5-5",
+     "stop": "end_turn",
+     "input": 11,
+     "cache_write": 0,
+     "cache_read": 12649,
+     "output": 902,
+     "cost_usd": 0.02061,
+     "ms": 10612
+    },
+    {
+     "lamp": "head",
+     "try": 1,
+     "model": "claude-opus-5-5",
+     "stop": "end_turn",
+     "input": 11,
+     "cache_write": 0,
+     "cache_read": 12649,
+     "output": 910,
+     "cost_usd": 0.02077,
+     "ms": 10423
+    },
+    {
+     "lamp": "right",
+     "try": 1,
+     "model": "claude-opus-5-5",
+     "stop": "end_turn",
+     "input": 11,
+     "cache_write": 0,
+     "cache_read": 12649,
+     "output": 1135,
+     "cost_usd": 0.02527,
+     "ms": 11702
+    }
+   ]
+  },
+  {
+   "id": "xXFj-r1",
+   "group": "bench red",
+   "key": "red:no_pause",
+   "held_back": false,
+   "eye_pause_s": 0.2,
+   "measured": [
+    "- If she pressed on the phone's Press! before the bar had stopped, that's the phone's mistake: don't give a red for the pause."
+   ],
+   "frames": 32,
+   "words": "Lift: Bench press, Barbell division.\nWeight: 60 kg.\nWhy it was sent: Every bench.\nThe red-light reasons for this lift: no_pause, no_lockout, moved_feet, weight_not_shown, not_whole_lift.\nWhat the judge measured:\n- If she pressed on the phone's Press! before the bar had stopped, that's the phone's mistake: don't give a red for the pause.\n32 frames follow, in time order.",
+   "lights": [
+    "white",
+    "red",
+    "red"
+   ],
+   "call": "red",
+   "answers": [
+    {
+     "lamp": "left",
+     "light": "white",
+     "reason": null,
+     "rep": null,
+     "sure": false,
+     "note": "Not sure, so the benefit of the doubt."
+    },
+    {
+     "lamp": "head",
+     "light": "red",
+     "reason": "no_pause",
+     "rep": null,
+     "sure": true,
+     "note": "Bar sat on the chest 2.33-2.67 s but no Press! was ever called; the bar rose at 2.73 s still under the Start! command."
+    },
+    {
+     "lamp": "right",
+     "light": "red",
+     "reason": "no_pause",
+     "rep": null,
+     "sure": true,
+     "note": "Bar sat on the chest about 2.33-2.60 s and was pressed up from 2.67 s, but no Press! had been called; the next call was Rack! at 3.47 s."
+    }
+   ],
+   "cost_usd": 0.1485,
+   "ms": 24862,
+   "calls": [
+    {
+     "lamp": "left",
+     "try": 1,
+     "model": "claude-opus-5-5",
+     "stop": "end_turn",
+     "input": 11,
+     "cache_write": 8782,
+     "cache_read": 0,
+     "output": 850,
+     "cost_usd": 0.06095,
+     "ms": 10076
+    },
+    {
+     "lamp": "left",
+     "try": 2,
+     "model": "claude-opus-5-5",
+     "stop": "end_turn",
+     "input": 11,
+     "cache_write": 0,
+     "cache_read": 8782,
+     "output": 832,
+     "cost_usd": 0.01844,
+     "ms": 9129
+    },
+    {
+     "lamp": "head",
+     "try": 1,
+     "model": "claude-opus-5-5",
+     "stop": "end_turn",
+     "input": 11,
+     "cache_write": 0,
+     "cache_read": 8782,
+     "output": 1008,
+     "cost_usd": 0.02196,
+     "ms": 10853
+    },
+    {
+     "lamp": "right",
+     "try": 1,
+     "model": "claude-opus-5-5",
+     "stop": "end_turn",
+     "input": 11,
+     "cache_write": 0,
+     "cache_read": 8782,
+     "output": 1189,
+     "cost_usd": 0.02558,
+     "ms": 12853
+    },
+    {
+     "lamp": "right",
+     "try": 2,
+     "model": "claude-opus-5-5",
+     "stop": "end_turn",
+     "input": 11,
+     "cache_write": 0,
+     "cache_read": 8782,
+     "output": 990,
+     "cost_usd": 0.0216,
+     "ms": 10704
+    }
+   ]
+  },
+  {
+   "id": "xXFj-r1-lost",
+   "group": "bench red",
+   "key": "red:no_pause",
+   "held_back": false,
+   "eye_pause_s": 0.2,
+   "measured": [
+    "- Pause: not measured. The phone lost the bar.",
+    "- If she pressed on the phone's Press! before the bar had stopped, that's the phone's mistake: don't give a red for the pause.",
+    "- The phone lost the bar and called Press! late. Judge the pause by eye, from the clip."
+   ],
+   "frames": 35,
+   "words": "Lift: Bench press, Barbell division.\nWeight: 60 kg.\nWhy it was sent: Every bench.\nThe red-light reasons for this lift: no_pause, no_lockout, moved_feet, weight_not_shown, not_whole_lift.\nWhat the judge measured:\n- Pause: not measured. The phone lost the bar.\n- If she pressed on the phone's Press! before the bar had stopped, that's the phone's mistake: don't give a red for the pause.\n- The phone lost the bar and called Press! late. Judge the pause by eye, from the clip.\n35 frames follow, in time order.",
+   "lights": [
+    "white",
+    "white",
+    "white"
+   ],
+   "call": "white",
+   "answers": [
+    {
+     "lamp": "left",
+     "light": "white",
+     "reason": null,
+     "rep": null,
+     "sure": true,
+     "note": "Bar sat still on the chest from 2.47 to 2.60 s; Press! came late from the phone; arms locked out by 3.27 s, before Rack!."
+    },
+    {
+     "lamp": "head",
+     "light": "white",
+     "reason": null,
+     "rep": null,
+     "sure": true,
+     "note": "Bar sat still on the chest from about 2.27 s to 2.60 s, and the arms were locked out by 3.27 s, before the late Press! and Rack! calls."
+    },
+    {
+     "lamp": "right",
+     "light": "white",
+     "reason": null,
+     "rep": null,
+     "sure": true,
+     "note": "Bar sits still on the chest from 2.40 to 2.60 s before pressing; the late Press! at 3.53 s is the phone's error, and arms lock out by 3.27 s."
+    }
+   ],
+   "cost_usd": 0.1031,
+   "ms": 10881,
+   "calls": [
+    {
+     "lamp": "left",
+     "try": 1,
+     "model": "claude-opus-5-5",
+     "stop": "end_turn",
+     "input": 11,
+     "cache_write": 9469,
+     "cache_read": 0,
+     "output": 945,
+     "cost_usd": 0.06629,
+     "ms": 10674
+    },
+    {
+     "lamp": "head",
+     "try": 1,
+     "model": "claude-opus-5-5",
+     "stop": "end_turn",
+     "input": 11,
+     "cache_write": 0,
+     "cache_read": 9469,
+     "output": 832,
+     "cost_usd": 0.01858,
+     "ms": 9868
+    },
+    {
+     "lamp": "right",
+     "try": 1,
+     "model": "claude-opus-5-5",
+     "stop": "end_turn",
+     "input": 11,
+     "cache_write": 0,
+     "cache_read": 9469,
+     "output": 814,
+     "cost_usd": 0.01822,
+     "ms": 8947
+    }
+   ]
+  },
+  {
+   "id": "xXFj-r2",
+   "group": "bench red",
+   "key": "red:no_pause",
+   "held_back": false,
+   "eye_pause_s": 0.17,
+   "measured": [
+    "- If she pressed on the phone's Press! before the bar had stopped, that's the phone's mistake: don't give a red for the pause."
+   ],
+   "frames": 32,
+   "words": "Lift: Bench press, Barbell division.\nWeight: 60 kg.\nWhy it was sent: Every bench.\nThe red-light reasons for this lift: no_pause, no_lockout, moved_feet, weight_not_shown, not_whole_lift.\nWhat the judge measured:\n- If she pressed on the phone's Press! before the bar had stopped, that's the phone's mistake: don't give a red for the pause.\n32 frames follow, in time order.",
+   "lights": [
+    "red",
+    "red",
+    "red"
+   ],
+   "call": "red",
+   "answers": [
+    {
+     "lamp": "left",
+     "light": "red",
+     "reason": "no_pause",
+     "rep": null,
+     "sure": true,
+     "note": "The bar reached the chest at about 1.93 s and rose again from 2.20 s, but no Press! was ever called; the last call stayed Start! until Rack!."
+    },
+    {
+     "lamp": "head",
+     "light": "red",
+     "reason": "no_pause",
+     "rep": null,
+     "sure": true,
+     "note": "Bar left the chest at 2.20 s with no Press! called; the label stays after Start! until Rack! at 3.07 s, so the press came before any command."
+    },
+    {
+     "lamp": "right",
+     "light": "red",
+     "reason": "no_pause",
+     "rep": null,
+     "sure": true,
+     "note": "The bar sat on the chest from 1.93 s and rose at 2.20 s, but no Press! was ever called; the command stays Start! until Rack! at 3.07 s."
+    }
+   ],
+   "cost_usd": 0.1534,
+   "ms": 25906,
+   "calls": [
+    {
+     "lamp": "left",
+     "try": 1,
+     "model": "claude-opus-5-5",
+     "stop": "end_turn",
+     "input": 11,
+     "cache_write": 8782,
+     "cache_read": 0,
+     "output": 1230,
+     "cost_usd": 0.06855,
+     "ms": 14367
+    },
+    {
+     "lamp": "left",
+     "try": 2,
+     "model": "claude-opus-5-5",
+     "stop": "end_turn",
+     "input": 11,
+     "cache_write": 0,
+     "cache_read": 8782,
+     "output": 1130,
+     "cost_usd": 0.0244,
+     "ms": 11539
+    },
+    {
+     "lamp": "head",
+     "try": 1,
+     "model": "claude-opus-5-5",
+     "stop": "end_turn",
+     "input": 11,
+     "cache_write": 0,
+     "cache_read": 8782,
+     "output": 1040,
+     "cost_usd": 0.0226,
+     "ms": 10624
+    },
+    {
+     "lamp": "head",
+     "try": 2,
+     "model": "claude-opus-5-5",
+     "stop": "end_turn",
+     "input": 11,
+     "cache_write": 0,
+     "cache_read": 8782,
+     "output": 892,
+     "cost_usd": 0.01964,
+     "ms": 9188
+    },
+    {
+     "lamp": "right",
+     "try": 1,
+     "model": "claude-opus-5-5",
+     "stop": "end_turn",
+     "input": 11,
+     "cache_write": 0,
+     "cache_read": 8782,
+     "output": 821,
+     "cost_usd": 0.01822,
+     "ms": 8802
+    }
+   ]
+  },
+  {
+   "id": "xXFj-r3",
+   "group": "bench red",
+   "key": "red:no_pause",
+   "held_back": false,
+   "eye_pause_s": 0.16,
+   "measured": [
+    "- If she pressed on the phone's Press! before the bar had stopped, that's the phone's mistake: don't give a red for the pause."
+   ],
+   "frames": 33,
+   "words": "Lift: Bench press, Barbell division.\nWeight: 60 kg.\nWhy it was sent: Every bench.\nThe red-light reasons for this lift: no_pause, no_lockout, moved_feet, weight_not_shown, not_whole_lift.\nWhat the judge measured:\n- If she pressed on the phone's Press! before the bar had stopped, that's the phone's mistake: don't give a red for the pause.\n33 frames follow, in time order.",
+   "lights": [
+    "white",
+    "red",
+    "red"
+   ],
+   "call": "red",
+   "answers": [
+    {
+     "lamp": "left",
+     "light": "white",
+     "reason": null,
+     "rep": null,
+     "sure": true,
+     "note": "Bar sat still on the chest from 1.93 to 2.20 s but the phone never called Press!; arms locked out at 3.00 s before Rack!."
+    },
+    {
+     "lamp": "head",
+     "light": "red",
+     "reason": "no_pause",
+     "rep": null,
+     "sure": true,
+     "note": "Bar rose off the chest at 2.33 s, but no Press! command was called; every frame through 3.07 s still reads after Start!."
+    },
+    {
+     "lamp": "right",
+     "light": "red",
+     "reason": "no_pause",
+     "rep": null,
+     "sure": true,
+     "note": "Bar left the chest at about 2.27 s with no Press! called; frames read after Start! until the Rack! call at 3.13 s."
+    }
+   ],
+   "cost_usd": 0.162,
+   "ms": 25769,
+   "calls": [
+    {
+     "lamp": "left",
+     "try": 1,
+     "model": "claude-opus-5-5",
+     "stop": "end_turn",
+     "input": 11,
+     "cache_write": 8994,
+     "cache_read": 0,
+     "output": 1336,
+     "cost_usd": 0.07173,
+     "ms": 14808
+    },
+    {
+     "lamp": "left",
+     "try": 2,
+     "model": "claude-opus-5-5",
+     "stop": "end_turn",
+     "input": 11,
+     "cache_write": 0,
+     "cache_read": 8994,
+     "output": 986,
+     "cost_usd": 0.02156,
+     "ms": 10961
+    },
+    {
+     "lamp": "head",
+     "try": 1,
+     "model": "claude-opus-5-5",
+     "stop": "end_turn",
+     "input": 11,
+     "cache_write": 0,
+     "cache_read": 8994,
+     "output": 1276,
+     "cost_usd": 0.02736,
+     "ms": 12766
+    },
+    {
+     "lamp": "head",
+     "try": 2,
+     "model": "claude-opus-5-5",
+     "stop": "end_turn",
+     "input": 11,
+     "cache_write": 0,
+     "cache_read": 8994,
+     "output": 894,
+     "cost_usd": 0.01972,
+     "ms": 10491
+    },
+    {
+     "lamp": "right",
+     "try": 1,
+     "model": "claude-opus-5-5",
+     "stop": "end_turn",
+     "input": 11,
+     "cache_write": 0,
+     "cache_read": 8994,
+     "output": 992,
+     "cost_usd": 0.02168,
+     "ms": 10372
+    }
+   ]
+  },
+  {
+   "id": "xXFj-r4",
+   "group": "bench red",
+   "key": "red:no_pause",
+   "held_back": false,
+   "eye_pause_s": 0.23,
+   "measured": [
+    "- If she pressed on the phone's Press! before the bar had stopped, that's the phone's mistake: don't give a red for the pause."
+   ],
+   "frames": 32,
+   "words": "Lift: Bench press, Barbell division.\nWeight: 60 kg.\nWhy it was sent: Every bench.\nThe red-light reasons for this lift: no_pause, no_lockout, moved_feet, weight_not_shown, not_whole_lift.\nWhat the judge measured:\n- If she pressed on the phone's Press! before the bar had stopped, that's the phone's mistake: don't give a red for the pause.\n32 frames follow, in time order.",
+   "lights": [
+    "red",
+    "red",
+    "red"
+   ],
+   "call": "red",
+   "answers": [
+    {
+     "lamp": "left",
+     "light": "red",
+     "reason": "no_pause",
+     "rep": null,
+     "sure": true,
+     "note": "Bar sat on the chest from 2.07 s but rose from 2.47 s with no Press! called; frames stay 'after Start!' until Rack! at 3.33 s."
+    },
+    {
+     "lamp": "head",
+     "light": "red",
+     "reason": "no_pause",
+     "rep": null,
+     "sure": true,
+     "note": "Bar rose off the chest at 2.47 s, but no Press! was ever called: the command stays Start! until Rack! at 3.33 s."
+    },
+    {
+     "lamp": "right",
+     "light": "red",
+     "reason": "no_pause",
+     "rep": null,
+     "sure": true,
+     "note": "Bar sat on the chest from 2.07 s, but no Press! was ever called and the bar went up at 2.47 s with the caption still after Start!."
+    }
+   ],
+   "cost_usd": 0.1317,
+   "ms": 22332,
+   "calls": [
+    {
+     "lamp": "left",
+     "try": 1,
+     "model": "claude-opus-5-5",
+     "stop": "end_turn",
+     "input": 11,
+     "cache_write": 8782,
+     "cache_read": 0,
+     "output": 832,
+     "cost_usd": 0.06059,
+     "ms": 9190
+    },
+    {
+     "lamp": "left",
+     "try": 2,
+     "model": "claude-opus-5-5",
+     "stop": "end_turn",
+     "input": 11,
+     "cache_write": 0,
+     "cache_read": 8782,
+     "output": 1247,
+     "cost_usd": 0.02674,
+     "ms": 13142
+    },
+    {
+     "lamp": "head",
+     "try": 1,
+     "model": "claude-opus-5-5",
+     "stop": "end_turn",
+     "input": 11,
+     "cache_write": 0,
+     "cache_read": 8782,
+     "output": 898,
+     "cost_usd": 0.01976,
+     "ms": 9243
+    },
+    {
+     "lamp": "right",
+     "try": 1,
+     "model": "claude-opus-5-5",
+     "stop": "end_turn",
+     "input": 11,
+     "cache_write": 0,
+     "cache_read": 8782,
+     "output": 1139,
+     "cost_usd": 0.02458,
+     "ms": 12102
+    }
+   ]
+  },
+  {
+   "id": "IA0P-r3-stuck",
+   "group": "bench white",
+   "key": "white",
+   "held_back": false,
+   "eye_pause_s": 0.3,
+   "measured": [
+    "- Pause: not measured. The phone lost the bar.",
+    "- If she pressed on the phone's Press! before the bar had stopped, that's the phone's mistake: don't give a red for the pause.",
+    "- The phone lost the bar around the pause, so its Press! may have come early. If she pressed on or after the call, don't give a red for the pause."
+   ],
+   "frames": 45,
+   "words": "Lift: Bench press, Barbell division.\nWeight: 60 kg.\nWhy it was sent: Every bench.\nThe red-light reasons for this lift: no_pause, no_lockout, moved_feet, weight_not_shown, not_whole_lift.\nWhat the judge measured:\n- Pause: not measured. The phone lost the bar.\n- If she pressed on the phone's Press! before the bar had stopped, that's the phone's mistake: don't give a red for the pause.\n- The phone lost the bar around the pause, so its Press! may have come early. If she pressed on or after the call, don't give a red for the pause.\n45 frames follow, in time order.",
+   "lights": [
+    "white",
+    "white",
+    "white"
+   ],
+   "call": "white",
+   "answers": [
+    {
+     "lamp": "left",
+     "light": "white",
+     "reason": null,
+     "rep": null,
+     "sure": true,
+     "note": "Bar held still on the chest from about 2.33 s until after Press! at 2.67 s; arms straight at 4.67 s before Rack!; feet stayed planted."
+    },
+    {
+     "lamp": "head",
+     "light": "white",
+     "reason": null,
+     "rep": null,
+     "sure": true,
+     "note": "Bar held still on the chest from about 2.33 s, pressed after Press! at 2.67 s, and arms straight before Rack! at 4.73 s."
+    },
+    {
+     "lamp": "right",
+     "light": "white",
+     "reason": null,
+     "rep": null,
+     "sure": true,
+     "note": "Bar rests still on the chest from 2.33 s until after Press! at 2.67 s, and the arms are straight at the top by 4.67 s, before Rack!."
+    }
+   ],
+   "cost_usd": 0.0985,
+   "ms": 10666,
+   "calls": [
+    {
+     "lamp": "left",
+     "try": 1,
+     "model": "claude-opus-5-5",
+     "stop": "end_turn",
+     "input": 11,
+     "cache_write": 11603,
+     "cache_read": 0,
+     "output": 524,
+     "cost_usd": 0.06854,
+     "ms": 6679
+    },
+    {
+     "lamp": "head",
+     "try": 1,
+     "model": "claude-opus-5-5",
+     "stop": "end_turn",
+     "input": 11,
+     "cache_write": 0,
+     "cache_read": 11603,
+     "output": 769,
+     "cost_usd": 0.01774,
+     "ms": 9219
+    },
+    {
+     "lamp": "right",
+     "try": 1,
+     "model": "claude-opus-5-5",
+     "stop": "end_turn",
+     "input": 11,
+     "cache_write": 0,
+     "cache_read": 11603,
+     "output": 495,
+     "cost_usd": 0.01226,
+     "ms": 6626
+    }
+   ]
+  },
+  {
+   "id": "bench-demo-r1",
+   "group": "close calls",
+   "key": "either",
+   "held_back": false,
+   "eye_pause_s": 0.2,
+   "measured": [
+    "- If she pressed on the phone's Press! before the bar had stopped, that's the phone's mistake: don't give a red for the pause."
+   ],
+   "frames": 26,
+   "words": "Lift: Bench press, Barbell division.\nWeight: 60 kg.\nWhy it was sent: Every bench.\nThe red-light reasons for this lift: no_pause, no_lockout, moved_feet, weight_not_shown, not_whole_lift.\nWhat the judge measured:\n- If she pressed on the phone's Press! before the bar had stopped, that's the phone's mistake: don't give a red for the pause.\n26 frames follow, in time order.",
+   "lights": [
+    "white",
+    "red",
+    "red"
+   ],
+   "call": "red",
+   "answers": [
+    {
+     "lamp": "left",
+     "light": "white",
+     "reason": null,
+     "rep": null,
+     "sure": true,
+     "note": "Bar still on chest until after Press! at 0.40 s, arms straight and held from 1.20 s before Rack! at 1.73 s, and feet stayed planted."
+    },
+    {
+     "lamp": "head",
+     "light": "red",
+     "reason": "not_whole_lift",
+     "rep": null,
+     "sure": true,
+     "note": "Bar starts low with bent arms at 0.00 s and only goes up to lockout by 1.27 s; it is never lowered from arm's length to the chest."
+    },
+    {
+     "lamp": "right",
+     "light": "red",
+     "reason": "not_whole_lift",
+     "rep": null,
+     "sure": true,
+     "note": "Start! (0.13 s) and Press! came with the bar still racked; it went from the hooks to arm's length and never reached the chest by 1.73 s."
+    }
+   ],
+   "cost_usd": 0.1349,
+   "ms": 19974,
+   "calls": [
+    {
+     "lamp": "left",
+     "try": 1,
+     "model": "claude-opus-5-5",
+     "stop": "end_turn",
+     "input": 11,
+     "cache_write": 7510,
+     "cache_read": 0,
+     "output": 1377,
+     "cost_usd": 0.06513,
+     "ms": 15014
+    },
+    {
+     "lamp": "head",
+     "try": 1,
+     "model": "claude-opus-5-5",
+     "stop": "end_turn",
+     "input": 11,
+     "cache_write": 0,
+     "cache_read": 7510,
+     "output": 1691,
+     "cost_usd": 0.03537,
+     "ms": 16997
+    },
+    {
+     "lamp": "right",
+     "try": 1,
+     "model": "claude-opus-5-5",
+     "stop": "end_turn",
+     "input": 11,
+     "cache_write": 0,
+     "cache_read": 7510,
+     "output": 1642,
+     "cost_usd": 0.03439,
+     "ms": 18610
+    }
+   ]
+  },
+  {
+   "id": "bench-demo-r2",
+   "group": "close calls",
+   "key": "either",
+   "held_back": false,
+   "eye_pause_s": 0.57,
+   "measured": [
+    "- If she pressed on the phone's Press! before the bar had stopped, that's the phone's mistake: don't give a red for the pause."
+   ],
+   "frames": 35,
+   "words": "Lift: Bench press, Barbell division.\nWeight: 60 kg.\nWhy it was sent: Every bench.\nThe red-light reasons for this lift: no_pause, no_lockout, moved_feet, weight_not_shown, not_whole_lift.\nWhat the judge measured:\n- If she pressed on the phone's Press! before the bar had stopped, that's the phone's mistake: don't give a red for the pause.\n35 frames follow, in time order.",
+   "lights": [
+    "white",
+    "white",
+    "white"
+   ],
+   "call": "white",
+   "answers": [
+    {
+     "lamp": "left",
+     "light": "white",
+     "reason": null,
+     "rep": null,
+     "sure": true,
+     "note": "Bar still on chest from 2.13 s, pressed after Press! at 2.80 s, arms straight and held from 3.67 s before Rack! at 4.07 s; feet stayed planted."
+    },
+    {
+     "lamp": "head",
+     "light": "white",
+     "reason": null,
+     "rep": null,
+     "sure": true,
+     "note": "Bar held still on the chest from about 2.13 s until Press! at 2.80 s, and her arms were straight and held before Rack! at 4.07 s."
+    },
+    {
+     "lamp": "right",
+     "light": "white",
+     "reason": null,
+     "rep": null,
+     "sure": true,
+     "note": "Bar rested still on the chest from 2.13 s until after Press! at 2.80 s, and the arms were straight before Rack! at 4.07 s."
+    }
+   ],
+   "cost_usd": 0.0824,
+   "ms": 7426,
+   "calls": [
+    {
+     "lamp": "left",
+     "try": 1,
+     "model": "claude-opus-5-5",
+     "stop": "end_turn",
+     "input": 11,
+     "cache_write": 9418,
+     "cache_read": 0,
+     "output": 514,
+     "cost_usd": 0.05741,
+     "ms": 6078
+    },
+    {
+     "lamp": "head",
+     "try": 1,
+     "model": "claude-opus-5-5",
+     "stop": "end_turn",
+     "input": 11,
+     "cache_write": 0,
+     "cache_read": 9418,
+     "output": 546,
+     "cost_usd": 0.01285,
+     "ms": 6067
+    },
+    {
+     "lamp": "right",
+     "try": 1,
+     "model": "claude-opus-5-5",
+     "stop": "end_turn",
+     "input": 11,
+     "cache_write": 0,
+     "cache_read": 9418,
+     "output": 511,
+     "cost_usd": 0.01215,
+     "ms": 5389
+    }
+   ]
+  },
+  {
+   "id": "bench-demo-r3",
+   "group": "close calls",
+   "key": "either",
+   "held_back": false,
+   "eye_pause_s": 0.35,
+   "measured": [
+    "- If she pressed on the phone's Press! before the bar had stopped, that's the phone's mistake: don't give a red for the pause."
+   ],
+   "frames": 26,
+   "words": "Lift: Bench press, Barbell division.\nWeight: 60 kg.\nWhy it was sent: Every bench.\nThe red-light reasons for this lift: no_pause, no_lockout, moved_feet, weight_not_shown, not_whole_lift.\nWhat the judge measured:\n- If she pressed on the phone's Press! before the bar had stopped, that's the phone's mistake: don't give a red for the pause.\n26 frames follow, in time order.",
+   "lights": [
+    "white",
+    "white",
+    "white"
+   ],
+   "call": "white",
+   "answers": [
+    {
+     "lamp": "left",
+     "light": "white",
+     "reason": null,
+     "rep": null,
+     "sure": true,
+     "note": "Bar was still on the chest from about 2.33 s until Press! at 2.87 s, rose after 3.07 s, and the arms were straight by 3.40 s with feet planted."
+    },
+    {
+     "lamp": "head",
+     "light": "white",
+     "reason": null,
+     "rep": null,
+     "sure": true,
+     "note": "Bar held still on the chest from about 2.27 s, pressed after Press! at 3.13 s, and the arms were straight by 3.40 s before Rack!."
+    },
+    {
+     "lamp": "right",
+     "light": "white",
+     "reason": null,
+     "rep": null,
+     "sure": true,
+     "note": "Bar sat still on the chest from about 2.13 s until after Press! at 2.87 s, and the arms were straight by 3.47 s with feet planted throughout."
+    }
+   ],
+   "cost_usd": 0.0852,
+   "ms": 10860,
+   "calls": [
+    {
+     "lamp": "left",
+     "try": 1,
+     "model": "claude-opus-5-5",
+     "stop": "end_turn",
+     "input": 11,
+     "cache_write": 7510,
+     "cache_read": 0,
+     "output": 773,
+     "cost_usd": 0.05305,
+     "ms": 8804
+    },
+    {
+     "lamp": "head",
+     "try": 1,
+     "model": "claude-opus-5-5",
+     "stop": "end_turn",
+     "input": 11,
+     "cache_write": 0,
+     "cache_read": 7510,
+     "output": 609,
+     "cost_usd": 0.01373,
+     "ms": 7374
+    },
+    {
+     "lamp": "right",
+     "try": 1,
+     "model": "claude-opus-5-5",
+     "stop": "end_turn",
+     "input": 11,
+     "cache_write": 0,
+     "cache_read": 7510,
+     "output": 841,
+     "cost_usd": 0.01837,
+     "ms": 9529
+    }
+   ]
+  },
+  {
+   "id": "8qzW-r1-planted",
+   "group": "bench white",
+   "key": "white",
+   "held_back": false,
+   "eye_pause_s": 0.67,
+   "measured": [
+    "- Pause: the bar was still 0.0 s before Press!",
+    "- If she pressed on the phone's Press! before the bar had stopped, that's the phone's mistake: don't give a red for the pause."
+   ],
+   "frames": 39,
+   "words": "Lift: Bench press, Barbell division.\nWeight: 60 kg.\nWhy it was sent: Every bench.\nThe red-light reasons for this lift: no_pause, no_lockout, moved_feet, weight_not_shown, not_whole_lift.\nWhat the judge measured:\n- Pause: the bar was still 0.0 s before Press!\n- If she pressed on the phone's Press! before the bar had stopped, that's the phone's mistake: don't give a red for the pause.\n39 frames follow, in time order.",
+   "lights": [
+    "white",
+    "white",
+    "white"
+   ],
+   "call": "white",
+   "answers": [
+    {
+     "lamp": "left",
+     "light": "white",
+     "reason": null,
+     "rep": null,
+     "sure": true,
+     "note": "Bar sat on the chest from about 2.80 s through Press! at 3.27 s, rose only after the call, and the arms locked out by 5.60 s."
+    },
+    {
+     "lamp": "head",
+     "light": "white",
+     "reason": null,
+     "rep": null,
+     "sure": true,
+     "note": "Bar sat still on the chest from about 2.80 s through Press! at 3.27 s, rose after it, and arms were straight from 5.20 s before Rack!."
+    },
+    {
+     "lamp": "right",
+     "light": "white",
+     "reason": null,
+     "rep": null,
+     "sure": true,
+     "note": "Bar sat on the chest until Press! at 3.27 s, rose after 3.47 s, and the arms were straight before Rack! at 5.67 s."
+    }
+   ],
+   "cost_usd": 0.0943,
+   "ms": 9865,
+   "calls": [
+    {
+     "lamp": "left",
+     "try": 1,
+     "model": "claude-opus-5-5",
+     "stop": "end_turn",
+     "input": 11,
+     "cache_write": 10287,
+     "cache_read": 0,
+     "output": 643,
+     "cost_usd": 0.06434,
+     "ms": 7439
+    },
+    {
+     "lamp": "head",
+     "try": 1,
+     "model": "claude-opus-5-5",
+     "stop": "end_turn",
+     "input": 11,
+     "cache_write": 0,
+     "cache_read": 10287,
+     "output": 799,
+     "cost_usd": 0.01808,
+     "ms": 8472
+    },
+    {
+     "lamp": "right",
+     "try": 1,
+     "model": "claude-opus-5-5",
+     "stop": "end_turn",
+     "input": 11,
+     "cache_write": 0,
+     "cache_read": 10287,
+     "output": 488,
+     "cost_usd": 0.01186,
+     "ms": 7145
+    }
+   ]
+  },
+  {
+   "id": "2fJP",
+   "group": "press",
+   "key": "white",
+   "held_back": false,
+   "eye_pause_s": null,
+   "measured": [],
+   "frames": 60,
+   "words": "Lift: Overhead press, Home division.\nWeight: 20 kg × 5.\nShe declared 5 reps. Judge every rep; a red names the first red rep.\nWhy it was sent: Hard to see.\nThe red-light reasons for this lift: no_lockout, moved_feet, weight_not_shown, not_whole_lift.\n60 frames follow, in time order.",
+   "lights": [
+    "white",
+    "white",
+    "white"
+   ],
+   "call": "white",
+   "answers": [
+    {
+     "lamp": "left",
+     "light": "white",
+     "reason": null,
+     "rep": null,
+     "sure": false,
+     "note": "Not sure, so the benefit of the doubt."
+    },
+    {
+     "lamp": "head",
+     "light": "white",
+     "reason": null,
+     "rep": null,
+     "sure": false,
+     "note": "Not sure, so the benefit of the doubt."
+    },
+    {
+     "lamp": "right",
+     "light": "white",
+     "reason": null,
+     "rep": null,
+     "sure": false,
+     "note": "Not sure, so the benefit of the doubt."
+    }
+   ],
+   "cost_usd": 0.2089,
+   "ms": 24893,
+   "calls": [
+    {
+     "lamp": "left",
+     "try": 1,
+     "model": "claude-opus-5-5",
+     "stop": "end_turn",
+     "input": 11,
+     "cache_write": 14690,
+     "cache_read": 0,
+     "output": 743,
+     "cost_usd": 0.08835,
+     "ms": 8904
+    },
+    {
+     "lamp": "left",
+     "try": 2,
+     "model": "claude-opus-5-5",
+     "stop": "end_turn",
+     "input": 11,
+     "cache_write": 0,
+     "cache_read": 14690,
+     "output": 798,
+     "cost_usd": 0.01894,
+     "ms": 9228
+    },
+    {
+     "lamp": "head",
+     "try": 1,
+     "model": "claude-opus-5-5",
+     "stop": "end_turn",
+     "input": 11,
+     "cache_write": 0,
+     "cache_read": 14690,
+     "output": 857,
+     "cost_usd": 0.02012,
+     "ms": 9514
+    },
+    {
+     "lamp": "head",
+     "try": 2,
+     "model": "claude-opus-5-5",
+     "stop": "end_turn",
+     "input": 11,
+     "cache_write": 0,
+     "cache_read": 14690,
+     "output": 1430,
+     "cost_usd": 0.03158,
+     "ms": 13908
+    },
+    {
+     "lamp": "right",
+     "try": 1,
+     "model": "claude-opus-5-5",
+     "stop": "end_turn",
+     "input": 11,
+     "cache_write": 0,
+     "cache_read": 14690,
+     "output": 1209,
+     "cost_usd": 0.02716,
+     "ms": 11636
+    },
+    {
+     "lamp": "right",
+     "try": 2,
+     "model": "claude-opus-5-5",
+     "stop": "end_turn",
+     "input": 11,
+     "cache_write": 0,
+     "cache_read": 14690,
+     "output": 987,
+     "cost_usd": 0.02272,
+     "ms": 9415
+    }
+   ]
+  },
+  {
+   "id": "6cZm",
+   "group": "press",
+   "key": "white",
+   "held_back": false,
+   "eye_pause_s": null,
+   "measured": [],
+   "frames": 60,
+   "words": "Lift: Overhead press, Home division.\nWeight: 20 kg × 3.\nShe declared 3 reps. Judge every rep; a red names the first red rep.\nWhy it was sent: Hard to see.\nThe red-light reasons for this lift: no_lockout, moved_feet, weight_not_shown, not_whole_lift.\n60 frames follow, in time order.",
+   "lights": [
+    "red",
+    "red",
+    "red"
+   ],
+   "call": "red",
+   "answers": [
+    {
+     "lamp": "left",
+     "light": "red",
+     "reason": "no_lockout",
+     "rep": 3,
+     "sure": true,
+     "note": "Only two lockouts after Start (about 5.00 s and 9.00 s); the dumbbells stay at the shoulders until Rack at 11.47 s, so no third rep."
+    },
+    {
+     "lamp": "head",
+     "light": "red",
+     "reason": "no_lockout",
+     "rep": 3,
+     "sure": true,
+     "note": "After Start! only two presses lock out (4.73 s, 8.93 s); dumbbells stay at shoulders from 10.50 s until Rack! at 11.47 s, so rep 3 never locks out."
+    },
+    {
+     "lamp": "right",
+     "light": "red",
+     "reason": "no_lockout",
+     "rep": 3,
+     "sure": true,
+     "note": "After Start, only two lockouts are seen (about 4.8 s and 9.0 s); Rack was called at 11.47 s with no third rep, and the press near 1.0 s came before Start."
+    }
+   ],
+   "cost_usd": 0.1983,
+   "ms": 31426,
+   "calls": [
+    {
+     "lamp": "left",
+     "try": 1,
+     "model": "claude-opus-5-5",
+     "stop": "end_turn",
+     "input": 11,
+     "cache_write": 14690,
+     "cache_read": 0,
+     "output": 1557,
+     "cost_usd": 0.10463,
+     "ms": 18397
+    },
+    {
+     "lamp": "head",
+     "try": 1,
+     "model": "claude-opus-5-5",
+     "stop": "end_turn",
+     "input": 11,
+     "cache_write": 0,
+     "cache_read": 14690,
+     "output": 1517,
+     "cost_usd": 0.03332,
+     "ms": 16124
+    },
+    {
+     "lamp": "right",
+     "try": 1,
+     "model": "claude-opus-5-5",
+     "stop": "end_turn",
+     "input": 11,
+     "cache_write": 0,
+     "cache_read": 14690,
+     "output": 1266,
+     "cost_usd": 0.0283,
+     "ms": 13433
+    },
+    {
+     "lamp": "right",
+     "try": 2,
+     "model": "claude-opus-5-5",
+     "stop": "end_turn",
+     "input": 11,
+     "cache_write": 0,
+     "cache_read": 14690,
+     "output": 1456,
+     "cost_usd": 0.0321,
+     "ms": 14567
+    }
+   ]
+  },
+  {
+   "id": "e_f5",
+   "group": "press",
+   "key": "either",
+   "held_back": false,
+   "eye_pause_s": null,
+   "measured": [],
+   "frames": 59,
+   "words": "Lift: Overhead press, Home division.\nWeight: 20 kg × 2.\nShe declared 2 reps. Judge every rep; a red names the first red rep.\nWhy it was sent: The judge couldn't run.\nThe red-light reasons for this lift: no_lockout, moved_feet, weight_not_shown, not_whole_lift.\n59 frames follow, in time order.",
+   "lights": [
+    "white",
+    "white",
+    "white"
+   ],
+   "call": "white",
+   "answers": [
+    {
+     "lamp": "left",
+     "light": "white",
+     "reason": null,
+     "rep": null,
+     "sure": true,
+     "note": "Both reps finish with elbows straight and dumbbells held still overhead (1.47–2.00 s and 4.53–5.00 s); feet stay planted throughout."
+    },
+    {
+     "lamp": "head",
+     "light": "white",
+     "reason": null,
+     "rep": null,
+     "sure": true,
+     "note": "Both reps locked out with straight elbows and held overhead, rep 1 at 1.53-2.00 s and rep 2 at 4.60-5.00 s; feet stayed planted."
+    },
+    {
+     "lamp": "right",
+     "light": "white",
+     "reason": null,
+     "rep": null,
+     "sure": true,
+     "note": "Both reps finish with elbows straight and dumbbells held still overhead, 1.47–2.00 s and 4.60–5.00 s, with feet planted throughout."
+    }
+   ],
+   "cost_usd": 0.1125,
+   "ms": 14343,
+   "calls": [
+    {
+     "lamp": "left",
+     "try": 1,
+     "model": "claude-opus-5-5",
+     "stop": "end_turn",
+     "input": 11,
+     "cache_write": 14481,
+     "cache_read": 0,
+     "output": 524,
+     "cost_usd": 0.08293,
+     "ms": 12308
+    },
+    {
+     "lamp": "head",
+     "try": 1,
+     "model": "claude-opus-5-5",
+     "stop": "end_turn",
+     "input": 11,
+     "cache_write": 0,
+     "cache_read": 14481,
+     "output": 615,
+     "cost_usd": 0.01524,
+     "ms": 7313
+    },
+    {
+     "lamp": "right",
+     "try": 1,
+     "model": "claude-opus-5-5",
+     "stop": "end_turn",
+     "input": 11,
+     "cache_write": 0,
+     "cache_read": 14481,
+     "output": 570,
+     "cost_usd": 0.01434,
+     "ms": 6834
+    }
+   ]
+  },
+  {
+   "id": "mVd7",
+   "group": "press",
+   "key": "either",
+   "held_back": false,
+   "eye_pause_s": null,
+   "measured": [],
+   "frames": 46,
+   "words": "Lift: Overhead press, Home division.\nWeight: 20 kg × 6.\nShe declared 6 reps. Judge every rep; a red names the first red rep.\nWhy it was sent: Hard to see.\nThe red-light reasons for this lift: no_lockout, moved_feet, weight_not_shown, not_whole_lift.\n46 frames follow, in time order.",
+   "lights": [
+    "red",
+    "red",
+    "red"
+   ],
+   "call": "red",
+   "answers": [
+    {
+     "lamp": "left",
+     "light": "red",
+     "reason": "not_whole_lift",
+     "rep": 3,
+     "sure": true,
+     "note": "Only two presses are in the video, locked out at 2.73 s and 11.00 s; Rack was called by 12.00 s, so reps 3 to 6 are never shown."
+    },
+    {
+     "lamp": "head",
+     "light": "red",
+     "reason": "not_whole_lift",
+     "rep": 3,
+     "sure": true,
+     "note": "Only two presses appear, locked out at 2.73 s and 11.00 s, before Rack at 12.00 s; declared reps 3 to 6 are not in the video."
+    },
+    {
+     "lamp": "right",
+     "light": "red",
+     "reason": "not_whole_lift",
+     "rep": 3,
+     "sure": true,
+     "note": "Only two presses are shown, at 2.50 s and 10.50 s, before Rack at 12.00 s; reps 3 to 6 of the declared 6 never appear in the video."
+    }
+   ],
+   "cost_usd": 0.1719,
+   "ms": 25438,
+   "calls": [
+    {
+     "lamp": "left",
+     "try": 1,
+     "model": "claude-opus-5-5",
+     "stop": "end_turn",
+     "input": 11,
+     "cache_write": 11722,
+     "cache_read": 0,
+     "output": 1511,
+     "cost_usd": 0.08887,
+     "ms": 15856
+    },
+    {
+     "lamp": "head",
+     "try": 1,
+     "model": "claude-opus-5-5",
+     "stop": "end_turn",
+     "input": 11,
+     "cache_write": 0,
+     "cache_read": 11722,
+     "output": 2263,
+     "cost_usd": 0.04765,
+     "ms": 24074
+    },
+    {
+     "lamp": "right",
+     "try": 1,
+     "model": "claude-opus-5-5",
+     "stop": "end_turn",
+     "input": 11,
+     "cache_write": 0,
+     "cache_read": 11722,
+     "output": 1647,
+     "cost_usd": 0.03533,
+     "ms": 16584
+    }
+   ]
+  },
+  {
+   "id": "0rCh",
+   "group": "press",
+   "key": "white",
+   "held_back": false,
+   "eye_pause_s": null,
+   "measured": [],
+   "frames": 60,
+   "words": "Lift: Overhead press, Home division.\nWeight: 20 kg × 4.\nShe declared 4 reps. Judge every rep; a red names the first red rep.\nWhy it was sent: Hard to see.\nThe red-light reasons for this lift: no_lockout, moved_feet, weight_not_shown, not_whole_lift.\n60 frames follow, in time order.",
+   "lights": [
+    "white",
+    "red",
+    "white"
+   ],
+   "call": "white",
+   "answers": [
+    {
+     "lamp": "left",
+     "light": "white",
+     "reason": null,
+     "rep": null,
+     "sure": true,
+     "note": "All 4 reps show both elbows straight and held overhead (about 1.00, 5.00, 9.07, 13.00 s), even with the dumbbells cut off at the top; feet stay planted."
+    },
+    {
+     "lamp": "head",
+     "light": "red",
+     "reason": "not_whole_lift",
+     "rep": 1,
+     "sure": true,
+     "note": "At the rep 1 lockout (0.87–1.07 s) the dumbbells and hands are above the top of the frame, so the elbow lockout can't be seen."
+    },
+    {
+     "lamp": "right",
+     "light": "white",
+     "reason": null,
+     "rep": null,
+     "sure": true,
+     "note": "Dumbbells leave the top of the frame, but both elbows look straight and held at each rep's top, e.g. 0.87-1.07 s; feet stay planted."
+    }
+   ],
+   "cost_usd": 0.1567,
+   "ms": 20787,
+   "calls": [
+    {
+     "lamp": "left",
+     "try": 1,
+     "model": "claude-opus-5-5",
+     "stop": "end_turn",
+     "input": 11,
+     "cache_write": 14690,
+     "cache_read": 0,
+     "output": 1033,
+     "cost_usd": 0.09415,
+     "ms": 11549
+    },
+    {
+     "lamp": "left",
+     "try": 2,
+     "model": "claude-opus-5-5",
+     "stop": "end_turn",
+     "input": 11,
+     "cache_write": 0,
+     "cache_read": 14690,
+     "output": 879,
+     "cost_usd": 0.02056,
+     "ms": 9238
+    },
+    {
+     "lamp": "head",
+     "try": 1,
+     "model": "claude-opus-5-5",
+     "stop": "end_turn",
+     "input": 11,
+     "cache_write": 0,
+     "cache_read": 14690,
+     "output": 1042,
+     "cost_usd": 0.02382,
+     "ms": 10602
+    },
+    {
+     "lamp": "right",
+     "try": 1,
+     "model": "claude-opus-5-5",
+     "stop": "end_turn",
+     "input": 11,
+     "cache_write": 0,
+     "cache_read": 14690,
+     "output": 761,
+     "cost_usd": 0.0182,
+     "ms": 8451
+    }
+   ]
+  },
+  {
+   "id": "Ylcm",
+   "group": "press",
+   "key": "white",
+   "held_back": false,
+   "eye_pause_s": null,
+   "measured": [],
+   "frames": 60,
+   "words": "Lift: Overhead press, Home division.\nWeight: 20 kg × 2.\nShe declared 2 reps. Judge every rep; a red names the first red rep.\nWhy it was sent: The judge couldn't run.\nThe red-light reasons for this lift: no_lockout, moved_feet, weight_not_shown, not_whole_lift.\n60 frames follow, in time order.",
+   "lights": [
+    "white",
+    "red",
+    "red"
+   ],
+   "call": "red",
+   "answers": [
+    {
+     "lamp": "left",
+     "light": "white",
+     "reason": null,
+     "rep": null,
+     "sure": true,
+     "note": "Both elbows straight with dumbbells held still overhead on rep 1 (6.73–8.00 s) and rep 2 (12.93–13.13 s); feet stayed planted."
+    },
+    {
+     "lamp": "head",
+     "light": "red",
+     "reason": "weight_not_shown",
+     "rep": 1,
+     "sure": true,
+     "note": "No frame shows a readable weight on the small red dumbbells (e.g. 0.00 s), though both lockouts (8.00 s, 13.07 s) were good."
+    },
+    {
+     "lamp": "right",
+     "light": "red",
+     "reason": "weight_not_shown",
+     "rep": 1,
+     "sure": true,
+     "note": "Both reps lock out (6.67–8.00 s, 12.93–13.13 s), but no weight marking on the dumbbells can be read in any frame, e.g. 0.00 s."
+    }
+   ],
+   "cost_usd": 0.1807,
+   "ms": 30973,
+   "calls": [
+    {
+     "lamp": "left",
+     "try": 1,
+     "model": "claude-opus-5-5",
+     "stop": "end_turn",
+     "input": 11,
+     "cache_write": 14693,
+     "cache_read": 0,
+     "output": 923,
+     "cost_usd": 0.09197,
+     "ms": 11270
+    },
+    {
+     "lamp": "head",
+     "try": 1,
+     "model": "claude-opus-5-5",
+     "stop": "end_turn",
+     "input": 11,
+     "cache_write": 0,
+     "cache_read": 14693,
+     "output": 1016,
+     "cost_usd": 0.0233,
+     "ms": 11431
+    },
+    {
+     "lamp": "head",
+     "try": 2,
+     "model": "claude-opus-5-5",
+     "stop": "end_turn",
+     "input": 11,
+     "cache_write": 0,
+     "cache_read": 14693,
+     "output": 1762,
+     "cost_usd": 0.03822,
+     "ms": 18102
+    },
+    {
+     "lamp": "right",
+     "try": 1,
+     "model": "claude-opus-5-5",
+     "stop": "end_turn",
+     "input": 11,
+     "cache_write": 0,
+     "cache_read": 14693,
+     "output": 1210,
+     "cost_usd": 0.02718,
+     "ms": 15014
+    }
+   ]
+  },
+  {
+   "id": "k1Gi-t1",
+   "group": "press",
+   "key": "white",
+   "held_back": false,
+   "eye_pause_s": null,
+   "measured": [],
+   "frames": 40,
+   "words": "Lift: Overhead press, Home division.\nWeight: 20 kg × 1.\nShe declared 1 reps. Judge every rep; a red names the first red rep.\nWhy it was sent: The judge couldn't run.\nThe red-light reasons for this lift: no_lockout, moved_feet, weight_not_shown, not_whole_lift.\n40 frames follow, in time order.",
+   "lights": [
+    "white",
+    "white",
+    "white"
+   ],
+   "call": "white",
+   "answers": [
+    {
+     "lamp": "left",
+     "light": "white",
+     "reason": null,
+     "rep": null,
+     "sure": true,
+     "note": "Both elbows straight with the dumbbells overhead and held still from about 6.40 s to 7.50 s; feet stayed planted throughout."
+    },
+    {
+     "lamp": "head",
+     "light": "white",
+     "reason": null,
+     "rep": null,
+     "sure": false,
+     "note": "Not sure, so the benefit of the doubt."
+    },
+    {
+     "lamp": "right",
+     "light": "white",
+     "reason": null,
+     "rep": null,
+     "sure": true,
+     "note": "Both elbows straight with the dumbbells overhead and held still from about 6.47 s to 7.00 s; the feet stay planted throughout."
+    }
+   ],
+   "cost_usd": 0.1128,
+   "ms": 17318,
+   "calls": [
+    {
+     "lamp": "left",
+     "try": 1,
+     "model": "claude-opus-5-5",
+     "stop": "end_turn",
+     "input": 11,
+     "cache_write": 10453,
+     "cache_read": 0,
+     "output": 631,
+     "cost_usd": 0.06493,
+     "ms": 7289
+    },
+    {
+     "lamp": "head",
+     "try": 1,
+     "model": "claude-opus-5-5",
+     "stop": "end_turn",
+     "input": 11,
+     "cache_write": 0,
+     "cache_read": 10453,
+     "output": 808,
+     "cost_usd": 0.01829,
+     "ms": 8478
+    },
+    {
+     "lamp": "head",
+     "try": 2,
+     "model": "claude-opus-5-5",
+     "stop": "end_turn",
+     "input": 11,
+     "cache_write": 0,
+     "cache_read": 10453,
+     "output": 702,
+     "cost_usd": 0.01617,
+     "ms": 7378
+    },
+    {
+     "lamp": "right",
+     "try": 1,
+     "model": "claude-opus-5-5",
+     "stop": "end_turn",
+     "input": 11,
+     "cache_write": 0,
+     "cache_read": 10453,
+     "output": 564,
+     "cost_usd": 0.01341,
+     "ms": 5587
+    }
+   ]
+  },
+  {
+   "id": "k1Gi-t2",
+   "group": "press",
+   "key": "white",
+   "held_back": false,
+   "eye_pause_s": null,
+   "measured": [],
+   "frames": 40,
+   "words": "Lift: Overhead press, Home division.\nWeight: 20 kg × 1.\nShe declared 1 reps. Judge every rep; a red names the first red rep.\nWhy it was sent: The judge couldn't run.\nThe red-light reasons for this lift: no_lockout, moved_feet, weight_not_shown, not_whole_lift.\n40 frames follow, in time order.",
+   "lights": [
+    "white",
+    "white",
+    "white"
+   ],
+   "call": "white",
+   "answers": [
+    {
+     "lamp": "left",
+     "light": "white",
+     "reason": null,
+     "rep": null,
+     "sure": true,
+     "note": "Both elbows straight with dumbbells overhead and held still from about 6.00 s to 6.50 s; feet stayed planted throughout."
+    },
+    {
+     "lamp": "head",
+     "light": "white",
+     "reason": null,
+     "rep": null,
+     "sure": false,
+     "note": "Not sure, so the benefit of the doubt."
+    },
+    {
+     "lamp": "right",
+     "light": "white",
+     "reason": null,
+     "rep": null,
+     "sure": false,
+     "note": "Not sure, so the benefit of the doubt."
+    }
+   ],
+   "cost_usd": 0.1294,
+   "ms": 18599,
+   "calls": [
+    {
+     "lamp": "left",
+     "try": 1,
+     "model": "claude-opus-5-5",
+     "stop": "end_turn",
+     "input": 11,
+     "cache_write": 10453,
+     "cache_read": 0,
+     "output": 550,
+     "cost_usd": 0.06331,
+     "ms": 7141
+    },
+    {
+     "lamp": "head",
+     "try": 1,
+     "model": "claude-opus-5-5",
+     "stop": "end_turn",
+     "input": 11,
+     "cache_write": 0,
+     "cache_read": 10453,
+     "output": 818,
+     "cost_usd": 0.01849,
+     "ms": 9110
+    },
+    {
+     "lamp": "head",
+     "try": 2,
+     "model": "claude-opus-5-5",
+     "stop": "end_turn",
+     "input": 11,
+     "cache_write": 0,
+     "cache_read": 10453,
+     "output": 730,
+     "cost_usd": 0.01673,
+     "ms": 7723
+    },
+    {
+     "lamp": "right",
+     "try": 1,
+     "model": "claude-opus-5-5",
+     "stop": "end_turn",
+     "input": 11,
+     "cache_write": 0,
+     "cache_read": 10453,
+     "output": 639,
+     "cost_usd": 0.01491,
+     "ms": 6924
+    },
+    {
+     "lamp": "right",
+     "try": 2,
+     "model": "claude-opus-5-5",
+     "stop": "end_turn",
+     "input": 11,
+     "cache_write": 0,
+     "cache_read": 10453,
+     "output": 692,
+     "cost_usd": 0.01597,
+     "ms": 7372
+    }
+   ]
+  },
+  {
+   "id": "k1Gi-t3",
+   "group": "press",
+   "key": "red:no_lockout",
+   "held_back": false,
+   "eye_pause_s": null,
+   "measured": [],
+   "frames": 26,
+   "words": "Lift: Overhead press, Home division.\nWeight: 20 kg × 1.\nShe declared 1 reps. Judge every rep; a red names the first red rep.\nWhy it was sent: Hard to see.\nThe red-light reasons for this lift: no_lockout, moved_feet, weight_not_shown, not_whole_lift.\n26 frames follow, in time order.",
+   "lights": [
+    "red",
+    "red",
+    "red"
+   ],
+   "call": "red",
+   "answers": [
+    {
+     "lamp": "left",
+     "light": "red",
+     "reason": "no_lockout",
+     "rep": 1,
+     "sure": true,
+     "note": "At 3.00 s only one dumbbell is overhead while the other stays at the shoulder; both elbows are never straight overhead together."
+    },
+    {
+     "lamp": "head",
+     "light": "red",
+     "reason": "no_lockout",
+     "rep": 1,
+     "sure": true,
+     "note": "At 3.00 s only one dumbbell is overhead and the other stays at the shoulder; both elbows are never straight overhead together."
+    },
+    {
+     "lamp": "right",
+     "light": "red",
+     "reason": "no_lockout",
+     "rep": 1,
+     "sure": true,
+     "note": "At 3.00 s only one dumbbell is pressed overhead while the other stays at the shoulder, and it comes back down by 4.00 s."
+    }
+   ],
+   "cost_usd": 0.0745,
+   "ms": 8349,
+   "calls": [
+    {
+     "lamp": "left",
+     "try": 1,
+     "model": "claude-opus-5-5",
+     "stop": "end_turn",
+     "input": 11,
+     "cache_write": 7482,
+     "cache_read": 0,
+     "output": 629,
+     "cost_usd": 0.05003,
+     "ms": 6807
+    },
+    {
+     "lamp": "head",
+     "try": 1,
+     "model": "claude-opus-5-5",
+     "stop": "end_turn",
+     "input": 11,
+     "cache_write": 0,
+     "cache_read": 7482,
+     "output": 488,
+     "cost_usd": 0.0113,
+     "ms": 5909
+    },
+    {
+     "lamp": "right",
+     "try": 1,
+     "model": "claude-opus-5-5",
+     "stop": "end_turn",
+     "input": 11,
+     "cache_write": 0,
+     "cache_read": 7482,
+     "output": 580,
+     "cost_usd": 0.01314,
+     "ms": 7133
+    }
+   ]
+  },
+  {
+   "id": "DCaL",
+   "group": "press",
+   "key": "white",
+   "held_back": false,
+   "eye_pause_s": null,
+   "measured": [],
+   "frames": 33,
+   "words": "Lift: Overhead press, Home division.\nWeight: 20 kg × 2.\nShe declared 2 reps. Judge every rep; a red names the first red rep.\nWhy it was sent: Hard to see.\nThe red-light reasons for this lift: no_lockout, moved_feet, weight_not_shown, not_whole_lift.\n33 frames follow, in time order.",
+   "lights": [
+    "red",
+    "red",
+    "red"
+   ],
+   "call": "red",
+   "answers": [
+    {
+     "lamp": "left",
+     "light": "red",
+     "reason": "not_whole_lift",
+     "rep": 2,
+     "sure": true,
+     "note": "Rep 1 locks out by 4.47 s, but the video jumps to a side view at 6.27 s and no second rep is shown after Start! before Rack! at 6.47 s."
+    },
+    {
+     "lamp": "head",
+     "light": "red",
+     "reason": "not_whole_lift",
+     "rep": 2,
+     "sure": true,
+     "note": "Only one press shown after Start (lockout 4.73 s); the view jumps at 6.27 s and rep 2 never appears before Rack at 6.47 s."
+    },
+    {
+     "lamp": "right",
+     "light": "red",
+     "reason": "moved_feet",
+     "rep": 2,
+     "sure": true,
+     "note": "After rep 1's lockout (4.47–5.50 s), she faces front at 6.20 s but stands side-on on new footing at 6.27 s, before Rack!; no second press."
+    }
+   ],
+   "cost_usd": 0.1766,
+   "ms": 32312,
+   "calls": [
+    {
+     "lamp": "left",
+     "try": 1,
+     "model": "claude-opus-5-5",
+     "stop": "end_turn",
+     "input": 11,
+     "cache_write": 8966,
+     "cache_read": 0,
+     "output": 964,
+     "cost_usd": 0.06415,
+     "ms": 10701
+    },
+    {
+     "lamp": "left",
+     "try": 2,
+     "model": "claude-opus-5-5",
+     "stop": "end_turn",
+     "input": 11,
+     "cache_write": 0,
+     "cache_read": 8966,
+     "output": 1099,
+     "cost_usd": 0.02382,
+     "ms": 11731
+    },
+    {
+     "lamp": "head",
+     "try": 1,
+     "model": "claude-opus-5-5",
+     "stop": "end_turn",
+     "input": 11,
+     "cache_write": 0,
+     "cache_read": 8966,
+     "output": 1782,
+     "cost_usd": 0.03748,
+     "ms": 19374
+    },
+    {
+     "lamp": "head",
+     "try": 2,
+     "model": "claude-opus-5-5",
+     "stop": "end_turn",
+     "input": 11,
+     "cache_write": 0,
+     "cache_read": 8966,
+     "output": 1064,
+     "cost_usd": 0.02312,
+     "ms": 11569
+    },
+    {
+     "lamp": "right",
+     "try": 1,
+     "model": "claude-opus-5-5",
+     "stop": "end_turn",
+     "input": 11,
+     "cache_write": 0,
+     "cache_read": 8966,
+     "output": 1309,
+     "cost_usd": 0.02802,
+     "ms": 14945
+    }
+   ]
+  },
+  {
+   "id": "Ql6G-t1",
+   "group": "press",
+   "key": "white",
+   "held_back": false,
+   "eye_pause_s": null,
+   "measured": [],
+   "frames": 33,
+   "words": "Lift: Overhead press, Home division.\nWeight: 20 kg × 1.\nShe declared 1 reps. Judge every rep; a red names the first red rep.\nWhy it was sent: Hard to see.\nThe red-light reasons for this lift: no_lockout, moved_feet, weight_not_shown, not_whole_lift.\n33 frames follow, in time order.",
+   "lights": [
+    "white",
+    "red",
+    "white"
+   ],
+   "call": "white",
+   "answers": [
+    {
+     "lamp": "left",
+     "light": "white",
+     "reason": null,
+     "rep": null,
+     "sure": true,
+     "note": "Both elbows straight and held overhead from 3.60 s to 4.00 s; the dumbbell tops are partly cut off, but the lockout is clearly visible."
+    },
+    {
+     "lamp": "head",
+     "light": "red",
+     "reason": "not_whole_lift",
+     "rep": 1,
+     "sure": true,
+     "note": "Dumbbells go past the top of the frame at lockout from 3.40 s to 4.00 s, and her feet are never in the picture."
+    },
+    {
+     "lamp": "right",
+     "light": "white",
+     "reason": null,
+     "rep": null,
+     "sure": true,
+     "note": "Both elbows straight with dumbbells overhead and held from 3.60 s to 4.00 s; top of the dumbbells is clipped, but the hands and elbows stay in view."
+    }
+   ],
+   "cost_usd": 0.1439,
+   "ms": 20541,
+   "calls": [
+    {
+     "lamp": "left",
+     "try": 1,
+     "model": "claude-opus-5-5",
+     "stop": "end_turn",
+     "input": 11,
+     "cache_write": 8966,
+     "cache_read": 0,
+     "output": 927,
+     "cost_usd": 0.06341,
+     "ms": 9991
+    },
+    {
+     "lamp": "left",
+     "try": 2,
+     "model": "claude-opus-5-5",
+     "stop": "end_turn",
+     "input": 11,
+     "cache_write": 0,
+     "cache_read": 8966,
+     "output": 814,
+     "cost_usd": 0.01812,
+     "ms": 9484
+    },
+    {
+     "lamp": "head",
+     "try": 1,
+     "model": "claude-opus-5-5",
+     "stop": "end_turn",
+     "input": 11,
+     "cache_write": 0,
+     "cache_read": 8966,
+     "output": 1111,
+     "cost_usd": 0.02406,
+     "ms": 12721
+    },
+    {
+     "lamp": "right",
+     "try": 1,
+     "model": "claude-opus-5-5",
+     "stop": "end_turn",
+     "input": 11,
+     "cache_write": 0,
+     "cache_read": 8966,
+     "output": 1047,
+     "cost_usd": 0.02278,
+     "ms": 11029
+    },
+    {
+     "lamp": "right",
+     "try": 2,
+     "model": "claude-opus-5-5",
+     "stop": "end_turn",
+     "input": 11,
+     "cache_write": 0,
+     "cache_read": 8966,
+     "output": 686,
+     "cost_usd": 0.01556,
+     "ms": 8199
+    }
+   ]
+  },
+  {
+   "id": "Ql6G-t2",
+   "group": "press",
+   "key": "red:no_lockout",
+   "held_back": false,
+   "eye_pause_s": null,
+   "measured": [],
+   "frames": 60,
+   "words": "Lift: Overhead press, Home division.\nWeight: 20 kg × 3.\nShe declared 3 reps. Judge every rep; a red names the first red rep.\nWhy it was sent: The judge couldn't run.\nThe red-light reasons for this lift: no_lockout, moved_feet, weight_not_shown, not_whole_lift.\n60 frames follow, in time order.",
+   "lights": [
+    "red",
+    "red",
+    "red"
+   ],
+   "call": "red",
+   "answers": [
+    {
+     "lamp": "left",
+     "light": "red",
+     "reason": "no_lockout",
+     "rep": 1,
+     "sure": true,
+     "note": "At the top of rep 1 around 5.20 s both elbows stay clearly bent with the dumbbells just above head height; reps 2 and 3 look the same."
+    },
+    {
+     "lamp": "head",
+     "light": "red",
+     "reason": "no_lockout",
+     "rep": 1,
+     "sure": true,
+     "note": "Rep 1 top at 5.20 s: dumbbells only reach head height with both elbows clearly bent, then lowered; reps 2 and 3 look the same."
+    },
+    {
+     "lamp": "right",
+     "light": "red",
+     "reason": "no_lockout",
+     "rep": 1,
+     "sure": true,
+     "note": "At the top of rep 1 (5.20 s) both elbows are still clearly bent, and the dumbbells come straight back down without a lockout."
+    }
+   ],
+   "cost_usd": 0.1227,
+   "ms": 15776,
+   "calls": [
+    {
+     "lamp": "left",
+     "try": 1,
+     "model": "claude-opus-5-5",
+     "stop": "end_turn",
+     "input": 11,
+     "cache_write": 14693,
+     "cache_read": 0,
+     "output": 533,
+     "cost_usd": 0.08417,
+     "ms": 8797
+    },
+    {
+     "lamp": "head",
+     "try": 1,
+     "model": "claude-opus-5-5",
+     "stop": "end_turn",
+     "input": 11,
+     "cache_write": 0,
+     "cache_read": 14693,
+     "output": 651,
+     "cost_usd": 0.016,
+     "ms": 7342
+    },
+    {
+     "lamp": "right",
+     "try": 1,
+     "model": "claude-opus-5-5",
+     "stop": "end_turn",
+     "input": 11,
+     "cache_write": 0,
+     "cache_read": 14693,
+     "output": 977,
+     "cost_usd": 0.02252,
+     "ms": 12265
+    }
+   ]
+  },
+  {
+   "id": "Ql6G-t3",
+   "group": "press",
+   "key": "white",
+   "held_back": false,
+   "eye_pause_s": null,
+   "measured": [],
+   "frames": 42,
+   "words": "Lift: Overhead press, Home division.\nWeight: 20 kg × 1.\nShe declared 1 reps. Judge every rep; a red names the first red rep.\nWhy it was sent: Hard to see.\nThe red-light reasons for this lift: no_lockout, moved_feet, weight_not_shown, not_whole_lift.\n42 frames follow, in time order.",
+   "lights": [
+    "white",
+    "white",
+    "white"
+   ],
+   "call": "white",
+   "answers": [
+    {
+     "lamp": "left",
+     "light": "white",
+     "reason": null,
+     "rep": null,
+     "sure": true,
+     "note": "Rep 1 locked out with both elbows straight and dumbbells held still overhead from 4.20 s to 4.50 s; dumbbells visible throughout."
+    },
+    {
+     "lamp": "head",
+     "light": "white",
+     "reason": null,
+     "rep": null,
+     "sure": true,
+     "note": "Both elbows straight with dumbbells overhead and held still from 4.20 s to 4.50 s; a second press near 7.50 s also reaches straight arms."
+    },
+    {
+     "lamp": "right",
+     "light": "white",
+     "reason": null,
+     "rep": null,
+     "sure": false,
+     "note": "Not sure, so the benefit of the doubt."
+    }
+   ],
+   "cost_usd": 0.1611,
+   "ms": 33439,
+   "calls": [
+    {
+     "lamp": "left",
+     "try": 1,
+     "model": "claude-opus-5-5",
+     "stop": "end_turn",
+     "input": 11,
+     "cache_write": 10874,
+     "cache_read": 0,
+     "output": 608,
+     "cost_usd": 0.06657,
+     "ms": 8195
+    },
+    {
+     "lamp": "head",
+     "try": 1,
+     "model": "claude-opus-5-5",
+     "stop": "end_turn",
+     "input": 11,
+     "cache_write": 0,
+     "cache_read": 10874,
+     "output": 1613,
+     "cost_usd": 0.03448,
+     "ms": 17804
+    },
+    {
+     "lamp": "head",
+     "try": 2,
+     "model": "claude-opus-5-5",
+     "stop": "end_turn",
+     "input": 11,
+     "cache_write": 0,
+     "cache_read": 10874,
+     "output": 1229,
+     "cost_usd": 0.0268,
+     "ms": 13833
+    },
+    {
+     "lamp": "right",
+     "try": 1,
+     "model": "claude-opus-5-5",
+     "stop": "end_turn",
+     "input": 11,
+     "cache_write": 0,
+     "cache_read": 10874,
+     "output": 752,
+     "cost_usd": 0.01726,
+     "ms": 10247
+    },
+    {
+     "lamp": "right",
+     "try": 2,
+     "model": "claude-opus-5-5",
+     "stop": "end_turn",
+     "input": 11,
+     "cache_write": 0,
+     "cache_read": 10874,
+     "output": 691,
+     "cost_usd": 0.01604,
+     "ms": 8949
+    }
+   ]
+  },
+  {
+   "id": "Ql6G-t4",
+   "group": "press",
+   "key": "white",
+   "held_back": false,
+   "eye_pause_s": null,
+   "measured": [],
+   "frames": 59,
+   "words": "Lift: Overhead press, Home division.\nWeight: 20 kg × 2.\nShe declared 2 reps. Judge every rep; a red names the first red rep.\nWhy it was sent: The judge couldn't run.\nThe red-light reasons for this lift: no_lockout, moved_feet, weight_not_shown, not_whole_lift.\n59 frames follow, in time order.",
+   "lights": [
+    "red",
+    "red",
+    "white"
+   ],
+   "call": "red",
+   "answers": [
+    {
+     "lamp": "left",
+     "light": "red",
+     "reason": "weight_not_shown",
+     "rep": 1,
+     "sure": true,
+     "note": "No dumbbell weight marking is legible in any frame, e.g. at 0.50 s, so 20 kg cannot be confirmed; both lockouts (4.20 s, 6.40 s) looked fine."
+    },
+    {
+     "lamp": "head",
+     "light": "red",
+     "reason": "not_whole_lift",
+     "rep": 1,
+     "sure": true,
+     "note": "Feet are out of frame for the whole set from 0.50 s, so planted feet can't be checked; the dumbbell markings are also unreadable."
+    },
+    {
+     "lamp": "right",
+     "light": "white",
+     "reason": null,
+     "rep": null,
+     "sure": false,
+     "note": "Not sure, so the benefit of the doubt."
+    }
+   ],
+   "cost_usd": 0.1919,
+   "ms": 30161,
+   "calls": [
+    {
+     "lamp": "left",
+     "try": 1,
+     "model": "claude-opus-5-5",
+     "stop": "end_turn",
+     "input": 11,
+     "cache_write": 14481,
+     "cache_read": 0,
+     "output": 942,
+     "cost_usd": 0.09129,
+     "ms": 10764
+    },
+    {
+     "lamp": "head",
+     "try": 1,
+     "model": "claude-opus-5-5",
+     "stop": "end_turn",
+     "input": 11,
+     "cache_write": 0,
+     "cache_read": 14481,
+     "output": 884,
+     "cost_usd": 0.02062,
+     "ms": 10950
+    },
+    {
+     "lamp": "head",
+     "try": 2,
+     "model": "claude-opus-5-5",
+     "stop": "end_turn",
+     "input": 11,
+     "cache_write": 0,
+     "cache_read": 14481,
+     "output": 1601,
+     "cost_usd": 0.03496,
+     "ms": 17819
+    },
+    {
+     "lamp": "right",
+     "try": 1,
+     "model": "claude-opus-5-5",
+     "stop": "end_turn",
+     "input": 11,
+     "cache_write": 0,
+     "cache_read": 14481,
+     "output": 1084,
+     "cost_usd": 0.02462,
+     "ms": 12379
+    },
+    {
+     "lamp": "right",
+     "try": 2,
+     "model": "claude-opus-5-5",
+     "stop": "end_turn",
+     "input": 11,
+     "cache_write": 0,
+     "cache_read": 14481,
+     "output": 873,
+     "cost_usd": 0.0204,
+     "ms": 9021
+    }
+   ]
+  },
+  {
+   "id": "CppI-t1",
+   "group": "press",
+   "key": "red:no_lockout",
+   "held_back": false,
+   "eye_pause_s": null,
+   "measured": [],
+   "frames": 60,
+   "words": "Lift: Overhead press, Home division.\nWeight: 20 kg × 7.\nShe declared 7 reps. Judge every rep; a red names the first red rep.\nWhy it was sent: The judge couldn't run.\nThe red-light reasons for this lift: no_lockout, moved_feet, weight_not_shown, not_whole_lift.\n60 frames follow, in time order.",
+   "lights": [
+    "white",
+    "red",
+    "white"
+   ],
+   "call": "white",
+   "answers": [
+    {
+     "lamp": "left",
+     "light": "white",
+     "reason": null,
+     "rep": null,
+     "sure": true,
+     "note": "All 7 reps reach overhead with elbows straight and a brief hold (e.g. 6.87 s, 21.27 s); feet stay planted throughout."
+    },
+    {
+     "lamp": "head",
+     "light": "red",
+     "reason": "no_lockout",
+     "rep": 1,
+     "sure": true,
+     "note": "Rep 1 peaks at 6.80–7.00 s with the dumbbells only at head height and the elbows still bent, then comes down by 7.60 s."
+    },
+    {
+     "lamp": "right",
+     "light": "white",
+     "reason": null,
+     "rep": null,
+     "sure": false,
+     "note": "Not sure, so the benefit of the doubt."
+    }
+   ],
+   "cost_usd": 0.2492,
+   "ms": 25965,
+   "calls": [
+    {
+     "lamp": "left",
+     "try": 1,
+     "model": "claude-opus-5-5",
+     "stop": "end_turn",
+     "input": 11,
+     "cache_write": 23813,
+     "cache_read": 0,
+     "output": 1304,
+     "cost_usd": 0.14519,
+     "ms": 15628
+    },
+    {
+     "lamp": "left",
+     "try": 2,
+     "model": "claude-opus-5-5",
+     "stop": "end_turn",
+     "input": 11,
+     "cache_write": 0,
+     "cache_read": 23813,
+     "output": 980,
+     "cost_usd": 0.02441,
+     "ms": 10337
+    },
+    {
+     "lamp": "head",
+     "try": 1,
+     "model": "claude-opus-5-5",
+     "stop": "end_turn",
+     "input": 11,
+     "cache_write": 0,
+     "cache_read": 23813,
+     "output": 1387,
+     "cost_usd": 0.03255,
+     "ms": 15954
+    },
+    {
+     "lamp": "right",
+     "try": 1,
+     "model": "claude-opus-5-5",
+     "stop": "end_turn",
+     "input": 11,
+     "cache_write": 0,
+     "cache_read": 23813,
+     "output": 1012,
+     "cost_usd": 0.02505,
+     "ms": 10604
+    },
+    {
+     "lamp": "right",
+     "try": 2,
+     "model": "claude-opus-5-5",
+     "stop": "end_turn",
+     "input": 11,
+     "cache_write": 0,
+     "cache_read": 23813,
+     "output": 857,
+     "cost_usd": 0.02195,
+     "ms": 9504
+    }
+   ]
+  },
+  {
+   "id": "halfsq-20.2",
+   "group": "squat and deadlift",
+   "key": "red:depth",
+   "held_back": false,
+   "eye_pause_s": null,
+   "measured": [],
+   "frames": 37,
+   "words": "Lift: Squat, Barbell division.\nWeight: 60 kg.\nWhy it was sent: The judge couldn't run.\nThe red-light reasons for this lift: depth, no_lockout, moved_feet, weight_not_shown, not_whole_lift.\n37 frames follow, in time order.",
+   "lights": [
+    "red",
+    "red",
+    "red"
+   ],
+   "call": "red",
+   "answers": [
+    {
+     "lamp": "left",
+     "light": "red",
+     "reason": "weight_not_shown",
+     "rep": null,
+     "sure": true,
+     "note": "No barbell or plates can be seen in any frame, including the bottom at 4.40 s, so the declared 60 kg is not shown."
+    },
+    {
+     "lamp": "head",
+     "light": "red",
+     "reason": "weight_not_shown",
+     "rep": null,
+     "sure": true,
+     "note": "No barbell or plates appear in any frame from 0.00 s to 7.00 s, so the declared 60 kg is never shown."
+    },
+    {
+     "lamp": "right",
+     "light": "red",
+     "reason": "weight_not_shown",
+     "rep": null,
+     "sure": true,
+     "note": "No barbell or plates can be seen in any frame; the squat is done with empty hands held out in front, e.g. at 4.53 s."
+    }
+   ],
+   "cost_usd": 0.0836,
+   "ms": 6169,
+   "calls": [
+    {
+     "lamp": "left",
+     "try": 1,
+     "model": "claude-opus-5-5",
+     "stop": "end_turn",
+     "input": 11,
+     "cache_write": 11900,
+     "cache_read": 0,
+     "output": 338,
+     "cost_usd": 0.0663,
+     "ms": 4407
+    },
+    {
+     "lamp": "head",
+     "try": 1,
+     "model": "claude-opus-5-5",
+     "stop": "end_turn",
+     "input": 11,
+     "cache_write": 0,
+     "cache_read": 11900,
+     "output": 324,
+     "cost_usd": 0.0089,
+     "ms": 4211
+    },
+    {
+     "lamp": "right",
+     "try": 1,
+     "model": "claude-opus-5-5",
+     "stop": "end_turn",
+     "input": 11,
+     "cache_write": 0,
+     "cache_read": 11900,
+     "output": 298,
+     "cost_usd": 0.00838,
+     "ms": 4937
+    }
+   ]
+  },
+  {
+   "id": "halfsq-26.7",
+   "group": "squat and deadlift",
+   "key": "red:depth",
+   "held_back": false,
+   "eye_pause_s": null,
+   "measured": [],
+   "frames": 39,
+   "words": "Lift: Squat, Barbell division.\nWeight: 60 kg.\nWhy it was sent: The judge couldn't run.\nThe red-light reasons for this lift: depth, no_lockout, moved_feet, weight_not_shown, not_whole_lift.\n39 frames follow, in time order.",
+   "lights": [
+    "red",
+    "red",
+    "red"
+   ],
+   "call": "red",
+   "answers": [
+    {
+     "lamp": "left",
+     "light": "red",
+     "reason": "weight_not_shown",
+     "rep": null,
+     "sure": true,
+     "note": "No barbell or plates are visible in any frame from 0.00 s to 7.50 s; the squat is done with empty hands held forward."
+    },
+    {
+     "lamp": "head",
+     "light": "red",
+     "reason": "weight_not_shown",
+     "rep": null,
+     "sure": true,
+     "note": "No barbell or plates appear in any frame from 0.00 s to 7.50 s, so the declared 60 kg cannot be seen; the squat is done with empty arms held forward."
+    },
+    {
+     "lamp": "right",
+     "light": "red",
+     "reason": "weight_not_shown",
+     "rep": null,
+     "sure": true,
+     "note": "No barbell or plates are visible in any frame, including the bottom at 4.00 s, so the declared 60 kg can't be seen."
+    }
+   ],
+   "cost_usd": 0.088,
+   "ms": 6958,
+   "calls": [
+    {
+     "lamp": "left",
+     "try": 1,
+     "model": "claude-opus-5-5",
+     "stop": "end_turn",
+     "input": 11,
+     "cache_write": 12438,
+     "cache_read": 0,
+     "output": 283,
+     "cost_usd": 0.06789,
+     "ms": 4144
+    },
+    {
+     "lamp": "head",
+     "try": 1,
+     "model": "claude-opus-5-5",
+     "stop": "end_turn",
+     "input": 11,
+     "cache_write": 0,
+     "cache_read": 12438,
+     "output": 353,
+     "cost_usd": 0.00959,
+     "ms": 5587
+    },
+    {
+     "lamp": "right",
+     "try": 1,
+     "model": "claude-opus-5-5",
+     "stop": "end_turn",
+     "input": 11,
+     "cache_write": 0,
+     "cache_read": 12438,
+     "output": 399,
+     "cost_usd": 0.01051,
+     "ms": 4285
+    }
+   ]
+  },
+  {
+   "id": "halfsq-33.2",
+   "group": "squat and deadlift",
+   "key": "red:depth",
+   "held_back": false,
+   "eye_pause_s": null,
+   "measured": [
+    "- Depth: hip 0.91 thigh-lengths below the knee"
+   ],
+   "frames": 25,
+   "words": "Lift: Squat, Barbell division.\nWeight: 60 kg.\nWhy it was sent: Hard to see.\nThe red-light reasons for this lift: depth, no_lockout, moved_feet, weight_not_shown, not_whole_lift.\nWhat the judge measured:\n- Depth: hip 0.91 thigh-lengths below the knee\n25 frames follow, in time order.",
+   "lights": [
+    "red",
+    "red",
+    "red"
+   ],
+   "call": "red",
+   "answers": [
+    {
+     "lamp": "left",
+     "light": "red",
+     "reason": "weight_not_shown",
+     "rep": null,
+     "sure": true,
+     "note": "No barbell or 60 kg load visible in any frame, e.g. at 4.00 s; from 6.00 s only the feet are in the picture."
+    },
+    {
+     "lamp": "head",
+     "light": "red",
+     "reason": "weight_not_shown",
+     "rep": null,
+     "sure": true,
+     "note": "No barbell or plates can be seen in any frame from 0.00 s to 5.50 s, and from 6.00 s only the feet are in the picture."
+    },
+    {
+     "lamp": "right",
+     "light": "red",
+     "reason": "weight_not_shown",
+     "rep": null,
+     "sure": true,
+     "note": "No barbell or plates can be seen from 0.00 s to 5.50 s, and from 6.00 s on the frames show only the feet, so the 60 kg is never shown."
+    }
+   ],
+   "cost_usd": 0.0728,
+   "ms": 6740,
+   "calls": [
+    {
+     "lamp": "left",
+     "try": 1,
+     "model": "claude-opus-5-5",
+     "stop": "end_turn",
+     "input": 11,
+     "cache_write": 8701,
+     "cache_read": 0,
+     "output": 433,
+     "cost_usd": 0.05221,
+     "ms": 5143
+    },
+    {
+     "lamp": "head",
+     "try": 1,
+     "model": "claude-opus-5-5",
+     "stop": "end_turn",
+     "input": 11,
+     "cache_write": 0,
+     "cache_read": 8701,
+     "output": 415,
+     "cost_usd": 0.01008,
+     "ms": 5123
+    },
+    {
+     "lamp": "right",
+     "try": 1,
+     "model": "claude-opus-5-5",
+     "stop": "end_turn",
+     "input": 11,
+     "cache_write": 0,
+     "cache_read": 8701,
+     "output": 436,
+     "cost_usd": 0.0105,
+     "ms": 5709
+    }
+   ]
+  },
+  {
+   "id": "halfsq-45.7",
+   "group": "squat and deadlift",
+   "key": "red:depth",
+   "held_back": false,
+   "eye_pause_s": null,
+   "measured": [
+    "- Depth: hip 0.71 thigh-lengths above the knee"
+   ],
+   "frames": 40,
+   "words": "Lift: Squat, Barbell division.\nWeight: 60 kg.\nWhy it was sent: Hard to see.\nThe red-light reasons for this lift: depth, no_lockout, moved_feet, weight_not_shown, not_whole_lift.\nWhat the judge measured:\n- Depth: hip 0.71 thigh-lengths above the knee\n40 frames follow, in time order.",
+   "lights": [
+    "red",
+    "red",
+    "red"
+   ],
+   "call": "red",
+   "answers": [
+    {
+     "lamp": "left",
+     "light": "red",
+     "reason": "weight_not_shown",
+     "rep": null,
+     "sure": true,
+     "note": "No barbell or plates are visible in any frame (e.g. 4.40 s), and the video cuts away at 6.93 s before she stands back up."
+    },
+    {
+     "lamp": "head",
+     "light": "red",
+     "reason": "weight_not_shown",
+     "rep": null,
+     "sure": true,
+     "note": "No barbell or plates are visible in any frame from 0.00 s, and the video cuts away at 6.93 s before she stands up."
+    },
+    {
+     "lamp": "right",
+     "light": "red",
+     "reason": "weight_not_shown",
+     "rep": null,
+     "sure": true,
+     "note": "No barbell or plates are visible in any frame, from 0.00 s through the bottom at 4.40-5.00 s, so the 60 kg cannot be seen."
+    }
+   ],
+   "cost_usd": 0.0943,
+   "ms": 7721,
+   "calls": [
+    {
+     "lamp": "left",
+     "try": 1,
+     "model": "claude-opus-5-5",
+     "stop": "end_turn",
+     "input": 11,
+     "cache_write": 12736,
+     "cache_read": 0,
+     "output": 451,
+     "cost_usd": 0.07274,
+     "ms": 5630
+    },
+    {
+     "lamp": "head",
+     "try": 1,
+     "model": "claude-opus-5-5",
+     "stop": "end_turn",
+     "input": 11,
+     "cache_write": 0,
+     "cache_read": 12736,
+     "output": 461,
+     "cost_usd": 0.01181,
+     "ms": 5762
+    },
+    {
+     "lamp": "right",
+     "try": 1,
+     "model": "claude-opus-5-5",
+     "stop": "end_turn",
+     "input": 11,
+     "cache_write": 0,
+     "cache_read": 12736,
+     "output": 359,
+     "cost_usd": 0.00977,
+     "ms": 6256
+    }
+   ]
+  },
+  {
+   "id": "halfsq-70.7",
+   "group": "squat and deadlift",
+   "key": "red:depth",
+   "held_back": false,
+   "eye_pause_s": null,
+   "measured": [
+    "- Depth: hip 0.94 thigh-lengths below the knee"
+   ],
+   "frames": 29,
+   "words": "Lift: Squat, Barbell division.\nWeight: 60 kg.\nWhy it was sent: Hard to see.\nThe red-light reasons for this lift: depth, no_lockout, moved_feet, weight_not_shown, not_whole_lift.\nWhat the judge measured:\n- Depth: hip 0.94 thigh-lengths below the knee\n29 frames follow, in time order.",
+   "lights": [
+    "red",
+    "red",
+    "red"
+   ],
+   "call": "red",
+   "answers": [
+    {
+     "lamp": "left",
+     "light": "red",
+     "reason": "weight_not_shown",
+     "rep": null,
+     "sure": true,
+     "note": "No barbell or plates appear in any frame; at 5.00 s she is squatting against the wall with her hands on her hips, so 60 kg is not shown."
+    },
+    {
+     "lamp": "head",
+     "light": "red",
+     "reason": "weight_not_shown",
+     "rep": null,
+     "sure": true,
+     "note": "No barbell or plates appear in any frame; at 5.00 s, the bottom of the squat, the hands rest on the hips with no bar, so the 60 kg is never shown."
+    },
+    {
+     "lamp": "right",
+     "light": "red",
+     "reason": "weight_not_shown",
+     "rep": null,
+     "sure": true,
+     "note": "No barbell or plates are visible in any frame, e.g. at the bottom at 5.00 s, so the 60 kg can't be seen."
+    }
+   ],
+   "cost_usd": 0.0741,
+   "ms": 6434,
+   "calls": [
+    {
+     "lamp": "left",
+     "try": 1,
+     "model": "claude-opus-5-5",
+     "stop": "end_turn",
+     "input": 11,
+     "cache_write": 9777,
+     "cache_read": 0,
+     "output": 325,
+     "cost_usd": 0.05543,
+     "ms": 4358
+    },
+    {
+     "lamp": "head",
+     "try": 1,
+     "model": "claude-opus-5-5",
+     "stop": "end_turn",
+     "input": 11,
+     "cache_write": 0,
+     "cache_read": 9777,
+     "output": 438,
+     "cost_usd": 0.01076,
+     "ms": 5089
+    },
+    {
+     "lamp": "right",
+     "try": 1,
+     "model": "claude-opus-5-5",
+     "stop": "end_turn",
+     "input": 11,
+     "cache_write": 0,
+     "cache_read": 9777,
+     "output": 296,
+     "cost_usd": 0.00792,
+     "ms": 3551
+    }
+   ]
+  },
+  {
+   "id": "deadlift-1",
+   "group": "squat and deadlift",
+   "key": "white",
+   "held_back": false,
+   "eye_pause_s": null,
+   "measured": [],
+   "frames": 20,
+   "words": "Lift: Deadlift, Barbell division.\nWeight: 100 kg.\nWhy it was sent: The judge couldn't run.\nThe red-light reasons for this lift: no_lockout, downward, moved_feet, weight_not_shown, not_whole_lift.\n20 frames follow, in time order.",
+   "lights": [
+    "red",
+    "red",
+    "red"
+   ],
+   "call": "red",
+   "answers": [
+    {
+     "lamp": "left",
+     "light": "red",
+     "reason": "not_whole_lift",
+     "rep": null,
+     "sure": true,
+     "note": "At 0.00 s the bar is already held above the floor, so the start of the pull from the floor is not in the video."
+    },
+    {
+     "lamp": "head",
+     "light": "red",
+     "reason": "not_whole_lift",
+     "rep": null,
+     "sure": true,
+     "note": "At 0.00 s the bar is already at knee height, so the pull from the floor is never shown; lockout from 1.07 s looks fine."
+    },
+    {
+     "lamp": "right",
+     "light": "red",
+     "reason": "weight_not_shown",
+     "rep": null,
+     "sure": true,
+     "note": "Only one plain black plate per side, no markings readable, and the caption box covers the right plate at 0.00 s, so 100 kg can't be checked."
+    }
+   ],
+   "cost_usd": 0.1544,
+   "ms": 27933,
+   "calls": [
+    {
+     "lamp": "left",
+     "try": 1,
+     "model": "claude-opus-5-5",
+     "stop": "end_turn",
+     "input": 11,
+     "cache_write": 6189,
+     "cache_read": 0,
+     "output": 1393,
+     "cost_usd": 0.05885,
+     "ms": 17971
+    },
+    {
+     "lamp": "left",
+     "try": 2,
+     "model": "claude-opus-5-5",
+     "stop": "end_turn",
+     "input": 11,
+     "cache_write": 0,
+     "cache_read": 6189,
+     "output": 940,
+     "cost_usd": 0.02008,
+     "ms": 9962
+    },
+    {
+     "lamp": "head",
+     "try": 1,
+     "model": "claude-opus-5-5",
+     "stop": "end_turn",
+     "input": 11,
+     "cache_write": 0,
+     "cache_read": 6189,
+     "output": 1288,
+     "cost_usd": 0.02704,
+     "ms": 13552
+    },
+    {
+     "lamp": "right",
+     "try": 1,
+     "model": "claude-opus-5-5",
+     "stop": "end_turn",
+     "input": 11,
+     "cache_write": 0,
+     "cache_read": 6189,
+     "output": 1283,
+     "cost_usd": 0.02694,
+     "ms": 15147
+    },
+    {
+     "lamp": "right",
+     "try": 2,
+     "model": "claude-opus-5-5",
+     "stop": "end_turn",
+     "input": 11,
+     "cache_write": 0,
+     "cache_read": 6189,
+     "output": 1010,
+     "cost_usd": 0.02148,
+     "ms": 11084
+    }
+   ]
+  },
+  {
+   "id": "deadlift-2",
+   "group": "squat and deadlift",
+   "key": "white",
+   "held_back": false,
+   "eye_pause_s": null,
+   "measured": [],
+   "frames": 16,
+   "words": "Lift: Deadlift, Barbell division.\nWeight: 100 kg.\nWhy it was sent: The judge couldn't run.\nThe red-light reasons for this lift: no_lockout, downward, moved_feet, weight_not_shown, not_whole_lift.\n16 frames follow, in time order.",
+   "lights": [
+    "red",
+    "red",
+    "red"
+   ],
+   "call": "red",
+   "answers": [
+    {
+     "lamp": "left",
+     "light": "red",
+     "reason": "not_whole_lift",
+     "rep": null,
+     "sure": true,
+     "note": "At 0.00 s the plates are already off the floor at about knee height, so the start of the pull is not in the video."
+    },
+    {
+     "lamp": "head",
+     "light": "red",
+     "reason": "not_whole_lift",
+     "rep": null,
+     "sure": true,
+     "note": "At 0.00 s the bar is already at knee height with the plates well off the floor, so the start of the pull from the floor is not in the video."
+    },
+    {
+     "lamp": "right",
+     "light": "red",
+     "reason": "not_whole_lift",
+     "rep": null,
+     "sure": true,
+     "note": "The video opens at 0.00 s with the bar already at mid-thigh, so the pull from the floor is never shown."
+    }
+   ],
+   "cost_usd": 0.0764,
+   "ms": 12199,
+   "calls": [
+    {
+     "lamp": "left",
+     "try": 1,
+     "model": "claude-opus-5-5",
+     "stop": "end_turn",
+     "input": 11,
+     "cache_write": 5341,
+     "cache_read": 0,
+     "output": 797,
+     "cost_usd": 0.04269,
+     "ms": 9965
+    },
+    {
+     "lamp": "head",
+     "try": 1,
+     "model": "claude-opus-5-5",
+     "stop": "end_turn",
+     "input": 11,
+     "cache_write": 0,
+     "cache_read": 5341,
+     "output": 869,
+     "cost_usd": 0.01849,
+     "ms": 10684
+    },
+    {
+     "lamp": "right",
+     "try": 1,
+     "model": "claude-opus-5-5",
+     "stop": "end_turn",
+     "input": 11,
+     "cache_write": 0,
+     "cache_read": 5341,
+     "output": 707,
+     "cost_usd": 0.01525,
+     "ms": 8364
+    }
+   ]
+  },
+  {
+   "id": "sample-good",
+   "group": "squat and deadlift",
+   "key": "white",
+   "held_back": false,
+   "eye_pause_s": null,
+   "measured": [],
+   "frames": 35,
+   "words": "Lift: Squat, Barbell division.\nWeight: 100 kg.\nWhy it was sent: The judge couldn't run.\nThe red-light reasons for this lift: depth, no_lockout, moved_feet, weight_not_shown, not_whole_lift.\n35 frames follow, in time order.",
+   "lights": [
+    "red",
+    "red",
+    "red"
+   ],
+   "call": "red",
+   "answers": [
+    {
+     "lamp": "left",
+     "light": "red",
+     "reason": "weight_not_shown",
+     "rep": null,
+     "sure": true,
+     "note": "No barbell or plates are visible in any frame from 0.00 s to 5.67 s, so the declared 100 kg is not shown; depth and lockout looked fine."
+    },
+    {
+     "lamp": "head",
+     "light": "red",
+     "reason": "weight_not_shown",
+     "rep": null,
+     "sure": true,
+     "note": "No barbell or plates appear in any frame from 0.00 s to 5.67 s, so the declared 100 kg is never shown; she squats holding a chair."
+    },
+    {
+     "lamp": "right",
+     "light": "red",
+     "reason": "weight_not_shown",
+     "rep": null,
+     "sure": true,
+     "note": "No barbell or plates appear in any frame from 0.00 s to 5.67 s, so the declared 100 kg cannot be seen; the squat is unloaded, with one hand on a chair."
+    }
+   ],
+   "cost_usd": 0.0665,
+   "ms": 4904,
+   "calls": [
+    {
+     "lamp": "left",
+     "try": 1,
+     "model": "claude-opus-5-5",
+     "stop": "end_turn",
+     "input": 11,
+     "cache_write": 9367,
+     "cache_read": 0,
+     "output": 313,
+     "cost_usd": 0.05314,
+     "ms": 4012
+    },
+    {
+     "lamp": "head",
+     "try": 1,
+     "model": "claude-opus-5-5",
+     "stop": "end_turn",
+     "input": 11,
+     "cache_write": 0,
+     "cache_read": 9367,
+     "output": 215,
+     "cost_usd": 0.00622,
+     "ms": 3574
+    },
+    {
+     "lamp": "right",
+     "try": 1,
+     "model": "claude-opus-5-5",
+     "stop": "end_turn",
+     "input": 11,
+     "cache_write": 0,
+     "cache_read": 9367,
+     "output": 263,
+     "cost_usd": 0.00718,
+     "ms": 3011
+    }
+   ]
+  },
+  {
+   "id": "sample-no",
+   "group": "squat and deadlift",
+   "key": "red:depth",
+   "held_back": false,
+   "eye_pause_s": null,
+   "measured": [],
+   "frames": 32,
+   "words": "Lift: Squat, Barbell division.\nWeight: 100 kg.\nWhy it was sent: The judge couldn't run.\nThe red-light reasons for this lift: depth, no_lockout, moved_feet, weight_not_shown, not_whole_lift.\n32 frames follow, in time order.",
+   "lights": [
+    "red",
+    "red",
+    "red"
+   ],
+   "call": "red",
+   "answers": [
+    {
+     "lamp": "left",
+     "light": "red",
+     "reason": "weight_not_shown",
+     "rep": null,
+     "sure": true,
+     "note": "No barbell or plates visible in any frame, and the hip crease stays well above the top of the knee at the bottom at 2.40 s."
+    },
+    {
+     "lamp": "head",
+     "light": "red",
+     "reason": "weight_not_shown",
+     "rep": null,
+     "sure": true,
+     "note": "No barbell or plates are visible in any frame from 0.00 to 4.50 s, and the hip crease stays well above the knee at 2.40 s."
+    },
+    {
+     "lamp": "right",
+     "light": "red",
+     "reason": "weight_not_shown",
+     "rep": null,
+     "sure": true,
+     "note": "No barbell or plates are visible in any frame (0.00-4.50 s), and the hip crease stays well above the top of the knee at 2.40 s."
+    }
+   ],
+   "cost_usd": 0.0772,
+   "ms": 8020,
+   "calls": [
+    {
+     "lamp": "left",
+     "try": 1,
+     "model": "claude-opus-5-5",
+     "stop": "end_turn",
+     "input": 11,
+     "cache_write": 8731,
+     "cache_read": 0,
+     "output": 474,
+     "cost_usd": 0.05318,
+     "ms": 5934
+    },
+    {
+     "lamp": "head",
+     "try": 1,
+     "model": "claude-opus-5-5",
+     "stop": "end_turn",
+     "input": 11,
+     "cache_write": 0,
+     "cache_read": 8731,
+     "output": 479,
+     "cost_usd": 0.01137,
+     "ms": 5632
+    },
+    {
+     "lamp": "right",
+     "try": 1,
+     "model": "claude-opus-5-5",
+     "stop": "end_turn",
+     "input": 11,
+     "cache_write": 0,
+     "cache_read": 8731,
+     "output": 545,
+     "cost_usd": 0.01269,
+     "ms": 6513
+    }
+   ]
+  }
+ ]
+}

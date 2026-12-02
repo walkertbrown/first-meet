@@ -1,0 +1,23 @@
+
+== tests/referee-bot/results/run-1.json  (runs: run_1, model claude-opus-5-5, commit d5cde95, 2026-12-02T09:09:18.654Z)
+   -- run: 69 attempts
+   FAIL  no wrong light on a sure call: 20 wrong (allowed 1): AMih, Nazt, Nazt-lost, 6K8v-r3, 6K8v-r3-lost, hIuj-r1, hIuj-r1-lost, Nv9h-r2, VM_y-r3, VM_y-r4, VM_y-r4-lost, xXFj-r1-lost, 6cZm, Ylcm, DCaL, Ql6G-t4, CppI-t1, deadlift-1, deadlift-2, sample-good
+   FAIL  majority red on 80% of sure reds: 21 of 31 (need 25)
+   pass  majority red on at least 3 sure bench reds: 13 of 22 (need 3)
+   FAIL  majority red on 80% of sure bench reds with a Press!: 2 of 7 (need 6); missed: Nazt, Nazt-lost, 6K8v-r3-lost, VM_y-r4-lost, xXFj-r1-lost
+   FAIL  no majority red on a lost-track white (beyond the 1 allowed): 1 of 9 red: hIuj-r1-lost; with 19 other wrong lights
+   FAIL  85% of attempts agree: 49 of 69 (71.0%)
+   pass  80% of lamps sure: 187 of 207 (90.3%)
+   pass  median time to three lamps under 2 minutes: median 17.4 s over 69 of 69
+   pass  the cache works on every attempt: 0 without: 
+   pass  cost written matches the tokens: $8.58 at step 10 prices; 0 off: 
+   pass  no pause figure or sinking line on a lost bar: 0: none
+   note: Press! inside a stuck stretch: IA0P-r3-stuck -> white (answer white)
+   -- item 113's allowance: the planted cuts (recorded) and the three pauses on the line
+  AMih             counted   eye 0.57 s, sent: Pause: the bar was still 0.3 s before Press!  ->  left red (no_lockout), head red (no_lockout), right red (no_lockout)
+  83WA-r2          counted   eye 0.64 s, sent: Pause: the bar was still 0.3 s before Press!  ->  left white, head white, right white
+  8qzW-r1-planted  recorded  eye 0.67 s, sent: Pause: the bar was still 0.0 s before Press!  ->  left white, head white, right white
+   no red for the pause on any of them
+   cost written: $8.68
+
+A LINE FAILS
