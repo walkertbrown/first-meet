@@ -18,10 +18,11 @@ test('/live: Lights down, the meet night, and the board with its filters', async
 });
 
 // plan 3.2 / 5.6 (approved Dec 1): the real meets are seeded by the deploy, so a visitor who has never
-// signed in sees Soo's countdown, not "The next meet night isn't set yet."
-test("signed out, /live counts down to Soo: the seeded Winter meet, not the no-meet page", async ({ page }) => {
+// signed in sees Soo's countdown, not "The next meet night isn't set yet." On staging the next meet can be
+// the end-to-end tests' own test meet, so this names no meet; tests/db/next-block.test.ts has Winter.
+test("signed out, /live counts down to Soo, not the no-meet page", async ({ page }) => {
   await page.goto('/live');
-  await expect(page.getByText('MEET NIGHT · WINTER 2027', { exact: true })).toBeVisible();
+  await expect(page.getByText(/^MEET NIGHT · \S/)).toBeVisible();
   await expect(page.getByRole('heading', { level: 1 })).toHaveText(/^Soo is live in \d+:\d{2}:\d{2}$/);
   await expect(page.getByText("The next meet night isn't set yet.")).toHaveCount(0);
 });
