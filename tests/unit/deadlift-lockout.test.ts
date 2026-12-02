@@ -2,7 +2,7 @@
 // On every licensed deadlift clip, with the worker's poses (tests/deadlift-lockout/), and on two
 // made-up tracks for the stall and the still soft top.
 import { describe, expect, it } from 'vitest';
-import { ATTEMPTS, runAttempt, type Outcome } from '../deadlift-lockout/lockout';
+import { ATTEMPTS, loadPose, runAttempt, type Outcome } from '../deadlift-lockout/lockout';
 import { body } from './body';
 import { DeadliftCaller, judgeAttempt, RULES, type Frame } from '../../web/lib/judge';
 import { DEADLIFT_LINES, measuredLines } from '../../web/lib/referee-view';
@@ -104,19 +104,39 @@ describe('the licensed deadlift clips (item 122)', () => {
   it('warden-350 with no pose for 1 s over its top, then found lowering under 120° and staying in shot: close visibility, never red', () => {
     // the share is only 0.08, so without "seen the whole way up" this would be red (The Playner, Dec 2, after VibeSearch)
     const base = ATTEMPTS.find(a => a.id === 'warden-350')!;
-    const lost = (secs: number) => runAttempt({ ...base, id: 'warden-350-top-missed', gone: { fromS: 25.5, toS: 25.5 + secs },
-      splice: { fromS: 25.5 + secs, toS: 31.45 }, untilS: 32.4, padToS: 40, padHold: true });
-    const o = lost(1);
+    const o = runAttempt({ ...base, id: 'warden-350-top-missed', gone: { fromS: 25.5, toS: 26.5 },
+      splice: { fromS: 26.5, toS: 31.45 }, untilS: 32.4, padToS: 40, padHold: true });
     expect(o.downWhy).toBe('clock');
     expect(o.lowVisShare).toBeLessThan(RULES.visibilityCloseCallShare);
     expect(o.repCall).toBe('red no_lockout');
     expect(o.call).toBe('close visibility');
-    expect(lost(0.3).call).toBe('close visibility');
-    // This pins the 0.2 s line only, not a case a lifter could hit: the splice jumps from 25.6 s to 31.45 s and skips his
-    // whole top, and no real lift goes from 126° up to lockout and back under 120° in 0.1 s. Under 0.2 s is let through.
-    // The edge itself (6 missing frames at 30 fps, about 200 ms) isn't pinned: on real timestamps it lands either side.
-    expect(lost(0.1).call).toBe('red no_lockout');
   });
+
+  // The 0.2 s line on the clip's real timestamps, with half a frame of room (The Playner, Dec 2, after NerdCider).
+  // These pin the line only, not a case a lifter could hit: no real lift goes from 126° up to lockout and back under
+  // 120° in 6 frames. The frames keep the clip's own times: his poses up to 25.5 s, `missing` frames with no pose, then
+  // his poses from 31.45 s (38°, lowering) to 32.4 s, then that last pose held, in shot, until the clock.
+  // The worker poses every clip on a 15 fps grid, so the judge only ever sees 15 fps: there 3 missing frames (200 ms) are
+  // let through and 4 (267 ms) are a gap. The 30 and 29.97 fps cases scale the clip's own times to that rate.
+  it.each([[15, 3, 'red no_lockout'], [15, 4, 'close visibility'],
+    [30, 6, 'red no_lockout'], [30, 7, 'close visibility'], [29.97, 6, 'red no_lockout'], [29.97, 7, 'close visibility']])(
+    'at %s fps, %s missing frames over the top: %s', (fps, missing, call) => {
+      const base = ATTEMPTS.find(a => a.id === 'warden-350')!;
+      const p = loadPose(base.clip);
+      const clip = p.frames.filter(f => f.t >= base.loadedS * 1000);
+      const pre = clip.filter(f => f.t < 25500).map(f => f.p);
+      const post = clip.filter(f => f.t >= 31450 && f.t <= 32400).map(f => f.p);
+      const poses = [...pre, ...Array(missing).fill(null), ...post];
+      while (poses.length < clip.length) poses.push(post[post.length - 1]);
+      const scale = (p.fps ?? 30) / fps;
+      const frames = clip.map((f, i) => ({ t: Math.round(f.t * scale), p: poses[i] }));
+      const gap = frames[pre.length + missing].t - frames[pre.length].t;
+      expect(gap).toBeGreaterThanOrEqual(Math.round(missing * 1000 / fps) - 1);
+      const o = runAttempt({ ...base, id: `warden-350-${missing}-at-${fps}`, loadedS: Math.round(base.loadedS * 1000 * scale) / 1000, untilS: 99 },
+        { ...p, fps, frames } as typeof p);
+      expect(o.downWhy).toBe('clock');
+      expect(o.call).toBe(call);
+    });
 
   it('warden-350, a clean lift whose pose is lost on the way up (25.3 s, hip 126°) until the clock: close visibility, never red', () => {
     // no-pose frames are left out only once she's found lowering the bar (hip back under 120°); he never is, so they count

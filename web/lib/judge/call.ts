@@ -163,6 +163,12 @@ function framesForShare(frames: Frame[], d: Dims, side: Side, lowerBelowDeg: num
   return lowered ? frames.filter(f => f.p || f.t < lowered.t) : frames;
 }
 
+/** The median time between one frame and the next (0 with fewer than two frames). */
+export function medianStepMs(frames: Frame[]): number {
+  const steps = frames.slice(1).map((f, i) => f.t - frames[i].t).sort((a, b) => a - b);
+  return steps.length ? steps[Math.floor(steps.length / 2)] : 0;
+}
+
 /** The longest stretch (ms) between the window opening and her being found lowering the bar after `topMs` (hip back under
  *  120°; or "Down!" if she never is) where her near shoulder, hip or knee can't be read: no pose, or one under 0.5. */
 export function redGap(span: Frame[], d: Dims, side: Side, startMs: number, topMs: number, endMs: number, rules: Rules = RULES): number {
@@ -252,6 +258,9 @@ export function judgeDeadlift(all: Frame[], d: Dims, w: Window, rules: Rules = R
   // A red needs her seen the whole way up (3.4, CT-ITEM-122, The Playner, Dec 2): from the window opening until she's
   // found lowering the bar, her near shoulder, hip and knee read 0.5 or more, with no gap over 0.2 s (no pose, or any of
   // the three low). Otherwise the phone may have missed her top, and it's close, never red.
-  if (call.light === 'red' && call.reason === 'no_lockout' && redGap(span, d, side, w.start, reps[0].judgedFrameMs, w.end, rules) > r.redSeenGapMaxMs) call = VISIBILITY;
+  // "Over 0.2 s" has half the clip's median frame interval of room, so it never flips on 29.97 against 30 fps or a few ms
+  // of jitter: at 30 fps, 6 missing frames are let through and 7 are a gap (The Playner, Dec 2, after NerdCider).
+  if (call.light === 'red' && call.reason === 'no_lockout'
+    && redGap(span, d, side, w.start, reps[0].judgedFrameMs, w.end, rules) > r.redSeenGapMaxMs + medianStepMs(span) / 2) call = VISIBILITY;
   return { call, judgedFrameMs: reps[0]?.judgedFrameMs ?? null, reps, side, lowVisShare, noRep: !reps.length, downSoft };
 }
