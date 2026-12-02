@@ -327,3 +327,12 @@ class RefereeFramesAskAgainPastTheEdge(unittest.TestCase):
             sent = self.answers(code, 200)
             self.assertEqual(self.main.post_again('/x', {}, sleep=lambda s: None)[0], code)
             self.assertEqual(len(sent), 1)
+
+    def test_a_409_after_asking_again_counts_as_landed(self):
+        sent = self.answers(502, 409)
+        self.assertEqual(self.main.post_again('/api/internal/referee-frames', {}, sleep=lambda s: None)[0], 200)
+        self.assertEqual(len(sent), 2)
+
+    def test_a_409_on_the_first_try_is_still_a_409(self):
+        self.answers(409)
+        self.assertEqual(self.main.post_again('/x', {}, sleep=lambda s: None)[0], 409)

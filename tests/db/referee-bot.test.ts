@@ -203,6 +203,53 @@ describe.skipIf(!URL_)('the referee bot', () => {
     expect(await attempt(sq)).toMatchObject({ status: 'judged', call: 'white' });
   });
 
+  it("the same report twice (the worker asks again after an edge 502 or 504): the second is a 409 and changes nothing", async () => {
+    await setSetting(db, TEST_ANSWERS_KEY, 'red_white_white');
+    const sq = await closeCall();
+    const [id] = await enqueue(db, STAGING);
+    const good = { job_id: id, ok: true, frames: [0, 1, 2].map(n => ({ n, t_ms: 1500 + n * 500, sha256: 'ab'.repeat(32) })) };
+    await framesStarted(db, id);
+    for (const n of [0, 1, 2]) store.objects.set(keys.refereeFrame(sq, n), 'jpeg');
+    expect(await takeFrames(db, good)).toMatchObject({ status: 200, ready: true });
+    const once = await job(id);
+    expect(await takeFrames(db, good)).toEqual({ status: 409 });
+    expect(await job(id)).toEqual(once);
+    // one set of frames and one judging: the lamps run once, one result lands
+    await run(id);
+    expect(await takeFrames(db, good)).toEqual({ status: 409 });
+    const judged = await job(id);
+    expect(judged.status).toBe('done');
+    expect(await attempt(sq)).toMatchObject({ status: 'judged', call: 'white' });
+    const [{ n }] = await db.execute<{ n: number }>(sql`select count(*)::int as n from events where kind = 'referee_frames' and detail->>'job_id' = ${id}`);
+    expect(n).toBe(1);
+    expect(await job(id)).toEqual(judged);
+    // a failure report repeated on the first run: taken once, so the retry still comes 5 minutes later
+    await setSetting(db, TEST_ANSWERS_KEY, 'red_white_white');
+    await closeCall();
+    const [id1] = await enqueue(db, STAGING);
+    await framesStarted(db, id1);
+    const fail1 = { job_id: id1, ok: false, error: 'HTTPError: HTTP Error 503' };
+    expect(await takeFrames(db, fail1)).toMatchObject({ status: 200, ready: false });
+    const after1 = await job(id1);
+    expect(await takeFrames(db, { ...fail1, error: 'another' })).toEqual({ status: 409 });
+    expect(await job(id1)).toEqual(after1);
+    expect(after1).toMatchObject({ status: 'waiting_frames', framesTries: 1 });
+    // a failure report repeated on the last run: the first turns the job to doubt, the second is a 409
+    await setSetting(db, TEST_ANSWERS_KEY, 'red_white_white');
+    const sq2 = await closeCall();
+    const [id2] = await enqueue(db, STAGING);
+    await framesStarted(db, id2);
+    await db.update(refereeJobs).set({ framesTries: 2 }).where(eq(refereeJobs.id, id2));
+    const bad = { job_id: id2, ok: false, error: 'RuntimeError: the cut failed' };
+    await takeFrames(db, bad);
+    const doubted = await job(id2);
+    expect(doubted).toMatchObject({ status: 'doubt', doubtReason: 'no_frames' });
+    expect(await takeFrames(db, bad)).toEqual({ status: 409 });
+    expect(await job(id2)).toEqual(doubted);
+    expect(await attempt(sq2)).toMatchObject({ status: 'judged', call: 'white' });
+    expect(sq).not.toBe(sq2);
+  });
+
   it('frames over the cap (3.4d step 1): never dropped quietly, an ERRORS line on /ops, and the job is doubt at once, three whites', async () => {
     await setSetting(db, TEST_ANSWERS_KEY, 'red_white_white');
     const sq = await closeCall();

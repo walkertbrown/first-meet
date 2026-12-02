@@ -256,6 +256,12 @@ export async function takeFrames(db: Db, p: FramesPost) {
   const spot = row?.j.kind === 'spot_check';
   if (!row || !(row.j.attemptId || (spot && row.j.lifterId))) return { status: 404 as const };
   if (row.j.status !== 'waiting_frames') return { status: 409 as const };
+  // a report is taken once (3.4d step 7, Dec 2): the worker asks again after an edge 502 or 504 that may have come
+  // after the app saved it, so a second report for this run of the frames job is a 409 and changes nothing
+  const [had] = await db.execute<{ one: number }>(sql`select 1 as one from events where kind = 'referee_frames'
+    and detail->>'job_id' = ${p.job_id}
+    and at >= coalesce((select frames_started_at from referee_jobs where id = ${p.job_id}), 'epoch') limit 1`);
+  if (had) return { status: 409 as const };
   const cap = spot ? SPOT_FRAME_CAP : FRAME_CAP;
   // 3.4d step 1 (Dec 2): more frames than the cap fails loudly, never by quietly dropping the ones past it. It goes to
   // ERRORS on /ops and the job is `doubt` at once (three whites, her total lands): the same cut would only fail again.

@@ -95,12 +95,18 @@ AGAIN_WAITS_S = (2, 5, 10)
 
 
 def post_again(path: str, payload: dict, sleep=time.sleep) -> tuple[int, dict | None]:
+    """A 409 after an edge answer means an earlier try landed (the app takes a report once): it counts as landed."""
     status, body = post(path, payload)
+    asked_again = False
     for wait in AGAIN_WAITS_S:
         if status not in EDGE_AGAIN:
             break
         sleep(wait)
+        asked_again = True
         status, body = post(path, payload)
+    if asked_again and status == 409:
+        print(f'post {path}: 409 after asking again, so an earlier try landed', flush=True)
+        return 200, body
     return status, body
 
 
