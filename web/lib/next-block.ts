@@ -4,18 +4,15 @@ import { and, asc, eq, gt, isNull } from 'drizzle-orm';
 import { CLIP_GRACE_MS } from '@/lib/meet-window';
 import type { Db } from '@/db';
 import { meets } from '@/db/schema';
+import realMeets from '@/db/real-meets.json';
 
-/** The real meets item 76 gives dates to: Winter's block, and the Spring 2027 meet (the team's pick on #spring-date). */
-export const REAL_MEETS = [
-  {
-    slug: 'winter-2027', name: 'Winter 2027', blockStartsOn: '2026-12-07',
-    opensAt: new Date('2027-02-26T11:00:00Z'), closesAt: new Date('2027-02-27T23:00:00Z'), liveAt: new Date('2027-02-28T01:00:00Z'),
-  },
-  {
-    slug: 'spring-2027', name: 'Spring 2027', blockStartsOn: '2027-03-01',
-    opensAt: new Date('2027-05-21T10:00:00Z'), closesAt: new Date('2027-05-22T22:00:00Z'), liveAt: new Date('2027-05-23T00:00:00Z'),
-  },
-] as const;
+/** The real meets item 76 gives dates to: Winter's block, and the Spring 2027 meet (the team's pick on #spring-date).
+ *  The rows live in web/db/real-meets.json, which the deploy's migrate step also seeds (plan 3.2), so they
+ *  exist before anyone signs in; ensureRealMeets stays as a backstop. */
+export const REAL_MEETS = realMeets.map(m => ({
+  slug: m.slug, name: m.name, blockStartsOn: m.blockStartsOn,
+  opensAt: new Date(m.opensAt), closesAt: new Date(m.closesAt), liveAt: new Date(m.liveAt),
+}));
 
 /** Adds the real meets if they're missing, and Winter's block date if its row has none. Never changes a date already set. */
 export async function ensureRealMeets(db: Db) {
