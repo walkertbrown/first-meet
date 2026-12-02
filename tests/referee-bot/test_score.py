@@ -64,6 +64,19 @@ class ScoreLines(unittest.TestCase):
         self.assertFalse(got['majority red on at least 3 sure bench reds'])
         self.assertFalse(got['majority red on 80% of sure bench reds with a Press!'])
 
+    def test_the_bench_reds_in_three_parts_each_with_its_catch_rate(self):
+        # 3.4d step 11: the lost-track reds, Nazt, and the sure reds with no Press!
+        nazt = attempt('Nazt', 'red:no_lockout', ct={'loaded': 0, 'start': 1000, 'press': 2500, 'rack': 5000})
+        st = SET + [nazt]
+        rows = [dict(r) for r in GOOD] + [row('Nazt', W)]
+        rows[6] = row('p1', W)
+        for r in rows:
+            r['key'] = next(a['call'] for a in st if a['id'] == r['id'])
+        _, notes = score.lines(rows, {a['id']: a for a in st}, 'run')
+        self.assertIn('bench reds, lost-track reds: 0 of 1 caught; missed: p1', notes)
+        self.assertIn('bench reds, Nazt (a lockout red): 0 of 1 caught; missed: Nazt', notes)
+        self.assertIn('bench reds, sure reds with no Press!: 3 of 3 caught', notes)
+
     def test_two_wrong_lights_fail_one_is_allowed(self):
         one = [dict(r) for r in GOOD]
         one[0] = row('w1', R)

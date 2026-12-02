@@ -80,16 +80,22 @@ describe('a Barbell bench (3.4b, 5.33, look 5.13)', () => {
     expect(measuredLines('bench_referee', { pause_s: 0, press_while_sinking: true }, { commandTimes: ct })).toContain(BENCH_LINES.sinking);
     expect(BENCH_LINES.sinking).toBe("The phone called Press! while the bar was still going down. That's the phone's mistake: don't give a red for the pause.");
     const still = measuredLines('bench_referee', {}, { commandTimes: { start: 1000, press_late: 3000, press_late_why: 'still', rack: 4000 } });
-    expect(still).toEqual([BENCH_LINES.every, 'The phone called Press! late, after 1.5 s still.']);
+    expect(still).toEqual(['The phone called Press! late, after 1.5 s still.']);
     const lost = measuredLines('bench_referee', {}, { commandTimes: { start: 1000, press_late: 3000, press_late_why: 'lost', rack: 4000 } });
-    expect(lost).toEqual(['Pause: not measured. The phone lost the bar.', BENCH_LINES.every, 'The phone lost the bar and called Press! late. Judge the pause by eye, from the clip.']);
+    expect(lost).toEqual(['Pause: not measured. The phone lost the bar.', 'The phone lost the bar and called Press! late. Judge the pause by eye, from the clip.']);
   });
   it('a lost bar never shows a pause or a sinking line, even from measures stored before 5.33 said so (item 107)', () => {
     const lostCt = { start: 1000, press_late: 3000, press_late_why: 'lost', rack: 4000 };
     const lines = measuredLines('bench_referee', { pause_s: 0, press_while_sinking: true }, { commandTimes: lostCt });
-    expect(lines).toEqual([BENCH_LINES.pauseLost, BENCH_LINES.every, BENCH_LINES.lateLost]);
+    expect(lines).toEqual([BENCH_LINES.pauseLost, BENCH_LINES.lateLost]);
     expect(lines.some(l => l.includes('still 0.0 s'))).toBe(false);
     expect(lines).not.toContain(BENCH_LINES.sinking);
+  });
+  it("the phone's-mistake line only where Press! came on time (5.33, Dec 2): not with no Press!, not with a late one", () => {
+    expect(measuredLines('bench_referee', { pause_s: 0.62 }, { commandTimes: ct })).toContain(BENCH_LINES.every);
+    for (const c of [{ start: 1000, rack: 3800 }, { start: 1000, press_late: 3000, press_late_why: 'still', rack: 4000 }, { start: 1000, press_late: 3000, press_late_why: 'lost', rack: 4000 }])
+      expect(measuredLines('bench_referee', { pause_s: null }, { commandTimes: c })).not.toContain(BENCH_LINES.every);
+    expect(measuredLines('bench_referee', {}, { commandTimes: null })).not.toContain(BENCH_LINES.every);
   });
   it("the server's path lost or stuck near the pause (item 108, 5.33): not measured, no red for the pause, no sinking line", () => {
     expect(BENCH_LINES.lostNear).toBe("The phone lost the bar around the pause, so its Press! may have come early. If she pressed on or after the call, don't give a red for the pause.");
@@ -100,10 +106,10 @@ describe('a Barbell bench (3.4b, 5.33, look 5.13)', () => {
     expect(lines).not.toContain('The phone lost the bar around the pause. Judge the pause by eye, from the clip.');
     // with a late Press! for still (IA0P rep 1): both lines, each true
     const still = measuredLines('bench_referee', { pause_lost: true }, { commandTimes: { start: 1000, press_late: 3000, press_late_why: 'still', rack: 4000 } });
-    expect(still).toEqual([BENCH_LINES.pauseLost, BENCH_LINES.every, 'The phone called Press! late, after 1.5 s still.', BENCH_LINES.lostNear]);
+    expect(still).toEqual([BENCH_LINES.pauseLost, 'The phone called Press! late, after 1.5 s still.', BENCH_LINES.lostNear]);
     // a late Press! for lost already says the phone lost the bar: not twice
     const lost = measuredLines('bench_referee', { pause_lost: true }, { commandTimes: { start: 1000, press_late: 3000, press_late_why: 'lost', rack: 4000 } });
-    expect(lost).toEqual([BENCH_LINES.pauseLost, BENCH_LINES.every, BENCH_LINES.lateLost]);
+    expect(lost).toEqual([BENCH_LINES.pauseLost, BENCH_LINES.lateLost]);
     // not lost: unchanged
     expect(measuredLines('bench_referee', { pause_s: 0.62, pause_lost: false }, { commandTimes: ct })).not.toContain(BENCH_LINES.lostNear);
   });
@@ -114,7 +120,7 @@ describe('a Barbell bench (3.4b, 5.33, look 5.13)', () => {
     for (const why of ['up', 'no_rep', undefined]) expect(lines(why)).not.toContain(BENCH_LINES.rackLost);
     // with a late Press! for lost too: both lines, each about its own command
     const both = measuredLines('bench_referee', {}, { commandTimes: { start: 1000, press_late: 3000, press_late_why: 'lost', rack: 7000, rack_why: 'lost' } });
-    expect(both).toEqual([BENCH_LINES.pauseLost, BENCH_LINES.every, BENCH_LINES.lateLost, BENCH_LINES.rackLost]);
+    expect(both).toEqual([BENCH_LINES.pauseLost, BENCH_LINES.lateLost, BENCH_LINES.rackLost]);
   });
   it("item 116: the referee bot is sent the same line, only on rack_why lost (5.33)", async () => {
     const { attemptWords } = await import('@/lib/referee/bot');

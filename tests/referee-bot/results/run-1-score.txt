@@ -12,6 +12,9 @@
    pass  the cache works on every attempt: 0 without: 
    pass  cost written matches the tokens: $8.58 at step 10 prices; 0 off: 
    pass  no pause figure or sinking line on a lost bar: 0: none
+   note: bench reds, lost-track reds: 2 of 6 caught; missed: Nazt-lost, 6K8v-r3-lost, VM_y-r4-lost, xXFj-r1-lost
+   note: bench reds, Nazt (a lockout red): 0 of 1 caught; missed: Nazt
+   note: bench reds, sure reds with no Press!: 11 of 15 caught; missed: 6K8v-r3, Nv9h-r2, VM_y-r3, VM_y-r4
    note: Press! inside a stuck stretch: IA0P-r3-stuck -> white (answer white)
    -- item 113's allowance: the planted cuts (recorded) and the three pauses on the line
   AMih             counted   eye 0.57 s, sent: Pause: the bar was still 0.3 s before Press!  ->  left red (no_lockout), head red (no_lockout), right red (no_lockout)

@@ -106,6 +106,13 @@ def lines(rows, set_by_id, label):
     need_p = math.ceil(0.8 * len(p_reds))
     out.append(('majority red on 80% of sure bench reds with a Press!', len(p_caught) >= need_p,
                 f'{len(p_caught)} of {len(p_reds)} (need {need_p}); missed: {", ".join(r["id"] for r in p_reds if call[r["id"]] != "red") or "none"}'))
+    # 3.4d step 11: the bench reds in three parts, each with its catch rate (NerdCider, 11:13 PM; The Playner, Dec 2, 3:19 AM)
+    for part, of in (('lost-track reds', lambda a: lost(a) and a['id'] != 'Nazt'),
+                     ('Nazt (a lockout red)', lambda a: a['id'] == 'Nazt'),
+                     ('sure reds with no Press!', lambda a: not carries_press(a))):
+        rs = [r for r in b_reds if of(set_by_id[r['id']])]
+        got = [r for r in rs if call[r['id']] == 'red']
+        notes.append(f'bench reds, {part}: {len(got)} of {len(rs)} caught' + (f'; missed: {", ".join(r["id"] for r in rs if call[r["id"]] != "red")}' if len(got) < len(rs) else ''))
     lost_whites = [r for r in sure if r['key'] == 'white' and lost(set_by_id[r['id']])]
     lw_red = [r['id'] for r in lost_whites if call[r['id']] == 'red']
     other_wrong = len(wrong) - len(lw_red)

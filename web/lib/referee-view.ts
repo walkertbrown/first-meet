@@ -77,7 +77,8 @@ export function measuredLines(reason: string | null, m: Record<string, unknown> 
     if (none) out.push(BENCH_LINES.pauseNoPath, BENCH_LINES.noPath);
     else if (lost) out.push(BENCH_LINES.pauseLost);
     else if (pause !== null) out.push(`Pause: the bar was still ${pause.toFixed(1)} s before Press!`);
-    out.push(BENCH_LINES.every);
+    // 5.33 (Dec 2): only where the phone called Press! on time; never with no Press! or a late one (press_late)
+    if (typeof bench.commandTimes?.press === 'number') out.push(BENCH_LINES.every);
     if (!lost && m?.press_while_sinking === true) out.push(BENCH_LINES.sinking);
     if (why === 'still') out.push(BENCH_LINES.lateStill);
     if (why === 'lost') out.push(BENCH_LINES.lateLost);
