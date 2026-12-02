@@ -350,7 +350,7 @@ export function windowTime(iso: string, o: { weekday?: boolean; local?: string |
   if (o.local === null) return `${et} Eastern`;
   const sameDay = clock(d, 'America/New_York', true).split(' ')[0] === clock(d, o.local, true).split(' ')[0];
   const local = clock(d, o.local, !!o.weekday || !sameDay);
-  return `${et} Eastern${local !== et ? ` ${keep(`(${midnight(local)})`)}` : ''}`;
+  return `${et} Eastern${local !== et ? ` ${keep(`(${midnight(local, d, o.local)})`)}` : ''}`;
 }
 
 /** 3.11's two sheets, and what her Primary does. With no judged lift, "OK" goes to the closed page. */

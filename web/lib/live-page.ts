@@ -5,9 +5,9 @@ import type { Db } from '@/db';
 import { attempts, lifters, meets } from '@/db/schema';
 import type { LampCall } from '@/lib/board';
 import type { TickerItem } from '@/components/ticker';
-import { keep, midnight } from '@/lib/own-time';
+import { clock, DAY, EASTERN, keep, PACIFIC, yourTime, yourTimeRooms } from '@/lib/own-time';
 
-export { keep };
+export { keep, yourTime, yourTimeRooms };
 
 type LiveTimes = Pick<typeof meets.$inferSelect, 'liveAt' | 'streamStartedAt' | 'liveMinutes'>;
 export type LivePhase = 'before' | 'live' | 'after';
@@ -23,28 +23,6 @@ export function livePhase(m: LiveTimes, now = new Date()): LivePhase {
   if (!m.liveAt || (now < m.liveAt && !m.streamStartedAt)) return 'before';
   return now < liveEnds(m)! ? 'live' : 'after';
 }
-
-
-const EASTERN = 'America/New_York', PACIFIC = 'America/Los_Angeles';
-const DAY = 86_400_000;
-
-const clock = (d: Date, zone: string) => {
-  const s = d.toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit', timeZone: zone }).toLowerCase().replace(/[\u202f\u00a0]/g, ' ');
-  return s.replace(':00 ', ' ');
-};
-
-/**
- * Her own time in brackets, kept on one line (look 8): "(7 pm your time)"; when her day isn't the Eastern day it
- * names hers, "(1 am Sunday your time)"; 12 am always reads "midnight" (5.6, ruled Dec 2, 9:35 and 9:40 AM).
- */
-export function yourTime(at: Date, zone: string): string {
-  const day = (z: string) => at.toLocaleDateString('en-US', { weekday: 'long', timeZone: z });
-  const mine = midnight(clock(at, zone));
-  return keep(`(${mine}${day(zone) === day(EASTERN) ? '' : ` ${day(zone)}`} your time)`);
-}
-
-/** The widest brackets she can get, kept as hidden room so the swap never moves the page. */
-export const YOUR_TIME_ROOM = [keep('(midnight Wednesday your time)'), keep('(12:45 am Wednesday your time)')];
 
 
 /**

@@ -1,11 +1,13 @@
 // Meet night, live (plan 5.6): the part of the night, its words, the countdown and the ticker's lamps.
 import { describe, expect, it } from 'vitest';
-import { boardEmpty, countdown, liveEnds, liveIn, livePhase, liveWhen, meetEyebrow, noStreamYet, tickerLamps, yourTime } from '@/lib/live-page';
+import { boardEmpty, countdown, liveEnds, liveIn, livePhase, liveWhen, meetEyebrow, noStreamYet, tickerLamps, yourTime, yourTimeRooms } from '@/lib/live-page';
 
 /** An expected line with its no-break spaces written as `_` (look 8: these phrases never break across a line). */
 const nb = (s: string) => s.replace(/_/g, '\u00a0');
 
 const liveAt = new Date('2027-02-28T01:00:00Z'); // Saturday 8 pm Eastern
+/** A made-up Thursday meet, 8 pm Eastern on Thursday, March 4, 2027 (5.6, 9:42 AM: a midweek meet's room). */
+const THURSDAY_MEET = new Date('2027-03-05T01:00:00Z');
 const m = { liveAt, streamStartedAt: null, liveMinutes: 60 };
 
 describe('the part of the night', () => {
@@ -48,26 +50,36 @@ describe('the words', () => {
     expect(noStreamYet(liveAt, 'America/Los_Angeles')).toBe(nb('Soo’s live starts at 8 pm Eastern (5_pm_Pacific).'));
     expect(liveWhen(liveAt, week, 'Not/AZone')).toBe('Saturday at 8 pm Eastern · 5 pm Pacific.');
   });
-  // 5.6, "Her own time" (NerdCider's note on 094e84c; ruled Dec 2, 9:35 AM, examples and "midnight" 9:40 AM):
-  // when her day isn't the Eastern day the bracket names hers, and 12 am reads "midnight".
+  // 5.6, "Her own time" (NerdCider's note on 094e84c; ruled Dec 2, 9:35, 9:40, 9:42 and 9:45 AM): when her day isn't the
+  // Eastern day the bracket names hers; 00:00 names the night it ends, and may break once, before "your time)".
   it.each([
-    ['Europe/London', '1_am_Sunday', '11_am'],
-    ['Asia/Tokyo', '10_am_Sunday', '8_pm'],
-    ['Pacific/Auckland', '2_pm_Sunday', 'midnight_Saturday'],
-    ['Pacific/Kiritimati', '3_pm_Sunday', '1_am_Saturday'],
-    ['Pacific/Honolulu', '3_pm', '1_am'],
-    ['Pacific/Pago_Pago', '2_pm', 'midnight'],
-    ['America/Chicago', '7_pm', '5_am'],
-  ])('in %s: the meet is (%s your time), the platform opens (%s your time)', (zone, meet, board) => {
+    ['Europe/London', '(1_am_Sunday_your_time)', '(11_am_your_time)'],
+    ['Asia/Tokyo', '(10_am_Sunday_your_time)', '(8_pm_your_time)'],
+    ['Pacific/Auckland', '(2_pm_Sunday_your_time)', '(midnight_Friday_night your_time)'],
+    ['Pacific/Kiritimati', '(3_pm_Sunday_your_time)', '(1_am_Saturday_your_time)'],
+    ['Pacific/Honolulu', '(3_pm_your_time)', '(1_am_your_time)'],
+    ['Pacific/Pago_Pago', '(2_pm_your_time)', '(midnight_Thursday_night your_time)'],
+    ['Atlantic/Azores', '(midnight_Saturday_night your_time)', '(10_am_your_time)'],
+    ['Atlantic/Cape_Verde', '(midnight_Saturday_night your_time)', '(10_am_your_time)'],
+    ['America/Chicago', '(7_pm_your_time)', '(5_am_your_time)'],
+  ])('in %s: the meet is %s, the platform opens %s', (zone, meet, board) => {
     const opens = new Date('2027-02-26T11:00:00Z'), week = new Date('2027-02-24T12:00:00Z');
-    expect(yourTime(liveAt, zone)).toBe(nb(`(${meet}_your_time)`));
-    expect(yourTime(opens, zone)).toBe(nb(`(${board}_your_time)`));
-    expect(liveWhen(liveAt, week, zone)).toBe(nb(`Saturday at 8 pm Eastern (${meet}_your_time).`));
-    expect(boardEmpty(opens, week, zone)).toBe(nb(`No totals yet. The platform opens Friday at 6 am Eastern (${board}_your_time).`));
+    expect(yourTime(liveAt, zone)).toBe(nb(meet));
+    expect(yourTime(opens, zone)).toBe(nb(board));
+    expect(liveWhen(liveAt, week, zone)).toBe(nb(`Saturday at 8 pm Eastern ${meet}.`));
+    expect(boardEmpty(opens, week, zone)).toBe(nb(`No totals yet. The platform opens Friday at 6 am Eastern ${board}.`));
   });
   it('Kolkata and Denver: Sunday for one, no weekday for the other', () => {
     expect(yourTime(liveAt, 'Asia/Kolkata')).toBe(nb('(6:30_am_Sunday_your_time)'));
     expect(yourTime(liveAt, 'America/Denver')).toBe(nb('(6_pm_your_time)'));
+  });
+  it('the hidden room is sized from the meet’s own days, not a fixed Wednesday', () => {
+    expect(yourTimeRooms(liveAt)).toEqual([
+      nb('(midnight_Thursday_night your_time)'), nb('(midnight_Friday_night your_time)'), nb('(midnight_Saturday_night your_time)'),
+      nb('(12:45_am_Friday_your_time)'), nb('(12:45_am_Sunday_your_time)'),
+    ]);
+    // a made-up Thursday meet: its widest room, "midnight Wednesday night", keeps its one break (e2e: no sideways scroll at 320)
+    expect(yourTimeRooms(THURSDAY_MEET)).toContain(nb('(midnight_Wednesday_night your_time)'));
   });
   it('the empty board: the platform’s day, dated more than 6 days before it opens, her time, and "No totals yet." once open', () => {
     const opens = new Date('2027-02-26T11:00:00Z');

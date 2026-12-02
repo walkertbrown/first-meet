@@ -1,6 +1,7 @@
 // Meet night, live (plan 5.6): anyone can open /live. It's Lights down, it names the meet night, and
 // the board has its Barbell / Home and age segments and "Find a lifter". Meet control is the host's.
 import { expect, test } from '@playwright/test';
+import { keep, yourTime, yourTimeRooms } from '../../web/lib/own-time';
 
 test.skip(!process.env.E2E_BASE_URL, 'needs a site with a database (staging, or a dev server)');
 
@@ -129,3 +130,28 @@ test('/status: three rows with their lamps, never red, and when it was updated',
   await expect(page.locator('.status-rows .mini-lamp.red')).toHaveCount(0);
   await expect(page.getByText(/^Updated \d+ seconds? ago\.$/)).toBeVisible();
 });
+
+// 5.6 (the Playner, Dec 2, 9:42 AM): a made-up Thursday meet at 320 px. Its widest hidden room, "(midnight Wednesday
+// night your time)", is wider than the column, so it takes its one break before "your time)" and the page never
+// scrolls sideways. The Body's words and rooms are swapped for that meet's, built by the same code as /live's.
+test('/live, a made-up Thursday meet at 320 px: the midnight room breaks once and nothing scrolls sideways', async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 800 });
+  await page.goto('/live');
+  const body = page.locator('main > p.body-l.live-time');
+  test.skip(!(await body.count()), 'the meet is live or over');
+  const thursday = new Date('2027-03-05T01:00:00Z'); // Thursday, March 4, 8 pm Eastern
+  const text = `Thursday at 8 pm Eastern ${yourTime(thursday, 'Atlantic/Azores')}.`;
+  expect(text).toBe(`Thursday at 8 pm Eastern ${keep('(midnight Thursday night')} ${keep('your time)')}.`);
+  const rooms = yourTimeRooms(thursday).map(r => `Thursday at 8 pm Eastern ${r}.`);
+  expect(rooms.some(r => r.includes(keep('midnight Wednesday night')))).toBe(true);
+  const got = await body.first().evaluate((p, { text, rooms }) => {
+    p.querySelectorAll('.live-time-room').forEach(e => e.remove());
+    (p.firstElementChild as HTMLElement).textContent = text;
+    for (const r of rooms) { const s = document.createElement('span'); s.className = 'live-time-room'; s.textContent = r; p.appendChild(s); }
+    const tallest = Math.max(...[...p.children].map(c => c.getBoundingClientRect().height));
+    return { scroll: document.documentElement.scrollWidth, width: window.innerWidth, height: p.getBoundingClientRect().height, tallest };
+  }, { text, rooms });
+  expect(got.scroll).toBeLessThanOrEqual(got.width);
+  expect(got.height).toBe(got.tallest);
+});
+

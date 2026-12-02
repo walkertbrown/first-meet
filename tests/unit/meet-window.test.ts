@@ -81,7 +81,7 @@ describe('the meet window', () => {
     expect(windowTime(closesAt.toISOString(), { local: 'America/Los_Angeles' })).toBe('6 pm Eastern (3\u00a0pm)');
     // 5.24 as 5.6 (ruled Dec 2, 9:40 AM): her bracket stays on one line, and 12 am reads "midnight"
     expect(windowTime('2027-02-27T05:00:00Z', { local: 'Europe/London' })).toBe('12 am Eastern (5\u00a0am)');
-    expect(windowTime('2027-02-27T11:00:00Z', { local: 'Pacific/Auckland' })).toBe('6 am Eastern (Sunday\u00a0midnight)');
+    expect(windowTime('2027-02-27T11:00:00Z', { local: 'Pacific/Auckland' })).toBe('6 am Eastern (midnight\u00a0Saturday\u00a0night)');
     expect(notJudgedLine('after_close')).toBe('Not judged · after the close');
     expect(notJudgedLine('upload_late')).toBe('Not judged · sent too late');
     expect(notJudgedLabel('Squat', 3, 'upload_late')).toBe('Squat 3, not judged, sent too late');

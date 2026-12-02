@@ -28,7 +28,7 @@ export function OpensIn({ at }: { at: string }) {
   return (
     <>
       <h1 className="page-title">{`The platform opens in ${opensInText(t - (now ?? t))}`}</h1>
-      <p className="body-l">{`${day} at ${time} Eastern${local ? ` ${keep(`(${midnight(local).split(', ').join(' at ')})`)}` : ''}.`}</p>
+      <p className="body-l">{`${day} at ${time} Eastern${local ? ` ${keep(`(${midnight(local, d).split(', ').join(' at ')})`)}` : ''}.`}</p>
     </>
   );
 }

@@ -4,7 +4,7 @@
 import { useRouter } from 'next/navigation';
 import { useEffect, useMemo, useState } from 'react';
 import { AGE_GROUPS, BOARD_EMPTY, boardRows, shownRows, type BoardLifter, type Division } from '@/lib/board';
-import { boardEmpty, liveIn, liveWhen, noStreamYet, YOUR_TIME_ROOM } from '@/lib/live-page';
+import { boardEmpty, liveIn, liveWhen, noStreamYet, yourTimeRooms } from '@/lib/live-page';
 import { Board } from './board';
 
 export const LIVE_POLL_MS = 10_000;
@@ -60,7 +60,7 @@ export function LiveTime({ kind, at, now, className }: { kind: 'when' | 'stream'
   const text = kind === 'when' ? liveWhen(d!, n, zone) : kind === 'stream' ? noStreamYet(d, zone) : boardEmpty(d, n, zone);
   // the room the longest "your time" can take, stacked under the words and hidden, so the swap never moves the page
   const plain = kind === 'when' ? liveWhen(d!, n) : kind === 'stream' ? noStreamYet(d) : boardEmpty(d, n);
-  const rooms = YOUR_TIME_ROOM.map(r => plain
+  const rooms = (d ? yourTimeRooms(d) : []).map(r => plain
     .replace(/ Eastern( · | \()\d{1,2}(:\d{2})?[ \u00a0][ap]m[ \u00a0]Pacific\)?/, ` Eastern ${r}`)
     .replace(/ Eastern\.$/, ` Eastern ${r}.`));
   return (
