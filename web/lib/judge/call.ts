@@ -158,13 +158,13 @@ export function judgeDeadlift(all: Frame[], d: Dims, w: Window, rules: Rules = R
   const r = rules.deadlift;
   const frames = inWindow(all, w);
   const side = nearSide(frames);
-  const lowVisShare = lowVisibilityShare(frames, side, rules, WINDOW_POINTS.deadlift);
   const span = inWindow(all, { start: w.start, end: w.end + r.topAfterDownMs });
   const reps: RepResult[] = [];
   const top = new StillTop(rules);
   let downSoft = false;
   let seg: DeadliftSeen[] = [], segStart = span[0]?.t ?? w.start;
   let stillAt: { t: number; soft: boolean } | null = null;
+  let stillSeen = false;
   let peakHip = -Infinity, lowHip = Infinity, hitch = false, passed = false;
   const close = (endMs: number | undefined) => {
     if (!seg.length) return;
@@ -201,7 +201,7 @@ export function judgeDeadlift(all: Frame[], d: Dims, w: Window, rules: Rules = R
     }
     if (!stillAt && f.t <= w.end) {
       const s = top.push({ t: f.t, hip: m.hip_deg, knee: m.knee_deg });
-      if (s) { stillAt = s; if (s.soft) downSoft = true; }
+      if (s) { stillAt = s; stillSeen = true; if (s.soft) downSoft = true; }
     }
   }
   // "Down!" itself (the end of the window, the 12 s clock's too): her last seen frame by then
@@ -210,6 +210,11 @@ export function judgeDeadlift(all: Frame[], d: Dims, w: Window, rules: Rules = R
     const m = measure(atDown.p!, d, side);
     if (m.hip_deg < r.straightDeg || m.knee_deg < r.straightDeg) downSoft = true;
   }
+  // The window's visibility share (3.4, CT-ITEM-122). When "Down!" came from the 12 s clock (no still top in the window),
+  // frames where no one was found at all are left out, so walking off after a failed pull can't turn its red into a
+  // close call. A frame where she's found but her shoulder, hip or knee reads under 0.5 still counts, so a top the phone
+  // can't read stays a close call, never red (The Playner, Dec 2, after VibeSearch and NerdCider).
+  const lowVisShare = lowVisibilityShare(stillSeen ? frames : frames.filter(f => f.p), side, rules, WINDOW_POINTS.deadlift);
   // the last stretch is a rep when she reached a still top in it, or when it's the only one
   if (stillAt || !reps.length) close(stillAt?.t);
   let call: Call;

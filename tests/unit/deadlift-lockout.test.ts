@@ -75,23 +75,35 @@ describe('the licensed deadlift clips (item 122)', () => {
     expect(o.highestHip!).toBeLessThan(RULES.deadlift.redBelowHipDeg);
   });
 
+  // CT-ITEM-122's visibility rules (The Playner, Dec 2, B and the 6:25/6:28 rulings): on a Down! from the 12 s clock,
+  // frames with no pose at all are left out of the window share; frames where she's found but reads under 0.5 count.
   it('warden-350-fail: red no_lockout. His near shoulder, hip and knee are seen on his highest-hip frame (the ankle isn\'t, at 0.47)', () => {
-    // CT-ITEM-122, The Playner, Dec 2 (B). The pad is kept to about 2 s, as ruled: the window runs to the 12 s clock, so
-    // every unseen frame before the clock counts against the window share (next test).
     const o = out('warden-350-fail');
-    expect(o.lowVisShare).toBeLessThanOrEqual(RULES.visibilityCloseCallShare);
+    expect(o.downWhy).toBe('clock');
     expect(o.call).toBe('red no_lockout');
     expect(o.topS).toBeCloseTo(3.93, 2);
   });
 
-  it('warden-350-fail, out of frame 4 s before the clock: close visibility, not red (the 20% edge, NerdCider, Dec 2)', () => {
-    // The same failed pull, cut at 11.67 s instead: then 4 s of the 12 s window has no one in it, over 20%. Over about
-    // 2.4 s unseen before the clock, a failed pull is a close call. That's the plan as ruled; this pins the edge.
+  it.each([2, 6])('warden-350-fail with %i s of no one found before the clock: still red (walking off doesn\'t change it)', secs => {
     const base = ATTEMPTS.find(a => a.id === 'warden-350-fail')!;
-    const o = runAttempt({ ...base, id: 'warden-350-fail-4s', untilS: 11.67 });
+    const o = runAttempt({ ...base, id: `warden-350-fail-${secs}s`, untilS: 15.67 - secs });
     expect(o.downWhy).toBe('clock');
+    expect(o.lowVisShare).toBe(0);
+    expect(o.call).toBe('red no_lockout');
+  });
+
+  it('warden-350-fail half out of shot for 4 s before the clock (found, shoulders and hips under 0.5): close visibility', () => {
+    // found but not readable counts, so a referee decides. (At 2 s it's 17% of the window, under 20%, and stays red.)
+    const base = ATTEMPTS.find(a => a.id === 'warden-350-fail')!;
+    const o = runAttempt({ ...base, id: 'warden-350-fail-half', untilS: 11.67, padFound: true });
     expect(o.lowVisShare).toBeGreaterThan(RULES.visibilityCloseCallShare);
     expect(o.repCall).toBe('red no_lockout');
+    expect(o.call).toBe('close visibility');
+  });
+
+  it('warden-350, a clean lift, with its top\'s shoulders and hips under 0.5: close visibility, never red (VibeSearch\'s case)', () => {
+    const base = ATTEMPTS.find(a => a.id === 'warden-350')!;
+    const o = runAttempt({ ...base, id: 'warden-350-top-unseen', unseen: { fromS: 26.5, toS: 29.0 } });
     expect(o.call).toBe('close visibility');
   });
 });

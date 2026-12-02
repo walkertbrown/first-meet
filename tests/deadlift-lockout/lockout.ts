@@ -6,7 +6,7 @@ import { gunzipSync } from 'node:zlib';
 import { join } from 'node:path';
 import { DeadliftCaller } from '../../web/lib/judge/commands';
 import { judgeAttempt } from '../../web/lib/judge/attempt';
-import { measure, nearSide, type Frame } from '../../web/lib/judge/pose';
+import { measure, nearSide, SIDES, type Frame } from '../../web/lib/judge/pose';
 import { RULES } from '../../web/lib/judge/rules';
 
 export type Pose = { w: number; h: number; fps: number; frames: Frame[]; kept_s: [number, number][] };
@@ -17,7 +17,15 @@ export const loadPose = (clip: string): Pose => JSON.parse(gunzipSync(readFileSy
  * Each attempt: its clip, and the stretch the phone would run on, from "Bar is loaded." (`loadedS`) to
  * `untilS`. The call by eye is VibeSearch's (vibesearch/squat-deadlift-clips/README.md).
  */
-export type Attempt = { id: string; clip: string; loadedS: number; untilS: number; eye: 'white' | 'red'; note?: string; padToS?: number };
+export type Attempt = {
+  id: string; clip: string; loadedS: number; untilS: number; eye: 'white' | 'red'; note?: string;
+  /** frames with no one found (no pose at all) added after `untilS`, out to this time */
+  padToS?: number;
+  /** pad with her last frame instead, found but with both shoulders and hips under 0.5, as if she half-left the shot */
+  padFound?: boolean;
+  /** her shoulders and hips marked under 0.5 between these times (a top the phone can't read) */
+  unseen?: { fromS: number; toS: number };
+};
 export const ATTEMPTS: Attempt[] = [
   { id: 'demo rep 1', clip: 'deadlift-demo', loadedS: 0, untilS: 4.1, eye: 'white' },
   { id: 'demo rep 2', clip: 'deadlift-demo', loadedS: 4.1, untilS: 7.4, eye: 'white' },
@@ -43,12 +51,21 @@ export type Outcome = {
 };
 
 export function framesOf(a: Attempt, p: Pose): Frame[] {
-  const fr = p.frames.filter(f => f.t >= a.loadedS * 1000 && f.t <= a.untilS * 1000);
+  const fr = p.frames.filter(f => f.t >= a.loadedS * 1000 && f.t <= a.untilS * 1000)
+    .map(f => a.unseen && f.p && f.t >= a.unseen.fromS * 1000 && f.t <= a.unseen.toS * 1000 ? { ...f, p: dim(f.p) } : f);
   if (a.padToS) {
     const step = 1000 / p.fps;
-    for (let t = fr[fr.length - 1].t + step; t <= a.padToS * 1000; t += step) fr.push({ t: Math.round(t), p: null } as Frame);
+    const last = fr[fr.length - 1];
+    const fill = a.padFound ? dim(last.p!) : null;
+    for (let t = last.t + step; t <= a.padToS * 1000; t += step) fr.push({ t: Math.round(t), p: fill } as Frame);
   }
   return fr;
+}
+
+/** The same pose with both shoulders and both hips read under 0.5 (the points stay where they were). */
+function dim(pts: NonNullable<Frame['p']>): NonNullable<Frame['p']> {
+  const low = new Set([SIDES.left.shoulder, SIDES.left.hip, SIDES.right.shoulder, SIDES.right.hip]);
+  return pts.map((q, i) => (low.has(i) ? [q[0], q[1], 0.1, ...q.slice(3)] : q)) as NonNullable<Frame['p']>;
 }
 
 export function runAttempt(a: Attempt, p: Pose = loadPose(a.clip)): Outcome {
