@@ -10,7 +10,7 @@ import poses  # noqa: E402
 
 
 class UprightRgb(unittest.TestCase):
-    """MediaPipe's Image misreads a strided array, and PyAV pads rows to 32 bytes (Dec 2: no poses on a 600-wide clip)."""
+    """MediaPipe's Image misreads a strided array, and PyAV pads the rows of a frame whose width isn't a multiple of 16 (Dec 2: no poses on a 600-wide clip)."""
 
     def test_contiguous_at_every_width(self):
         import av
