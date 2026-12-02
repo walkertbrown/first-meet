@@ -44,22 +44,35 @@ def _portrait_copy(src: str, out: str, w: int) -> None:
 
 
 class PosesAtPhoneWidths(unittest.TestCase):
-    """The Playner, Dec 2: an upright recording stored with no rotation tag, at 720 wide (the product's ask) and
-    1080 wide. PyAV pads a width that isn't a multiple of 16, so 1080 decodes strided; before the fix the worker found
+    """The Playner, Dec 2: an upright recording stored with no rotation tag, at 720 wide (the product's ask), 1080
+    and 540 wide. PyAV pads a width that isn't a multiple of 16, so 1080 and 540 decode strided; before the fix the worker found
     nobody in it (0 of 15 frames). 720 isn't padded, and stays covered."""
 
-    def test_an_upright_720_and_1080_wide_recording_has_poses(self):
+    def test_an_upright_720_1080_and_540_wide_recording_has_poses(self):
         import tempfile
         src = str(Path(__file__).resolve().parents[2] / 'tests/clips/deadlift-demo.webm')
         times = list(range(0, 3000, 200))
         with tempfile.TemporaryDirectory() as d:
-            for w in (720, 1080):
+            for w in (720, 1080, 540):
                 out = str(Path(d) / f'upright-{w}.mp4')
                 _portrait_copy(src, out, w)
                 info = poses.clip_info(out)
                 self.assertEqual((info.w, info.h), (w, w * 16 // 9))
                 found = sum(1 for f in poses.find_at(out, times) if f['p'])
                 self.assertGreaterEqual(found, round(0.8 * len(times)), f'{w} wide: poses on {found} of {len(times)} frames')
+
+
+class RefereeFramesUpright(unittest.TestCase):
+    """The referee bot's JPEGs come through the same decode: a padded 1080 or 540 wide frame keeps its pixels."""
+
+    def test_a_padded_frame_keeps_its_pixels(self):
+        import av
+        import numpy as np
+        import referee_frames
+        for w in (1080, 540, 720):
+            src = (np.arange(64 * w * 3, dtype=np.uint32) % 251).astype(np.uint8).reshape(64, w, 3)
+            f = av.VideoFrame.from_ndarray(src, format='rgb24')
+            self.assertTrue(np.array_equal(np.asarray(referee_frames._upright(f, np)), src), w)
 
 
 class VendorGl(unittest.TestCase):
