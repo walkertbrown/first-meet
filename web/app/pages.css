@@ -26,3 +26,28 @@
 
 /* A column of buttons (the test sign-in, the demo, the referee) */
 .stack { display: flex; flex-direction: column; gap: 12px; margin-top: 24px; }
+
+/* The reading pages, /rules and /privacy (plan 5.37, 5.38; look 5.14e): no contents, no icons, no accordions.
+   Phone: the 20 px margins, full width. Desktop: the 560 px lifter column on the left, nothing on the right. */
+.reading main { max-width: 560px; padding-top: 24px; }
+@media (min-width: 1024px) { .reading main { padding-top: 40px; } }
+.reading .page-title { margin: 0; }
+.reading .read-lead { margin: 12px 0 0; color: var(--ink); }
+.read-secs { display: flex; flex-direction: column; gap: 32px; margin-top: 32px; }
+.read-sec { display: flex; flex-direction: column; }
+.read-sec > .eyebrow { margin: 0; color: var(--ink-2); }
+.read-sec > .eyebrow + * { margin-top: 8px; }
+.read-sec p { margin: 0; color: var(--ink); }
+.read-sec > p + p { margin-top: 8px; }
+/* the red-light reasons: each Eyebrow in --ink (never red or a lamp colour), its sentence 4 px under, 16 px apart */
+.read-reasons { list-style: none; margin: 8px 0 0; padding: 0; display: flex; flex-direction: column; gap: 16px; }
+.read-reasons .eyebrow { margin: 0; color: var(--ink); }
+.read-reasons .body { margin: 4px 0 0; }
+/* a list: Body items 12 px apart, each with a 5 × 5 square marker hung 14 px left of the text, at the x-height's middle */
+.read-list { list-style: none; margin: 8px 0 0; padding: 0; display: flex; flex-direction: column; gap: 12px; }
+.read-list li { position: relative; color: var(--ink); }
+.read-list li::before { content: ''; position: absolute; left: -14px; top: 11px; width: 5px; height: 5px; background: var(--ink-2); }
+.reading .waiver { padding: 20px; gap: 8px; }
+.reading .read-join { margin-top: 48px; width: 100%; }
+.reading .read-questions { margin: 32px 0 0; color: var(--ink-2); }
+.nb { white-space: nowrap; }
