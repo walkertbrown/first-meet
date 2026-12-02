@@ -52,8 +52,9 @@ export const spotTime = (m: MeetForSpot, now = new Date()) =>
 
 /**
  * New spot checks for whoever is now in a top 3 and has none (item 104). With the bot on, each gets a
- * job; with it off, only the one a test answer sends (the test answer is then used up). No key and
- * no test answer: `doubt` at once, which counts as checked.
+ * job; with it off, only the one a test answer sends (the test answer is then used up), and the rest
+ * wait for a person on /referee/spot (3.4d step 8). A job with no key and no test answer: `doubt` at
+ * once, which counts as checked.
  */
 export async function syncSpotChecks(db: Db, m: MeetForSpot, deps: {
   env?: Record<string, string | undefined>; now?: Date;

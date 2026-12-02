@@ -222,7 +222,21 @@ test('@remake item 119 on staging: one re-make a minute after a referee\'s chang
   await notEdgeCheck(ops);
   await expect(ops.getByText('Test meet (test meet)')).toBeVisible();
   const final = ops.getByRole('button', { name: 'Make the board final', exact: true }).first();
-  // her spot check lands with the bot's next tick (with no key, a doubt, which counts as checked)
+  // the spot checks (3.4d step 8, item 104): staging runs with REFEREE_BOT off, so the list waits for a person on
+  // /referee/spot, the test referee here (f4ae80c's run waited on one forever). "Checked" on each still open; the
+  // list is made on the minute's tick after the clip deadline, and its count comes with the desk's refresh.
+  await expect(async () => {
+    await desk.goto('/referee/spot');
+    await notEdgeCheck(desk);
+    // only a row still to check: Checked on a row the bot already decided would undo a bot red and move her total
+    const open = desk.locator('article.spot-lifter[data-done="no"]').getByRole('button', { name: 'Checked', exact: true });
+    for (let i = await open.count(); i > 0; i--) {
+      await open.first().click();
+      await expect(open).toHaveCount(i - 1, { timeout: 15_000 });
+    }
+    await expect(desk.getByText(/^0 to check · [1-9]\d* checked$/)).toBeVisible({ timeout: 5000 });
+  }).toPass({ timeout: 4 * 60_000, intervals: [15_000] });
+  step('spot checks: Checked by the test referee');
   await expect(async () => {
     await ops.reload();
     await expect(final).toBeEnabled({ timeout: 5000 });

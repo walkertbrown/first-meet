@@ -43,7 +43,7 @@ export function SpotLifter({ row, readOnly }: { row: SpotDeskRow; readOnly: bool
   }
 
   return (
-    <article className="spot-lifter">
+    <article className="spot-lifter" data-done={row.done ? 'yes' : 'no'}>
       <div className="spot-side">
         <strong className="spot-place num">{row.place}</strong>
         <p className="small">{row.botLine}</p>
