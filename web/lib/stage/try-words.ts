@@ -10,11 +10,11 @@ export const STAGE_WORDS = {
   standTall: 'Stand tall and still.',
   squat: 'Squat!',
   rack: 'Rack!',
-  noRep: "We didn't see a squat. Try again when you're ready.",
+  noRep: "We didn’t see a squat. Try again when you’re ready.",
   looking: 'The judge is looking',
   // The panel during the held breath (look 9 step 8; plan 5.2 step 4 follows it).
   breathe: 'Breathe.',
-  breatheBody: "Your lights are on their way. You don't need to do anything.",
+  breatheBody: "Your lights are on their way. You don’t need to do anything.",
   slowModel: 'Getting the judge ready. This takes a few seconds the first time.',
 } as const;
 
@@ -23,7 +23,7 @@ export type ResultWords = { title: string; body?: string; reason?: { label: stri
 export const RESULT_WORDS: Record<Outcome, ResultWords> = {
   good: {
     title: 'Good lift',
-    body: "Your hips went below your knees and you stood tall. That's a squat a referee would pass.",
+    body: "Your hips went below your knees and you stood tall. That’s a squat a referee would pass.",
   },
   depth: {
     title: 'No lift',
@@ -31,15 +31,15 @@ export const RESULT_WORDS: Record<Outcome, ResultWords> = {
   },
   no_lockout: {
     title: 'No lift',
-    reason: { label: 'Lockout', text: "You didn't finish standing tall. Stand all the way up and hold still for the command." },
+    reason: { label: 'Lockout', text: "You didn’t finish standing tall. Stand all the way up and hold still for the command." },
   },
   close: {
     title: 'Too close to call',
     body: 'That one was right on the line. In a meet, a referee would decide it. Try once more and sit a little deeper.',
   },
   unseen: {
-    title: "We couldn't see that one",
-    body: "We couldn't see you well enough to judge it. Check your spot and try again.",
+    title: "We couldn’t see that one",
+    body: "We couldn’t see you well enough to judge it. Check your spot and try again.",
   },
 };
 

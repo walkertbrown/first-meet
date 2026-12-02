@@ -253,7 +253,7 @@ describe('overhead press (Home), filmed front-on (3.4c, A)', () => {
     expect(none.cmds[1]).toMatchObject({ noRep: true });
   });
 
-  it('a close call for visibility when the nose or an arm point isn\'t seen on the judged frame', () => {
+  it('a close call for visibility when the nose or an arm point isn’t seen on the judged frame', () => {
     const up = [...still(0, 1000, F_RACKED), ...moveFront(1000, 700, F_RACKED, F_LOCKED), ...still(1700, 800, F_LOCKED), ...moveFront(2500, 700, F_LOCKED, F_RACKED), ...still(3200, 300, F_RACKED)];
     // the left wrist goes dark while the arms are up
     const frames = up.map(f => (f.t > 1300 && f.t < 2700 ? { ...f, p: f.p!.map((q, i) => (i === 15 ? [q[0], q[1], 0.3] : q)) as Frame['p'] } : f));
@@ -261,7 +261,7 @@ describe('overhead press (Home), filmed front-on (3.4c, A)', () => {
     expect(judge(frames, ct).reps[0].call).toEqual({ light: 'close', reason: 'visibility' });
   });
 
-  it('a Home bench attempt is the overhead press: every rep judged, the set\'s light from 3.8a', () => {
+  it('a Home bench attempt is the overhead press: every rep judged, the set’s light from 3.8a', () => {
     const frames = [...still(0, 1000, F_RACKED), ...rep(1000), ...rep(3500)];
     const { ct } = runOverhead(frames, 2);
     const v = judgeAttempt(frames, { ...d, duration: 7 }, 'bench', ct, undefined, 2);

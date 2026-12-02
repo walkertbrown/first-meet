@@ -56,7 +56,7 @@ describe.skipIf(!URL_)('joining', () => {
     expect(await accountFor(db, 'nora@first-meet.invalid')).toBeNull();
     expect(await requestLink(db, 'Nora@first-meet.invalid', ORIGIN, NOW)).toBe(true);
     const [mail] = await db.select().from(emails).where(eq(emails.toEmail, 'nora@first-meet.invalid'));
-    expect(mail.body).toBe(`Someone asked to sign in to First Meet with this email, but there's no account. Join at ${ORIGIN}/join.`);
+    expect(mail.body).toBe(`Someone asked to sign in to First Meet with this email, but there’s no account. Join at ${ORIGIN}/join.`);
     expect(mail.lifterId).toBeNull();
     expect(await db.select().from(emailTokens).where(eq(emailTokens.email, 'nora@first-meet.invalid'))).toHaveLength(0);
   });

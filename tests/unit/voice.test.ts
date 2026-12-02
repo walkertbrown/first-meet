@@ -104,7 +104,7 @@ describe('VOICE_PACK', () => {
     expect(speech.spoken).toHaveLength(0);
   });
 
-  it('a name that isn\'t a plain folder name falls back to team', () => {
+  it('a name that isn’t a plain folder name falls back to team', () => {
     expect(new Voice('../secret').base).toBe('/voices/team/');
     expect(new Voice('soo/../../x').base).toBe('/voices/team/');
   });

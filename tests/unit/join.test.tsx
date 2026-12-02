@@ -1,6 +1,9 @@
 // Joining (plan 5.8–5.14, phase 6): the meet she's offered, the division helper, the forms' checks,
 // the join cookie, Stripe's webhook signature, and the screens' words.
 import { describe, expect, it, vi } from 'vitest';
+import { spawnSync } from 'node:child_process';
+import { readFileSync } from 'node:fs';
+import { momentLink } from '../../web/lib/host-data';
 import { renderToStaticMarkup } from 'react-dom/server';
 
 vi.mock('@/db', () => ({ db: () => ({}), hasDb: () => true }));
@@ -210,8 +213,8 @@ describe('pay (5.12) and Stripe', () => {
 describe('sign-in (5.13) and Welcome (5.14)', () => {
   it('the email’s words', () => {
     expect(SIGNIN_SUBJECT).toBe('Your First Meet sign-in link');
-    expect(signinBody('https://x/l')).toBe("Tap to sign in: https://x/l. It works for 15 minutes, once. If you didn't ask for this, you can ignore it.");
-    expect(noAccountBody('https://x/join')).toBe("Someone asked to sign in to First Meet with this email, but there's no account. Join at https://x/join.");
+    expect(signinBody('https://x/l')).toBe("Tap to sign in: https://x/l. It works for 15 minutes, once. If you didn’t ask for this, you can ignore it.");
+    expect(noAccountBody('https://x/join')).toBe("Someone asked to sign in to First Meet with this email, but there’s no account. Join at https://x/join.");
     expect(SIGNIN_WORDS.sent('a@b.co')).toBe('Check your email. We sent a sign-in link to a@b.co. It works for 15 minutes.');
     expect(SIGNIN_WORDS.expired).toBe('That link has expired. Links work for 15 minutes, once.');
   });
@@ -219,10 +222,25 @@ describe('sign-in (5.13) and Welcome (5.14)', () => {
     expect(hashToken('abc')).toMatch(/^[0-9a-f]{64}$/);
     expect(hashToken('abc')).not.toContain('abc');
   });
-  it('links in emails use SITE_URL, else the request’s host', () => {
-    const req = new Request('http://10.0.0.1/x', { headers: { 'x-forwarded-host': 'first-meet-web.onrender.com', 'x-forwarded-proto': 'https' } });
-    expect(siteOrigin(req, {} as NodeJS.ProcessEnv)).toBe('https://first-meet-web.onrender.com');
+  // plan 2.1 (CT-ITEM-122's push, Dec 2): SITE_URL, never Host or X-Forwarded-Host
+  it('links in emails use SITE_URL; off Render the request’s own URL, never its Host headers; on Render without it, an error', () => {
+    const req = new Request('http://10.0.0.1:3000/x', { headers: { 'x-forwarded-host': 'evil.example', host: 'evil.example', 'x-forwarded-proto': 'https' } });
     expect(siteOrigin(req, { SITE_URL: 'https://first.example/' } as NodeJS.ProcessEnv)).toBe('https://first.example');
+    expect(siteOrigin(req, { SITE_URL: 'https://first-meet-web.onrender.com', RENDER: 'true' } as NodeJS.ProcessEnv)).toBe('https://first-meet-web.onrender.com');
+    expect(siteOrigin(req, {} as NodeJS.ProcessEnv)).toBe('http://10.0.0.1:3000');
+    expect(() => siteOrigin(req, { RENDER: 'true' } as NodeJS.ProcessEnv)).toThrow('SITE_URL is not set');
+    expect(momentLink('r1', { SITE_URL: 'https://first-meet-web-staging.onrender.com', APP_URL: 'https://other.example' } as NodeJS.ProcessEnv))
+      .toBe('https://first-meet-web-staging.onrender.com/moment/r1');
+    expect(() => momentLink('r1', { RENDER: 'true', APP_URL: 'https://other.example' } as NodeJS.ProcessEnv)).toThrow('SITE_URL is not set');
+  });
+  it('on Render the app won’t start without an https SITE_URL; off Render it starts', () => {
+    const run = (env: Record<string, string>) => spawnSync(process.execPath, ['scripts/site-url-check.mjs'], { env: { PATH: process.env.PATH ?? '', ...env } }).status;
+    expect(run({ RENDER: 'true' })).toBe(1);
+    expect(run({ RENDER: 'true', SITE_URL: 'http://first-meet-web.onrender.com' })).toBe(1);
+    expect(run({ RENDER: 'true', SITE_URL: 'not a url' })).toBe(1);
+    expect(run({ RENDER: 'true', SITE_URL: 'https://first-meet-web.onrender.com' })).toBe(0);
+    expect(run({})).toBe(0);
+    expect(readFileSync('package.json', 'utf8')).toMatch(/"start": "node scripts\/site-url-check\.mjs && /);
   });
   it('Welcome’s words, and /ops’s MONEY row', () => {
     expect(WELCOME_WORDS.eyebrow('Winter 2027')).toBe('YOU’RE IN · WINTER 2027');

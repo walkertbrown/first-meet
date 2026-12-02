@@ -97,12 +97,12 @@ export function Platform({ meetName, closesAt, row, current, because, notJudged,
     setError('');
     const r = await apiFetch('/api/meet/declare').catch(() => null);
     const s = r?.ok ? await r.json() as DeclareSheet : null;
-    if (!s) { setError("We couldn't reach First Meet. Try again in a moment."); return; }
+    if (!s) { setError("We couldn’t reach First Meet. Try again in a moment."); return; }
     if (s.kind === 'none') { if (s.why === 'done') router.push('/platform/total'); else router.refresh(); return; }
     if (s.kind === 'opener') {
       // an opener is on her card without a sheet ("Next: Bench press")
       const p = await apiFetch('/api/meet/declare', { method: 'POST', headers: { 'content-type': 'application/json' }, body: '{}' }).catch(() => null);
-      if (!p?.ok) { setError("We couldn't reach First Meet. Try again in a moment."); return; }
+      if (!p?.ok) { setError("We couldn’t reach First Meet. Try again in a moment."); return; }
       router.refresh();
       return;
     }
@@ -118,7 +118,7 @@ export function Platform({ meetName, closesAt, row, current, because, notJudged,
     }).catch(() => null);
     setDeclaring(false);
     const body = r ? await r.json().catch(() => null) as { attempt?: Declared } | null : null;
-    if (!r?.ok || !body?.attempt) { setError("That didn't go through. Try again in a moment."); return; }
+    if (!r?.ok || !body?.attempt) { setError("That didn’t go through. Try again in a moment."); return; }
     setDeclared(body.attempt);
   };
 

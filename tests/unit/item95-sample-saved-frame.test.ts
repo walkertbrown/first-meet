@@ -9,14 +9,14 @@ import { poseAt, type Frame, type Pt } from '../../web/lib/judge';
 const read = (p: string) => readFileSync(join(__dirname, '../..', p), 'utf8');
 const pt = (y: number): Pt[] => Array.from({ length: 33 }, () => [0.5, y, 0.9] as unknown as Pt);
 
-describe('item 95: a demo sample\'s frame is its saved one', () => {
-  it('the queue stores a sample\'s saved frame, and her own lifts keep the judge\'s', () => {
+describe('item 95: a demo sample’s frame is its saved one', () => {
+  it('the queue stores a sample’s saved frame, and her own lifts keep the judge’s', () => {
     const q = read('web/lib/queue.ts');
     expect(q).toContain('const saved = a.isSampleClip ? await sampleOfAttempt(db, a.id, a.commandTimes).then(s => (s ? sampleJudgedMs(s.id) : null)) : null;');
     expect(q).toContain('const judgedFrameMs = saved ?? v.judgedFrameMs;');
     expect(q).toContain('measures: { ...v.measures, commit: p.commit ?? null }, judgedFrameMs,');
   });
-  it('the pose nearest a frame (her own lifts), and a sample\'s frame route takes the pose at exactly its frame', () => {
+  it('the pose nearest a frame (her own lifts), and a sample’s frame route takes the pose at exactly its frame', () => {
     const frames: Frame[] = [{ t: 3733, p: pt(0.1) }, { t: 3800, p: null }, { t: 3867, p: pt(0.3) }, { t: 4000, p: pt(0.4) }];
     // the nearest frame with a pose: 3800 has none, so 3733 (the first of the two 67 ms away)
     expect(poseAt(frames, 3800)!.t).toBe(3733);
@@ -32,7 +32,7 @@ describe('item 95: a demo sample\'s frame is its saved one', () => {
     expect(w).toContain('the server has a pose at exactly the saved ${saved} ms (nearest: ${at!.t} ms)`).toBe(saved);');
     expect(w).toContain("if (s.kind === 'no') expect(depth, band).toBeLessThan(RULES.squat.redDepthMax);");
     expect(w).toContain("if (s.kind === 'good') expect(depth, band).toBeGreaterThan(RULES.squat.whiteDepthMin);");
-    expect(w).not.toContain('the worker\'s ${v.measures.judged_frame_ms} ms`).toBeLessThanOrEqual');
+    expect(w).not.toContain('the worker’s ${v.measures.judged_frame_ms} ms`).toBeLessThanOrEqual');
   });
   it('the stage marks its frozen frame with its moment in the clip, for the 5-run demo test', () => {
     const m = read('web/components/meet-attempt.tsx');

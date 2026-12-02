@@ -109,7 +109,7 @@ export default async function TotalPage() {
   const late = closed ? lateLift(t.best, m.closesAt!) : null;
   return page(<>
     {lateCanLand && <LiveRefresh />}
-    {/* the meet's name, as on the nine attempts page: "WINTER 2027", the demo "DEMO MEET" (5.28, item 91) */}
+    {/* the meet’s name, as on the nine attempts page: "WINTER 2027", the demo "DEMO MEET" (5.28, item 91) */}
     <span className="eyebrow">{m?.name ?? 'Winter 2027'}</span>
     <TotalFigures storeKey={storeKey} value={t.value} valueText={value} unitLine={unitLine(units, division)}
       nineForNine={t.nineForNine} lifts={lifts} title={`You totaled, ${l.cardName}.`}
@@ -122,7 +122,7 @@ export default async function TotalPage() {
       <Link className="btn" href={w.primary.href}>{w.primary.label}</Link>
       <Link className="btn ghost" href={w.ghost.href}>{w.ghost.label}</Link>
     </div>
-    {/* 5.28, from phase 5: her name tops /host/sample's Read list, and this tab shows the read-out sheet */}
+    {/* 5.28, from phase 5: her name tops /host/sample’s Read list, and this tab shows the read-out sheet */}
     {l.isDemo && <p className="body host-sample-link"><a className="link new-tab-link" href="/host/sample" target="_blank" rel="noopener" aria-label="Read your own name on the host desk, opens in a new tab">Read your own name on the host <span className="new-tab-end">desk<ArrowUpRight weight="bold" size={24} aria-hidden="true" /></span></a></p>}
     {l.isDemo && <SooReadouts />}
   </>);

@@ -53,7 +53,7 @@ describe.skipIf(!URL_)('the meet window', () => {
     expect(await row(a.id)).toMatchObject({ status: 'void', voidReason: 'upload_late' });
   });
 
-  it('"I\'m ready" after the close: void after_close by the server\'s clock; still open: 409, untouched', async () => {
+  it('"I’m ready" after the close: void after_close by the server’s clock; still open: 409, untouched', async () => {
     const closed = await setup(0.5);
     expect(await startAfterClose(db, closed.a.id, closed.l.id)).toMatchObject({ status: 200, body: { void_reason: 'after_close' } });
     expect(await row(closed.a.id)).toMatchObject({ status: 'void', voidReason: 'after_close' });
@@ -63,7 +63,7 @@ describe.skipIf(!URL_)('the meet window', () => {
     expect((await startAfterClose(db, open.a.id, closed.l.id)).status).toBe(403);
   });
 
-  it('the deadline\'s job voids uploads that never finished, never a slot only declared', async () => {
+  it('the deadline’s job voids uploads that never finished, never a slot only declared', async () => {
     const late = await setup(7, 'uploading');
     const declared = await setup(7, 'declared');
     const early = await setup(5, 'uploading');

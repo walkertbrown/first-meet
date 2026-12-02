@@ -14,7 +14,7 @@ describe.skipIf(!URL_)('the turned void', () => {
   afterAll(async () => drop?.());
   const turned = (id: string) => db.select().from(events).where(and(eq(events.kind, 'turned_void'), eq(events.attemptId, id)));
 
-  it('404 for no such attempt, 403 for someone else\'s', async () => {
+  it('404 for no such attempt, 403 for someone else’s', async () => {
     const d = await startDemo(db, {});
     const other = await startDemo(db, {});
     expect(await turnedVoid(db, 'nope', d.lifter.id)).toMatchObject({ status: 404 });

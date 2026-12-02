@@ -9,9 +9,9 @@ const src = (p: string) => readFileSync(join(__dirname, '../..', p), 'utf8');
 
 describe('item 90 (1): the corner page after the close, when she lifted none', async () => {
   const { closedTitle, CLOSED_BODY } = await import('../../web/lib/corner-view');
-  it('says her meet has closed, with the plan\'s words', () => {
-    expect(closedTitle('Dana')).toBe('Dana\'s meet has closed.');
-    expect(CLOSED_BODY).toBe('She didn\'t lift this time. Her training still counts, and there\'s another meet in the spring.');
+  it('says her meet has closed, with the plan’s words', () => {
+    expect(closedTitle('Dana')).toBe('Dana’s meet has closed.');
+    expect(CLOSED_BODY).toBe('She didn’t lift this time. Her training still counts, and there’s another meet in the spring.');
   });
   it('is not LIVE: the First Meet eyebrow and "What is First Meet?", with no row, list or Cheer', () => {
     const page = src('web/app/corner/[token]/page.tsx');
@@ -44,7 +44,7 @@ describe('item 91 (2): the lamps never land on words (look 5.14a)', () => {
   });
 });
 
-describe('item 91 (3): the total\'s eyebrow is the meet\'s name', () => {
+describe('item 91 (3): the total’s eyebrow is the meet’s name', () => {
   it('"DEMO MEET" on the demo, as on its nine attempts page; never a fixed "WINTER 2027"', () => {
     const page = src('web/app/platform/total/page.tsx');
     expect(page).toContain('<span className="eyebrow">{m?.name ?? \'Winter 2027\'}</span>');

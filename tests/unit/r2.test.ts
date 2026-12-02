@@ -76,7 +76,7 @@ describe('a busy R2 (a 5xx): two more tries for a request that is safe to send a
     expect(tries('busy-1-d', 'PUT')).toBe(2);
   });
 
-  it("starting an upload (a POST) isn't sent twice", async () => {
+  it("starting an upload (a POST) isn’t sent twice", async () => {
     await expect(client().startUpload('videos/busy-1-e.webm', 'video/webm')).rejects.toThrow('R2 start upload 503');
     expect(tries('busy-1-e', 'POST')).toBe(1);
   });

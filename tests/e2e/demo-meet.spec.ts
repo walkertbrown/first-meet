@@ -29,7 +29,7 @@ async function joinDemo(page: Page) {
 
 const LIGHTS = /^(Good lift|No lift|Close call)$/;
 
-test('the demo meet: the card, a sample lift, and the judge\'s lights', async ({ page }) => {
+test('the demo meet: the card, a sample lift, and the judge’s lights', async ({ page }) => {
   // 5.2 (item 94): the sample is judged on the server, so the pose model and its wasm never download
   const models: string[] = [];
   page.on('request', r => { if (new URL(r.url()).pathname.startsWith('/models/')) models.push(r.url()); });
@@ -49,7 +49,7 @@ test('the demo meet: the card, a sample lift, and the judge\'s lights', async ({
   // the judged frame's marks are the server's pose (look step 10), on the lights and on a close call
   await expect(page.locator('svg.marks:not(.bench-path) circle').first()).toBeAttached({ timeout: 20_000 });
   expect(models, 'no pose model on a demo sample').toEqual([]);
-  if (title === 'Close call') await expect(page.getByRole('link', { name: "See the referee's side of this close call" })).toBeVisible();
+  if (title === 'Close call') await expect(page.getByRole('link', { name: "See the referee’s side of this close call" })).toBeVisible();
   // 5.25 step 11: the first squat's lights lead to the next attempt
   else await expect(page.getByRole('button', { name: 'Declare your next attempt' })).toBeVisible();
 });
@@ -91,7 +91,7 @@ async function liftSample(page: Page): Promise<Beats> {
 // Since item 94 the sample never runs the pose model on the phone (5.2), so the stage runs at frame
 // rate, as on a phone, and no request goes to /models/.
 for (const motion of ['on', 'off'] as const) {
-  test(`a sample lift's beats, motion ${motion}: 1.5 s holds and "RACK!" to the freeze, with no pose model`, async ({ page }) => {
+  test(`a sample lift’s beats, motion ${motion}: 1.5 s holds and "RACK!" to the freeze, with no pose model`, async ({ page }) => {
     if (motion === 'off') await page.emulateMedia({ reducedMotion: 'reduce' });
     const models: string[] = [];
     page.on('request', r => { if (new URL(r.url()).pathname.startsWith('/models/')) models.push(r.url()); });
@@ -111,15 +111,15 @@ for (const motion of ['on', 'off'] as const) {
 // NerdCider's phase 2 check: a browser's own recording (a WebM with no length in its header)
 // must be judged, never left to run out its leases. On the way it goes offline after the lift:
 // "OK" closes the sheet and leaves her waiting on "Sending to the judges" (3.11).
-test('a lift on her own camera is judged, through the offline sheet\'s OK', async ({ page, context }) => {
+test('a lift on her own camera is judged, through the offline sheet’s OK', async ({ page, context }) => {
   test.setTimeout(9 * 60_000);
   await fakeCamera(page, '/samples/good-lift-wabba.mp4');
   await joinDemo(page);
   await expect(async () => {
-    const btn = page.getByRole('button', { name: "I'm ready" });
+    const btn = page.getByRole('button', { name: "I’m ready" });
     if (await btn.isVisible()) await btn.click({ timeout: 2000 });
     await expect(page.locator('.stage')).toBeVisible({ timeout: 2000 });
-    await expect(page.getByRole('button', { name: "I'm ready" })).toBeHidden({ timeout: 2000 });
+    await expect(page.getByRole('button', { name: "I’m ready" })).toBeHidden({ timeout: 2000 });
   }).toPass({ timeout: 30_000 });
   // plan 5.x stage step 3 (phase 6): the weight line, above the segments, never moving, until "SQUAT!"
   // The watcher starts before the line shows, so it sees every frame the line is up: on a busy CI runner
@@ -163,7 +163,7 @@ test('a lift on her own camera is judged, through the offline sheet\'s OK', asyn
   await expect(page.getByRole('heading', { name: LIGHTS })).toBeVisible({ timeout: 5 * 60_000 });
   if ((await page.getByRole('heading', { name: LIGHTS }).textContent()) === 'Close call') {
     // a close call is fine (a stand-in camera can be hard to see), but never "the judge couldn't run"
-    const href = await page.getByRole('link', { name: "See the referee's side of this close call" }).getAttribute('href');
+    const href = await page.getByRole('link', { name: "See the referee’s side of this close call" }).getAttribute('href');
     const id = href!.split('/').pop()!;
     const r = await page.request.get(`/api/attempts/${id}`);
     expect((await r.json()).reason).not.toBe('judge_unavailable');
@@ -178,10 +178,10 @@ test('offline after the lift, the tab closed: back later, her saved clip sends a
   await fakeCamera(page, '/samples/good-lift-wabba.mp4');
   await joinDemo(page);
   await expect(async () => {
-    const btn = page.getByRole('button', { name: "I'm ready" });
+    const btn = page.getByRole('button', { name: "I’m ready" });
     if (await btn.isVisible()) await btn.click({ timeout: 2000 });
     await expect(page.locator('.stage')).toBeVisible({ timeout: 2000 });
-    await expect(page.getByRole('button', { name: "I'm ready" })).toBeHidden({ timeout: 2000 });
+    await expect(page.getByRole('button', { name: "I’m ready" })).toBeHidden({ timeout: 2000 });
   }).toPass({ timeout: 30_000 });
   await expect(page.locator('.stage.recording')).toBeVisible({ timeout: 90_000 });
   await context.setOffline(true);
@@ -204,13 +204,13 @@ test('offline after the lift, the tab closed: back later, her saved clip sends a
   const back = await context.newPage();
   await back.setViewportSize({ width: 390, height: 844 });
   await back.goto('/platform');
-  await expect(back.getByRole('button', { name: "I'm ready" })).toBeHidden();
+  await expect(back.getByRole('button', { name: "I’m ready" })).toBeHidden();
   await expect(back.getByRole('heading', { name: LIGHTS })).toBeVisible({ timeout: 5 * 60_000 });
 });
 
 // LookieBot on 20d916a: a reload during the held breath left the stage black. It holds her lift's
 // frame under the 38% dim (look 7), from the server's copy of the clip, until the lights land.
-test('a reload during the held breath holds the lift\'s frame, dimmed', async ({ page }) => {
+test('a reload during the held breath holds the lift’s frame, dimmed', async ({ page }) => {
   await joinDemo(page);
   await expect(async () => {
     const btn = page.getByRole('button', { name: 'Use a sample lift instead' });
@@ -310,7 +310,7 @@ test('after the demo referee saves, "Back to the platform" shows squat 3\'s ligh
     new MutationObserver(rec).observe(document.body, { subtree: true, childList: true, attributes: true, characterData: true });
     rec();
   });
-  const href = await page.getByRole('link', { name: "See the referee's side of this close call" }).getAttribute('href');
+  const href = await page.getByRole('link', { name: "See the referee’s side of this close call" }).getAttribute('href');
   const ref = await page.context().newPage();
   await ref.goto(href!);
   // the referee's close call: its h1 is the lift ("Squat 3 · …"), the tab title "Close call"
@@ -328,7 +328,7 @@ test('after the demo referee saves, "Back to the platform" shows squat 3\'s ligh
   await ref.getByRole('link', { name: 'Back to the platform' }).click();
   await expect(ref).toHaveURL(/\/platform$/);
   await expect(ref.getByRole('heading', { name: 'Good lift' })).toBeVisible({ timeout: 30_000 });
-  await expect(ref.getByRole('button', { name: "I'm ready" })).toHaveCount(0);
+  await expect(ref.getByRole('button', { name: "I’m ready" })).toHaveCount(0);
   // item 91: settled, and still the sample, with its box and credit
   await expect(ref.locator('.stage .lamps .lamp.settled')).toHaveCount(3);
   await expect(ref.getByText('Sample lift', { exact: true })).toBeVisible();

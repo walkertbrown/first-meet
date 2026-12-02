@@ -33,11 +33,11 @@ export function plainTree(n: ReactNode): Plain {
     const el = n as { type: unknown; props: Record<string, unknown> };
     if (typeof el.type === 'function') return plainTree((el.type as (p: unknown) => ReactNode)(el.props));
     if (el.type === Fragment) return plainTree(el.props.children as ReactNode);
-    if (typeof el.type !== 'string') throw new Error(`a card can't draw ${String(el.type)}`);
+    if (typeof el.type !== 'string') throw new Error(`a card can’t draw ${String(el.type)}`);
     const { children, ...rest } = el.props;
     return { type: el.type, props: children === undefined ? rest : { ...rest, children: plainTree(children as ReactNode) } };
   }
-  throw new Error(`a card can't draw ${typeof n}`);
+  throw new Error(`a card can’t draw ${typeof n}`);
 }
 
 /** Longer than staging's 22 s Story; a drawing that takes this long, from its start, has hung. */

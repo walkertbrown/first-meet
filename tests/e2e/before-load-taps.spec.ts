@@ -95,7 +95,7 @@ test('"Copy my corner link" tapped before the page runs copies it, or shows it, 
   await ctx.close();
 });
 
-test('the demo welcome sheet\'s "Go to the platform", tapped before the page runs, closes it once it does (5.36)', async ({ page }) => {
+test('the demo welcome sheet’s "Go to the platform", tapped before the page runs, closes it once it does (5.36)', async ({ page }) => {
   test.skip(!staging, 'needs staging: the database');
   await page.goto('/demo');
   await page.getByRole('button', { name: 'Start the demo meet' }).click();

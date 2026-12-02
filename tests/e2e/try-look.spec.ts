@@ -69,7 +69,7 @@ test('the sample, motion on: segments, "Squat!" before the clip plays, REC, "Bre
   expect(size).toBeCloseTo(76.1, 0);
 
   // 7. The held breath's words.
-  await expect(page.locator('.breathe')).toContainText("Breathe.Your lights are on their way. You don't need to do anything.", { timeout: 4 * 60_000 });
+  await expect(page.locator('.breathe')).toContainText("Breathe.Your lights are on their way. You don’t need to do anything.", { timeout: 4 * 60_000 });
   // The result is in the page early at opacity 0; .on is when it comes in.
   await expect(page.locator('.result.on')).toContainText('Good lift', { timeout: 60_000 });
   const ms = await marks(page);

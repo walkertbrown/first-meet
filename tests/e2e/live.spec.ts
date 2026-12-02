@@ -23,9 +23,36 @@ test('/live: Lights down, the meet night, and the board with its filters', async
 test("signed out, /live counts down to Soo, not the no-meet page", async ({ page }) => {
   await page.goto('/live');
   await expect(page.getByText(/^MEET NIGHT · \S/)).toBeVisible();
-  await expect(page.getByRole('heading', { level: 1 })).toHaveText(/^Soo is live in \d+:\d{2}:\d{2}$/);
-  await expect(page.getByText("The next meet night isn't set yet.")).toHaveCount(0);
+  // 5.6: whole days more than 24 hours out ("88 days"), the ticking clock inside them
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText(/^Soo is live in (\d+ days|\d{1,2}:\d{2}:\d{2})$/);
+  await expect(page.getByText("The next meet night isn’t set yet.")).toHaveCount(0);
 });
+
+// 5.6 (approved Dec 2): outside Eastern and Pacific every /live time says hers in brackets; on either coast
+// it's "Eastern · Pacific". The Body is the line under the countdown; more than 6 days out it names the date.
+for (const [zone, mine] of [['America/Chicago', true], ['Europe/London', true], ['America/Los_Angeles', false]] as const) {
+  test(`/live in ${zone}: ${mine ? '"(… your time)"' : '"Eastern · Pacific"'}`, async ({ browser }) => {
+    const ctx = await browser.newContext({ timezoneId: zone });
+    const page = await ctx.newPage();
+    await page.goto('/live');
+    const h1 = page.getByRole('heading', { level: 1 });
+    test.skip(!/^Soo is live in /.test(await h1.innerText()), 'the meet is live or over');
+    const body = page.locator('main > p.body-l.live-time > span').first();
+    if (mine) await expect(body).toHaveText(/^\w+day(, \w+ \d{1,2},)? at \d{1,2}(:\d{2})? [ap]m Eastern \(\d{1,2}(:\d{2})? [ap]m your time\)\.$/);
+    else await expect(body).toHaveText(/^\w+day(, \w+ \d{1,2},)? at \d{1,2}(:\d{2})? [ap]m Eastern · \d{1,2}(:\d{2})? [ap]m Pacific\.$/);
+    // no height jump: the line is as tall as its hidden "your time" twin, before and after the swap
+    if (mine) {
+      await page.setViewportSize({ width: 360, height: 800 });
+      const h = await body.evaluate(e => [e.parentElement!.getBoundingClientRect().height, e.nextElementSibling!.getBoundingClientRect().height]);
+      expect(h[0]).toBe(h[1]);
+    }
+    const empty = page.locator('.board-empty > span:first-child');
+    if (await empty.count() && /opens/.test(await empty.innerText())) {
+      await expect(empty).toHaveText(mine ? /Eastern \(\d{1,2}(:\d{2})? [ap]m your time\)\.$/ : /Eastern\.$/);
+    }
+    await ctx.close();
+  });
+}
 
 test('/live never scrolls sideways on a phone: the six ages wrap into a 3 x 2 grid', async ({ page }) => {
   for (const width of [360, 375, 390, 430]) {

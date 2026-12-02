@@ -62,3 +62,9 @@ select.input { appearance: none; padding-right: 44px; background-image: linear-g
 .welcome-block { display: flex; flex-direction: column; gap: 12px; margin-top: 8px; }
 .welcome-block .body { margin: 0; }
 .copied { min-height: 22px; }
+
+/* look 4 (phone): on a short form (pay, sign-in, an expired link) the primary sits at the bottom, in the thumb zone.
+   The form grows to fill the column so the actions' auto margin has room; desktop keeps its 16 px (try.css). */
+.join-form { flex: 1 0 auto; }
+.join-form > .try-actions { margin-top: auto; }
+@media (min-width: 1024px) { .join-form > .try-actions { margin-top: 16px; } }

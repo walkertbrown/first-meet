@@ -372,7 +372,7 @@ export async function decideSpot(db: Db, lifterId: string, refereeId: string | n
 
 /** The Small line above the buttons on `/referee/spot` (5.33), from the bot's side. */
 export function botLine(o: { bot: SpotFinding | null; job: { status: string } | null; botOn: boolean }, labelOf: (attemptId: string) => string): string {
-  if (o.bot?.outcome === 'doubt') return "The referee bot couldn't check this one, so it counts as checked.";
+  if (o.bot?.outcome === 'doubt') return "The referee bot couldn’t check this one, so it counts as checked.";
   if (o.bot) {
     const p = o.bot.problems[0];
     if (!p) return 'Checked by the referee bot.';

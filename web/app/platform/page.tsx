@@ -80,7 +80,7 @@ export default async function PlatformPage({ searchParams }: { searchParams: Pro
       <>{strip}<ResumeSending anyJudged={false} />
         <div className="try-page meet-page"><main className="try-col meet-col platform-msg">
           <h1 className="page-title">The platform has closed</h1>
-          <p className="body-l">{`You didn't lift this time. Your training still counts, and the next block starts ${starts}.`}</p>
+          <p className="body-l">{`You didn’t lift this time. Your training still counts, and the next block starts ${starts}.`}</p>
           <div className="try-actions"><Link className="btn" href="/join">See the next block</Link></div>
         </main></div>
       </>

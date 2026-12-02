@@ -15,7 +15,7 @@ const step = (s: string) => console.log(`${new Date().toISOString().slice(11, 19
 async function notEdgeCheck(p: Page) {
   await p.waitForLoadState('load');
   if (await p.getByText('Performing security verification', { exact: false }).count()) {
-    throw new Error("Render's edge bot check (Cloudflare) answered instead of the app; wait a while before running this again");
+    throw new Error("Render’s edge bot check (Cloudflare) answered instead of the app; wait a while before running this again");
   }
 }
 
@@ -25,7 +25,7 @@ async function testButton(page: Page, name: string) {
   await page.getByRole('button', { name, exact: true }).click();
 }
 
-test('the platform closes after her squat 1: her best lift\'s clip is made with no new lights', async ({ browser }) => {
+test('the platform closes after her squat 1: her best lift’s clip is made with no new lights', async ({ browser }) => {
   test.setTimeout(20 * 60_000);
   const ctx = await browser.newContext({ viewport: { width: 390, height: 844 } });
   const page = await ctx.newPage();
@@ -36,12 +36,12 @@ test('the platform closes after her squat 1: her best lift\'s clip is made with 
   // one tap, whenever it lands: before the page runs it's a plain form post (before-load-taps.spec.ts)
   await page.getByRole('button', { name: 'Save my openers' }).click();
   await expect(page.getByRole('status').filter({ hasText: 'Openers saved' })).toBeVisible({ timeout: 30_000 });
-  await testButton(page, "Open the test meet's platform now");
+  await testButton(page, "Open the test meet’s platform now");
   await expect(page).toHaveURL(/\/platform$/);
   step('platform open');
 
   await expect(async () => {
-    const btn = page.getByRole('button', { name: "I'm ready" });
+    const btn = page.getByRole('button', { name: "I’m ready" });
     if (await btn.isVisible()) await btn.click({ timeout: 2000 });
     await expect(page.locator('.stage')).toBeVisible({ timeout: 2000 });
   }).toPass({ timeout: 60_000 });
@@ -52,7 +52,7 @@ test('the platform closes after her squat 1: her best lift\'s clip is made with 
   // a stand-in camera can be hard to see; only a good lift leaves her a best lift to clip
   expect(call, 'squat 1 needs a good lift for a bomb-out with a best lift').toBe('Good lift');
 
-  await testButton(page, "Close the test meet's platform now");
+  await testButton(page, "Close the test meet’s platform now");
   step('platform closed');
   const r0 = await page.request.get('/api/me/best-lift');
   expect(r0.ok()).toBe(true);

@@ -16,7 +16,7 @@ async function askForLink(page: Page, email: string) {
   await expect(page.getByText(/^Check your email\./)).toBeVisible();
 }
 
-test('Emails it would have sent @mail-list: the test admin sees the sign-in emails just asked for, newest first; a lifter doesn\'t', async ({ page }, info) => {
+test('Emails it would have sent @mail-list: the test admin sees the sign-in emails just asked for, newest first; a lifter doesn’t', async ({ page }, info) => {
   const older = `logged-${runId()}@first-meet.invalid`, newer = `logged-${runId()}@first-meet.invalid`;
   const asked = new Date();
   await askForLink(page, older);

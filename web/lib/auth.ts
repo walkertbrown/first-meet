@@ -6,6 +6,7 @@ import { and, eq, gt, isNull, sql } from 'drizzle-orm';
 import type { Db } from '@/db';
 import { emails, emailTokens, lifters } from '@/db/schema';
 import { queueEmail } from '@/lib/email';
+import { siteUrlOr } from '@/lib/site-url';
 import { EMAIL_RE, normalEmail } from '@/lib/join';
 
 export const LINK_MINUTES = 15;
@@ -15,19 +16,18 @@ export const LINKS_PER_HOUR = 5;
 export const SENT_COOKIE = 'fm_link_sent';
 
 export const SIGNIN_SUBJECT = 'Your First Meet sign-in link';
-export const signinBody = (link: string) => `Tap to sign in: ${link}. It works for 15 minutes, once. If you didn't ask for this, you can ignore it.`;
+export const signinBody = (link: string) => `Tap to sign in: ${link}. It works for 15 minutes, once. If you didn’t ask for this, you can ignore it.`;
 export const NO_ACCOUNT_SUBJECT = 'Your First Meet sign-in link';
-export const noAccountBody = (joinLink: string) => `Someone asked to sign in to First Meet with this email, but there's no account. Join at ${joinLink}.`;
+export const noAccountBody = (joinLink: string) => `Someone asked to sign in to First Meet with this email, but there’s no account. Join at ${joinLink}.`;
 
 export const hashToken = (t: string) => createHash('sha256').update(t).digest('hex');
 
-/** The site's own address, for links in emails: SITE_URL if set, else the request's host. */
+/**
+ * The site's own address, for links in emails (plan 2.1): SITE_URL. Off Render (dev, CI) the request's own URL;
+ * never its Host or X-Forwarded-Host headers. On Render without SITE_URL it throws (the app doesn't start there anyway).
+ */
 export function siteOrigin(req: Request, env = process.env) {
-  if (env.SITE_URL) return env.SITE_URL.replace(/\/$/, '');
-  const u = new URL(req.url);
-  const host = req.headers.get('x-forwarded-host') ?? req.headers.get('host') ?? u.host;
-  const proto = req.headers.get('x-forwarded-proto') ?? u.protocol.replace(':', '');
-  return `${proto}://${host}`;
+  return siteUrlOr(() => new URL(req.url).origin, env);
 }
 
 /** An account for sign-in: a paid, activated lifter (an unpaid row has no `email`). */

@@ -6,8 +6,8 @@ export const RULES_PAGE = {
   title: 'The rules',
   placing: ['PLACING', 'Barbell lifters are placed by total, Home lifters by score (weight × good reps, added up). Each division is placed within its age groups. A tie goes to whoever made her last counted lift first.'],
   redLights: 'RED LIGHTS',
-  closeCalls: ['CLOSE CALLS', "When the judge can't be sure, our referee bot decides: a second computer that studies your video frame by frame and gives its own three lights, usually within a few minutes. It judges every bench press too. If it can't be sure, you get the benefit of the doubt."],
-  program: ['THE PROGRAM', "The First Meet team wrote the 12-week program to be gentle on purpose. It hasn't been reviewed by a coach. If anything hurts, stop, and tell the app in your session."],
+  closeCalls: ['CLOSE CALLS', "When the judge can’t be sure, our referee bot decides: a second computer that studies your video frame by frame and gives its own three lights, usually within a few minutes. It judges every bench press too. If it can’t be sure, you get the benefit of the doubt."],
+  program: ['THE PROGRAM', "The First Meet team wrote the 12-week program to be gentle on purpose. It hasn’t been reviewed by a coach. If anything hurts, stop, and tell the app in your session."],
   join: 'Join the next meet',
 } as const;
 
@@ -42,11 +42,11 @@ export const PRIVACY_PAGE = {
   ],
   sections: [
     ['WHAT STAYS ON YOUR PHONE', 'Try a lift and training are judged on your phone. Those videos never leave it unless you tap Keep this clip.'],
-    ['WHO SEES YOUR VIDEOS', "The judge and the referee bot, which are computers. For the referee bot, still frames from your meet videos go to Anthropic, whose AI it uses; Anthropic doesn't train on them. Your corner and anyone with your card link, only if you choose so in Me."],
+    ['WHO SEES YOUR VIDEOS', "The judge and the referee bot, which are computers. For the referee bot, still frames from your meet videos go to Anthropic, whose AI it uses; Anthropic doesn’t train on them. Your corner and anyone with your card link, only if you choose so in Me."],
     ['HOW LONG', 'Meet videos are deleted 90 days after the meet unless you keep your clip. Demo meet lifters are deleted after 7 days.'],
     ['WHO HELPS US RUN IT', 'Render hosts the app and the judge. Cloudflare stores videos. Resend sends emails. Stripe takes payments; we never see your card. YouTube shows meet night.'],
-    ['NO ADS, NO SELLING', "We don't sell your data or use it for ads."],
-    ['YOUR CHOICE', 'In Me you can delete your videos or your whole account at any time. Deleting your account removes your name from the board: it shows "A lifter".'],
+    ['NO ADS, NO SELLING', "We don’t sell your data or use it for ads."],
+    ['YOUR CHOICE', 'In Me you can delete your videos or your whole account at any time. Deleting your account removes your name from the board: it shows “A lifter”.'],
   ] as [string, string][],
   questions: 'Questions? Reply to any email from us.',
 } as const;

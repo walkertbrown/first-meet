@@ -6,6 +6,7 @@ import type { Db } from '@/db';
 import { attempts, emails, lifters, meets, readouts } from '@/db/schema';
 import { DEMO_SLUG } from '@/lib/demo';
 import { queueEmail } from '@/lib/email';
+import { siteUrlOr } from '@/lib/site-url';
 import type { HostLifter } from '@/lib/host';
 import { nextSlot } from '@/lib/meet';
 import { asMeetAttempt } from '@/lib/meet-flow';
@@ -89,12 +90,13 @@ export const timeWords = (at: Date) => at.toLocaleTimeString('en-US', { hour: 'n
 
 export function readoutEmail(kind: 'read' | 'rollcall', at: Date, link: string) {
   return {
-    subject: kind === 'read' ? 'Soo just read your name' : "You were on Soo's live",
-    body: `During tonight's meet night, ${kind === 'read' ? 'Soo read your name' : 'your name and total crossed the screen'} at ${timeWords(at)} Eastern. Watch the moment: ${link}`,
+    subject: kind === 'read' ? 'Soo just read your name' : "You were on Soo’s live",
+    body: `During tonight’s meet night, ${kind === 'read' ? 'Soo read your name' : 'your name and total crossed the screen'} at ${timeWords(at)} Eastern. Watch the moment: ${link}`,
   };
 }
 
-export const appUrl = (env = process.env) => (env.APP_URL ?? 'http://localhost:3100').replace(/\/$/, '');
+/** The site's address for links in emails (plan 2.1): SITE_URL; off Render, localhost. */
+export const appUrl = (env = process.env) => siteUrlOr(() => 'http://localhost:3100', env);
 export const momentLink = (readoutId: string, env = process.env) => `${appUrl(env)}/moment/${readoutId}`;
 
 /** Where "Watch the moment" goes (5.29): the stream while live; the replay at the moment once saved; else null. */
@@ -106,7 +108,7 @@ export function momentHref(m: Pick<MeetRow, 'streamVideoId' | 'replayVideoId' | 
   if (m.streamVideoId) return `https://www.youtube.com/watch?v=${encodeURIComponent(m.streamVideoId)}`;
   return null;
 }
-export const NO_REPLAY_YET = "The replay link comes once Soo's live is saved. We'll email you.";
+export const NO_REPLAY_YET = "The replay link comes once Soo’s live is saved. We’ll email you.";
 
 // ---------- recording one ----------
 

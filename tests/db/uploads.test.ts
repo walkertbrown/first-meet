@@ -41,7 +41,7 @@ describe.skipIf(!URL_)('the meet video upload', () => {
     expect(await partsDone(db, store, attempt.id, lifter.id, s.uploadId)).toMatchObject({ done: true });
   });
 
-  it('only the attempt\'s own lifter, webm or mp4 only, and an mp4 key for iPhone', async () => {
+  it('only the attempt’s own lifter, webm or mp4 only, and an mp4 key for iPhone', async () => {
     const one = await startDemo(db, {});
     const two = await startDemo(db, {});
     expect((await startAttemptUpload(db, store, one.attempt.id, two.lifter.id, 'video/webm')).status).toBe(404);
@@ -53,7 +53,7 @@ describe.skipIf(!URL_)('the meet video upload', () => {
 
   // NerdCider (15 Nov): /api/attempts/<a bad id>/upload answered 500. An id that doesn't exist, or isn't hers,
   // is the caller's mistake: 404 with no detail, the same answer for both, on every upload step.
-  it('an attempt id that doesn\'t exist, isn\'t a uuid, or isn\'t hers answers 404 with no detail', async () => {
+  it('an attempt id that doesn’t exist, isn’t a uuid, or isn’t hers answers 404 with no detail', async () => {
     const one = await startDemo(db, {});
     const two = await startDemo(db, {});
     const none = { status: 404, error: 'no such attempt' };
@@ -88,7 +88,7 @@ describe.skipIf(!URL_)('the meet video upload', () => {
     expect(store.objects.has(s.key)).toBe(false);
   });
 
-  it('recorded_at is the phone\'s (3.4, 3.8): a clip filmed before the close and sent after keeps its time', async () => {
+  it('recorded_at is the phone’s (3.4, 3.8): a clip filmed before the close and sent after keeps its time', async () => {
     const { lifter, attempt } = await startDemo(db, {});
     const filmed = new Date(attempt.createdAt.getTime() + 60_000), now = new Date(filmed.getTime() + 3 * 3_600_000);
     const s = await startAttemptUpload(db, store, attempt.id, lifter.id, 'video/webm', 'unknown', filmed.toISOString(), now);
@@ -101,7 +101,7 @@ describe.skipIf(!URL_)('the meet video upload', () => {
     expect(a.recordedAt).toEqual(filmed);
   });
 
-  it('a phone time it can\'t have recorded at is held to the attempt\'s declare time and now', () => {
+  it('a phone time it can’t have recorded at is held to the attempt’s declare time and now', () => {
     const declared = new Date('2026-11-14T15:00:00Z'), now = new Date('2026-11-14T16:00:00Z');
     expect(phoneRecordedAt('2026-11-14T15:30:00Z', declared, now)).toEqual(new Date('2026-11-14T15:30:00Z'));
     expect(phoneRecordedAt('2026-11-14T14:00:00Z', declared, now)).toEqual(declared);
@@ -110,7 +110,7 @@ describe.skipIf(!URL_)('the meet video upload', () => {
     for (const bad of [undefined, null, 'soon', {}, NaN]) expect(phoneRecordedAt(bad, declared, now)).toEqual(now);
   });
 
-  it('a demo lifter over the day\'s limit is turned away before anything uploads', async () => {
+  it('a demo lifter over the day’s limit is turned away before anything uploads', async () => {
     const { lifter, attempt } = await startDemo(db, {});
     for (let i = 0; i < 30; i++) await countDemoRun(db, lifter.id, attempt.id, false);
     expect(await startAttemptUpload(db, store, attempt.id, lifter.id, 'video/webm')).toMatchObject({ status: 429, limit: 'lifter' });

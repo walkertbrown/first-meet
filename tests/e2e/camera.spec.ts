@@ -26,7 +26,7 @@ async function videoSize(page: Page, bytes: Buffer, type: string) {
   }, { b64: bytes.toString('base64'), type });
 }
 
-test('her camera: a good lift, and "Save my clip" downloads a 9:16 video where sharing files isn\'t supported', async ({ page }) => {
+test('her camera: a good lift, and "Save my clip" downloads a 9:16 video where sharing files isn’t supported', async ({ page }) => {
   await fakeCamera(page);
   await liftWithCamera(page);
   const save = page.getByRole('button', { name: 'Save my clip' });

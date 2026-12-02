@@ -54,6 +54,6 @@ test('Play runs the 90 seconds through every chapter to the end actions', async 
   await expect(end.getByRole('link', { name: 'Try a lift' })).toHaveAttribute('href', '/try');
   await expect(end.getByRole('link', { name: 'Join the Winter meet' })).toHaveAttribute('href', '/join');
   await expect(end.getByRole('link', { name: 'Try the host desk' })).toHaveAttribute('href', '/host/sample');
-  await expect(end).toContainText("In a real meet, Soo's live plays here from YouTube.");
+  await expect(end).toContainText("In a real meet, Soo’s live plays here from YouTube.");
   await expect(page.locator('.board tbody tr').first()).toBeVisible();
 });

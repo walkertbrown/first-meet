@@ -41,7 +41,7 @@ export function bestLiftView(
     liftLine: `${liftName(a.lift, l.division).toUpperCase()} · ${a.number} OF 3`,
     weight,
     unitLine: home ? `${units} × ${reps} REPS` : units,
-    label: `${l.cardName}'s best lift: ${liftLower(a.lift, l.division)}, attempt ${a.number}, ${weight} ${l.units}${home ? ` × ${reps} reps` : ''}, three white lights.`,
+    label: `${l.cardName}’s best lift: ${liftLower(a.lift, l.division)}, attempt ${a.number}, ${weight} ${l.units}${home ? ` × ${reps} reps` : ''}, three white lights.`,
   };
 }
 

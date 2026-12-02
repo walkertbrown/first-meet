@@ -2,7 +2,8 @@
 // On every licensed deadlift clip, with the worker's poses (tests/deadlift-lockout/), and on two
 // made-up tracks for the stall and the still soft top.
 import { describe, expect, it } from 'vitest';
-import { ATTEMPTS, loadPose, runAttempt, type Outcome } from '../deadlift-lockout/lockout';
+import { ATTEMPTS, loadPose, runAttempt, runWithoutSetUp, type Outcome } from '../deadlift-lockout/lockout';
+import { prodGrid } from '../deadlift-lockout/prod-grid';
 import { body } from './body';
 import { DeadliftCaller, judgeAttempt, RULES, type Frame } from '../../web/lib/judge';
 import { DEADLIFT_LINES, measuredLines } from '../../web/lib/referee-view';
@@ -49,7 +50,7 @@ describe('the licensed deadlift clips (item 122)', () => {
     expect(o.repCall).toBe('white');
   });
 
-  it('raj-200: white. His near ankle is under 0.5 on 68% of the window, but a deadlift\'s window share leaves out the ankle', () => {
+  it('raj-200: white. His near ankle is under 0.5 on 68% of the window, but a deadlift’s window share leaves out the ankle', () => {
     // CT-ITEM-122, The Playner, Dec 2 (B): the red rests on the hip angle alone; his top, where the knee is read, is seen
     const o = out('raj-200');
     expect(o.lowVisShare).toBe(0);
@@ -77,14 +78,14 @@ describe('the licensed deadlift clips (item 122)', () => {
 
   // CT-ITEM-122's visibility rules (The Playner, Dec 2, B and the 6:25/6:28 rulings): on a Down! from the 12 s clock,
   // frames with no pose at all are left out of the window share; frames where she's found but reads under 0.5 count.
-  it('warden-350-fail: red no_lockout. His near shoulder, hip and knee are seen on his highest-hip frame (the ankle isn\'t, at 0.47)', () => {
+  it('warden-350-fail: red no_lockout. His near shoulder, hip and knee are seen on his highest-hip frame (the ankle isn’t, at 0.47)', () => {
     const o = out('warden-350-fail');
     expect(o.downWhy).toBe('clock');
     expect(o.call).toBe('red no_lockout');
     expect(o.topS).toBeCloseTo(3.93, 2);
   });
 
-  it.each([2, 6])('warden-350-fail with %i s of no one found before the clock: still red (walking off doesn\'t change it)', secs => {
+  it.each([2, 6])('warden-350-fail with %i s of no one found before the clock: still red (walking off doesn’t change it)', secs => {
     const base = ATTEMPTS.find(a => a.id === 'warden-350-fail')!;
     const o = runAttempt({ ...base, id: `warden-350-fail-${secs}s`, untilS: 15.67 - secs });
     expect(o.downWhy).toBe('clock');
@@ -148,10 +149,69 @@ describe('the licensed deadlift clips (item 122)', () => {
     expect(o.call).toBe('close visibility');
   });
 
-  it('warden-350, a clean lift, with its top\'s shoulders and hips under 0.5: close visibility, never red (VibeSearch\'s case)', () => {
+  it('warden-350, a clean lift, with its top’s shoulders and hips under 0.5: close visibility, never red (VibeSearch’s case)', () => {
     const base = ATTEMPTS.find(a => a.id === 'warden-350')!;
     const o = runAttempt({ ...base, id: 'warden-350-top-unseen', unseen: { fromS: 26.5, toS: 29.0 } });
     expect(o.call).toBe('close visibility');
+  });
+});
+
+// When the judge never sees her bent under 90° (the worker's poses missed her set-up), its window opens from her first
+// found frame under 140°, once her hip rises 2% of her torso; with no such frame it's close `visibility`, never red.
+// The phone's caller keeps its 90° rule (plan 3.4, CT-ITEM-122, The Playner, Dec 2, 8:14 AM, after NerdCider).
+describe('a judge window that would never open', () => {
+  it.each([['warden-350', 'close borderline_lockout'], ['raj-220', 'white'], ['demo rep 1', 'white'], ['demo rep 2', 'white'],
+    ['dvids-deadlift', 'white'], ['yz-deadlift', 'white'], ['warden-360', 'close borderline_lockout']])(
+    '%s with no pose before her hip passes 100° on the way up: %s, with a judged frame', (id, call) => {
+      const o = runWithoutSetUp(ATTEMPTS.find(a => a.id === id)!);
+      expect(o.call).toBe(call);
+      expect(o.v.judgedFrameMs).not.toBeNull();
+      expect((o.v.measures.window_ms as number[])[0]).toBeGreaterThan(o.missedUntil);
+    });
+
+  // production poses 5 a second, then 15 a second near the judge's marks and the commands (plan 2.3)
+  it.each(ATTEMPTS.map(a => [a.id, runAttempt(a).call]))('%s on production’s frame grid: %s, as on the full track', (id, call) => {
+    const o = prodGrid(ATTEMPTS.find(a => a.id === id)!);
+    expect(o.call).toBe(call);
+    expect(o.v.judgedFrameMs).not.toBeNull();
+  });
+
+  it('warden-350-fail on production’s grid: the caller never sees him under 90°, the judge opens from 140°, and it’s red on his highest hip', () => {
+    const o = prodGrid(ATTEMPTS.find(a => a.id === 'warden-350-fail')!);
+    // the phone's caller, on every frame, saw him bent; the judge's, on production's frames, doesn't
+    const judges = new DeadliftCaller(o.p, RULES);
+    for (const f of o.grid) judges.feed(f);
+    expect(o.windowAt).not.toBeNull();
+    expect(judges.windowAt).toBeNull();
+    expect(o.call).toBe('red no_lockout');
+    expect(o.v.measures.lockout_hip_deg as number).toBeLessThan(RULES.deadlift.redBelowHipDeg);
+  });
+
+  it('no found frame under 140° between "Bar is loaded." and "Down!": close visibility, with no judged frame', () => {
+    const frames = madeUp(() => [172, 175], 14000);
+    const v = judgeAttempt(frames, { ...D, duration: 14 }, 'deadlift', { loaded: 0, down: 13000 } as never);
+    expect(v.call).toEqual({ light: 'close', reason: 'visibility' });
+    expect(v.judgedFrameMs).toBeNull();
+  });
+
+  it('no pose at all after "Bar is loaded.": close visibility, never red', () => {
+    const frames = madeUp(() => [172, 175], 14000).map(f => (f.t > 0 ? { ...f, p: null } : f));
+    const v = judgeAttempt(frames, { ...D, duration: 14 }, 'deadlift', { loaded: 0, down: 13000 } as never);
+    expect(v.call).toEqual({ light: 'close', reason: 'visibility' });
+  });
+
+  it('a failed pull never seen under 90° (set-up at hip 110°, stalls at 128°, lowered): the caller opens nothing, the judge reds it on her highest hip', () => {
+    const track = (t: number): [number, number] => t < 2000 ? [110, 80]
+      : t < 3000 ? [ramp(t, 2000, 3000, 110, 128), ramp(t, 2000, 3000, 80, 120)]
+      : t < 5000 ? [128, 120] : [ramp(t, 5000, 6000, 128, 105), ramp(t, 5000, 6000, 120, 80)];
+    const frames = madeUp(track, 16000);
+    const caller = new DeadliftCaller(D, RULES);
+    for (const f of frames) caller.feed(f);
+    expect(caller.windowAt).toBeNull();
+    const v = judgeAttempt(frames, { ...D, duration: 16 }, 'deadlift', { loaded: 0, down: 15000 } as never);
+    expect(v.call).toEqual({ light: 'red', reason: 'no_lockout' });
+    expect((v.measures.window_ms as number[])[0]).toBeGreaterThan(2000);
+    expect(Math.round(v.measures.lockout_hip_deg as number)).toBe(128);
   });
 });
 

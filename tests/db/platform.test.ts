@@ -106,7 +106,7 @@ describe.skipIf(!URL_)('the platform', () => {
     expect(r.frame.p[0][0]).toBe(0.3);
   });
 
-  it('the held frame after a reload: her clip before the call, at the lift\'s middle, then the judged moment', async () => {
+  it('the held frame after a reload: her clip before the call, at the lift’s middle, then the judged moment', async () => {
     const d = await startDemo(db, {});
     const other = await startDemo(db, {});
     expect(await heldFrame(db, store, d.attempt.id, d.lifter.id)).toMatchObject({ status: 404 });
@@ -117,7 +117,7 @@ describe.skipIf(!URL_)('the platform', () => {
     expect(await heldFrame(db, store, d.attempt.id, d.lifter.id)).toMatchObject({ frame: { ms: 2600 } });
   });
 
-  it('a sample holds its known judged frame from before the call (samples.json), not the lift\'s middle', async () => {
+  it('a sample holds its known judged frame from before the call (samples.json), not the lift’s middle', async () => {
     const d = await startDemo(db, {});
     const good = DEMO_SAMPLES.find(c => c.id === 'good-lift')!;
     await db.update(attempts).set({ status: 'uploaded', isSampleClip: true, videoKey: 'meet/s.mp4', commandTimes: good.meet!.command_times }).where(eq(attempts.id, d.attempt.id));

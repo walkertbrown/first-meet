@@ -18,19 +18,19 @@ export const MEET_WORDS = {
   sending: 'Sending to the judges',
   looking: 'The judges are looking',
   breathe: 'Breathe.',
-  breatheBody: "Your lights are on their way. You don't need to do anything.",
+  breatheBody: "Your lights are on their way. You don’t need to do anything.",
   still45: 'Still looking. This one is taking a little longer.',
   busy90: (n: number) => `Busy platform. Your lights in about ${n} minute${n === 1 ? '' : 's'}.`,
   busy90Panel: 'You can declare your next attempt while you wait.',
   /** 5.25 step 8 (item 87): judging paused (3.9 step 9) at or after 90 s, with no minutes */
-  paused90: "Judging is paused for a moment. Your lift is saved and will be judged when it's back.",
+  paused90: "Judging is paused for a moment. Your lift is saved and will be judged when it’s back.",
   slowUpload: 'Your connection is slow. Your lift is saved on this phone while it sends.',
   offlineTitle: 'Your lift is saved on this phone',
-  offlineBody: "We'll send it to the judges as soon as you're back online. You can keep this screen open or come back later.",
-  noRep: "We didn't see a squat. Try again when you're ready.",
+  offlineBody: "We’ll send it to the judges as soon as you’re back online. You can keep this screen open or come back later.",
+  noRep: "We didn’t see a squat. Try again when you’re ready.",
   limit: {
-    lifter: "That's 30 demo lifts today, the most for one demo lifter. Come back tomorrow, or watch a meet night.",
-    everyone: 'The demo judge is resting until midnight Eastern. You can still watch a meet night and see the referee\'s side.',
+    lifter: "That’s 30 demo lifts today, the most for one demo lifter. Come back tomorrow, or watch a meet night.",
+    everyone: 'The demo judge is resting until midnight Eastern. You can still watch a meet night and see the referee’s side.',
   },
   /** The Barbell bench (3.4b, look 5.14c): the tap, the lost bar and the void sheet. Who it goes to: referee/words.ts. */
   bench: {
@@ -39,7 +39,7 @@ export const MEET_WORDS = {
     lost: 'We lost the bar.',
     lostSmall: 'Tap the end of the bar again.',
     voidTitle: 'We lost the bar',
-    voidBody: "So we couldn't give you the start. This one doesn't count against you.",
+    voidBody: "So we couldn’t give you the start. This one doesn’t count against you.",
     filmAgain: 'Film again',
   },
 } as const;
@@ -48,16 +48,16 @@ export const MEET_WORDS = {
  *  second). `again: 'spot'` is "Find my spot again", back to "Find your spot"; `'tap'` is "Film again", a new tap. */
 export const VOID_SHEETS = {
   no_start_5s: {
-    first: { title: "We didn't get the start", body: 'The bar has to be still for "Start!". This one doesn\'t count against you.', button: 'Film again', again: 'tap' },
-    second: { title: "We didn't get the start again", body: 'Lift the bar out and hold it still with your arms straight. Don\'t lower it until you hear "Start!". It can take a second. This one doesn\'t count against you either.', button: 'Film again', again: 'tap' },
+    first: { title: "We didn’t get the start", body: 'The bar has to be still for “Start!”. This one doesn’t count against you.', button: 'Film again', again: 'tap' },
+    second: { title: "We didn’t get the start again", body: 'Lift the bar out and hold it still with your arms straight. Don’t lower it until you hear “Start!”. It can take a second. This one doesn’t count against you either.', button: 'Film again', again: 'tap' },
   },
   stuck: {
     first: { title: MEET_WORDS.bench.voidTitle, body: MEET_WORDS.bench.voidBody, button: MEET_WORDS.bench.filmAgain, again: 'tap' },
-    second: { title: 'We lost the bar again', body: 'Your phone may be too far away to follow the bar. Move it as close as you can, with your head and feet still on the screen. This one doesn\'t count against you either.', button: 'Find my spot again', again: 'spot' },
+    second: { title: 'We lost the bar again', body: 'Your phone may be too far away to follow the bar. Move it as close as you can, with your head and feet still on the screen. This one doesn’t count against you either.', button: 'Find my spot again', again: 'spot' },
   },
   low_score: {
     first: { title: MEET_WORDS.bench.voidTitle, body: MEET_WORDS.bench.voidBody, button: MEET_WORDS.bench.filmAgain, again: 'tap' },
-    second: { title: 'We lost the bar again', body: 'We couldn\'t keep sight of the end of the bar. Check it\'s in good light and nothing is in front of it, then tap it again. This one doesn\'t count against you either.', button: 'Film again', again: 'tap' },
+    second: { title: 'We lost the bar again', body: 'We couldn’t keep sight of the end of the bar. Check it’s in good light and nothing is in front of it, then tap it again. This one doesn’t count against you either.', button: 'Film again', again: 'tap' },
   },
 } as const satisfies Record<VoidWhy, Record<'first' | 'second', { title: string; body: string; button: string; again: 'tap' | 'spot' }>>;
 
@@ -81,7 +81,7 @@ export const WHITE_SENTENCE: Record<string, string> = {
   deadlift: 'You stood tall with your hips and knees locked. A referee would pass that.',
 };
 /** 5.34, on #home-press A (3.4c). */
-export const HOME_PRESS_WHITE = "Your arms pressed up overhead, nearly straight, and you held them there. That's a good lift at First Meet.";
+export const HOME_PRESS_WHITE = "Your arms pressed up overhead, nearly straight, and you held them there. That’s a good lift at First Meet.";
 const RED_BODY = 'Red lights happen to everyone, even world champions. Most women take it again.';
 
 /**
@@ -198,7 +198,7 @@ export const COMMAND_TEXT = { squat: 'SQUAT!', start: 'START!', press: 'PRESS!',
 /** No lift was seen (5.25; the squat's line, for each lift): "We didn't see a bench press." */
 export function noRepLine(lift: string, division: 'barbell' | 'home') {
   const w = liftLower(lift, division);
-  return `We didn't see ${/^[aeiou]/.test(w) ? 'an' : 'a'} ${w}. Try again when you're ready.`;
+  return `We didn’t see ${/^[aeiou]/.test(w) ? 'an' : 'a'} ${w}. Try again when you’re ready.`;
 }
 
 /** 5.25 step 11: the panel's button once the lights are in. */
@@ -242,8 +242,8 @@ export const DECLARE_WORDS = {
   ok: 'OK',
   declaredTitle: (lift: string, number: number, division: 'barbell' | 'home') => `${liftWord(lift, division)} ${number} is on your card.`,
   declaredBody: (division: 'barbell' | 'home', loading: string) => division === 'home'
-    ? `Pick up your ${loading.replace(/^One /, '').replace(/^Two /, '')}. Rest, drink some water, and tap “I'm ready” when you are.`
-    : `Load ${loading}. Rest, drink some water, and tap “I'm ready” when you are.`,
+    ? `Pick up your ${loading.replace(/^One /, '').replace(/^Two /, '')}. Rest, drink some water, and tap “I’m ready” when you are.`
+    : `Load ${loading}. Rest, drink some water, and tap “I’m ready” when you are.`,
 } as const;
 
 export type ChoiceWords = { label: string; line: string };
@@ -317,18 +317,18 @@ export const weightDigits = (n: number) => {
 
 /** The refused-upload sheet (3.11). */
 export const REFUSED_WORDS = {
-  title: "Your clip didn't send",
-  body: "Nothing was judged, so this attempt is still yours. Lift it again when you're ready.",
+  title: "Your clip didn’t send",
+  body: "Nothing was judged, so this attempt is still yours. Lift it again when you’re ready.",
 } as const;
 
 /** Under "SAMPLE LIFT" on a Home attempt (5.36). */
 export const sampleRepsLine = (n: number) =>
-  n === 1 ? "This sample is one rep, so it's judged as one." : `This sample is ${n} reps, so it's judged as ${n}.`;
+  n === 1 ? "This sample is one rep, so it’s judged as one." : `This sample is ${n} reps, so it’s judged as ${n}.`;
 
 /** The because line's second sentence, judged (5.25 step 1; item 76 when she's at her cap). */
 export function capSentence(division: 'barbell' | 'home', same: boolean): string {
-  if (division === 'home') return same ? 'This one is the same number, so it\'s already yours.' : 'This one is fewer, so it\'s already yours.';
-  return same ? 'This one is the same weight for just one, so it\'s already yours.' : 'This one is lighter, so it\'s already yours.';
+  if (division === 'home') return same ? 'This one is the same number, so it’s already yours.' : 'This one is fewer, so it’s already yours.';
+  return same ? 'This one is the same weight for just one, so it’s already yours.' : 'This one is lighter, so it’s already yours.';
 }
 
 // ---------- the meet window (3.8, 3.11, 5.28; item 85) ----------
@@ -356,17 +356,17 @@ export function windowTime(iso: string, o: { weekday?: boolean; local?: string |
 export const WINDOW_WORDS = {
   closedTitle: 'The platform has closed',
   closedBody: (closesAt: string, local?: string | null) =>
-    `It closed at ${windowTime(closesAt, { local })}, before this lift started, so this one isn't judged. Your judged lifts stand.`,
+    `It closed at ${windowTime(closesAt, { local })}, before this lift started, so this one isn’t judged. Your judged lifts stand.`,
   lateTitle: 'Your clip arrived too late',
   lateBody: (deadline: string, local?: string | null) =>
-    `The judges took clips until ${windowTime(deadline, { weekday: true, local })}, and this one didn't reach us in time, so it isn't judged. Your judged lifts stand.`,
+    `The judges took clips until ${windowTime(deadline, { weekday: true, local })}, and this one didn’t reach us in time, so it isn’t judged. Your judged lifts stand.`,
   seeTotal: 'See your total',
   ok: 'OK',
 };
 
 /** 5.28 "Waiting on your clip": her clip still sending after the close. */
 export const waitingClipBody = (on: { lift: string; number: number }, division: 'barbell' | 'home', deadline: string, local?: string | null) =>
-  `Your ${liftWord(on.lift, division)} ${on.number} is still sending from your phone. Keep First Meet open with a connection, and your total lands once it's judged. Clips count until ${windowTime(deadline, { weekday: true, local })}.`;
+  `Your ${liftWord(on.lift, division)} ${on.number} is still sending from your phone. Keep First Meet open with a connection, and your total lands once it’s judged. Clips count until ${windowTime(deadline, { weekday: true, local })}.`;
 
 /**
  * 5.28 "Waiting on the judges": after the close, her clip has reached us (`queued` or `judging`)
@@ -376,10 +376,10 @@ export const waitingClipBody = (on: { lift: string; number: number }, division: 
 export const judgingClipBody = (on: { lift: string; number: number }, division: 'barbell' | 'home', waitMin: number | null = null, paused = false) =>
   paused
     // 3.9 step 9 (item 87): no minutes while judging is paused
-    ? `Your ${liftWord(on.lift, division)} ${on.number} reached us and is saved. Judging is paused for a moment, and your total lands once it's back. You don't need to keep First Meet open.`
+    ? `Your ${liftWord(on.lift, division)} ${on.number} reached us and is saved. Judging is paused for a moment, and your total lands once it’s back. You don’t need to keep First Meet open.`
     : `Your ${liftWord(on.lift, division)} ${on.number} reached us, and the judges are looking. ` +
-  (waitMin !== null && waitMin >= 2 ? `Your total lands once it's judged, in about ${waitMin} minutes.` : `Your total lands once it's judged, usually within a minute.`) +
-  ` You don't need to keep First Meet open.`;
+  (waitMin !== null && waitMin >= 2 ? `Your total lands once it’s judged, in about ${waitMin} minutes.` : `Your total lands once it’s judged, usually within a minute.`) +
+  ` You don’t need to keep First Meet open.`;
 
 /** 3.8: a late clip raised her total. "Your Squat 3 landed after the close, so your total changed." */
 export const lateLine = (on: { lift: string; number: number }, division: 'barbell' | 'home') =>

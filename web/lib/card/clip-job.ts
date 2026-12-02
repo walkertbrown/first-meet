@@ -315,7 +315,7 @@ export async function settledLifters(db: Db, now = new Date()): Promise<string[]
     select l.id from lifters l join meets m on m.id = l.meet_id
     where m.kind in ('real', 'test') and m.closes_at is not null and m.closes_at <= ${now.toISOString()}
       and l.deleted_at is null
-      -- a good lift to make the clip of: an all-red bomb-out never gets one, so she isn't picked every minute
+      -- a good lift to make the clip of: an all-red bomb-out never gets one, so she isn’t picked every minute
       and exists (select 1 from attempts a where a.lifter_id = l.id and a.meet_id = m.id and a.status = 'judged' and a.call = 'white')
       and not exists (select 1 from attempts a where a.lifter_id = l.id and a.meet_id = m.id
         and (a.clip_status is not null or a.status in ('recording', 'uploading', 'queued', 'judging', 'close_call')))

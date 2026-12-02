@@ -51,3 +51,6 @@
 .reading .read-join { margin-top: 48px; width: 100%; }
 .reading .read-questions { margin: 32px 0 0; color: var(--ink-2); }
 .nb { white-space: nowrap; }
+
+/* /signin/test (staging only, LookieBot's PR #10 and PR #12 note): its long button labels wrap, so it never scrolls sideways */
+.prose form.stack .btn { white-space: normal; height: auto; min-height: 56px; padding-block: 16px; text-align: center; }

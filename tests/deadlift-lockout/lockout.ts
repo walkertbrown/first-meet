@@ -95,7 +95,7 @@ export function runAttempt(a: Attempt, p: Pose = loadPose(a.clip)): Outcome {
   if (caller.downAt !== null) ct.down = caller.downAt;
   const v = judgeAttempt(frames, { ...p, duration: last / 1000 } as never, 'deadlift', ct as never);
   const r = v.result;
-  if (!r) throw new Error(`${a.id}: the judge didn't run (${v.call.light})`);
+  if (!r) throw new Error(`${a.id}: the judge didn’t run (${v.call.light})`);
   const rep = r.reps[0];
   const span = r.reps.length ? frames.filter(f => f.p && f.t >= caller.windowAt! && f.t <= (caller.downAt ?? last) + RULES.deadlift.topAfterDownMs) : [];
   const highestHip = span.length ? Math.max(...span.map(f => ang(f).hip_deg)) : null;
@@ -113,6 +113,23 @@ export function runAttempt(a: Attempt, p: Pose = loadPose(a.clip)): Outcome {
     topKnee: rep?.lockoutKneeDeg ?? null,
     highestHip,
   };
+}
+
+/**
+ * The phone saw her whole lift (its "Down!" comes from the full track), but the worker's poses missed her set-up: no
+ * pose from "Bar is loaded." until her hip first passes 100° on the way up (NerdCider's case, phase 6 at 5e3f9be).
+ */
+export function runWithoutSetUp(a: Attempt, p: Pose = loadPose(a.clip)) {
+  const fr = framesOf(a, p);
+  const side = nearSide(fr);
+  const caller = new DeadliftCaller(p, RULES);
+  for (const f of fr) if (caller.feed(f)?.cmd === 'down') break;
+  const up = fr.find(f => f.p && f.t >= caller.windowAt! && measure(f.p, p, side).hip_deg > 100)!.t;
+  const frames = fr.map(f => (f.t < up ? { ...f, p: null } : f));
+  const ct: Record<string, number> = { loaded: Math.round(a.loadedS * 1000) };
+  if (caller.downAt !== null) ct.down = caller.downAt;
+  const v = judgeAttempt(frames, { ...p, duration: fr[fr.length - 1].t / 1000 } as never, 'deadlift', ct as never);
+  return { v, missedUntil: up, call: v.call.light === 'white' ? 'white' : `${v.call.light} ${(v.call as { reason?: string }).reason}` };
 }
 
 if (require.main === module) {

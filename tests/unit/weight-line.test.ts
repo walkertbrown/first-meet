@@ -10,13 +10,13 @@ const meet = read('web/components/meet-attempt.tsx');
 const css = read('web/app/stage.css');
 
 describe('the weight line', () => {
-  it('has the plan\'s words, asking for the weight to be seen, never a number read', () => {
+  it('has the plan’s words, asking for the weight to be seen, never a number read', () => {
     expect(MEET_WORDS.weight.barbell).toBe('Turn the plates toward the phone so it can see the weight.');
     expect(MEET_WORDS.weight.home).toBe('Turn your dumbbells or kettlebell toward the phone so it can see the weight.');
     for (const w of Object.values(MEET_WORDS.weight)) expect(w).not.toMatch(/\d|number|read|kg|lb/i);
   });
 
-  it('goes on "Start!" or "Squat!", or a lift\'s first rep or end, never on "Press!"', () => {
+  it('goes on "Start!" or "Squat!", or a lift’s first rep or end, never on "Press!"', () => {
     expect(weightLineGoes({ type: 'call', word: 'start' })).toBe(true);
     expect(weightLineGoes({ type: 'call', word: 'squat' })).toBe(true);
     expect(weightLineGoes({ type: 'call', word: 'press' })).toBe(false);
@@ -31,7 +31,7 @@ describe('the weight line', () => {
     expect(meet).toContain("if (weightLineGoes(ev)) setWeightLine(w => (w === 'on' ? 'out' : w));");
   });
 
-  it('waits behind the turning phone, and shows the division\'s words under the spot line', () => {
+  it('waits behind the turning phone, and shows the division’s words under the spot line', () => {
     expect(meet).toContain("{phase === 'spot' && line && !turnUp.on && <p className=\"spotline\" aria-live=\"polite\">{line}</p>}\n            {weightLine !== 'off' && !turnUp.on && (");
     expect(meet).toContain("<p className={`weightline${weightLine === 'out' ? ' out' : ''}`}>{home ? MEET_WORDS.weight.home : MEET_WORDS.weight.barbell}</p>");
   });

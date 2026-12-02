@@ -52,7 +52,7 @@ describe('missingSamples (every demo sample lift is in the bucket)', () => {
 
 describe('parts.judge_commit on /healthz (2.1)', () => {
   const h = { ok: true, commit: 'd8dae01', parts: { web: 'ok' } };
-  it('gives the judge\'s latest commit, short, with its time, and never changes ok', () => {
+  it('gives the judge’s latest commit, short, with its time, and never changes ok', () => {
     const at = '2026-12-02T12:00:00.000Z';
     expect(withJudgeCommit(h, { commit: 'd8dae01f00ba7', at })).toEqual({ ok: true, commit: 'd8dae01', parts: { web: 'ok', judge_commit: 'd8dae01', judge_commit_at: at } });
     expect(withJudgeCommit({ ...h, ok: false }, { commit: 'abc1234', at }).ok).toBe(false);

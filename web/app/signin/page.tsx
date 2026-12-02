@@ -1,6 +1,6 @@
 import type { Metadata } from 'next';
 import { cookies } from 'next/headers';
-import { BusySubmit } from '@/components/join-forms';
+import { BusySubmit, SigninEmail } from '@/components/join-forms';
 import { JoinShell } from '@/components/join-shell';
 import { SENT_COOKIE } from '@/lib/auth';
 import { SIGNIN_WORDS } from '@/lib/join-words';
@@ -34,12 +34,7 @@ export default async function SigninPage({ searchParams }: { searchParams: Promi
       <h1 className="page-title">{SIGNIN_WORDS.title}</h1>
       {expired && <p className="body-l" role="status">{SIGNIN_WORDS.expired}</p>}
       <form className="join-form" method="post" action="/api/signin/link">
-        <div className="field">
-          <label className="field-label" htmlFor="f-email">{SIGNIN_WORDS.email}</label>
-          <input className="input" id="f-email" type="email" name="email" maxLength={254} autoComplete="email" inputMode="email" required
-            aria-invalid={q.e === 'email' || undefined} aria-describedby={q.e === 'email' ? 'e-email' : undefined} autoFocus={q.e === 'email'} />
-          {q.e === 'email' && <p className="field-error" id="e-email">{SIGNIN_WORDS.badEmail}</p>}
-        </div>
+        <SigninEmail label={SIGNIN_WORDS.email} error={q.e === 'email' ? SIGNIN_WORDS.badEmail : null} />
         <div className="try-actions">{expired ? <BusySubmit rest={SIGNIN_WORDS.newOne} ing={SIGNIN_WORDS.sending} /> : <BusySubmit rest={SIGNIN_WORDS.send} ing={SIGNIN_WORDS.sending} />}</div>
       </form>
     </JoinShell>

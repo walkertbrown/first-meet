@@ -12,7 +12,7 @@ export function NoMeetLive() {
       <header className="topbar"><Wordmark /></header>
       <main className="live-column">
         <span className="eyebrow">MEET NIGHT</span>
-        <h1 className="page-title">The next meet night isn&apos;t set yet.</h1>
+        <h1 className="page-title">The next meet night isn’t set yet.</h1>
         <div className="try-actions"><Link className="btn" href="/">Back to First Meet</Link></div>
       </main>
       <Footer />

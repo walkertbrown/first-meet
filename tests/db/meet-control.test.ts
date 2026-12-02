@@ -116,7 +116,7 @@ describe.skipIf(!URL_)('meet control', () => {
     expect(await runControl(db, mm, { do: 'replay', id: 'dQw4w9WgXcQ' })).toEqual({ ok: true, note: '1 replay email on the way.' });
     const mail = await db.select().from(emails).where(eq(emails.kind, 'replay'));
     expect(mail).toHaveLength(1);
-    expect(mail[0]).toMatchObject({ lifterId: ana.id, readoutId: read.id, subject: "Soo's meet night replay is up" });
+    expect(mail[0]).toMatchObject({ lifterId: ana.id, readoutId: read.id, subject: "Soo’s meet night replay is up" });
     expect(mail[0].body).toContain('Soo read your name at 8:10 pm Eastern. Watch the moment: ');
     expect(await runControl(db, mm, { do: 'replay', id: 'dQw4w9WgXcQ' })).toEqual({ ok: true });
     expect(await db.select().from(emails).where(eq(emails.kind, 'replay'))).toHaveLength(1);

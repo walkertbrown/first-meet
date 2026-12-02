@@ -31,7 +31,7 @@ describe('item 92: "Other hours" opens (look 5.9)', async () => {
     expect(list.match(/<li>/g)).toHaveLength(7);
     expect(list).not.toContain('input');
     expect(list).toContain('2 of your flight picked this');
-    expect(html).toContain("YOUR FLIGHT&#x27;S HOUR");
+    expect(html).toContain("YOUR FLIGHT’S HOUR");
   });
 
   it('the row is full width, 48 px, with rules above and below; the caret turns 90° in 200 ms, at once with motion off', () => {

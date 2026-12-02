@@ -75,13 +75,13 @@ describe('the watch: 500 ms past 60° (look 4b)', () => {
     hold(w, -88, t, 2000);
     expect(w.quarter).toBe(-90);
   });
-  it('skips a phone lying flat: under half of gravity in the screen\'s plane says nothing', () => {
+  it('skips a phone lying flat: under half of gravity in the screen’s plane says nothing', () => {
     const w = new GravityWatch();
     for (let t = 0; t < 2000; t += 16) w.feed(0.5, 1, t);
     expect(w.quarter).toBeNull();
     expect(w.feed(null, null, 3000)).toBe(false);
   });
-  it('learns the platform\'s sign from upright samples, so an inverted iPhone still reads right', () => {
+  it('learns the platform’s sign from upright samples, so an inverted iPhone still reads right', () => {
     const w = new GravityWatch(1);
     const t = hold(w, 0, 0, 600, -1); // upright, reported as y = -9.8
     expect(w.sign).toBe(-1);
@@ -119,20 +119,20 @@ describe('look 4b: the screen turns the other way to the phone', () => {
   });
 });
 
-describe("the plan's words (3.10)", () => {
+describe("the plan’s words (3.10)", () => {
   it('the turning phone, the rotation-lock lines, the motion step and the turned void', () => {
     expect(ORIENT_WORDS.turn).toEqual({ side: 'Turn your phone on its side for this one.', tall: 'Stand your phone up tall again for this one.' });
-    expect(ORIENT_WORDS.lock.iphone).toBe("If the screen doesn't turn, rotation lock is on. Swipe down from the top-right corner and tap the lock, then turn your phone again.");
-    expect(ORIENT_WORDS.lock.android).toBe("If the screen doesn't turn, auto-rotate is off. Swipe down from the top and tap Auto-rotate.");
+    expect(ORIENT_WORDS.lock.iphone).toBe("If the screen doesn’t turn, rotation lock is on. Swipe down from the top-right corner and tap the lock, then turn your phone again.");
+    expect(ORIENT_WORDS.lock.android).toBe("If the screen doesn’t turn, auto-rotate is off. Swipe down from the top and tap Auto-rotate.");
     expect(ORIENT_WORDS.ask).toEqual({
-      title: "This one's filmed with your phone on its side.",
+      title: "This one’s filmed with your phone on its side.",
       body: 'Let us read which way your phone faces, so the screen turns with it.',
       allow: 'Allow motion & orientation',
       notNow: 'Not now',
     });
     expect(ORIENT_WORDS.turned).toEqual({
       title: 'Your phone turned during the lift',
-      body: "So the judges couldn't see it. This one doesn't count against you.",
+      body: "So the judges couldn’t see it. This one doesn’t count against you.",
       filmAgain: 'Film again',
     });
   });
@@ -160,7 +160,7 @@ describe('on the meet stage', () => {
     expect(css).toContain('.void-text { min-height: 0; overflow-y: auto; }');
     expect(css).toContain('.void-sheet.under .try-actions { border-top-color: var(--rule); }');
   });
-  it('the motion step comes once, before the first bench\'s camera', () => {
+  it('the motion step comes once, before the first bench’s camera', () => {
     expect(meet).toContain("if (bench && !asked && m !== 'sample' && m !== 'resume' && orientRef.current.needsAsk) {");
   });
   it('the drawing is 56 x 96 px, a 2 px outline with a 4 px radius, 600 ms turn and 800 ms hold, three times', () => {

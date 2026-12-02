@@ -11,7 +11,7 @@ export type PhoneReadout = { id: string; kind: 'read' | 'rollcall'; demo: boolea
 
 export const readoutWords = (r: Pick<PhoneReadout, 'kind' | 'demo'>) => r.demo
   ? { eyebrow: 'SAMPLE MEET NIGHT', line: r.kind === 'read' ? 'Your name was read on the sample meet night' : 'Your name crossed the sample meet night.' }
-  : { eyebrow: "ON SOO'S LIVE", line: r.kind === 'read' ? 'Soo just read your name!' : "You're on Soo's live right now." };
+  : { eyebrow: "ON SOO’S LIVE", line: r.kind === 'read' ? 'Soo just read your name!' : "You’re on Soo’s live right now." };
 
 /** The read-outs not yet shown on this phone: a read before a roll call, oldest first. */
 export function nextReadout(list: PhoneReadout[], shown: Set<string>): PhoneReadout | null {

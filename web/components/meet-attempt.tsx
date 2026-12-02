@@ -1248,7 +1248,7 @@ export function MeetAttempt({ attempt, lifter, because, voicePack, onNext, nextL
       <div className="try-page meet-page"><main className="try-col meet-col" role="alert">
         {view === 'denied' ? (
           <>
-            <h1 className="sheet-title">First Meet can&apos;t see your camera</h1>
+            <h1 className="sheet-title">First Meet can’t see your camera</h1>
             <p className="body">Android Chrome: Tap the icon left of the address, then Permissions, then Camera, Allow.</p>
             <p className="body">iPhone Safari: Tap aA in the address bar, then Website Settings, then Camera, Allow.</p>
           </>
@@ -1279,7 +1279,7 @@ export function MeetAttempt({ attempt, lifter, because, voicePack, onNext, nextL
           <p className="body ac-because">{because}</p>
         </article>
         {/* look 5.6: the Primary on its own, a direct child of the column, so it can dock */}
-        <ReadyDock><button className="btn" type="button" data-early="ready" onClick={() => start('lift')}>I&apos;m ready</button></ReadyDock>
+        <ReadyDock><button className="btn" type="button" data-early="ready" onClick={() => start('lift')}>I’m ready</button></ReadyDock>
         <div className="try-actions ready-links">
           {demo && <button className="link" type="button" data-early="ready-sample" onClick={() => start('sample')}>Use a sample lift instead</button>}
           <button className="link" type="button" data-early="ready-spot" onClick={() => start('spot')}>Test your spot first</button>
@@ -1419,7 +1419,7 @@ export function MeetAttempt({ attempt, lifter, because, voicePack, onNext, nextL
             {slow && <p className="small">{STAGE_WORDS.slowModel}</p>}
             {phase === 'spot-done' && (
               <>
-                <p className="sheet-title">Good spot. You&apos;re ready.</p>
+                <p className="sheet-title">Good spot. You’re ready.</p>
                 <p className="body">Keep your plates or dumbbells where the phone can see them.</p>
                 <div className="try-actions"><button className="btn" type="button" onClick={toCard}>Back to my attempt</button></div>
               </>

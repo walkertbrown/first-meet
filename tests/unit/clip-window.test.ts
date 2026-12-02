@@ -4,7 +4,7 @@ import { CLIP_MAX_MS, clipLength, clipWindow, FOOTAGE_MAX_MS } from '@/lib/card/
 
 const rep = (frame_ms: number, call: 'white' | 'red' = 'white') => ({ frame_ms, call }) as never;
 
-describe('her clip\'s window', () => {
+describe('her clip’s window', () => {
   it('Barbell: half a second before the first command to a second after the last', () => {
     expect(clipWindow({ call: 'white', repLights: null, commandTimes: { loaded: 1200, squat: 3000, rack: 6500 } })).toEqual({ startMs: 700, endMs: 7500 });
   });

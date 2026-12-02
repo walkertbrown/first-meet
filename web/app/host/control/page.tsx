@@ -64,7 +64,7 @@ export default async function Page({ searchParams }: { searchParams: Promise<Rec
         </section>
 
         <section className="control-section" aria-labelledby="c-live">
-          <h2 className="eyebrow" id="c-live">SOO&apos;S LIVE</h2>
+          <h2 className="eyebrow" id="c-live">SOO’S LIVE</h2>
           <form method="post" action="/api/host/control" className="control-form">
             <input type="hidden" name="meet" value={meet.slug} />
             <input type="hidden" name="do" value="stream" />

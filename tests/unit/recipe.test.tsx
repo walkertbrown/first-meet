@@ -16,7 +16,7 @@ const card: Recipe = {
 describe('the weekly recipe page', () => {
   const html = renderToStaticMarkup(<RecipeBody r={card} />);
   it('has every part of 5.20, in its words', () => {
-    expect(html).toContain('This week&#x27;s recipe · Week 1');
+    expect(html).toContain('This week’s recipe · Week 1');
     expect(html).toContain('lang="ko"');
     expect(html).toContain('https://www.youtube-nocookie.com/embed/abc123XYZ_-');
     expect(html).toContain('Love Soo on YouTube · A test video');
@@ -30,7 +30,7 @@ describe('the weekly recipe page', () => {
   it('shows no calories anywhere', () => {
     expect(html.toLowerCase()).not.toMatch(/calor|kcal/);
   });
-  it('the frame takes the video\'s shape: a Short is 9:16, anything else 16:9', () => {
+  it('the frame takes the video’s shape: a Short is 9:16, anything else 16:9', () => {
     expect(html).toContain('class="recipe-video wide"');
     expect(renderToStaticMarkup(<RecipeBody r={{ ...card, video_shape: 'short' }} />)).toContain('class="recipe-video short"');
   });
@@ -52,7 +52,7 @@ describe('content/recipes.json', () => {
   it('weeks are numbered 1 up, once each', () => {
     expect(RECIPES.map(r => r.week)).toEqual(RECIPES.map((_, i) => i + 1));
   });
-  it('week 1 is Soo\'s kimchi jjigae, a Short, 20 g a serving for 2', () => {
+  it('week 1 is Soo’s kimchi jjigae, a Short, 20 g a serving for 2', () => {
     expect(recipeFor(1)).toMatchObject({
       dish: 'Kimchi jjigae', hangul: '김치찌개', video_id: 'MhksN_jTEMo', video_shape: 'short', protein_g: 20, serves: 2,
     });

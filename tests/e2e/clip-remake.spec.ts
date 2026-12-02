@@ -25,7 +25,7 @@ type Runs = {
 async function notEdgeCheck(p: Page) {
   await p.waitForLoadState('load');
   if (await p.getByText('Performing security verification', { exact: false }).count()) {
-    throw new Error("Render's edge bot check (Cloudflare) answered instead of the app; wait a while before running this again");
+    throw new Error("Render’s edge bot check (Cloudflare) answered instead of the app; wait a while before running this again");
   }
 }
 
@@ -45,7 +45,7 @@ async function signedIn(browser: Browser, button: string, url: RegExp) {
 async function runs(page: Page): Promise<Runs> {
   const r = await page.request.get('/api/me/clip-runs');
   if (/cloudflare/i.test(r.headers()['server'] ?? '') && [403, 429].includes(r.status())) {
-    throw new Error(`Render's edge bot check (Cloudflare ${r.status()}) answered /api/me/clip-runs; wait a while before running this again`);
+    throw new Error(`Render’s edge bot check (Cloudflare ${r.status()}) answered /api/me/clip-runs; wait a while before running this again`);
   }
   expect(r.status(), '/api/me/clip-runs').toBe(200);
   return await r.json() as Runs;
@@ -80,14 +80,14 @@ async function benchNoLift(desk: Page, her: Page, n: 2 | 3) {
   const r = await desk.request.post(`/api/referee/${id}`, {
     data: { action: 'change', lights: ['red', 'white', 'red'], reasons: ['depth', null, 'depth'] },
   });
-  expect(r.status(), `bench ${n}'s change: ${await r.text()}`).toBe(200);
+  expect(r.status(), `bench ${n}’s change: ${await r.text()}`).toBe(200);
   expect((await r.json()).call, `bench ${n}`).toBe('red');
   return Date.now();
 }
 
 const madeRuns = (r: Runs) => r.runs.filter(x => x.kind === 'clip_rendered');
 
-test('@remake item 119 on staging: one re-make a minute after a referee\'s change, a forced failure on /ops, and none at final', async ({ browser }) => {
+test('@remake item 119 on staging: one re-make a minute after a referee’s change, a forced failure on /ops, and none at final', async ({ browser }) => {
   test.setTimeout(40 * 60_000);
   const ctx = await browser.newContext({ viewport: { width: 390, height: 844 } });
   const her = await ctx.newPage();
@@ -99,10 +99,10 @@ test('@remake item 119 on staging: one re-make a minute after a referee\'s chang
   await expect(her).toHaveURL(/\/meet-week$/);
   await her.getByRole('button', { name: 'Save my openers' }).click();
   await expect(her.getByRole('status').filter({ hasText: 'Openers saved' })).toBeVisible({ timeout: 30_000 });
-  await testButton(her, "Open the test meet's platform now");
+  await testButton(her, "Open the test meet’s platform now");
   await expect(her).toHaveURL(/\/platform$/);
   const squat = await her.request.post('/api/signin/test', { form: { who: 'good-squat' }, maxRedirects: 0 });
-  expect(squat.status(), "staging's good squat").toBe(303);
+  expect(squat.status(), "staging’s good squat").toBe(303);
   expect(squat.headers()['location']).toBe('/platform');
   step('squat 1: good lift');
 
@@ -111,7 +111,7 @@ test('@remake item 119 on staging: one re-make a minute after a referee\'s chang
   // sends her on to /platform. Her clip is queued by the minute's sweep once it closes.
   await testButton(her, 'Give the test lifter good bench and deadlift attempts now');
   await expect(her).toHaveURL(/\/platform$/);
-  await testButton(her, "Close the test meet's platform now");
+  await testButton(her, "Close the test meet’s platform now");
   step('good presses; platform closed');
 
   // her clip is made, ending on her total (one run)
@@ -183,7 +183,7 @@ test('@remake item 119 on staging: one re-make a minute after a referee\'s chang
 
   // the re-make forced to fail: she keeps the old clip, and /ops names it
   const ops = await signedIn(browser, 'Sign in as the test admin', /\/ops$/);
-  await testButton(ops, "Make the test lifter's next clip re-make fail");
+  await testButton(ops, "Make the test lifter’s next clip re-make fail");
   await expect(ops).toHaveURL(/\/ops$/);
   await benchNoLift(desk, her, 2);
   step('switch on; bench 2: no lift (referee)');

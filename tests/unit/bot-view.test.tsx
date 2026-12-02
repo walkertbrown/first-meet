@@ -11,7 +11,7 @@ const RED_WHITE_WHITE = sideOf(
   { light_reasons: ['depth', null, null] },
 );
 
-describe("the bot's lamps", () => {
+describe("the bot’s lamps", () => {
   it('reads each lamp from its review, a red keeping its reason card', () => {
     expect(RED_WHITE_WHITE).toEqual({
       state: 'decided', unavailable: false, lamps: [
@@ -22,7 +22,7 @@ describe("the bot's lamps", () => {
     });
   });
 
-  it("when it couldn't look: three whites and no notes", () => {
+  it("when it couldn’t look: three whites and no notes", () => {
     expect(sideOf({ lights: ['white', 'white', 'white'], lampNotes: null, reason: 'referee_unavailable' }, null, null)).toMatchObject({
       unavailable: true, lamps: [{ light: 'white', note: null }, { light: 'white', note: null }, { light: 'white', note: null }],
     });
@@ -57,7 +57,7 @@ describe('the lamp board', () => {
   it('the demo page waits to light them (they light 330 ms apart once it opens); unavailable says it counts', () => {
     expect(renderToStaticMarkup(<BotBoard attemptId="a" side={RED_WHITE_WHITE} play />)).not.toContain('bot-lamp red');
     const un = sideOf({ lights: ['white', 'white', 'white'], lampNotes: null, reason: 'referee_unavailable' }, null, null);
-    expect(renderToStaticMarkup(<BotBoard attemptId="a" side={un} />)).toContain('The referee bot couldn&#x27;t look at this one, so it counts.');
+    expect(renderToStaticMarkup(<BotBoard attemptId="a" side={un} />)).toContain('The referee bot couldn’t look at this one, so it counts.');
   });
 });
 
@@ -71,7 +71,7 @@ describe('the frames strip', () => {
     expect(frameAlt(f[4])).toBe('Frame at 2.40 s, after Squat!');
   });
 
-  it('at the clip\'s ends it keeps 6, and before any command the alt has only the time', () => {
+  it('at the clip’s ends it keeps 6, and before any command the alt has only the time', () => {
     expect(pickFrames(frames, 900, null).map(x => x.n)).toEqual([0, 1, 2, 3, 4, 5]);
     expect(pickFrames(frames, 99_000, null).map(x => x.n)).toEqual([14, 15, 16, 17, 18, 19]);
     expect(frameAlt({ tMs: 1000, command: null })).toBe('Frame at 1.00 s');

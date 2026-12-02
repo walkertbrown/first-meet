@@ -56,7 +56,7 @@ export default async function Page({ params }: { params: Promise<{ id: string }>
           ) : (
             <div className="ref-done" role="status">
               <p className="sheet-title">Saved. Your lights are on the platform.</p>
-              {/* a full page load: the client router's platform can be from before the lift */}
+              {/* a full page load: the client router’s platform can be from before the lift */}
               <a className="btn" href={DEMO_PLATFORM}>Back to the platform</a>
             </div>
           )}
@@ -104,7 +104,7 @@ async function BotPage({ c }: { c: View }) {
           />
           {frames.length > 0 && (
             <>
-              <p className="small bot-frames-line">It reads still frames from your video, like these, and the judge&apos;s measurements. Each light is its own call.</p>
+              <p className="small bot-frames-line">It reads still frames from your video, like these, and the judge’s measurements. Each light is its own call.</p>
               <div className={`bot-frames${landscape ? ' landscape' : ''}`} style={ar ? { ['--ar' as string]: ar } : undefined}>
                 {frames.map(f => f.url ? (
                   // eslint-disable-next-line @next/next/no-img-element
@@ -115,7 +115,7 @@ async function BotPage({ c }: { c: View }) {
               </div>
             </>
           )}
-          {/* a full page load: the client router's platform can be from before the lift */}
+          {/* a full page load: the client router’s platform can be from before the lift */}
           <a className="btn bot-back" href={DEMO_PLATFORM}>Back to the platform</a>
         </main>
       </div>

@@ -42,22 +42,22 @@ export function queueLine(rows: { waitingS: number }[]) {
 
 /** 3.4's deadlift line (item 122): "Down!" came with her hip or knee under 160°. The bot is sent it too. */
 export const DEADLIFT_LINES = {
-  softDown: "The phone called Down! before her hips and knees read straight. If she was still pulling up when Down! came, that's the phone's mistake: don't give a red for the lockout.",
+  softDown: "The phone called Down! before her hips and knees read straight. If she was still pulling up when Down! came, that’s the phone’s mistake: don’t give a red for the lockout.",
 };
 
 /** 5.33's bench lines (3.4b). The pause is the bar's, and Press! is the phone's: its mistakes are never her red. */
 export const BENCH_LINES = {
-  every: "If she pressed on the phone's Press! before the bar had stopped, that's the phone's mistake: don't give a red for the pause.",
-  sinking: "The phone called Press! while the bar was still going down. That's the phone's mistake: don't give a red for the pause.",
+  every: "If she pressed on the phone’s Press! before the bar had stopped, that’s the phone’s mistake: don’t give a red for the pause.",
+  sinking: "The phone called Press! while the bar was still going down. That’s the phone’s mistake: don’t give a red for the pause.",
   lateStill: 'The phone called Press! late, after 1.5 s still.',
   // 3.4d step 11.3 (The Playner, Dec 2): a late Press! or none never excuses a bar that didn't stop
-  lateLost: "The phone lost the bar and called Press! late. A late Press! doesn't excuse a bar that didn't stop: judge the pause by eye, from the clip. If the bar stays still on her chest for 0.5 s or more, that's a good pause. If it touches and goes straight back up (still for less than 0.3 s), that's red for the pause. In between, give her the benefit of the doubt.",
-  noPress: "The phone never called Press! Judge the pause by eye, from the clip. If the bar stays still on her chest for 0.5 s or more, that's a good pause. If it touches and goes straight back up (still for less than 0.3 s), that's red for the pause. In between, give her the benefit of the doubt.",
+  lateLost: "The phone lost the bar and called Press! late. A late Press! doesn’t excuse a bar that didn’t stop: judge the pause by eye, from the clip. If the bar stays still on her chest for 0.5 s or more, that’s a good pause. If it touches and goes straight back up (still for less than 0.3 s), that’s red for the pause. In between, give her the benefit of the doubt.",
+  noPress: "The phone never called Press! Judge the pause by eye, from the clip. If the bar stays still on her chest for 0.5 s or more, that’s a good pause. If it touches and goes straight back up (still for less than 0.3 s), that’s red for the pause. In between, give her the benefit of the doubt.",
   pauseLost: 'Pause: not measured. The phone lost the bar.',
-  noPath: "We didn't get the phone's bar path, so the pause wasn't measured. Judge the pause by eye, from the clip.",
+  noPath: "We didn’t get the phone’s bar path, so the pause wasn’t measured. Judge the pause by eye, from the clip.",
   pauseNoPath: 'Pause: not measured. No bar path from the phone.',
-  lostNear: "The phone lost the bar around the pause, so its Press! may have come early. If she pressed on or after the call, don't give a red for the pause.",
-  rackLost: "The phone lost the bar during the press and called Rack! 3 s later. Judge the lockout by eye, from the clip. If she was still pressing up when Rack! came, that's the phone's mistake: don't give a red for the lockout.",
+  lostNear: "The phone lost the bar around the pause, so its Press! may have come early. If she pressed on or after the call, don’t give a red for the pause.",
+  rackLost: "The phone lost the bar during the press and called Rack! 3 s later. Judge the lockout by eye, from the clip. If she was still pressing up when Rack! came, that’s the phone’s mistake: don’t give a red for the lockout.",
 } as const;
 
 /**

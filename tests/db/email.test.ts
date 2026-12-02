@@ -42,7 +42,7 @@ describe.skipIf(!URL_)('the email limit', () => {
     expect(out).toEqual(['signin', 'read', 'rollcall', 'rollcall', 'replay']);
   });
 
-  it("stops for the day when Resend's quota is used, before our own count", async () => {
+  it("stops for the day when Resend’s quota is used, before our own count", async () => {
     const l = await her('Bea');
     const at = new Date('2027-03-05T12:00:00Z');
     await queueEmail(db, { lifterId: l.id, kind: 'read', subject: 'a', body: 'a', sendAfter: at });
@@ -57,7 +57,7 @@ describe.skipIf(!URL_)('the email limit', () => {
     expect(calls).toBe(1);
   });
 
-  it("a 429 for going too fast, a 5xx or no answer is tried again after 5 s, 30 s, 2 min and 10 min, in its place; then it's failed (The Playner, Dec 1)", async () => {
+  it("a 429 for going too fast, a 5xx or no answer is tried again after 5 s, 30 s, 2 min and 10 min, in its place; then it’s failed (The Playner, Dec 1)", async () => {
     const l = await her('Dot');
     const t0 = new Date('2027-04-01T12:00:00Z');
     // sign-in links, so they come before anything an earlier test left waiting
@@ -120,7 +120,7 @@ describe.skipIf(!URL_)('the email limit', () => {
     expect(f.status).toBe('failed');
   });
 
-  it("sends are paced under Resend's 10 a second", async () => {
+  it("sends are paced under Resend’s 10 a second", async () => {
     const l = await her('Fay');
     const t0 = new Date('2027-04-10T12:00:00Z');
     for (let i = 0; i < 5; i++) await queueEmail(db, { lifterId: l.id, kind: 'rollcall', subject: `r${i}`, body: 'x', sendAfter: t0 });
@@ -206,7 +206,7 @@ describe.skipIf(!URL_)('a read-out (5.29)', () => {
     expect(await sendDue(db, async () => { throw new Error('sent'); }, new Date(now.getTime() + 60_000), {} as NodeJS.ProcessEnv)).toMatchObject({ sent: 0 });
   });
 
-  it('a demo read-out is her phone\'s only', async () => {
+  it('a demo read-out is her phone’s only', async () => {
     const [m] = await db.insert(meets).values({ slug: 'demo', name: 'Demo meet', kind: 'demo', status: 'open' }).returning();
     const [l] = await db.insert(lifters).values({ cardName: 'Demo lifter', division: 'barbell', isDemo: true, meetId: m.id }).returning();
     const r = await recordReadout(db, { meet: m, lifterId: l.id, kind: 'rollcall' });

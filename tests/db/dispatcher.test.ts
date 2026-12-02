@@ -125,7 +125,7 @@ describe.skipIf(!URL_)('the dispatcher', () => {
     expect(r.starts).toHaveLength(0);
   });
 
-  it("3.4d step 1: a referee job waiting for frames gets a referee_frames run, once, beside the judge's runs", async () => {
+  it("3.4d step 1: a referee job waiting for frames gets a referee_frames run, once, beside the judge’s runs", async () => {
     const [a] = await queue(1);
     const [j] = await db.insert(refereeJobs).values({ attemptId: a, kind: 'lamps', status: 'waiting_frames' }).returning();
     const r = new FakeRunner();

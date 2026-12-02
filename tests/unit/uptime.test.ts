@@ -33,19 +33,19 @@ describe('the uptime check', () => {
   });
 });
 
-describe("the uptime check's other two issues (2.4)", () => {
+describe("the uptime check’s other two issues (2.4)", () => {
   afterEach(() => vi.unstubAllGlobals());
   it('passes on what /healthz watches, without failing health over it', async () => {
     const watch = { oldest_queued_age_s: 900, referee_bot: null };
     vi.stubGlobal('fetch', answer(200, { ok: true, parts: { web: 'ok' }, watch }));
     expect(await check('https://x/healthz')).toEqual({ ok: true, watch });
   });
-  it('"Lights are slow" once the oldest waiting attempt is over 10 minutes old, closed once it isn\'t', () => {
+  it('"Lights are slow" once the oldest waiting attempt is over 10 minutes old, closed once it isn’t', () => {
     expect(watchIssues({ oldest_queued_age_s: 601, referee_bot: null })[0]).toMatchObject({ title: 'Lights are slow', open: true });
     expect(watchIssues({ oldest_queued_age_s: 600, referee_bot: null })[0]).toEqual({ title: 'Lights are slow', open: false });
     expect(watchIssues({ oldest_queued_age_s: null, referee_bot: null })[0].open).toBe(false);
   });
-  it('"Referee bot not running: <reason>" after 10 minutes of the red line, closed once it\'s back', () => {
+  it('"Referee bot not running: <reason>" after 10 minutes of the red line, closed once it’s back', () => {
     expect(watchIssues({ oldest_queued_age_s: null, referee_bot: { not_running: 'spend limit reached', for_s: 600 } })[1])
       .toMatchObject({ title: 'Referee bot not running', open: true, full: 'Referee bot not running: spend limit reached' });
     expect(watchIssues({ oldest_queued_age_s: null, referee_bot: { not_running: 'too slow', for_s: 599 } })[1].open).toBe(false);

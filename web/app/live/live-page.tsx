@@ -4,19 +4,19 @@
 // marked, her place card, and her name on Soo's live as it happens.
 import { Footer, Wordmark } from '@/components/chrome';
 import { LightsDown } from '@/components/lights-down';
-import { LiveBoard, LiveCountdown, LivePoll } from '@/components/live-night';
+import { LiveBoard, LiveCountdown, LivePoll, LiveTime } from '@/components/live-night';
 import { SooReadouts } from '@/components/soo-readout';
 import { Ticker } from '@/components/ticker';
 import { db } from '@/db';
 import { awards, boardRows, ordinal, placeOf, type BoardLifter } from '@/lib/board';
 import { meetLifters, type MeetRow } from '@/lib/host-data';
-import { BOARD_EMPTY } from '@/lib/board';
-import { latestLights, livePhase, liveWhen, meetEyebrow, noStreamYet } from '@/lib/live-page';
+import { latestLights, livePhase, meetEyebrow } from '@/lib/live-page';
 import { currentViewer } from '@/lib/roles';
 
 export async function LivePage({ meet }: { meet: MeetRow }) {
   const [viewer, list, ticker] = await Promise.all([currentViewer(db()), meetLifters(db(), meet.id), latestLights(db(), meet.id)]);
-  const phase = livePhase(meet);
+  const now = new Date();
+  const phase = livePhase(meet, now);
   const final = meet.status === 'final';
   const me = viewer ? list.find(l => l.id === viewer.id) ?? null : null;
   const mine = me ? placeOf(boardRows(list, me.division), me.id) : null;
@@ -35,8 +35,8 @@ export async function LivePage({ meet }: { meet: MeetRow }) {
         <span className="eyebrow">{meetEyebrow(meet.name)}</span>
         {phase === 'before' ? (
           <>
-            {meet.liveAt ? <LiveCountdown at={meet.liveAt.toISOString()} /> : <h1 className="page-title">Soo is live on meet night</h1>}
-            {meet.liveAt && <p className="body-l">{liveWhen(meet.liveAt)}</p>}
+            {meet.liveAt ? <LiveCountdown at={meet.liveAt.toISOString()} now={now.toISOString()} /> : <h1 className="page-title">Soo is live on meet night</h1>}
+            {meet.liveAt && <LiveTime kind="when" className="body-l" at={meet.liveAt.toISOString()} now={now.toISOString()} />}
           </>
         ) : (
           <>
@@ -44,9 +44,9 @@ export async function LivePage({ meet }: { meet: MeetRow }) {
             <figure className="live-stream">
               <div className="live-frame">
                 {video
-                  ? <iframe src={`https://www.youtube-nocookie.com/embed/${video}`} title={phase === 'after' && meet.replayVideoId ? "Soo's meet night replay" : "Soo's meet night live"}
+                  ? <iframe src={`https://www.youtube-nocookie.com/embed/${video}`} title={phase === 'after' && meet.replayVideoId ? "Soo’s meet night replay" : "Soo’s meet night live"}
                     allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowFullScreen referrerPolicy="strict-origin-when-cross-origin" />
-                  : <p className="body live-wait">{noStreamYet(meet.liveAt)}</p>}
+                  : <LiveTime kind="stream" className="body live-wait" at={meet.liveAt?.toISOString() ?? null} now={now.toISOString()} />}
               </div>
               <figcaption className="caption">Love Soo on YouTube</figcaption>
             </figure>
@@ -55,7 +55,7 @@ export async function LivePage({ meet }: { meet: MeetRow }) {
 
         {mine && me && (
           <div className="card live-me">
-            <p className="body-l">You&apos;re {ordinal(mine.place)} in {me.division === 'home' ? 'Home' : 'Barbell'} · {mine.ageGroup}.</p>
+            <p className="body-l">You’re {ordinal(mine.place)} in {me.division === 'home' ? 'Home' : 'Barbell'} · {mine.ageGroup}.</p>
           </div>
         )}
 
@@ -89,7 +89,7 @@ export async function LivePage({ meet }: { meet: MeetRow }) {
         )}
 
         <LiveBoard lifters={board} meId={me?.id ?? null} start={me?.division ?? 'barbell'}
-          empty={meet.opensAt && meet.opensAt <= new Date() ? 'No totals yet.' : BOARD_EMPTY} />
+          empty={<LiveTime kind="empty" className="body board-empty" at={meet.opensAt?.toISOString() ?? null} now={now.toISOString()} />} />
       </main>
       <Footer />
     </div>

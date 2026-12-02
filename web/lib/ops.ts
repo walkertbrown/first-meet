@@ -258,7 +258,7 @@ export function errorText(kind: string, d: Record<string, unknown> | null): stri
     case 'run_start_failed': return `Run start failed${d?.status ? ` (${d.status})` : ''}${d?.error ? `: ${String(d.error).slice(0, 120)}` : ''}`;
     case 'worker_failed': return `Worker ${d?.worker_id ?? ''} ended without asking for work (${d?.status ?? 'unknown'})`.replace('  ', ' ');
     case 'requeued': return 'A lease ran out; the attempt went back in the queue';
-    case 'close_call': return `Close call, the judge couldn't run${d?.why ? `: ${d.why}` : ''}`;
+    case 'close_call': return `Close call, the judge couldn’t run${d?.why ? `: ${d.why}` : ''}`;
     default: return d?.message ? String(d.message).slice(0, 160) : kind;
   }
 }

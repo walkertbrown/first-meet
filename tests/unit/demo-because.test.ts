@@ -2,16 +2,16 @@ import { describe, expect, it, vi } from 'vitest';
 
 vi.mock('@/db', () => ({ db: () => { throw new Error('no db in unit tests'); }, hasDb: () => false }));
 
-describe("the demo's made-up history (5.36) and the attempt card's because line (5.25 step 1)", () => {
+describe("the demo’s made-up history (5.36) and the attempt card’s because line (5.25 step 1)", () => {
   it('names the made-up cap and the day, five days back, Eastern, for each lift', async () => {
     const { demoBecause, demoCapDate } = await import('../../web/lib/demo');
     const now = new Date('2026-11-08T15:00:00Z');
     expect(demoCapDate(now)).toBe('Nov 3');
-    expect(demoBecause('barbell', 'squat', 'lb', now)).toBe("You squatted 115 for 3 with white lights on Nov 3. This one is lighter, so it's already yours.");
-    expect(demoBecause('barbell', 'bench', 'lb', now)).toBe("You benched 75 for 3 with white lights on Nov 3. This one is lighter, so it's already yours.");
-    expect(demoBecause('barbell', 'deadlift', 'lb', now)).toBe("You deadlifted 135 for 3 with white lights on Nov 3. This one is lighter, so it's already yours.");
-    expect(demoBecause('home', 'squat', 'lb', now)).toBe("You did 12 at 25 lb with white lights on Nov 3. This one is fewer, so it's already yours.");
-    expect(demoBecause('home', 'bench', 'lb', now)).toBe("You did 12 at 15 lb with white lights on Nov 3. This one is fewer, so it's already yours.");
+    expect(demoBecause('barbell', 'squat', 'lb', now)).toBe("You squatted 115 for 3 with white lights on Nov 3. This one is lighter, so it’s already yours.");
+    expect(demoBecause('barbell', 'bench', 'lb', now)).toBe("You benched 75 for 3 with white lights on Nov 3. This one is lighter, so it’s already yours.");
+    expect(demoBecause('barbell', 'deadlift', 'lb', now)).toBe("You deadlifted 135 for 3 with white lights on Nov 3. This one is lighter, so it’s already yours.");
+    expect(demoBecause('home', 'squat', 'lb', now)).toBe("You did 12 at 25 lb with white lights on Nov 3. This one is fewer, so it’s already yours.");
+    expect(demoBecause('home', 'bench', 'lb', now)).toBe("You did 12 at 15 lb with white lights on Nov 3. This one is fewer, so it’s already yours.");
   });
 
   it('gives the openers 5.36 names: 100, 65 and 120 lb Barbell; 10 reps Home at 25, 15 and 20', async () => {

@@ -16,7 +16,7 @@ describe('the switch', () => {
   });
 });
 
-describe('the bot on: the plan\'s words', () => {
+describe('the bot on: the plan’s words', () => {
   it('a close call (5.25 step 9, 3.12)', () => {
     expect(meetResult(a({ call: 'close', reason: 'depth' }), true)).toEqual({
       title: 'Close call',
@@ -38,10 +38,10 @@ describe('the bot on: the plan\'s words', () => {
 
   it('waiting on the total (5.28)', () => {
     expect(waitingBody({ lift: 'deadlift', number: 2 }, 'barbell', true))
-      .toBe("The referee bot is still looking at Deadlift 2. Your total lands as soon as it's done, usually within a few minutes.");
+      .toBe("The referee bot is still looking at Deadlift 2. Your total lands as soon as it’s done, usually within a few minutes.");
   });
 
-  it('Try a lift, the FAQ, and the demo\'s link (5.2, 5.1, 5.36)', () => {
+  it('Try a lift, the FAQ, and the demo’s link (5.2, 5.1, 5.36)', () => {
     const w = refereeWords(true);
     expect(w.tryClose).toBe('That one was right on the line. In a meet, the referee bot would decide it. Try once more and sit a little deeper.');
     expect(w.faqVideos).toContain('the judge and the referee bot (both computers; still frames go to Anthropic, whose AI the referee bot uses)');
@@ -49,7 +49,7 @@ describe('the bot on: the plan\'s words', () => {
     expect(w.benchRefereeLink).toBe('See how the referee bot called it');
   });
 
-  it('no screen word says "a referee" or "15 minutes" once it\'s on', () => {
+  it('no screen word says "a referee" or "15 minutes" once it’s on', () => {
     for (const [k, v] of Object.entries(refereeWords(true))) {
       const text = typeof v === 'function' ? v('Squat 1') : v;
       expect(text, k).not.toMatch(/\ba referee\b|15 minutes|referees/i);
@@ -62,17 +62,17 @@ describe('the bot off: a person decides, as now', () => {
   it('keeps the phase 3 words', () => {
     expect(meetResult(a({ call: 'close', reason: 'depth' }))!.body).toMatch(/^A referee is looking at this one, usually within 15 minutes\./);
     expect(meetResult(a({ call: 'close', reason: 'bench_referee', lift: 'bench' }))!.title).toBe('To a referee');
-    expect(waitingBody({ lift: 'squat', number: 3 }, 'barbell')).toBe("A referee is still looking at Squat 3. Your total lands as soon as they're done. Usually within 15 minutes.");
+    expect(waitingBody({ lift: 'squat', number: 3 }, 'barbell')).toBe("A referee is still looking at Squat 3. Your total lands as soon as they’re done. Usually within 15 minutes.");
     expect(lampsLabel(['pulse', 'pulse', 'pulse'])).toBe('Referee lights: waiting for a referee');
   });
 });
 
-describe('a lift the bot couldn\'t look at (3.4d step 7)', () => {
+describe('a lift the bot couldn’t look at (3.4d step 7)', () => {
   it('three whites with the honest line, on or off', () => {
     for (const bot of [true, false]) {
       expect(meetResult(a({ call: 'white', lights: ['white', 'white', 'white'], reason: 'referee_unavailable', lift: 'squat' }), bot))
         .toMatchObject({ title: 'Good lift', small: UNAVAILABLE_SMALL, lamps: ['white', 'white', 'white'] });
     }
-    expect(UNAVAILABLE_SMALL).toBe("The referee bot couldn't look at this one, so it counts.");
+    expect(UNAVAILABLE_SMALL).toBe("The referee bot couldn’t look at this one, so it counts.");
   });
 });

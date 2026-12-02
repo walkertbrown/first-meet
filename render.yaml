@@ -17,6 +17,9 @@ services:
         value: "22"
       - key: NEXT_TELEMETRY_DISABLED
         value: "1"
+      # plan 2.1: every link in an email is built from it; the app won't start on Render without it
+      - key: SITE_URL
+        value: https://first-meet-web.onrender.com
   - type: web
     name: first-meet-web-staging
     runtime: node
@@ -32,3 +35,5 @@ services:
         value: "22"
       - key: NEXT_TELEMETRY_DISABLED
         value: "1"
+      - key: SITE_URL
+        value: https://first-meet-web-staging.onrender.com

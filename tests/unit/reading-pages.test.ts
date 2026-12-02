@@ -7,21 +7,21 @@ import { KEEP_TOGETHER, PRIVACY_PAGE, redLightReasons, RULES_PAGE } from '../../
 const read = (p: string) => readFileSync(join(__dirname, '../..', p), 'utf8');
 
 describe('/rules (5.37)', () => {
-  it('has the plan\'s own words', () => {
+  it('has the plan’s own words', () => {
     expect(RULES_PAGE.title).toBe('The rules');
     expect(RULES_PAGE.placing).toEqual(['PLACING', 'Barbell lifters are placed by total, Home lifters by score (weight × good reps, added up). Each division is placed within its age groups. A tie goes to whoever made her last counted lift first.']);
-    expect(RULES_PAGE.closeCalls[1]).toBe("When the judge can't be sure, our referee bot decides: a second computer that studies your video frame by frame and gives its own three lights, usually within a few minutes. It judges every bench press too. If it can't be sure, you get the benefit of the doubt.");
-    expect(RULES_PAGE.program[1]).toBe("The First Meet team wrote the 12-week program to be gentle on purpose. It hasn't been reviewed by a coach. If anything hurts, stop, and tell the app in your session.");
+    expect(RULES_PAGE.closeCalls[1]).toBe("When the judge can’t be sure, our referee bot decides: a second computer that studies your video frame by frame and gives its own three lights, usually within a few minutes. It judges every bench press too. If it can’t be sure, you get the benefit of the doubt.");
+    expect(RULES_PAGE.program[1]).toBe("The First Meet team wrote the 12-week program to be gentle on purpose. It hasn’t been reviewed by a coach. If anything hurts, stop, and tell the app in your session.");
     expect(RULES_PAGE.join).toBe('Join the next meet');
   });
-  it('lists 3.5\'s reasons, each eyebrow then the meet\'s sentence', () => {
+  it('lists 3.5\'s reasons, each eyebrow then the meet’s sentence', () => {
     const r = redLightReasons();
     expect(r.map(x => x.eyebrow)).toEqual(['DEPTH', 'LOCKOUT', 'PAUSE', 'FEET', 'HITCH', 'WEIGHT', 'FRAME']);
     expect(r[0].sentences).toEqual(['Almost. Your hips stopped just above your knees. Sit back a little further and take it again.']);
     expect(r[1].sentences).toHaveLength(3);
-    expect(r[5].sentences[0]).toMatch(/^We couldn't see the weight clearly\. On your next attempt/);
+    expect(r[5].sentences[0]).toMatch(/^We couldn’t see the weight clearly\. On your next attempt/);
   });
-  it('takes 5.11\'s sections and waiver from join-words, so /join/rules and /rules can\'t drift apart', () => {
+  it('takes 5.11\'s sections and waiver from join-words, so /join/rules and /rules can’t drift apart', () => {
     const page = read('web/app/rules/page.tsx');
     expect(page).toContain('RULES_WORDS.sections.map');
     expect(page).toContain('{RULES_WORDS.waiver}');
@@ -30,7 +30,7 @@ describe('/rules (5.37)', () => {
 });
 
 describe('/privacy (5.38)', () => {
-  it('has the plan\'s own words', () => {
+  it('has the plan’s own words', () => {
     expect(PRIVACY_PAGE.lead).toBe('First Meet is a prototype. Here is everything we keep, and why.');
     expect(PRIVACY_PAGE.keep).toHaveLength(5);
     expect(PRIVACY_PAGE.sections.map(s => s[0])).toEqual(['WHAT STAYS ON YOUR PHONE', 'WHO SEES YOUR VIDEOS', 'HOW LONG', 'WHO HELPS US RUN IT', 'NO ADS, NO SELLING', 'YOUR CHOICE']);

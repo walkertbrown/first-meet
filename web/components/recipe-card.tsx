@@ -6,7 +6,7 @@ export function RecipeCard({ r }: { r: Recipe }) {
   return (
     <article className="card recipe-card">
       <div className="obangsaek" aria-hidden="true"><i /><i /><i /><i /><i /></div>
-      <p className="eyebrow">This week&apos;s recipe</p>
+      <p className="eyebrow">This week’s recipe</p>
       <h2 className="sheet-title">
         {r.dish} <span className="hangul" lang="ko">{r.hangul}</span>
       </h2>

@@ -8,8 +8,8 @@ export function WatchHerLift({ token, name, clip }: { token: string; name: strin
   return (
     <>
       {playing
-        ? <div className="card-frame story"><video src={`/api/card/${token}.mp4`} controls autoPlay playsInline aria-label={`${name}'s lift clip`} /></div>
-        : <CardPng kind="story" src={`/api/card/${token}.png?f=story`} alt={`${name}'s meet card`} height={1920} />}
+        ? <div className="card-frame story"><video src={`/api/card/${token}.mp4`} controls autoPlay playsInline aria-label={`${name}’s lift clip`} /></div>
+        : <CardPng kind="story" src={`/api/card/${token}.png?f=story`} alt={`${name}’s meet card`} height={1920} />}
       {clip && !playing && (
         <div className="try-actions card-watch">
           <button className="btn ghost" type="button" onClick={() => setPlaying(true)}>Watch her lift</button>

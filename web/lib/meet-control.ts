@@ -127,7 +127,7 @@ export async function queueReplayEmails(db: Db, meet: MeetRow): Promise<number> 
 
 export function replayEmail(kind: 'read' | 'rollcall', at: Date, link: string) {
   return {
-    subject: "Soo's meet night replay is up",
+    subject: "Soo’s meet night replay is up",
     body: `The replay of meet night is saved. ${kind === 'read' ? 'Soo read your name' : 'Your name and total crossed the screen'} at ${timeWords(at)} Eastern. Watch the moment: ${link}`,
   };
 }
@@ -158,7 +158,7 @@ export function parseControl(f: (k: string) => string | null, now = new Date()):
       const raw = (f('video_id') ?? '').trim();
       if (!raw) return { do: what, id: null };
       const id = youtubeId(raw);
-      return id ? { do: what, id } : { error: "That isn't a YouTube video ID or link." };
+      return id ? { do: what, id } : { error: "That isn’t a YouTube video ID or link." };
     }
     case 'went_live': {
       const given = f('at');

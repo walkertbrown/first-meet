@@ -28,4 +28,4 @@ export function meetAway(now: Date = new Date()): string {
   return keepWhole(`${weeks} weeks away`);
 }
 
-export const HONEST_LINE = "A prototype built for Love Soo's audience for Hack the Audience 2026.";
+export const HONEST_LINE = "A prototype built for Love Soo’s audience for Hack the Audience 2026.";

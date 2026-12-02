@@ -28,7 +28,7 @@ async function demoPhone(browser: Browser): Promise<Page> {
     });
     expect(m.gap, `arrow after "desk" at ${width}`).toBeGreaterThanOrEqual(1.5);
     expect(m.gap, `arrow after "desk" at ${width}`).toBeLessThanOrEqual(2.5);
-    expect(m.mid, `arrow centred on the last word's line at ${width}`).toBeLessThanOrEqual(1);
+    expect(m.mid, `arrow centred on the last word’s line at ${width}`).toBeLessThanOrEqual(1);
   }
   await phone.setViewportSize({ width: 390, height: 844 });
   return phone;

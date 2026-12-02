@@ -23,7 +23,7 @@ describe.skipIf(!URL_)('the bench void', () => {
   }
   const voids = (id: string) => db.select().from(events).where(and(eq(events.kind, 'lost_bar_void'), eq(events.attemptId, id)));
 
-  it('404 for no such attempt, 403 for someone else\'s', async () => {
+  it('404 for no such attempt, 403 for someone else’s', async () => {
     const { d, a } = await bench();
     const other = await startDemo(db, {});
     expect(await lostBarVoid(db, 'nope', d.lifter.id)).toMatchObject({ status: 404 });
@@ -57,7 +57,7 @@ describe.skipIf(!URL_)('the bench void', () => {
     expect(await voids(a.id)).toHaveLength(2);
   });
 
-  it("item 112: the row keeps the phone's why (no_start_5s, stuck or low_score); anything else is the old no_start", async () => {
+  it("item 112: the row keeps the phone’s why (no_start_5s, stuck or low_score); anything else is the old no_start", async () => {
     const { d, a } = await bench();
     for (const why of ['no_start_5s', 'stuck', 'low_score', 'turned', 42, undefined]) await lostBarVoid(db, a.id, d.lifter.id, why);
     const rows = (await voids(a.id)).sort((x, y) => (x.detail as { n: number }).n - (y.detail as { n: number }).n);

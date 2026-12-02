@@ -155,7 +155,7 @@ export function CardScreen({ token, name, clip, judgesOnly, start = 'Story', wai
     if (waitLine && isImage(seg) && !file && !fileFailed) { setPending(true); return; }
     if (file && typeof navigator.canShare === 'function' && navigator.canShare({ files: [file] })) {
       try {
-        await navigator.share({ files: [file], title: `${name}'s meet card` });
+        await navigator.share({ files: [file], title: `${name}’s meet card` });
         void shareClip('share');
       } catch (e) {
         // she closed the share sheet: nothing was shared
@@ -202,12 +202,12 @@ export function CardScreen({ token, name, clip, judgesOnly, start = 'Story', wai
         ))}
       </fieldset>
 
-      {seg === 'Story' && <CardPng key="Story" kind="story" src={fileUrl(token, 'Story')} alt={`${name}'s meet card, story size`} height={1920} onDrawn={storyDrawn} />}
-      {seg === 'Post' && <CardPng key="Post" kind="post" src={fileUrl(token, 'Post')} alt={`${name}'s meet card, post size`} height={1350} onDrawn={postDrawn} />}
+      {seg === 'Story' && <CardPng key="Story" kind="story" src={fileUrl(token, 'Story')} alt={`${name}’s meet card, story size`} height={1920} onDrawn={storyDrawn} />}
+      {seg === 'Post' && <CardPng key="Post" kind="post" src={fileUrl(token, 'Post')} alt={`${name}’s meet card, post size`} height={1350} onDrawn={postDrawn} />}
       {seg === 'Clip' && (
         <div className="card-frame story">
           {ready
-            ? <video src={fileUrl(token, 'Clip', false, clip.version)} controls playsInline preload="metadata" aria-label={`${name}'s lift clip`} />
+            ? <video src={fileUrl(token, 'Clip', false, clip.version)} controls playsInline preload="metadata" aria-label={`${name}’s lift clip`} />
             : failed
               ? (
                 <div className="card-making card-failed" style={{ height: '100%' }} role="status">

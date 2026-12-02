@@ -23,7 +23,7 @@ export default async function Page() {
       <main>
         <h1 className="page-title">Spot checks</h1>
         <p className="body num spot-count">{d ? `${d.toCheck} to check · ${d.checked} checked` : '0 to check · 0 checked'}</p>
-        <p className="body">Check the weight is visible and it&apos;s the same lifter in every clip.</p>
+        <p className="body">Check the weight is visible and it’s the same lifter in every clip.</p>
         {[...groups].map(([g, rows]) => (
           <section key={g} className="spot-group" aria-label={g}>
             <span className="eyebrow">{g}</span>

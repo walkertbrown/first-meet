@@ -584,7 +584,7 @@ async function finish(db: Db, j: JobRow, workerId: string, lamps: LampResult[], 
 }
 
 export const NOT_RUNNING_WORDS: Record<DoubtReason, string> = {
-  no_key: 'no key', spend_limit: 'spend limit reached', api_failing: 'the API is failing', too_slow: 'too slow', no_frames: "the frames couldn't be made",
+  no_key: 'no key', spend_limit: 'spend limit reached', api_failing: 'the API is failing', too_slow: 'too slow', no_frames: "the frames couldn’t be made",
 };
 /** A doubt this recent still says why on /ops (and to the uptime check). */
 export const NOT_RUNNING_WINDOW_MIN = 30;

@@ -96,10 +96,18 @@ export function AboutForm({ division, years, barOptions, homeWeights, defaults, 
     const ticked = [...f.querySelectorAll<HTMLInputElement>('input[name="home_weight"]:checked')].map(i => i.value.split(':'));
     if (f.querySelector('input[name="home_weight"]')) setHave(Object.fromEntries(ticked.map(([wt, kind]) => [wt, kind as 'pair' | 'bell'])));
   });
+  // focus the first error when a Next brings errors back, never when one clears while she types
+  const [tries, setTries] = useState(0);
   useEffect(() => {
     const k = Object.keys(errors)[0];
     if (k) formRef.current?.querySelector<HTMLElement>(`[name="${k}"]`)?.focus();
-  }, [errors, formRef]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- on each Next's answer only
+  }, [tries, formRef]);
+  // plan 5.9: a field's error clears as soon as that field changes; the others stay until the next Next
+  const clear = (e: React.FormEvent<HTMLFormElement>) => {
+    const n = (e.target as HTMLInputElement).name as keyof Errors;
+    if (errors[n]) setErrors(es => Object.fromEntries(Object.entries(es).filter(([k]) => k !== n)));
+  };
   const submit = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
     if (busy) return;
@@ -107,7 +115,7 @@ export function AboutForm({ division, years, barOptions, homeWeights, defaults, 
     try {
       const r = await fetch('/api/join/about', { method: 'POST', body: new FormData(e.currentTarget), headers: { 'x-fm-fetch': '1' } });
       const j = await r.json().catch(() => ({}));
-      if (j.errors) { setErrors(j.errors); setBusy(false); return; }
+      if (j.errors) { setErrors(j.errors); setTries(t => t + 1); setBusy(false); return; }
       location.assign(j.next ?? '/join/ready');
     } catch { formRef.current?.submit(); }
   };
@@ -125,7 +133,7 @@ export function AboutForm({ division, years, barOptions, homeWeights, defaults, 
     return n;
   });
   return (
-    <form ref={formRef} className="join-form" method="post" action="/api/join/about" onSubmit={submit} noValidate>
+    <form ref={formRef} className="join-form" method="post" action="/api/join/about" onSubmit={submit} onInput={clear} onChange={clear} noValidate>
       {field('card_name', ABOUT_WORDS.cardName.label, ABOUT_WORDS.cardName.help,
         <input className="input" name="card_name" maxLength={40} defaultValue={defaults.cardName} autoComplete="name" {...described('card_name')} />)}
       <div className="field">
@@ -229,6 +237,21 @@ export function AgreeNext({ label, name }: { label: string; name: string }) {
       <label className="check"><input type="checkbox" ref={box} name={name} checked={on} onChange={e => setOn(e.target.checked)} />{label}</label>
       <div className="try-actions"><button className="btn" type="submit" disabled={hydrated && !on}>{NEXT}</button></div>
     </>
+  );
+}
+
+// ---------- sign-in's email: its error clears as soon as the field changes (plan 5.9) ----------
+
+export function SigninEmail({ label, error }: { label: string; error: string | null }) {
+  const [shown, setShown] = useState(error);
+  return (
+    <div className="field">
+      <label className="field-label" htmlFor="f-email">{label}</label>
+      <input className="input" id="f-email" type="email" name="email" maxLength={254} autoComplete="email" inputMode="email" required
+        aria-invalid={shown ? true : undefined} aria-describedby={shown ? 'e-email' : undefined} autoFocus={!!error}
+        onInput={() => setShown(null)} />
+      {shown && <p className="field-error" id="e-email">{shown}</p>}
+    </div>
   );
 }
 

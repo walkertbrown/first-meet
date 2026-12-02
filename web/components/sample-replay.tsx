@@ -103,7 +103,7 @@ function Ending() {
         <Link className="btn" href="/try">Try a lift</Link>
         <Link className="btn ghost" href="/join">Join the Winter meet</Link>
       </div>
-      <p className="small">In a real meet, Soo&apos;s live plays here from YouTube.</p>
+      <p className="small">In a real meet, Soo’s live plays here from YouTube.</p>
       <Link className="link" href="/host/sample">Try the host desk</Link>
     </div>
   );

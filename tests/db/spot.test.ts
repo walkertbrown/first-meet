@@ -166,7 +166,7 @@ describe.skipIf(!URL_)('spot checks', () => {
     expect(await spotChecksDone(db, m.id)).toEqual({ done: true, waiting: 0 });
   });
 
-  it("the bot's finding and its reds land together: while the red waits, nothing of the finding shows (staging, Dec 1)", async () => {
+  it("the bot’s finding and its reds land together: while the red waits, nothing of the finding shows (staging, Dec 1)", async () => {
     // Staging's run at 2a1327f caught /referee/spot with the bot's line and squat 1's red, but her place still "1st · 580 kg".
     await db.delete(opsSettings);
     const m = await meet('lands-together');
@@ -213,7 +213,7 @@ describe.skipIf(!URL_)('spot checks', () => {
     return row.jobId!;
   }
 
-  it("NerdCider's 5: the job is done only with its finding; if the finding can't land, the job is tried again, never lost", async () => {
+  it("NerdCider’s 5: the job is done only with its finding; if the finding can’t land, the job is tried again, never lost", async () => {
     await db.delete(opsSettings);
     const m = await meet('never-lost');
     const ru = await lifter(m.id, 'Ru', 100);
@@ -247,7 +247,7 @@ describe.skipIf(!URL_)('spot checks', () => {
     expect(await runJob(db, jobId, 'spot-a', { store, client: null, env: STAGING })).toBe('gone');
   });
 
-  it("NerdCider's 6: \"Checked\" undoes only the spot red; a referee's later change of the lights stands", async () => {
+  it("NerdCider’s 6: \"Checked\" undoes only the spot red; a referee’s later change of the lights stands", async () => {
     await db.delete(opsSettings);
     const m = await meet('referee-stands');
     const su = await lifter(m.id, 'Su', 100);
@@ -304,7 +304,7 @@ describe.skipIf(!URL_)('spot checks', () => {
     expect(await spotChecksDone(db, m.id)).toEqual({ done: true, waiting: 0 });
   });
 
-  it("a person's Problem reds the attempt; an attempt already red stays red; 'not the same lifter' shows on /ops only", async () => {
+  it("a person’s Problem reds the attempt; an attempt already red stays red; 'not the same lifter' shows on /ops only", async () => {
     const m = await meet('person');
     const di = await lifter(m.id, 'Di', 100);
     await spotTick(db, STAGING);

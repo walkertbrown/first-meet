@@ -38,7 +38,7 @@ describe.skipIf(!URL_)('the meet card', () => {
     return { l, m, rows };
   }
 
-  it('her card\'s clip is her heaviest bar\'s attempt, and her card link finds it', async () => {
+  it('her card’s clip is her heaviest bar’s attempt, and her card link finds it', async () => {
     const { l, rows } = await totaled();
     const card = await cardFor(db, l, NOW);
     expect(card?.view.total).toBe('345');
@@ -49,7 +49,7 @@ describe.skipIf(!URL_)('the meet card', () => {
     expect(await cardForToken(db, 'not-a-token', NOW)).toBeNull();
   });
 
-  it('sharing puts this clip, and only this clip, on her card link, once, and only when it\'s made', async () => {
+  it('sharing puts this clip, and only this clip, on her card link, once, and only when it’s made', async () => {
     const { l, rows } = await totaled();
     const clipOf = async () => (await cardFor(db, (await db.select().from(lifters).where(eq(lifters.id, l.id)))[0], NOW))!.clip;
     // not made yet: nothing to share
@@ -68,7 +68,7 @@ describe.skipIf(!URL_)('the meet card', () => {
     expect((await db.select({ v: lifters.clipVisibility }).from(lifters).where(eq(lifters.id, l.id)))[0].v).toBe('judges');
   });
 
-  it('a deleted account\'s card goes with it (5.34)', async () => {
+  it('a deleted account’s card goes with it (5.34)', async () => {
     const { l } = await totaled();
     const token = await ensureCardToken(db, l);
     await db.update(lifters).set({ deletedAt: new Date() }).where(eq(lifters.id, l.id));

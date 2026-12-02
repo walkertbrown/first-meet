@@ -21,7 +21,7 @@ describe('parseAnswer', () => {
       .toEqual({ light: 'white', reason: null, rep: null, sure: true, note: 'Deep at 2.40 s.' });
   });
 
-  it("reads a red with its reason; a Home red needs the rep, a Barbell red doesn't keep one", () => {
+  it("reads a red with its reason; a Home red needs the rep, a Barbell red doesn’t keep one", () => {
     expect(parseAnswer('{"light":"red","reason":"depth","rep":0,"sure":true,"note":"x"}', false, REFEREE_REASONS))
       .toMatchObject({ light: 'red', reason: 'depth', rep: null });
     expect(parseAnswer('{"light":"red","reason":"no_lockout","rep":3,"sure":true,"note":"x"}', true, REFEREE_REASONS))
@@ -29,7 +29,7 @@ describe('parseAnswer', () => {
     expect(parseAnswer('{"light":"red","reason":"no_lockout","rep":0,"sure":true,"note":"x"}', true, REFEREE_REASONS)).toBeNull();
   });
 
-  it('a red with a reason outside the list, or "none", or text that isn\'t JSON is unreadable', () => {
+  it('a red with a reason outside the list, or "none", or text that isn’t JSON is unreadable', () => {
     expect(parseAnswer('{"light":"red","reason":"none","rep":0,"sure":true,"note":"x"}', false, REFEREE_REASONS)).toBeNull();
     expect(parseAnswer('{"light":"red","reason":"no_pause","rep":0,"sure":true,"note":"x"}', false, ['depth', 'no_lockout'])).toBeNull();
     expect(parseAnswer('White light.', false, REFEREE_REASONS)).toBeNull();
@@ -118,8 +118,8 @@ describe('askLamps', () => {
   });
 });
 
-describe("staging's test answers", () => {
-  it('"Red, white, white" gives the left lamp a red with the lift\'s reason, and rep 1 at Home', () => {
+describe("staging’s test answers", () => {
+  it('"Red, white, white" gives the left lamp a red with the lift’s reason, and rep 1 at Home', () => {
     expect(fakeCall('red_white_white', 'left', 1, { redReason: 'no_pause', home: false })).toMatchObject({ answer: { light: 'red', reason: 'no_pause', rep: null } });
     expect(fakeCall('red_white_white', 'left', 1, { redReason: 'no_lockout', home: true })).toMatchObject({ answer: { rep: 1 } });
     expect(fakeCall('red_white_white', 'head', 1, { redReason: 'depth', home: false })).toMatchObject({ answer: { light: 'white', sure: true } });

@@ -112,7 +112,7 @@ export function SpotCheck({ back }: { back: { href: string; label: string } }) {
       <div className="try-page meet-page"><main className="try-col meet-col" role="alert">
         {view === 'denied' ? (
           <>
-            <h1 className="sheet-title">First Meet can&apos;t see your camera</h1>
+            <h1 className="sheet-title">First Meet can’t see your camera</h1>
             <p className="body">Android Chrome: Tap the icon left of the address, then Permissions, then Camera, Allow.</p>
             <p className="body">iPhone Safari: Tap aA in the address bar, then Website Settings, then Camera, Allow.</p>
           </>
@@ -153,7 +153,7 @@ export function SpotCheck({ back }: { back: { href: string; label: string } }) {
             {slow && phase !== 'done' && <p className="small">{STAGE_WORDS.slowModel}</p>}
             {phase === 'done' && (
               <>
-                <p className="sheet-title">Good spot. You&apos;re ready.</p>
+                <p className="sheet-title">Good spot. You’re ready.</p>
                 <p className="body">Keep your plates or dumbbells where the phone can see them.</p>
                 <div className="try-actions"><Link className="btn" href={back.href}>{back.label}</Link></div>
               </>

@@ -10,7 +10,7 @@ export default function NotFound() {
       <header className="topbar"><Wordmark /></header>
       <main className="prose">
         <h1 className="page-title">Not here</h1>
-        <p className="body-l">{"This page doesn't exist, or it moved."}</p>
+        <p className="body-l">{"This page doesn’t exist, or it moved."}</p>
         <Link className="btn" href="/">Go to First Meet</Link>
       </main>
       <Footer />

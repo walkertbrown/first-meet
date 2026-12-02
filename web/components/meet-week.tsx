@@ -23,7 +23,7 @@ export type MeetWeekProps = {
 };
 
 const ET = 'America/New_York';
-const AGAIN = 'That didn\'t go through. Try again in a moment.';
+const AGAIN = 'That didn’t go through. Try again in a moment.';
 
 /** "Other hours (7)": the hours folded in under the flight's hour (5.23). */
 export const otherHoursLine = (n: number) => `Other hours (${n})`;
@@ -36,12 +36,12 @@ export const MEET_WEEK_WORDS = {
   weightFor: 'Your weight for this lift',
   scoresMost: 'SCORES MOST',
   flightTitle: 'Pick your flight time (optional)',
-  flightBody: 'Tick every hour that works. The hour most of your flight picks is set on Tuesday. During it, you\'ll see each other\'s lights as you lift. Lifting at any other time counts the same.',
-  flightHour: 'YOUR FLIGHT\'S HOUR',
+  flightBody: 'Tick every hour that works. The hour most of your flight picks is set on Tuesday. During it, you’ll see each other’s lights as you lift. Lifting at any other time counts the same.',
+  flightHour: 'YOUR FLIGHT’S HOUR',
   otherHours: 'Other hours',
-  noHour: 'No flight time this weekend. You\'re lifting on your own schedule, and it counts the same.',
+  noHour: 'No flight time this weekend. You’re lifting on your own schedule, and it counts the same.',
   cornerTitle: 'Your corner',
-  cornerBody: 'Send your corner link to someone who\'d cheer.',
+  cornerBody: 'Send your corner link to someone who’d cheer.',
   copy: 'Copy my corner link',
   copied: 'Copied',
   checklistTitle: 'Set-up checklist',
@@ -91,7 +91,7 @@ export function MeetWeek(p: MeetWeekProps) {
       <section className="mw-block" aria-labelledby="mw-openers">
         <h1 className="page-title" id="mw-openers">{MEET_WEEK_WORDS.title}</h1>
         <p className="body">{MEET_WEEK_WORDS.body}</p>
-        {/* A plain form, so "Save my openers" tapped before the page's script has run still saves: the
+        {/* A plain form, so "Save my openers" tapped before the page’s script has run still saves: the
             browser posts the radios and the route sends her back here. Once the page runs, it saves in place. */}
         <form method="post" action="/api/meet-week/openers" onSubmit={e => { e.preventDefault(); void save(); }}>
         {openers.map(o => (
@@ -245,7 +245,7 @@ export function FlightPicker(f: NonNullable<MeetWeekProps['flight']>) {
             </span>
           </div>
           <details className="mw-other">
-            {/* look 5.9: a row that opens; the browser's details/summary say "collapsed" */}
+            {/* look 5.9: a row that opens; the browser’s details/summary say "collapsed" */}
             <summary>
               <CaretRight className="mw-caret" size={24} weight="bold" aria-hidden="true" />
               <span className="body mw-other-words">{otherHoursLine(f.starts.length - 1)}</span>

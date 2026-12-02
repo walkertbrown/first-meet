@@ -455,7 +455,7 @@ export function TryLift({ meetLine, voicePack }: { meetLine: string; voicePack: 
           <div className="try-actions">
             <button className="btn" type="button" data-early="try-camera" onClick={() => setStep('setup')}>Use my camera</button>
             <button className="btn ghost" type="button" data-early="try-sample" onClick={() => watchSample('good')} disabled={!SAMPLES.length}>Watch a sample lift</button>
-            <p className="small try-lock"><Lock weight="bold" className="icon" aria-hidden="true" />{"Your video stays on this phone. It's never uploaded."}</p>
+            <p className="small try-lock"><Lock weight="bold" className="icon" aria-hidden="true" />{"Your video stays on this phone. It’s never uploaded."}</p>
           </div>
         </main>
       </div>
@@ -497,7 +497,7 @@ export function TryLift({ meetLine, voicePack }: { meetLine: string; voicePack: 
         <main className="try-col" role="alert">
           {step === 'denied' ? (
             <>
-              <h1 className="sheet-title">First Meet can&apos;t see your camera</h1>
+              <h1 className="sheet-title">First Meet can’t see your camera</h1>
               <p className="body-l">To judge your lift we need the camera. Nothing leaves your phone in Try a lift.</p>
               {b !== 'ios' && <p className="body">Android Chrome: Tap the icon left of the address, then Permissions, then Camera, Allow.</p>}
               {b !== 'android' && <p className="body">iPhone Safari: Tap aA in the address bar, then Website Settings, then Camera, Allow.</p>}
@@ -616,7 +616,7 @@ export function TryLift({ meetLine, voicePack }: { meetLine: string; voicePack: 
             {resultOn && (
               <div className="after">
                 <hr className="rule" />
-                <p className="body">That&apos;s how every lift is judged at First Meet. <strong>{meetLine}</strong> Love Soo reads the totals live.</p>
+                <p className="body">That’s how every lift is judged at First Meet. <strong>{meetLine}</strong> Love Soo reads the totals live.</p>
                 <div className="try-actions">
                   <Link className="btn" href="/join">Join the Winter meet</Link>
                   {isSample ? (

@@ -65,8 +65,8 @@ export function beforeTitle(name: string, opens: Date, closes: Date | null, now:
 }
 
 /** After the close, when she lifted none (5.4): the page title, and its Body L. */
-export const closedTitle = (name: string) => `${name}'s meet has closed.`;
-export const CLOSED_BODY = 'She didn\'t lift this time. Her training still counts, and there\'s another meet in the spring.';
+export const closedTitle = (name: string) => `${name}’s meet has closed.`;
+export const CLOSED_BODY = 'She didn’t lift this time. Her training still counts, and there’s another meet in the spring.';
 
 /** "Saturday 6 pm" (Eastern), from the platform's close. */
 const closesWords = (d: Date) => et(d, { weekday: 'long', hour: 'numeric', minute: '2-digit' }).replace(':00', '').replace(' AM', ' am').replace(' PM', ' pm');
@@ -74,8 +74,8 @@ const closesWords = (d: Date) => et(d, { weekday: 'long', hour: 'numeric', minut
 /** Before her first attempt (5.4). The demo meet never closes, so its line has no closing time. */
 export function notStartedLine(closes: Date | null): string {
   return closes
-    ? `She hasn't started yet. The platform is open until ${keepWhole(`${closesWords(closes)} Eastern`)}. Keep this page open and her lifts appear as they land.`
-    : 'She hasn\'t started yet. Keep this page open and her lifts appear as they land.';
+    ? `She hasn’t started yet. The platform is open until ${keepWhole(`${closesWords(closes)} Eastern`)}. Keep this page open and her lifts appear as they land.`
+    : 'She hasn’t started yet. Keep this page open and her lifts appear as they land.';
 }
 
 export const weightWords = (a: { weight: number; repsDeclared: number | null }, division: Division, units: string) =>

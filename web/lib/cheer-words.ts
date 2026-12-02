@@ -4,7 +4,7 @@
 export const CHEERS = {
   white_lights: 'White lights!',
   strong: 'Strong!',
-  got_this: 'You\'ve got this',
+  got_this: 'You’ve got this',
   see_you: 'See you on the platform',
 } as const;
 export type CheerKind = keyof typeof CHEERS;
@@ -14,7 +14,7 @@ export const CHEER_KINDS = Object.keys(CHEERS) as CheerKind[];
 export function cleanCornerName(s: unknown): string | null {
   if (typeof s !== 'string') return null;
   const t = s.replace(/\s+/g, ' ').trim();
-  return /^[\p{L}' -]{1,30}$/u.test(t) && /\p{L}/u.test(t) ? t : null;
+  return /^[\p{L}'’ -]{1,30}$/u.test(t) && /\p{L}/u.test(t) ? t : null;
 }
 
 /**
@@ -22,7 +22,7 @@ export function cleanCornerName(s: unknown): string | null {
  * "Cheer <first name> · today's session" for a training session. The type sets the capitals.
  */
 export const cheerEyebrow = (name: string, what: string | 'session') =>
-  `Cheer ${name} · ${what === 'session' ? 'today\'s session' : what}`;
+  `Cheer ${name} · ${what === 'session' ? 'today’s session' : what}`;
 
 /** What she reads when a cheer lands (5.4): "<name> cheered: <cheer>", or "Someone in your corner …". */
 export const cheerLine = (kind: CheerKind, name: string | null) =>

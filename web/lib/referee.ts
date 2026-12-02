@@ -15,8 +15,8 @@ export const WHY: Record<string, string> = {
   visibility: 'Hard to see',
   short_pause: 'Short pause',
   hitch: 'Possible hitch',
-  judge_unavailable: "The judge couldn't run",
-  command_times: "The phone's commands didn't line up",
+  judge_unavailable: "The judge couldn’t run",
+  command_times: "The phone’s commands didn’t line up",
   // 3.4b: every Barbell bench goes to a referee
   bench_referee: 'Every bench',
 };
@@ -24,10 +24,10 @@ export const WHY: Record<string, string> = {
 export const COMMAND_PROBLEM: Record<string, string> = {
   missing_soft: 'the ready call is missing',
   missing_start: 'the start command is missing',
-  out_of_order: "they're out of order",
+  out_of_order: "they’re out of order",
   outside_clip: 'one falls outside the clip',
   start_before_soft: 'the start command came before the ready call',
-  not_a_number: "one of the times can't be read",
+  not_a_number: "one of the times can’t be read",
 };
 
 /** The red reasons a referee can give (3.5). */
@@ -127,7 +127,7 @@ export async function changeLights(db: Db, attemptId: string, refereeId: string,
   const c = await closeCall(db, attemptId);
   if (!c || c.meetKind === 'demo') return { status: 404 as const, error: 'no such attempt' };
   const m = c.a.measures as Record<string, unknown> | null;
-  if (c.a.status !== 'judged' || !m?.referee_bot) return { status: 409 as const, error: 'not the referee bot\'s lights' };
+  if (c.a.status !== 'judged' || !m?.referee_bot) return { status: 409 as const, error: 'not the referee bot’s lights' };
   const [meet] = await db.select({ status: meets.status }).from(meets).where(eq(meets.id, c.a.meetId));
   if (meet?.status === 'final') return { status: 409 as const, error: 'the board is final' };
   const v = checkLights(input, c.a.repsDeclared);
@@ -157,7 +157,7 @@ export async function askAnother(db: Db, attemptId: string, refereeId: string, n
   const c = await closeCall(db, attemptId);
   if (!c || c.meetKind === 'demo') return { status: 404 as const, error: 'no such close call' };
   if (c.a.status !== 'close_call') return { status: 409 as const, error: 'already decided' };
-  if (c.secondOpinion) return { status: 409 as const, error: "a second referee's lights stand" };
+  if (c.secondOpinion) return { status: 409 as const, error: "a second referee’s lights stand" };
   await db.insert(reviews).values({ attemptId, refereeId, lights: null, note: note?.slice(0, 500) || null, kind: 'second_opinion' });
   await publish(db, { kind: 'close_calls', attempt_id: attemptId });
   return { status: 200 as const };

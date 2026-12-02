@@ -23,6 +23,7 @@
   "deadlift": {
     "windowStartHipRiseTorso": 0.02,
     "windowBentBelowDeg": 90,
+    "judgeWindowBelowDeg": 140,
     "topDeg": 140,
     "straightDeg": 160,
     "redBelowHipDeg": 140,

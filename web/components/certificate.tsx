@@ -5,7 +5,7 @@ import { CARD_FOOTER, HONEST_LINE } from '@/lib/card/card-view';
 
 export function Certificate({ c }: { c: Cert }) {
   return (
-    <article className="cert" aria-label={`${c.name}'s certificate`}>
+    <article className="cert" aria-label={`${c.name}’s certificate`}>
       <header className="cert-head">
         <span className="cert-mark">First Meet</span>
         <span className="cert-season">{c.season}</span>

@@ -13,7 +13,7 @@ export function subscribe(db: Db, fn: Sub): () => void {
   s.listening ??= db.$client.listen(LIVE_CHANNEL, payload => {
     let e: LiveEvent;
     try { e = JSON.parse(payload) as LiveEvent; } catch { return; }
-    for (const f of s.subs) { try { f(e); } catch { /* one stream's trouble isn't another's */ } }
+    for (const f of s.subs) { try { f(e); } catch { /* one stream’s trouble isn’t another’s */ } }
   }).catch(err => {
     console.log(JSON.stringify({ msg: 'live listen failed', error: (err as Error).message }));
     s.listening = null;

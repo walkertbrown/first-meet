@@ -19,7 +19,7 @@ const TOTAL_LINE = 'A spot check found a problem with your Squat 1, so your tota
 async function notEdgeCheck(p: Page) {
   await p.waitForLoadState('load');
   if (await p.getByText('Performing security verification', { exact: false }).count()) {
-    throw new Error("Render's edge bot check (Cloudflare) answered instead of the app; wait a while before running this again");
+    throw new Error("Render’s edge bot check (Cloudflare) answered instead of the app; wait a while before running this again");
   }
 }
 

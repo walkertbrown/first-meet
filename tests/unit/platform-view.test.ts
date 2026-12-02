@@ -6,7 +6,7 @@ import { opensInText } from '../../web/components/opens-in';
 const at = new Date('2026-11-03T15:00:00Z');
 
 describe('the 9-attempt row (look 4)', () => {
-  it('nine slots in the meet\'s order, empty before anything is declared', () => {
+  it('nine slots in the meet’s order, empty before anything is declared', () => {
     const row = nineRow([], null);
     expect(row.map(c => `${c.lift}${c.number}`)).toEqual(['squat1', 'squat2', 'squat3', 'bench1', 'bench2', 'bench3', 'deadlift1', 'deadlift2', 'deadlift3']);
     expect(row.every(c => c.state === 'empty')).toBe(true);
@@ -37,7 +37,7 @@ describe('the 9-attempt row (look 4)', () => {
     expect(nineRow(rows, null)[2].state).toBe('declared');
   });
 
-  it('a sent attempt still waiting on the queue isn\'t lit', () => {
+  it('a sent attempt still waiting on the queue isn’t lit', () => {
     const row = nineRow([{ lift: 'squat', number: 1, status: 'queued', call: null }], null);
     expect(row[0].state).toBe('sent');
     expect(nineRow([{ lift: 'squat', number: 1, status: 'queued', call: null }], { lift: 'squat', number: 1 })[0].state).toBe('now');
@@ -47,13 +47,13 @@ describe('the 9-attempt row (look 4)', () => {
 describe('the because line (5.25 step 1)', () => {
   it('judged Barbell: the triple, its date, "lighter"', () => {
     expect(becauseLine('barbell', 'squat', { cap: 225, judged: true, at, weight: 225, kind: null }, 'lb'))
-      .toBe('You squatted 225 for 3 with white lights on Nov 3. This one is lighter, so it\'s already yours.');
+      .toBe('You squatted 225 for 3 with white lights on Nov 3. This one is lighter, so it’s already yours.');
     expect(becauseLine('barbell', 'bench', { cap: 100, judged: true, at, weight: 100, kind: null }, 'kg')).toMatch(/^You benched 100 for 3/);
   });
 
   it('judged Home: the reps at the weight, "fewer"', () => {
     expect(becauseLine('home', 'deadlift', { cap: 12, judged: true, at, weight: 35, kind: 'pair' }, 'lb'))
-      .toBe('You did 12 at 35 lb with white lights on Nov 3. This one is fewer, so it\'s already yours.');
+      .toBe('You did 12 at 35 lb with white lights on Nov 3. This one is fewer, so it’s already yours.');
   });
 
   it('not judged in training', () => {

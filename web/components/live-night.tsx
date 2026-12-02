@@ -4,7 +4,7 @@
 import { useRouter } from 'next/navigation';
 import { useEffect, useMemo, useState } from 'react';
 import { AGE_GROUPS, BOARD_EMPTY, boardRows, shownRows, type BoardLifter, type Division } from '@/lib/board';
-import { countdown } from '@/lib/live-page';
+import { boardEmpty, liveIn, liveWhen, noStreamYet } from '@/lib/live-page';
 import { Board } from './board';
 
 export const LIVE_POLL_MS = 10_000;
@@ -21,11 +21,15 @@ export function LivePoll({ ms = LIVE_POLL_MS }: { ms?: number }) {
   return null;
 }
 
-/** "Soo is live in <h:mm:ss>"; at zero the page re-reads and the stream takes its place. */
-export function LiveCountdown({ at }: { at: string }) {
+/**
+ * "Soo is live in 88 days" more than 24 hours out, not ticking; inside the last 24 hours "Soo is live in <h:mm:ss>",
+ * ticking, switching over without a reload (5.6; LookieBot, Dec 2, 1:32 AM). At zero the page re-reads and the stream
+ * takes its place. `now` is the server's clock, so the first paint already says it.
+ */
+export function LiveCountdown({ at, now: serverNow }: { at: string; now: string }) {
   const router = useRouter();
   const target = useMemo(() => new Date(at).getTime(), [at]);
-  const [now, setNow] = useState<number | null>(null);
+  const [now, setNow] = useState(() => new Date(serverNow).getTime());
   useEffect(() => {
     setNow(Date.now());
     const id = setInterval(() => {
@@ -35,14 +39,37 @@ export function LiveCountdown({ at }: { at: string }) {
     }, 1000);
     return () => clearInterval(id);
   }, [target, router]);
-  return <h1 className="page-title">Soo is live in <span className="num live-clock">{now == null ? '' : countdown(target - now)}</span></h1>;
+  const t = liveIn(target - now);
+  return <h1 className="page-title">Soo is live in <span className={t.ticking ? 'num live-clock' : 'num'}>{t.text}</span></h1>;
+}
+
+/** Her device's time zone, once the page is in the browser (null on the server and the first paint). */
+function useZone(): string | null {
+  const [zone, setZone] = useState<string | null>(null);
+  useEffect(() => { try { setZone(Intl.DateTimeFormat().resolvedOptions().timeZone ?? null); } catch { /* the Eastern · Pacific form stays */ } }, []);
+  return zone;
+}
+
+/**
+ * A /live time in her own zone (5.6): rendered first as "8 pm Eastern · 5 pm Pacific", then, outside Eastern and
+ * Pacific, swapped in place for "8 pm Eastern (7 pm your time)".
+ */
+export function LiveTime({ kind, at, now, className }: { kind: 'when' | 'stream' | 'empty'; at: string | null; now: string; className: string }) {
+  const zone = useZone();
+  const d = at ? new Date(at) : null, n = new Date(now);
+  const text = kind === 'when' ? liveWhen(d!, n, zone) : kind === 'stream' ? noStreamYet(d, zone) : boardEmpty(d, n, zone);
+  // the room the longest "your time" can take, stacked under the words and hidden, so the swap never moves the page
+  const room = (kind === 'when' ? liveWhen(d!, n) : kind === 'stream' ? noStreamYet(d) : boardEmpty(d, n))
+    .replace(/ Eastern( · | \()\d{1,2}(:\d{2})? [ap]m Pacific\)?/, ' Eastern (12:45 am your time)')
+    .replace(/ Eastern\.$/, ' Eastern (12:45 am your time).');
+  return <p className={`${className} live-time`}><span>{text}</span><span className="live-time-room" aria-hidden="true">{room}</span></p>;
 }
 
 const AGES = [null, ...AGE_GROUPS] as const;
 
 /** The board (5.6, look 5.11): Barbell or Home, an age group, and "Find a lifter". Her row marked. */
 export function LiveBoard({ lifters, meId, start = 'barbell', empty = BOARD_EMPTY, notes, heading = 'THE BOARD' }: {
-  lifters: BoardLifter[]; meId?: string | null; start?: Division; empty?: string; notes?: Record<string, string>; heading?: string;
+  lifters: BoardLifter[]; meId?: string | null; start?: Division; empty?: React.ReactNode; notes?: Record<string, string>; heading?: string;
 }) {
   const [division, setDivision] = useState<Division>(start);
   const [age, setAge] = useState<string | null>(null);
@@ -71,7 +98,7 @@ export function LiveBoard({ lifters, meId, start = 'barbell', empty = BOARD_EMPT
           <input type="search" placeholder="Find a lifter" value={q} onChange={e => setQ(e.currentTarget.value)} autoComplete="off" />
         </label>
       </div>
-      {!anyone ? <p className="body board-empty">{empty}</p>
+      {!anyone ? (typeof empty === 'string' ? <p className="body board-empty">{empty}</p> : empty)
         : rows.length ? <Board rows={rows} division={division} meId={meId} notes={notes} caption={`Meet board, ${division === 'home' ? 'Home' : 'Barbell'}${age ? `, ${age}` : ''}`} />
         : <p className="body board-empty">{q.trim() ? `No lifter called “${q.trim()}” here.` : 'No totals here yet.'}</p>}
     </section>

@@ -10,7 +10,7 @@ import { expect, test, type Browser, type Page } from '@playwright/test';
 test.skip(!process.env.E2E_BASE_URL, 'needs staging: the database, R2, the judge and the test admin');
 
 const LIGHTS = /^(Good lift|No lift|Close call)$/;
-const UNAVAILABLE = "The referee bot couldn't look at this one, so it counts.";
+const UNAVAILABLE = "The referee bot couldn’t look at this one, so it counts.";
 
 async function admin(browser: Browser) {
   const ctx = await browser.newContext();

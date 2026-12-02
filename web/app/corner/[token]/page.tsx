@@ -51,7 +51,7 @@ export default async function CornerPage({ params }: { params: Promise<{ token: 
       <div className="try-page meet-page"><main className="try-col corner-col">
         <span className="eyebrow">{`First Meet · ${view.meetName}`}</span>
         <h1 className="page-title">{view.title}</h1>
-        <p className="body-l">You&apos;re in her corner. On meet weekend, her lifts and their referee lights show up here as they&apos;re judged, and you can cheer each one.</p>
+        <p className="body-l">You’re in her corner. On meet weekend, her lifts and their referee lights show up here as they’re judged, and you can cheer each one.</p>
         <CornerNameForm saved={saved} />
         <p className="small corner-note">No account needed. Bookmark this page.</p>
         <div className="try-actions"><Link className="btn ghost" href="/">What is First Meet?</Link></div>
@@ -73,7 +73,7 @@ export default async function CornerPage({ params }: { params: Promise<{ token: 
 
   const title = view.kind === 'totaled' ? `${view.name} totaled ${view.total} ${view.unit}.`
     : view.kind === 'bombed' ? `${view.name} finished her first meet.`
-      : `${view.name}'s meet`;
+      : `${view.name}’s meet`;
 
   return (
     <div className="try-page meet-page"><main className="try-col corner-col">
@@ -85,7 +85,7 @@ export default async function CornerPage({ params }: { params: Promise<{ token: 
       <CornerLive view={view} token={token} savedName={saved}>
         {view.kind === 'totaled' && (
           <div className="corner-after">
-            <div className="card-frame story corner-card"><img src={view.card} alt={`${view.name}'s meet card`} width={1080} height={1920} /></div>
+            <div className="card-frame story corner-card"><img src={view.card} alt={`${view.name}’s meet card`} width={1080} height={1920} /></div>
             {view.demo && <p className="body-l">{DEMO_LINE}</p>}
             <Link className="link" href={view.demo ? '/sample' : '/live'}>{view.demo ? 'Watch a meet night' : 'Soo is live tonight at 8 pm Eastern'}</Link>
           </div>

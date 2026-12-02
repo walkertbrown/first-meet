@@ -59,7 +59,7 @@ describe('the total after the close (item 85)', () => {
 describe('the meet window', () => {
   const closesAt = new Date('2027-02-27T23:00:00Z');
   const real = { kind: 'real' as const, closesAt, clipDeadlineAt: null };
-  it('closes at closes_at; clips until 6 h later, or the meet\'s own deadline; the demo never closes', () => {
+  it('closes at closes_at; clips until 6 h later, or the meet’s own deadline; the demo never closes', () => {
     expect(clipDeadline(real)!.toISOString()).toBe('2027-02-28T05:00:00.000Z');
     expect(clipDeadline({ ...real, clipDeadlineAt: new Date('2027-02-28T01:00:00Z') })!.toISOString()).toBe('2027-02-28T01:00:00.000Z');
     expect(clipDeadline({ ...real, kind: 'demo' })).toBeNull();
@@ -76,8 +76,8 @@ describe('the meet window', () => {
     expect(windowRefusal({ ...real, kind: 'demo' }, closesAt, new Date('2030-01-01'))).toBeNull();
   });
   it('words: the sheets, the lists and the row', () => {
-    expect(WINDOW_WORDS.closedBody(closesAt.toISOString(), null)).toBe("It closed at 6 pm Eastern, before this lift started, so this one isn't judged. Your judged lifts stand.");
-    expect(WINDOW_WORDS.lateBody('2027-02-28T05:00:00Z', null)).toMatch(/^The judges took clips until Sunday 12 am Eastern, and this one didn't reach us in time/);
+    expect(WINDOW_WORDS.closedBody(closesAt.toISOString(), null)).toBe("It closed at 6 pm Eastern, before this lift started, so this one isn’t judged. Your judged lifts stand.");
+    expect(WINDOW_WORDS.lateBody('2027-02-28T05:00:00Z', null)).toMatch(/^The judges took clips until Sunday 12 am Eastern, and this one didn’t reach us in time/);
     expect(windowTime(closesAt.toISOString(), { local: 'America/Los_Angeles' })).toBe('6 pm Eastern (3 pm)');
     expect(notJudgedLine('after_close')).toBe('Not judged · after the close');
     expect(notJudgedLine('upload_late')).toBe('Not judged · sent too late');
@@ -87,16 +87,16 @@ describe('the meet window', () => {
   });
   it('"Waiting on the judges": within a minute, about N minutes from 2, and paused with no minutes (items 85, 87)', () => {
     const on = { lift: 'squat', number: 3 };
-    expect(judgingClipBody(on, 'barbell')).toBe("Your Squat 3 reached us, and the judges are looking. Your total lands once it's judged, usually within a minute. You don't need to keep First Meet open.");
+    expect(judgingClipBody(on, 'barbell')).toBe("Your Squat 3 reached us, and the judges are looking. Your total lands once it’s judged, usually within a minute. You don’t need to keep First Meet open.");
     expect(judgingClipBody(on, 'barbell', 1)).toMatch(/usually within a minute/);
-    expect(judgingClipBody(on, 'barbell', 4)).toMatch(/Your total lands once it's judged, in about 4 minutes\. You don't/);
-    expect(judgingClipBody(on, 'barbell', null, true)).toBe("Your Squat 3 reached us and is saved. Judging is paused for a moment, and your total lands once it's back. You don't need to keep First Meet open.");
-    expect(MEET_WORDS.paused90).toBe("Judging is paused for a moment. Your lift is saved and will be judged when it's back.");
+    expect(judgingClipBody(on, 'barbell', 4)).toMatch(/Your total lands once it’s judged, in about 4 minutes\. You don’t/);
+    expect(judgingClipBody(on, 'barbell', null, true)).toBe("Your Squat 3 reached us and is saved. Judging is paused for a moment, and your total lands once it’s back. You don’t need to keep First Meet open.");
+    expect(MEET_WORDS.paused90).toBe("Judging is paused for a moment. Your lift is saved and will be judged when it’s back.");
   });
 });
 
-describe('the phone\'s clock (item 86)', () => {
-  it('the server\'s Date plus half the round trip, minus the phone\'s clock', () => {
+describe('the phone’s clock (item 86)', () => {
+  it('the server’s Date plus half the round trip, minus the phone’s clock', () => {
     const date = new Date(1_000_000_000_000).toUTCString();
     expect(clockSample(999_999_000_000, 999_999_000_400, date)).toBe(1_000_000_000_000 + 200 - 999_999_000_400);
   });

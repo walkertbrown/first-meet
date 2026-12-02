@@ -8,7 +8,7 @@ import { PRIVACY_PAGE, RULES_PAGE } from '../../web/lib/reading-words';
 const FOOTERS = ['/', '/sample', '/status', '/rules', '/privacy'];
 
 for (const width of [360, 390, 1280]) {
-  test(`every footer's Rules and Privacy answer 200, with no sideways scroll, at ${width}`, async ({ page }) => {
+  test(`every footer’s Rules and Privacy answer 200, with no sideways scroll, at ${width}`, async ({ page }) => {
     await page.setViewportSize({ width, height: width > 1000 ? 900 : 800 });
     for (const from of FOOTERS) {
       await page.goto(from);

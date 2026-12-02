@@ -14,7 +14,7 @@ import { cheerEyebrow, cheerLine, cleanCornerName, sendCheer } from '../../web/l
 const plain = (s: string) => s.replace(/\u2060/g, '').replace(/\u00a0/g, ' ');
 const at = (meet: number, s: number) => new Date(meet * JUNE_CYCLE_S * 1000 + s * 1000);
 
-describe("June's clock (5.36)", () => {
+describe("June’s clock (5.36)", () => {
   it('an attempt every 30 s: with the judges from 30k + 10, lit at 30k + 30, then 2 minutes and a fresh meet', () => {
     expect(JUNE_CYCLE_S).toBe(390);
     expect(juneAt(at(5, 0)).list).toEqual([]);
@@ -46,7 +46,7 @@ describe("June's clock (5.36)", () => {
   it('her page: not started, live newest first, then "June Okafor totaled 445 lb."', () => {
     const before = juneView(at(5, 0));
     expect(before).toMatchObject({ kind: 'live', name: 'June Okafor', demo: true, june: true, list: [] });
-    expect(before.kind === 'live' && before.notStarted).toBe('She hasn\'t started yet. Keep this page open and her lifts appear as they land.');
+    expect(before.kind === 'live' && before.notStarted).toBe('She hasn’t started yet. Keep this page open and her lifts appear as they land.');
     const mid = juneView(at(5, 75));
     expect(mid.kind).toBe('live');
     if (mid.kind === 'gone' || mid.kind === 'before') throw new Error();
@@ -69,14 +69,15 @@ describe('the corner page words (5.4)', () => {
     expect(plain(weekendWords(new Date('2027-02-28T15:00:00Z'), new Date('2027-03-01T15:00:00Z')))).toBe('Feb 28 – Mar 1');
   });
 
-  it('before her first attempt, with the platform\'s close in Eastern', () => {
+  it('before her first attempt, with the platform’s close in Eastern', () => {
     expect(plain(notStartedLine(new Date('2027-02-27T23:00:00Z'))))
-      .toBe('She hasn\'t started yet. The platform is open until Saturday 6 pm Eastern. Keep this page open and her lifts appear as they land.');
+      .toBe('She hasn’t started yet. The platform is open until Saturday 6 pm Eastern. Keep this page open and her lifts appear as they land.');
   });
 
   it('a first name: letters, spaces, \' and - only, up to 30', () => {
     expect(cleanCornerName('  Mary  Jo ')).toBe('Mary Jo');
     expect(cleanCornerName("O'Brien-Lee")).toBe("O'Brien-Lee");
+    expect(cleanCornerName("O’Brien-Lee")).toBe("O’Brien-Lee"); // a phone’s smart punctuation types the curly one
     expect(cleanCornerName('Zoë')).toBe('Zoë');
     expect(cleanCornerName('')).toBeNull();
     expect(cleanCornerName(' - ')).toBeNull();
@@ -96,18 +97,18 @@ describe('the cheer sheet (5.4, look 5.8)', () => {
     const { CheerSheet } = await import('../../web/components/corner');
     const html = renderToStaticMarkup(<CheerSheet lifter="June Okafor" row={row} name={null} onClose={() => {}} onSend={() => {}} />);
     expect([...html.matchAll(/class="btn ghost cheer-choice">([^<]+)</g)].map(m => m[1]))
-      .toEqual(['White lights!', 'Strong!', 'You&#x27;ve got this', 'See you on the platform']);
+      .toEqual(['White lights!', 'Strong!', 'You’ve got this', 'See you on the platform']);
   });
 
-  it('item 79: the Eyebrow "Cheer <card_name> · <Lift> <n>" (the type sets the capitals), and a session\'s words', async () => {
+  it('item 79: the Eyebrow "Cheer <card_name> · <Lift> <n>" (the type sets the capitals), and a session’s words', async () => {
     const { CheerSheet } = await import('../../web/components/corner');
     const html = renderToStaticMarkup(<CheerSheet lifter="June Okafor" row={row} name={null} onClose={() => {}} onSend={() => {}} />);
     expect(html).toContain('<span class="eyebrow cheer-eyebrow">Cheer June Okafor · Squat 2</span>');
-    expect(cheerEyebrow('Dana', 'session')).toBe('Cheer Dana · today\'s session');
+    expect(cheerEyebrow('Dana', 'session')).toBe('Cheer Dana · today’s session');
   });
 });
 
-describe("cheers on June's page", () => {
+describe("cheers on June’s page", () => {
   it('a cheer on June is taken and nothing is kept; a bad one is turned away', async () => {
     const none = {} as never; // any database call would throw
     expect(await sendCheer(none, 'demo', { attempt_id: 'june-5-1', kind: 'strong', name: 'Dana' })).toEqual({ status: 200, kind: 'strong' });

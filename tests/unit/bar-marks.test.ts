@@ -34,7 +34,7 @@ describe('her tap (look 5.14c: the whole camera view is the target)', () => {
 });
 
 describe('the bar mark', () => {
-  it("is the template's size plus 12 px a side, never under 44 px", () => {
+  it("is the template’s size plus 12 px a side, never under 44 px", () => {
     expect(markSide(390, 0.08)).toBe(Math.round(0.08 * 390) + 24);
     expect(markSide(200, 0.04)).toBe(44);
   });

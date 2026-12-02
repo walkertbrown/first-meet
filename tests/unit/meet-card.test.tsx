@@ -52,7 +52,7 @@ describe('the meet card view', () => {
     expect(v.nineForNine).toBe(true);
   });
 
-  it("draws the heaviest bar with the app's own plates and words", () => {
+  it("draws the heaviest bar with the app’s own plates and words", () => {
     const h = heaviestOf(barbell, 'barbell', 'lb');
     expect(h.weight).toBe(155);
     expect(h.plates).toEqual([45, 10]);
@@ -74,14 +74,14 @@ describe('the meet card view', () => {
     expect(metaLine({ ageGroup: null, division: 'home', hometown: ' ' })).toBe('Home');
   });
 
-  it("has the plan's exact words", () => {
+  it("has the plan’s exact words", () => {
     expect(CARD_FOOTER).toBe('Hosted by Love Soo · @lovesoostrong');
-    expect(HONEST_LINE).toBe("A prototype built for Love Soo's audience for Hack the Audience 2026.");
+    expect(HONEST_LINE).toBe("A prototype built for Love Soo’s audience for Hack the Audience 2026.");
     expect(ogTitle({ name: 'Diane R.', total: '375', units: 'lb' })).toBe('Diane R. totaled 375 lb at First Meet');
     expect(publicBody('Diane R.')).toBe('Diane R. did her first powerlifting meet at First Meet, hosted by Love Soo.');
   });
 
-  it('5.28: the total\'s Primary is "See my meet card"', () => {
+  it('5.28: the total’s Primary is "See my meet card"', () => {
     expect(totalWords(true).primary).toEqual({ label: 'See my meet card', href: '/me/card' });
     expect(totalWords(false).primary).toEqual({ label: 'See my meet card', href: '/me/card' });
   });

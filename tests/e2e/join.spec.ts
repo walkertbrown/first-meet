@@ -3,6 +3,7 @@
 // card through to Welcome, then the same email again for item 1's refund line and its one MONEY row.
 // Addresses end in .invalid, so no email is ever sent to them.
 import { expect, test, type Page } from '@playwright/test';
+import { bottomGap } from './layout';
 
 test.skip(!process.env.E2E_BASE_URL, 'needs staging: the database and Stripe test mode');
 
@@ -38,8 +39,15 @@ async function stepsToPay(page: Page, o: { email: string; cardName: string; yes?
   }).toPass({ timeout: 30_000 });
   await expect(page.getByText('Pick the year you were born.')).toBeVisible();
   await expect(page.getByText('That email doesn’t look right. Check it and try again.')).toBeVisible();
+  // 5.9 (the Playner, Dec 2): a field's error clears as soon as that field changes; the others stay until the next "Next"
   await page.getByLabel('Name on your card').fill(o.cardName);
+  await expect(page.getByText('Add the name you’d like on your card.')).toHaveCount(0);
+  await expect(page.getByLabel('Name on your card')).not.toHaveAttribute('aria-invalid', 'true');
+  await expect(page.getByText('Pick the year you were born.')).toBeVisible();
+  await expect(page.getByText('That email doesn’t look right. Check it and try again.')).toBeVisible();
   await page.getByLabel('Year you were born').selectOption('1961');
+  await expect(page.getByText('Pick the year you were born.')).toHaveCount(0);
+  await expect(page.getByText('That email doesn’t look right. Check it and try again.')).toBeVisible();
   await page.getByLabel('Why I’m lifting (optional)').fill('To carry my own groceries');
   await expect(page.getByText('25/90')).toBeVisible();
   await page.getByLabel('Email').fill(o.email);
@@ -89,6 +97,9 @@ test('joining: the five steps, then Stripe’s page; cancel comes back with noth
     await expect(page).toHaveURL(/\/join\/pay\?e=stripe$/, { timeout: 30_000 });
     await expect(page.getByRole('alert').filter({ hasText: 'Stripe didn’t answer, and nothing was charged. Try again in a minute.' })).toBeVisible();
   }
+  // look 4 (phone): "Pay with Stripe" sits at the bottom, in the thumb zone (LookieBot, phase 6 at 5e3f9be)
+  await page.setViewportSize({ width: 390, height: 844 });
+  expect(await bottomGap(page, 'Pay with Stripe')).toBeLessThanOrEqual(48);
   // a step she's done stays done: going back to /join/ready keeps her answers
   await page.goto('/join/ready');
   await expect(page.locator('.ready-q .segments').nth(5).getByRole('radio', { name: 'Yes' })).toBeChecked();

@@ -20,7 +20,7 @@ import { freshDb, URL_ } from './setup';
 const NOW = new Date('2026-11-09T17:00:00Z'); // Monday noon Eastern
 const later = (h: number) => new Date(NOW.getTime() + h * 3_600_000);
 
-describe('the test meet\'s dates (3.1, item 82)', () => {
+describe('the test meet’s dates (3.1, item 82)', () => {
   it('this week is week 12; the window opens the next Friday 6 am Eastern after now', () => {
     expect(testMeetDates(NOW)).toEqual({
       blockStartsOn: '2026-08-24',
@@ -66,7 +66,7 @@ describe.skipIf(!URL_)('meet week', () => {
     await db.update(meets).set({ opensAt: t.opensAt }).where(eq(meets.id, t.id));
   });
 
-  it('Barbell: in week 12 of the test meet, the demo\'s caps, four flightmates in a two-way tie, a corner link', async () => {
+  it('Barbell: in week 12 of the test meet, the demo’s caps, four flightmates in a two-way tie, a corner link', async () => {
     const { id, next } = await meetWeekAccount(db, 'meetweek', NOW);
     expect(next).toBe('/meet-week');
     const l = await her(id);
@@ -85,7 +85,7 @@ describe.skipIf(!URL_)('meet week', () => {
     expect(mates.map(x => x.name).sort()).toEqual(['Ada Test', 'Bea Test', 'Cleo Test', 'Dot Test', 'Test lifter']);
   });
 
-  it('before week 12 it isn\'t there; from the window it is the platform', async () => {
+  it('before week 12 it isn’t there; from the window it is the platform', async () => {
     const { id } = await meetWeekAccount(db, 'meetweek', NOW);
     const l = await her(id);
     expect((await meetWeekPlace(db, l, new Date('2026-11-09T04:00:00Z'))).kind).toBe('not-yet'); // Sunday 11 pm Eastern
@@ -115,7 +115,7 @@ describe.skipIf(!URL_)('meet week', () => {
     ]);
   });
 
-  it('Home: a meet weight and reps from that weight\'s choices; the meet weight is kept', async () => {
+  it('Home: a meet weight and reps from that weight’s choices; the meet weight is kept', async () => {
     const { id } = await meetWeekAccount(db, 'meetweek-home', NOW);
     const l = await her(id);
     expect(l.homeMeetWeights).toBeNull();
@@ -152,7 +152,7 @@ describe.skipIf(!URL_)('meet week', () => {
     expect(p.view.flight?.hour).toBe(0);
   });
 
-  it('"Set the test meet\'s flight hour now" decides it on the next read; her own tick breaks the tie', async () => {
+  it('"Set the test meet’s flight hour now" decides it on the next read; her own tick breaks the tie', async () => {
     const { id } = await meetWeekAccount(db, 'meetweek', NOW);
     const l = await her(id);
     await saveVotes(db, l, [5], NOW);

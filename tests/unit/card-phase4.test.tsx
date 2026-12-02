@@ -80,7 +80,7 @@ describe('the certificate (5.30 Print, look 9)', () => {
     expect(sheet[1].cells).toEqual([{ weight: '65 lb', result: 'Good lift' }, null, null]);
     expect(sheet[2].cells).toEqual([null, null, null]);
   });
-  it('Home: Home\'s lift names and the reps at the weight', () => {
+  it('Home: Home’s lift names and the reps at the weight', () => {
     const sheet = attemptSheet([a('squat', 1, 25, 'white', { repsDeclared: 10 })], 'home', 'lb');
     expect(sheet[0]).toEqual({ lift: 'Goblet squat', cells: [{ weight: '25 lb × 10', result: 'Good lift' }, null, null] });
   });
@@ -100,14 +100,14 @@ describe('the certificate (5.30 Print, look 9)', () => {
 describe('5.30\'s screen, and 5.5\'s card', () => {
   const screen = (o: Partial<Parameters<typeof CardScreen>[0]> = {}) => renderToStaticMarkup(
     <CardScreen token="AbCdEfGhIjKlMnOp" name="Diane R." clip={{ ready: false, failed: null, shared: false }} judgesOnly {...o} />);
-  it('item 102: a clip that couldn\'t be made says so in its frame, with "Try again" once, then "We\'ve told the team."', () => {
+  it('item 102: a clip that couldn’t be made says so in its frame, with "Try again" once, then "We’ve told the team."', () => {
     const retry = screen({ start: 'Clip', clip: { ready: false, failed: 'retry', shared: false } });
-    expect(retry).toContain('Your clip couldn&#x27;t be made.');
+    expect(retry).toContain('Your clip couldn’t be made.');
     expect(retry).toContain('Your card is ready to share. You can try the clip again.');
     expect(retry).toContain('>Try again</button>');
     expect(retry).not.toContain(CARD_WORDS.making);
     const final = screen({ start: 'Clip', clip: { ready: false, failed: 'final', shared: false } });
-    expect(final).toContain('We&#x27;ve told the team.');
+    expect(final).toContain('We’ve told the team.');
     expect(final).not.toContain('Try again');
     expect(screen({ start: 'Clip' })).toContain(CARD_WORDS.making);
   });
@@ -138,14 +138,14 @@ describe('5.30\'s screen, and 5.5\'s card', () => {
     expect(html).toContain('Watch her lift');
     expect(html).toContain('/api/card/AbCdEfGhIjKlMnOp.png?f=story');
   });
-  it('a saved file\'s name', () => {
+  it('a saved file’s name', () => {
     expect(fileStem('Diane R.')).toBe('diane-r');
-    expect(fileStem('Zoë  O\'Neil')).toBe('zoe-oneil');
+    expect(fileStem('Zoë  O’Neil')).toBe('zoe-oneil');
     expect(fileStem('!!!')).toBe('my');
   });
 });
 
-describe('June\'s corner page shows her story card once she totals (5.4, 5.36)', () => {
+describe('June’s corner page shows her story card once she totals (5.4, 5.36)', () => {
   it('her card is her nine as each demo meet ends', () => {
     const v = juneCardView();
     expect(v).toMatchObject({ name: 'June Okafor', meta: 'Barbell', units: 'lb', unitLine: 'LB TOTAL' });

@@ -27,8 +27,8 @@ for (const vp of [{ width: 390, height: 844 }, { width: 360, height: 640 }, { wi
       const hit = document.elementFromPoint(b.left + b.width / 2, b.top + b.height / 2);
       return { bBottom: b.bottom, sTop: s.top, hitBanner: !!hit?.closest('.banner') };
     });
-    expect(r.hitBanner, 'the tap at the banner\'s middle lands on the banner').toBe(true);
-    expect(r.sTop, 'the sheet\'s top edge is under the banner').toBeGreaterThanOrEqual(r.bBottom);
+    expect(r.hitBanner, 'the tap at the banner’s middle lands on the banner').toBe(true);
+    expect(r.sTop, 'the sheet’s top edge is under the banner').toBeGreaterThanOrEqual(r.bBottom);
     // with the banner gone, the sheet keeps its usual room
     await page.evaluate(() => { document.querySelector('.banner')!.remove(); document.documentElement.style.removeProperty('--banner-bottom'); });
     const top = await page.evaluate(() => document.querySelector('.bottom-sheet')!.getBoundingClientRect().top);

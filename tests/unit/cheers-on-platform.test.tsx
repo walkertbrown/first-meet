@@ -17,7 +17,7 @@ describe('her cheers in words (5.24, "<names>, in the banner and on her total")'
     expect(partsText(waitingParts([c('1', null)]))).toBe('Someone in your corner cheered: Strong!');
   });
 
-  it("NerdCider's six cases, as The Playner answered them", () => {
+  it("NerdCider’s six cases, as The Playner answered them", () => {
     expect(partsText(waitingParts([c('1', 'Mom'), c('2', 'Mom')]))).toBe('Mom cheered you on.');
     expect(partsText(waitingParts([c('1', null), c('2', null), c('3', null)]))).toBe('Your corner cheered you on.');
     expect(partsText(waitingParts([c('1', null), c('2', 'Mom')]))).toBe('Mom cheered you on.');
@@ -26,7 +26,7 @@ describe('her cheers in words (5.24, "<names>, in the banner and on her total")'
     expect(partsText(cornerBlock([c('1', null), c('2', null)])!.line)).toBe('Your corner cheered you on this weekend.');
   });
 
-  it("the plan's worked example: Mom ×3, Dee, Ana and two with no name", () => {
+  it("the plan’s worked example: Mom ×3, Dee, Ana and two with no name", () => {
     expect(partsText(waitingParts(momx3))).toBe('Mom, Dee and 1 more cheered you on.');
     const b = cornerBlock(momx3)!;
     expect(partsText(b.line)).toBe('Mom, Dee and Ana cheered you on this weekend.');
@@ -64,7 +64,7 @@ describe('one banner at a time, never while she lifts (look 5.10)', () => {
     expect(b.seen).toEqual(['1', '2']);
   });
 
-  it('a newer cheer takes the cheer banner\'s place and its 8 s start again', () => {
+  it('a newer cheer takes the cheer banner’s place and its 8 s start again', () => {
     const r = step<L>({ busy: false, shown: cheer, lights: [], unseen: [c('10', 'Ana')] })!;
     expect(r.shown).toMatchObject({ kind: 'cheer', list: [{ id: '10' }] });
     expect(r.shown!.k).not.toBe(cheer.k);
@@ -118,7 +118,7 @@ describe('the demo flight (5.36)', () => {
   });
 });
 
-describe('the strip\'s place (item 81, look 5.8 "Place and height on /platform")', () => {
+describe('the strip’s place (item 81, look 5.8 "Place and height on /platform")', () => {
   const props = {
     attempt: { id: 'a1', lift: 'squat', number: 1, weight: 135, reps_declared: null, status: 'declared' },
     lifter: { division: 'barbell' as const, units: 'lb' as const, cardName: 'Dana', barWeight: 45, homeWeights: [] },
@@ -128,9 +128,9 @@ describe('the strip\'s place (item 81, look 5.8 "Place and height on /platform")
   const order = async () => {
     const { MeetAttempt } = await import('../../web/components/meet-attempt');
     const html = renderToStaticMarkup(<MeetAttempt {...(props as never)} />);
-    return ['attempt-card', 'I&#x27;m ready', 'Test your spot first', 'STRIP'].map(t => html.indexOf(t));
+    return ['attempt-card', 'I’m ready', 'Test your spot first', 'STRIP'].map(t => html.indexOf(t));
   };
-  it('the card, "I\'m ready", the links, then the strip', async () => {
+  it('the card, "I’m ready", the links, then the strip', async () => {
     const at = await order();
     expect(at.every(i => i >= 0)).toBe(true);
     expect([...at].sort((x, y) => x - y)).toEqual(at);

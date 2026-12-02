@@ -14,27 +14,27 @@ describe('item 76: the card at exactly her cap (5.25 step 1)', async () => {
   const home = { cap: 12, judged: true, at, weight: 35, kind: 'pair' } as const;
 
   it('at her cap: "the same weight for just one" / "the same number"', () => {
-    expect(becauseLine('barbell', 'squat', sq, 'lb', 225)).toBe("You squatted 225 for 3 with white lights on Nov 3. This one is the same weight for just one, so it's already yours.");
-    expect(becauseLine('barbell', 'bench', { ...sq, cap: 100, weight: 100 }, 'lb', 100)).toBe("You benched 100 for 3 with white lights on Nov 3. This one is the same weight for just one, so it's already yours.");
-    expect(becauseLine('home', 'deadlift', home, 'lb', 12)).toBe("You did 12 at 35 lb with white lights on Nov 3. This one is the same number, so it's already yours.");
+    expect(becauseLine('barbell', 'squat', sq, 'lb', 225)).toBe("You squatted 225 for 3 with white lights on Nov 3. This one is the same weight for just one, so it’s already yours.");
+    expect(becauseLine('barbell', 'bench', { ...sq, cap: 100, weight: 100 }, 'lb', 100)).toBe("You benched 100 for 3 with white lights on Nov 3. This one is the same weight for just one, so it’s already yours.");
+    expect(becauseLine('home', 'deadlift', home, 'lb', 12)).toBe("You did 12 at 35 lb with white lights on Nov 3. This one is the same number, so it’s already yours.");
     expect(becauseLine('barbell', 'squat', { ...sq, judged: false, at: null }, 'lb', 225)).toBe('The same weight as your best logged triple, for just one. Not judged in training yet.');
     expect(becauseLine('home', 'squat', { ...home, judged: false, at: null }, 'lb', 12)).toBe('The same as your best logged set. Not judged in training yet.');
   });
 
   it('under her cap: still "lighter" / "fewer"', () => {
-    expect(becauseLine('barbell', 'squat', sq, 'lb', 205)).toMatch(/This one is lighter, so it's already yours\.$/);
-    expect(becauseLine('home', 'deadlift', home, 'lb', 10)).toMatch(/This one is fewer, so it's already yours\.$/);
+    expect(becauseLine('barbell', 'squat', sq, 'lb', 205)).toMatch(/This one is lighter, so it’s already yours\.$/);
+    expect(becauseLine('home', 'deadlift', home, 'lb', 10)).toMatch(/This one is fewer, so it’s already yours\.$/);
     expect(becauseLine('barbell', 'squat', { ...sq, judged: false, at: null }, 'lb', 205)).toBe('Lighter than your best logged triple. Not judged in training yet.');
   });
 
-  it("the demo's card says the same at its made-up cap (115 squat; 12 reps)", () => {
-    expect(demoBecause('barbell', 'squat', 'lb', now, 115)).toBe("You squatted 115 for 3 with white lights on Nov 3. This one is the same weight for just one, so it's already yours.");
-    expect(demoBecause('home', 'squat', 'lb', now, 12)).toBe("You did 12 at 25 lb with white lights on Nov 3. This one is the same number, so it's already yours.");
+  it("the demo’s card says the same at its made-up cap (115 squat; 12 reps)", () => {
+    expect(demoBecause('barbell', 'squat', 'lb', now, 115)).toBe("You squatted 115 for 3 with white lights on Nov 3. This one is the same weight for just one, so it’s already yours.");
+    expect(demoBecause('home', 'squat', 'lb', now, 12)).toBe("You did 12 at 25 lb with white lights on Nov 3. This one is the same number, so it’s already yours.");
     expect(demoBecause('barbell', 'squat', 'lb', now, 100)).toMatch(/lighter/);
   });
 });
 
-describe("item 76: the closed page's next block date (5.24)", async () => {
+describe("item 76: the closed page’s next block date (5.24)", async () => {
   const { blockDateWords, easternDay, REAL_MEETS } = await import('../../web/lib/next-block');
   it('writes a block date as "Monday, March 1", the same day wherever the server is', () => {
     expect(blockDateWords('2027-03-01')).toBe('Monday, March 1');

@@ -7,7 +7,7 @@ test('Try a lift opens with its title, both ways in, and the lock line', async (
   await expect(page.getByText('One bodyweight squat. Your phone is the referee.')).toBeVisible();
   await expect(page.getByRole('button', { name: 'Use my camera' })).toBeVisible();
   await expect(page.getByRole('button', { name: 'Watch a sample lift' })).toBeVisible();
-  await expect(page.getByText("Your video stays on this phone. It's never uploaded.", { exact: true })).toBeVisible();
+  await expect(page.getByText("Your video stays on this phone. It’s never uploaded.", { exact: true })).toBeVisible();
 });
 
 for (const width of [390, 1280]) {

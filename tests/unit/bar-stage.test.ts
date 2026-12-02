@@ -31,7 +31,7 @@ describe('the bench stage (3.4b)', () => {
     expect(st.tap(frame(...RACK, 0), 0.5, 0.5)).toBe(false);
   });
 
-  it("a second tap is the last tap's point and time (item 110)", () => {
+  it("a second tap is the last tap’s point and time (item 110)", () => {
     const st = new BarStage(DIMS);
     st.tap(frame(...RACK, 0), ...RACK);
     expect(st.plateTap?.t).toBe(0);

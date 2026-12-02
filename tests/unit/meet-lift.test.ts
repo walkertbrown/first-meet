@@ -84,7 +84,7 @@ describe('a meet attempt on the phone', () => {
   // the stage waits this long after "Good spot." for the soft command: she stands there first
   const LEAD = RULES.tryALift.goodSpotToStandTallMs + 200;
 
-  it('Barbell bench (3.4b): "Tap the end of the bar", her tap, "Bar is loaded.", then the bar\'s "Start!", "Press!", "Rack!"', () => {
+  it('Barbell bench (3.4b): "Tap the end of the bar", her tap, "Bar is loaded.", then the bar’s "Start!", "Press!", "Rack!"', () => {
     const m = new MeetLift(DIMS, 'bench', { skipFrameCheck: true });
     expect(m.byBar).toBe(true);
     // the spot, then "Good spot." held, then the tap is asked for; poses stop counting there
@@ -165,7 +165,7 @@ describe('a meet attempt on the phone', () => {
     expect(ok(ct, 'bench')).toBeNull();
   });
 
-  it('the words on screen match each lift\'s commands (5.25 step 5)', () => {
+  it('the words on screen match each lift’s commands (5.25 step 5)', () => {
     expect(liftCommands('squat', 'barbell')).toEqual({ calls: ['SQUAT!'], end: 'RACK!' });
     expect(liftCommands('bench', 'barbell')).toEqual({ calls: ['START!', 'PRESS!'], end: 'RACK!' });
     expect(liftCommands('bench', 'home')).toEqual({ calls: ['START!'], end: 'RACK!' });

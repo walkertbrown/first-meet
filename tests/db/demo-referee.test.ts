@@ -84,14 +84,14 @@ describe.skipIf(!URL_)('the demo meet and the referee', () => {
     expect(await sampleLift(db, store, lifter.id, attempt.id)).toMatchObject({ status: 200, sample: { kind: 'good' } });
   });
 
-  it('a Home sample is judged on the clip\'s reps', async () => {
+  it('a Home sample is judged on the clip’s reps', async () => {
     const { lifter, attempt } = await startDemo(db, { division: 'home' });
     await sampleLift(db, store, lifter.id, attempt.id);
     const [a] = await db.select().from(attempts).where(eq(attempts.id, attempt.id));
     expect(a.repsDeclared).toBe(DEMO_SAMPLES[0].meet!.reps);
   });
 
-  it('only the demo lifter\'s own attempt, and only a demo lifter', async () => {
+  it('only the demo lifter’s own attempt, and only a demo lifter', async () => {
     const one = await startDemo(db, {});
     const two = await startDemo(db, {});
     expect((await sampleLift(db, store, two.lifter.id, one.attempt.id)).status).toBe(404);
@@ -162,7 +162,7 @@ describe.skipIf(!URL_)('the demo meet and the referee', () => {
     expect((await saveLights(db, a.id, { kind: 'referee', id: ref.id }, { lights: ['white', 'red', 'white'], reasons: [null, 'depth', null], rep: 2 })).status).toBe(200);
   });
 
-  it('"Ask another referee": back in the queue for others, once, and the asker can\'t decide it', async () => {
+  it('"Ask another referee": back in the queue for others, once, and the asker can’t decide it', async () => {
     const [r1] = await db.insert(lifters).values({ cardName: 'R1', isReferee: true }).returning();
     const [r2] = await db.insert(lifters).values({ cardName: 'R2', isReferee: true }).returning();
     const { a } = await closeCallIn('real');

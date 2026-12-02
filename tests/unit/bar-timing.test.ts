@@ -29,7 +29,7 @@ describe('the 100 ms time median (item 110)', () => {
     });
   }
 
-  it("the 3-point median it replaced didn't smooth a frame fed 3 times: the window there is one camera frame", () => {
+  it("the 3-point median it replaced didn’t smooth a frame fed 3 times: the window there is one camera frame", () => {
     const p = pts(1000 / 30, 40, i => (i === 20 ? 0.6 : 0.4), 3);
     const three = p.map((q, i) => [p[i - 1]?.y ?? q.y, q.y, p[i + 1]?.y ?? q.y].sort((a, b) => a - b)[1]);
     expect(Math.max(...three)).toBe(0.6);

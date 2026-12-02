@@ -38,8 +38,8 @@ export const unitLine = (units: Units, division: Division) => `${units.toUpperCa
 
 export const formatTotal = num;
 
-export const SOO_LINE = 'That\'s your first total. Soo is live at 8 pm Eastern tonight. Every woman who totaled is on her screen. Watch for your name.';
-export const DEMO_LINE = 'That\'s your first total. On a real meet night, every woman who totaled is on the host\'s screen.';
+export const SOO_LINE = 'That’s your first total. Soo is live at 8 pm Eastern tonight. Every woman who totaled is on her screen. Watch for your name.';
+export const DEMO_LINE = 'That’s your first total. On a real meet night, every woman who totaled is on the host’s screen.';
 
 /**
  * The total's words (5.28): a demo lifter isn't in a real meet, so she isn't told Soo will read her
@@ -56,8 +56,8 @@ export function totalWords(demo: boolean): { body: string; primary: Link; ghost:
 /** Bombed out (5.28). A demo lifter has no account to add a meet to, so she reads what a real meet would do. */
 export function bombedWords(lift: Lift, division: Division, demo: boolean) {
   return {
-    body: `Bombed out happens to champions. You didn't get a good ${liftLower(lift, division)} this time, so there's no total, but every lift still counts in your training log.`,
-    free: demo ? 'In a real meet, your next meet would be free.' : 'Your next meet is free. We\'ve added it to your account.',
+    body: `Bombed out happens to champions. You didn’t get a good ${liftLower(lift, division)} this time, so there’s no total, but every lift still counts in your training log.`,
+    free: demo ? 'In a real meet, your next meet would be free.' : 'Your next meet is free. We’ve added it to your account.',
     primary: { label: 'See my lifts', href: '/platform' },
     ghost: totalWords(demo).ghost,
   };

@@ -306,7 +306,7 @@ describe.skipIf(!URL_)('her lift clip', () => {
       expect(await clipRows(rows.map(r => r.id))).toHaveLength(1);
     });
 
-    it('her card queues it on read, if the sweep hasn\'t yet', async () => {
+    it('her card queues it on read, if the sweep hasn’t yet', async () => {
       const { l, rows } = await stopped(7);
       await close(rows[0].meetId);
       const [row] = await db.select().from(lifters).where(eq(lifters.id, l.id));
