@@ -283,7 +283,8 @@ export const opsSettings = pgTable('ops_settings', {
   updatedAt: at('updated_at').notNull().defaultNow(),
 });
 
-export type RefereeFrame = { n: number; t_ms: number; key: string; attempt_id?: string; sha256?: string; note?: string };
+/** `up_close`: "the bar up close" (3.4d step 11.3), one picture for the bot only, never shown to people. */
+export type RefereeFrame = { n: number; t_ms: number; key: string; attempt_id?: string; sha256?: string; note?: string; up_close?: true };
 export type RefereeCall = {
   lamp: 'warm' | 'left' | 'head' | 'right' | 'spot'; try: number; model: string | null; stop: string | null;
   input: number; cache_write: number; cache_read: number; output: number; cost_usd: number; ms: number; error?: string;

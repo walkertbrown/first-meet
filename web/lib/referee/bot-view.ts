@@ -130,7 +130,8 @@ export function sideOf(review: { lights: Light[] | null; lampNotes: (string | nu
 
 /** 5.36: 6 of the frames it read, the flagged moment's, in time order, the judged frame ringed. */
 export function pickFrames(frames: RefereeFrame[], judgedMs: number | null, ct: Record<string, number> | null, n = 6): BotFrame[] {
-  const fs = frames.filter(f => !f.attempt_id).slice().sort((a, b) => a.t_ms - b.t_ms);
+  // "the bar up close" is for the bot only: people have the clip
+  const fs = frames.filter(f => !f.attempt_id && !f.up_close).slice().sort((a, b) => a.t_ms - b.t_ms);
   if (!fs.length) return [];
   const at = judgedMs ?? fs[Math.floor(fs.length / 2)].t_ms;
   let best = 0;

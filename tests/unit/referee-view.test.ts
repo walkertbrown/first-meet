@@ -80,16 +80,32 @@ describe('a Barbell bench (3.4b, 5.33, look 5.13)', () => {
     expect(measuredLines('bench_referee', { pause_s: 0, press_while_sinking: true }, { commandTimes: ct })).toContain(BENCH_LINES.sinking);
     expect(BENCH_LINES.sinking).toBe("The phone called Press! while the bar was still going down. That's the phone's mistake: don't give a red for the pause.");
     const still = measuredLines('bench_referee', {}, { commandTimes: { start: 1000, press_late: 3000, press_late_why: 'still', rack: 4000 } });
-    expect(still).toEqual([BENCH_LINES.every, 'The phone called Press! late, after 1.5 s still.']);
+    expect(still).toEqual(['The phone called Press! late, after 1.5 s still.']);
     const lost = measuredLines('bench_referee', {}, { commandTimes: { start: 1000, press_late: 3000, press_late_why: 'lost', rack: 4000 } });
-    expect(lost).toEqual(['Pause: not measured. The phone lost the bar.', BENCH_LINES.every, 'The phone lost the bar and called Press! late. Judge the pause by eye, from the clip.']);
+    expect(lost).toEqual(['Pause: not measured. The phone lost the bar.', "The phone lost the bar and called Press! late. A late Press! doesn't excuse a bar that didn't stop: judge the pause by eye, from the clip. If the bar stays still on her chest for 0.5 s or more, that's a good pause. If it touches and goes straight back up (still for less than 0.3 s), that's red for the pause. In between, give her the benefit of the doubt."]);
+  });
+  it('no Press! at all, with the track not lost (3.4d step 11.3): the pause by eye, with its numbers', () => {
+    expect(BENCH_LINES.noPress).toBe("The phone never called Press! Judge the pause by eye, from the clip. If the bar stays still on her chest for 0.5 s or more, that's a good pause. If it touches and goes straight back up (still for less than 0.3 s), that's red for the pause. In between, give her the benefit of the doubt.");
+    expect(measuredLines('bench_referee', { pause_s: null }, { commandTimes: { start: 1000, rack: 3800 } })).toEqual([BENCH_LINES.noPress]);
+    // not with a Press! on time or late, and not when the bar was lost (its own lines say so)
+    expect(measuredLines('bench_referee', { pause_s: 0.62 }, { commandTimes: ct })).not.toContain(BENCH_LINES.noPress);
+    expect(measuredLines('bench_referee', {}, { commandTimes: { start: 1000, press_late: 3000, press_late_why: 'still', rack: 4000 } })).not.toContain(BENCH_LINES.noPress);
+    expect(measuredLines('bench_referee', {}, { commandTimes: { start: 1000, press_late: 3000, press_late_why: 'lost', rack: 4000 } })).not.toContain(BENCH_LINES.noPress);
+    expect(measuredLines('bench_referee', { pause_lost: true }, { commandTimes: { start: 1000, rack: 3800 } })).not.toContain(BENCH_LINES.noPress);
+    expect(measuredLines('bench_referee', { bar_path: 'none' }, { commandTimes: { start: 1000, rack: 3800 } })).not.toContain(BENCH_LINES.noPress);
   });
   it('a lost bar never shows a pause or a sinking line, even from measures stored before 5.33 said so (item 107)', () => {
     const lostCt = { start: 1000, press_late: 3000, press_late_why: 'lost', rack: 4000 };
     const lines = measuredLines('bench_referee', { pause_s: 0, press_while_sinking: true }, { commandTimes: lostCt });
-    expect(lines).toEqual([BENCH_LINES.pauseLost, BENCH_LINES.every, BENCH_LINES.lateLost]);
+    expect(lines).toEqual([BENCH_LINES.pauseLost, BENCH_LINES.lateLost]);
     expect(lines.some(l => l.includes('still 0.0 s'))).toBe(false);
     expect(lines).not.toContain(BENCH_LINES.sinking);
+  });
+  it("the phone's-mistake line only where Press! came on time (5.33, Dec 2): not with no Press!, not with a late one", () => {
+    expect(measuredLines('bench_referee', { pause_s: 0.62 }, { commandTimes: ct })).toContain(BENCH_LINES.every);
+    for (const c of [{ start: 1000, rack: 3800 }, { start: 1000, press_late: 3000, press_late_why: 'still', rack: 4000 }, { start: 1000, press_late: 3000, press_late_why: 'lost', rack: 4000 }])
+      expect(measuredLines('bench_referee', { pause_s: null }, { commandTimes: c })).not.toContain(BENCH_LINES.every);
+    expect(measuredLines('bench_referee', {}, { commandTimes: null })).not.toContain(BENCH_LINES.every);
   });
   it("the server's path lost or stuck near the pause (item 108, 5.33): not measured, no red for the pause, no sinking line", () => {
     expect(BENCH_LINES.lostNear).toBe("The phone lost the bar around the pause, so its Press! may have come early. If she pressed on or after the call, don't give a red for the pause.");
@@ -100,10 +116,10 @@ describe('a Barbell bench (3.4b, 5.33, look 5.13)', () => {
     expect(lines).not.toContain('The phone lost the bar around the pause. Judge the pause by eye, from the clip.');
     // with a late Press! for still (IA0P rep 1): both lines, each true
     const still = measuredLines('bench_referee', { pause_lost: true }, { commandTimes: { start: 1000, press_late: 3000, press_late_why: 'still', rack: 4000 } });
-    expect(still).toEqual([BENCH_LINES.pauseLost, BENCH_LINES.every, 'The phone called Press! late, after 1.5 s still.', BENCH_LINES.lostNear]);
+    expect(still).toEqual([BENCH_LINES.pauseLost, 'The phone called Press! late, after 1.5 s still.', BENCH_LINES.lostNear]);
     // a late Press! for lost already says the phone lost the bar: not twice
     const lost = measuredLines('bench_referee', { pause_lost: true }, { commandTimes: { start: 1000, press_late: 3000, press_late_why: 'lost', rack: 4000 } });
-    expect(lost).toEqual([BENCH_LINES.pauseLost, BENCH_LINES.every, BENCH_LINES.lateLost]);
+    expect(lost).toEqual([BENCH_LINES.pauseLost, BENCH_LINES.lateLost]);
     // not lost: unchanged
     expect(measuredLines('bench_referee', { pause_s: 0.62, pause_lost: false }, { commandTimes: ct })).not.toContain(BENCH_LINES.lostNear);
   });
@@ -114,7 +130,7 @@ describe('a Barbell bench (3.4b, 5.33, look 5.13)', () => {
     for (const why of ['up', 'no_rep', undefined]) expect(lines(why)).not.toContain(BENCH_LINES.rackLost);
     // with a late Press! for lost too: both lines, each about its own command
     const both = measuredLines('bench_referee', {}, { commandTimes: { start: 1000, press_late: 3000, press_late_why: 'lost', rack: 7000, rack_why: 'lost' } });
-    expect(both).toEqual([BENCH_LINES.pauseLost, BENCH_LINES.every, BENCH_LINES.lateLost, BENCH_LINES.rackLost]);
+    expect(both).toEqual([BENCH_LINES.pauseLost, BENCH_LINES.lateLost, BENCH_LINES.rackLost]);
   });
   it("item 116: the referee bot is sent the same line, only on rack_why lost (5.33)", async () => {
     const { attemptWords } = await import('@/lib/referee/bot');
@@ -123,6 +139,24 @@ describe('a Barbell bench (3.4b, 5.33, look 5.13)', () => {
     expect(words('lost')).toContain(`- ${BENCH_LINES.rackLost}`);
     expect(words('up')).not.toContain('called Rack! 3 s later');
     expect(words('no_rep')).not.toContain('called Rack! 3 s later');
+  });
+  it("3.4d step 11 (Run 1 again's miss, item 2): the bot gets the by-eye pause lines without their last sentence; people keep it", async () => {
+    const { attemptWords, BOT_DROPS, promptMd } = await import('@/lib/referee/bot');
+    expect(BENCH_LINES.noPress.endsWith(BOT_DROPS)).toBe(true);
+    expect(BENCH_LINES.lateLost.endsWith(BOT_DROPS)).toBe(true);
+    const words = (ct: Record<string, unknown>) => attemptWords({ lift: 'bench', division: 'barbell', ageGroup: null, weight: 60, units: 'kg', repsDeclared: null,
+      reason: 'bench_referee', measures: {}, commandTimes: ct, bench: true, frames: 12 });
+    const none = words({ start: 1000, rack: 4000 });
+    expect(none).toContain(`- ${BENCH_LINES.noPress.slice(0, -BOT_DROPS.length)}\n`);
+    expect(none).not.toContain('In between');
+    const lost = words({ start: 1000, press_late: 3000, press_late_why: 'lost', rack: 6000 });
+    expect(lost).toContain(`- ${BENCH_LINES.lateLost.slice(0, -BOT_DROPS.length)}\n`);
+    expect(lost).not.toContain('In between');
+    // the prompt: 0.5 s counted as (still frames - 1) / 15, and no band
+    const p = promptMd().replace(/\s+/g, ' ');
+    expect(p).toContain('counted as (still frames − 1) ÷ 15 s in the bar up close');
+    expect(p).toContain('Anything shorter is red `no_pause`.');
+    expect(p).not.toContain('Between 0.3 and 0.5 s');
   });
   it('a command_times bench is still only the commands line', () => {
     expect(measuredLines('command_times', { command_times: 'missing_start' }, { commandTimes: {} })).toEqual(['Commands: the start command is missing. Judge this one by eye, from the clip.']);

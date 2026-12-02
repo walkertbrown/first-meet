@@ -140,21 +140,32 @@ export function commandList(ct: Record<string, number> | null): [number, string]
 
 /** A saved path point as the worker reads it for the frames: [t ms, y (fraction of the frame, down), confidence]. */
 export type PathPoint = [number, number, number];
-export type BenchBlock = { start_ms: number; press_ms: number | null; rack_ms: number | null; path?: PathPoint[] };
+/** The server's bar track for "the bar up close" (3.4d step 11.3): [t ms, x, y, confidence] with its x, and its stuck stretches. */
+export type TrackBlock = { path: BarPoint[]; stuck: [number, number][] };
+export type BenchBlock = { start_ms: number; press_ms: number | null; rack_ms: number | null; path?: PathPoint[]; track?: TrackBlock };
 
 /**
  * The bench's frames (step 1): "Start!", "Press!" (on time, or late: `press_late`) and "Rack!" in ms, or null with no
  * Start!. Only number-valued keys count: `press_late_why` ("lost", "still") is a word, not a time. With no Press! (the
  * bar never stopped), `press_ms` is null. `path` is the saved bar path (`attempts.barKey`), on every bench that has
  * one: the worker finds the touch and lockout from it first (worker/bench_path.py), the wrists only standing in.
+ * `track` is the server's bar track (`attempts.barServerKey`) with the bar's x and its stuck stretches: the worker cuts
+ * "the bar up close" around it (3.4d step 11.3, Dec 2). With no track, there's no up-close picture.
  */
-export function benchBlock(ct: Record<string, unknown> | null, bar?: { path: BarPoint[] } | null): BenchBlock | null {
+export function benchBlock(ct: Record<string, unknown> | null, bar?: { path: BarPoint[] } | null,
+  track?: { path: BarPoint[]; stuck?: [number, number][] } | null): BenchBlock | null {
   const num = (v: unknown) => (typeof v === 'number' && Number.isFinite(v) ? v : undefined);
   const start = num(ct?.start);
   if (start === undefined) return null;
   const press = num(ct?.press) ?? num(ct?.press_late) ?? null;
   const out: BenchBlock = { start_ms: start, press_ms: press, rack_ms: num(ct?.rack) ?? null };
   if (bar?.path?.length) out.path = bar.path.map(([t, , y, score]) => [Math.round(t), +y.toFixed(4), +score.toFixed(3)]);
+  if (track?.path?.length) {
+    out.track = {
+      path: track.path.map(([t, x, y, score]) => [Math.round(t), +x.toFixed(4), +y.toFixed(4), +score.toFixed(3)]),
+      stuck: (track.stuck ?? []).map(([a, b]) => [Math.round(a), Math.round(b)]),
+    };
+  }
   return out;
 }
 
@@ -201,12 +212,13 @@ export async function framesJob(db: Db, store: FrameStore, jobId: string, env: R
   const moments: { ms: number; flagged: boolean }[] = [];
   let bar: { path: BarPoint[] } | null = null;
   if (benchByBar(a) && a.barKey) bar = await store.getJson<{ path: BarPoint[] }>(a.barKey).catch(() => null);
-  // item 110: the server's track stands in where the phone's path is lost, for the frames only
-  if (bar?.path && a.barServerKey && a.barServerKey !== a.barKey) {
-    const server = await store.getJson<{ path: BarPoint[] }>(a.barServerKey).catch(() => null);
-    bar = { path: framesPath(bar.path, server?.path) };
-  }
-  const bench = benchByBar(a) ? benchBlock(ct, bar) : null;
+  // the server's own track: "the bar up close" is cut around it (3.4d step 11.3), and it stands in where the phone's
+  // path is lost, for the frames only (item 110)
+  const server = !benchByBar(a) || !a.barServerKey ? null : a.barServerKey === a.barKey
+    ? (bar as { path: BarPoint[]; stuck?: [number, number][] } | null)
+    : await store.getJson<{ path: BarPoint[]; stuck?: [number, number][] }>(a.barServerKey).catch(() => null);
+  if (bar?.path && server && a.barServerKey !== a.barKey) bar = { path: framesPath(bar.path, server.path) };
+  const bench = benchByBar(a) ? benchBlock(ct, bar, server) : null;
   if (!benchByBar(a) && a.posesKey) {
     const poses = await store.getJson<{ w: number; h: number; duration: number; frames: Frame[] }>(a.posesKey).catch(() => null);
     if (poses) {
@@ -245,7 +257,7 @@ async function spotFramesJob(db: Db, store: FrameStore, j: JobRow, env: Record<s
   return { job_id: j.id, clips, upload_urls, ...(env.FAULT === 'referee' ? { fault: true as const } : {}) };
 }
 
-export type FramesPost = { job_id: string; ok: boolean; frames?: { n: number; t_ms: number; sha256?: string; attempt_id?: string }[]; error?: string; bench_way?: 'path' | 'partway' | 'wrists' | 'window' | null; secs?: number; commit?: string | null };
+export type FramesPost = { job_id: string; ok: boolean; frames?: { n: number; t_ms: number; sha256?: string; attempt_id?: string; up_close?: boolean }[]; error?: string; bench_way?: 'path' | 'partway' | 'wrists' | 'window' | null; secs?: number; commit?: string | null };
 
 /** The words a frames run over the cap fails with, from the worker or found here (3.4d step 1). */
 export const OVER_CAP = 'over_cap';
@@ -283,6 +295,7 @@ export async function takeFrames(db: Db, p: FramesPost) {
       .map(f => ({
         n: f.n, t_ms: Math.round(f.t_ms), key: spot ? keys.spotFrame(j.id, f.n) : keys.refereeFrame(j.attemptId!, f.n),
         ...(spot && f.attempt_id ? { attempt_id: String(f.attempt_id).slice(0, 36) } : {}),
+        ...(!spot && f.up_close === true ? { up_close: true as const } : {}),
         ...(f.sha256 ? { sha256: String(f.sha256).slice(0, 64) } : {}),
       })) : [];
     await logEvent(t, 'referee_frames', { job_id: p.job_id, ok: p.ok && frames.length > 0, frames: frames.length, secs: p.secs ?? null, bench_way: p.bench_way ?? null, error: p.error?.slice(0, 300), commit: p.commit ?? null, spot: spot || undefined }, j.attemptId ?? undefined);
@@ -305,10 +318,14 @@ export async function takeFrames(db: Db, p: FramesPost) {
   return { status: 200 as const, ready: false };
 }
 
+/** The sentence of 5.33's by-eye pause lines the bot isn't sent (3.4d step 11, Run 1 again's miss, item 2). */
+export const BOT_DROPS = ' In between, give her the benefit of the doubt.';
+
 /** What it's told about this attempt (step 2): never her name. */
 export function attemptWords(o: {
   lift: string; division: string; ageGroup: string | null; weight: number; units: string; repsDeclared: number | null;
   reason: string | null; measures: Record<string, unknown> | null; commandTimes: Record<string, unknown> | null; bench: boolean; frames: number;
+  upClose?: boolean;
 }) {
   const lines = [
     `Lift: ${liftName(o.lift, o.division)}, ${divisionName(o.division)} division${o.ageGroup ? `, age group ${o.ageGroup}` : ''}.`,
@@ -317,9 +334,11 @@ export function attemptWords(o: {
     `Why it was sent: ${WHY[o.reason ?? ''] ?? WHY.judge_unavailable}.`,
     `The red-light reasons for this lift: ${refereeReasons(o.lift, o.division).join(', ')}.`,
   ];
-  const measured = measuredLines(o.reason, o.measures, o.bench ? { commandTimes: o.commandTimes } : null);
+  // 3.4d step 11, Run 1 again's miss, item 2: the bot gets 5.33's lines without their last sentence, which stays for people
+  const measured = measuredLines(o.reason, o.measures, o.bench ? { commandTimes: o.commandTimes } : null)
+    .map(l => l.replace(BOT_DROPS, ''));
   if (measured.length) lines.push('What the judge measured:', ...measured.map(l => `- ${l}`));
-  lines.push(`${o.frames} frames follow, in time order.`);
+  lines.push(`${o.frames} frames follow, in time order.${o.upClose ? ' Then the bar up close.' : ''}`);
   return lines.join('\n');
 }
 
@@ -332,16 +351,26 @@ export function promptMd() {
   return promptText;
 }
 
-/** The cached prefix (step 3): the words, the frames, and `cache_control` on the last block. */
+/** The words before "the bar up close" (3.4d step 11.3), for the bot only. */
+export const UP_CLOSE_WORDS = 'The bar up close:';
+
+/**
+ * The cached prefix (step 3): the words, the frames, and `cache_control` on the last block. "The bar up close"
+ * (`up_close`) comes after the frames, with its own words before it.
+ */
 export async function buildPrefix(store: Pick<FrameStore, 'get'>, words: string, frames: RefereeFrame[], o: { system?: string; ask?: string } = {}): Promise<Prefix> {
-  const images = await Promise.all(frames.map(async f => {
+  const read = async (f: RefereeFrame) => {
     const res = await store.get(f.key);
     if (!res) throw new Error(`frame ${f.n} missing`);
     return Buffer.from(await res.arrayBuffer()).toString('base64');
-  }));
+  };
+  const image = (data: string) => ({ type: 'image' as const, source: { type: 'base64' as const, media_type: 'image/jpeg' as const, data } });
+  const images = await Promise.all(frames.filter(f => !f.up_close).map(read));
+  const up = frames.find(f => f.up_close);
   const content: Prefix['content'] = [
     { type: 'text', text: words },
-    ...images.map(data => ({ type: 'image' as const, source: { type: 'base64' as const, media_type: 'image/jpeg' as const, data } })),
+    ...images.map(image),
+    ...(up ? [{ type: 'text' as const, text: UP_CLOSE_WORDS }, image(await read(up))] : []),
     { type: 'text', text: o.ask ?? 'Give your light.', cache_control: { type: 'ephemeral' } },
   ];
   return { system: o.system ?? promptMd(), content };
@@ -463,7 +492,7 @@ export async function runJob(db: Db, jobId: string, workerId: string, deps: JobD
     prefix = await buildPrefix(deps.store, attemptWords({
       lift: a.lift, division: row.division, ageGroup: row.ageGroup, weight: a.weight, units: row.units, repsDeclared: a.repsDeclared,
       reason: a.reason, measures: a.measures as Record<string, unknown> | null, commandTimes: a.commandTimes as Record<string, unknown> | null,
-      bench: benchByBar(a), frames: frames.length,
+      bench: benchByBar(a), frames: frames.filter(f => !f.up_close).length, upClose: frames.some(f => f.up_close),
     }), frames);
   } catch (e) {
     return failTry(db, j, workerId, `frames: ${(e as Error).message}`.slice(0, 300), [], now);
