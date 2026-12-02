@@ -12,6 +12,7 @@
 //     [--out tests/referee-bot] [--seed 1]
 // The poses folder holds the worker's poses (worker/cli.py --fps 15) of each squat, deadlift, press and sample clip,
 // named <clip>.json. The bench data is in tests/bench-commands/data, the eye's other calls in tests/referee-bot/data.
+import { createHash } from 'node:crypto';
 import { readFileSync, writeFileSync, existsSync } from 'node:fs';
 import { join } from 'node:path';
 import { markStuck, measureBar, type BarPoint } from '../../web/lib/judge/bar-measure';
@@ -129,6 +130,11 @@ const pressAt = (stop: number, end: number) => Math.max(stop, end - PRESS_LEAD);
 const MEET_BENCH_KG = 100;
 const GYM_BENCH_KG = 60;
 
+/** The by-eye calls changed after run 1, each by The Playner's ruling (3.4d step 11, "Run 1's miss"). */
+export const CHANGED_AFTER_RUN_1: Record<string, { call: string; note: string }> = {
+  AMih: { call: 'red:no_lockout', note: 'changed after run 1: red no_lockout, Rack! before her lockout (The Playner, Dec 2, 9:15 AM UTC)' },
+};
+
 /**
  * The bench attempts. `opts.trace` may change each clip's phone trace before it's cut (test_pause.py's planted frames
  * and slower cameras, through pauses.ts); the server's tracks are never changed.
@@ -147,16 +153,19 @@ export function benchAttempts(opts: { trace?: (id: string, tr: Trace) => Trace }
   for (const m of json<{ attempts: MeetCall[] }>(join(BENCH, 'calls-meet.json')).attempts) {
     const e = eye[m.id];
     const tr = trace(m.id), sv = server(m.id);
-    const [stop, end, call] = m.reps[0];
+    const [stop, end, call0] = m.reps[0];
     const clip = `meet/${m.clip.split(' ')[0]}.mp4`;
     const backUp = e.backUp ?? end + 1.0;
     const start = m.start[1];
+    const changed = CHANGED_AFTER_RUN_1[m.id];
+    const call = changed?.call ?? call0;
     const group: Group = call.startsWith('red') ? 'bench red' : 'bench white';
     const one = { start, press: pressAt(stop, end), rack: backUp + 0.3 };
     attempts.push({
       id: m.id, group, source: m.clip.split(' ')[0], cut: 'one', clip, ...base, weight: BENCH_WEIGHT[m.id] ?? MEET_BENCH_KG,
       call, eye_pause_s: +(end - stop).toFixed(2),
       ...benchCut(tr, sv, start - 1.0, one.rack + 1.0, { loaded: start - 1.0, ...one }, null),
+      ...(changed ? { note: changed.note } : {}),
     });
     if (!sure(call)) continue;
     // lost at the descent; Press! 2 s later; Rack! 3 s after that, or at back-up if sooner
@@ -291,6 +300,18 @@ export function phoneCut(p: Poses, lift: MeetLiftName, reps: number | null, from
   };
 }
 
+/** A rep counts when it starts no earlier than 0.3 s before Start! and ends no later than 0.3 s after Rack! (eye timing). */
+const REP_SLACK_S = 0.3;
+/**
+ * Each press set's pair, both together (the overhead press counts the pair), from the Home list (2-24 kg) by what the
+ * clip shows: fits the clip, not read (3.4d step 11, ruling 1A, Dec 2). No Home clip shows a number you can read.
+ */
+export const PRESS_KG: Record<string, number> = {
+  '2fJP': 10, Stqc: 12, '6cZm': 32, eHdn: 24, aI2h: 10, bmy7: 16, e_f5: 32, mVd7: 8, '0rCh': 20, Ylcm: 8,
+  'k1Gi-t1': 16, 'k1Gi-t2': 16, 'k1Gi-t3': 16, DCaL: 16, 'Ql6G-t1': 16, 'Ql6G-t2': 16, 'Ql6G-t3': 16, 'Ql6G-t4': 16,
+  'qHNr-t1': 24, 'qHNr-t2': 24, 'CppI-t1': 20,
+};
+
 type PressCall = { id: string; take?: number; group: string; win?: [number, number]; start: [number, number]; reps: [number, number, string, number?][]; note?: string };
 type OtherCall = {
   id: string; source: string; clip: string; free: boolean; poses: string; group: Group; lift: MeetLiftName; division: 'barbell' | 'home';
@@ -322,15 +343,31 @@ export function otherAttempts(posesDir: string): { attempts: Attempt[]; left_out
     });
   };
 
-  // the overhead press sets (3.4c's third run), judged as Home sets of the reps the eye counted
+  // the overhead press sets (3.4c's third run), judged as Home sets of the reps the eye counted between the phone's
+  // own Start! and Rack! (3.4d step 11, "Run 1's miss"): a rep before Start! or past Rack! isn't in her set
   for (const a of json<{ attempts: PressCall[] }>(join(DATA, 'press-calls.json')).attempts) {
-    const calls = a.reps.map(r => r[2]);
-    const call = calls.includes('red') ? 'red:no_lockout' : calls.every(c => c === 'white') ? 'white' : 'either';
+    const id = `${a.id.slice(0, 4)}${a.take ? `-t${a.take}` : ''}`;
     const p = posesOf(a.id);
+    const from_s = a.win?.[0] ?? Math.max(0, a.start[0] - 3), until_s = a.win?.[1] ?? p.duration;
+    const inside = (reps: number) => {
+      const c = phoneCut(p, 'bench', reps, r3(from_s), r3(until_s));
+      if (!c || typeof c.command_times.start !== 'number') return null;
+      const st = (c.window_ms[0] + c.command_times.start) / 1000, rk = (c.window_ms[0] + c.command_times.rack) / 1000;
+      return a.reps.filter(r => r[0] >= st - REP_SLACK_S && r[1] <= rk + REP_SLACK_S);
+    };
+    const first = inside(a.reps.length);
+    if (!first?.length) { left_out.push({ id, why: first ? 'none of her reps falls between the phone\'s Start! and Rack!' : 'the phone never says Start!' }); continue; }
+    // with fewer reps declared, the phone says Rack! sooner: the reps inside are counted again, and must match
+    const reps = first.length === a.reps.length ? first : inside(first.length);
+    if (!reps || reps.length !== first.length) { left_out.push({ id, why: `re-made with ${first.length} reps declared, ${reps?.length ?? 0} fall inside its commands` }); continue; }
+    const calls = reps.map(r => r[2]);
+    const call = calls.includes('red') ? 'red:no_lockout' : calls.every(c => c === 'white') ? 'white' : 'either';
+    const kg = PRESS_KG[id];
+    if (kg === undefined) throw new Error(`${id}: no weight in PRESS_KG`);
     add({
-      id: `${a.id.slice(0, 4)}${a.take ? `-t${a.take}` : ''}`, source: a.id, clip: `press/${a.id}.webm`, free: false, poses: a.id, group: 'press',
-      lift: 'bench', division: 'home', weight: 20, reps_declared: a.reps.length,
-      from_s: a.win?.[0] ?? Math.max(0, a.start[0] - 3), until_s: a.win?.[1] ?? p.duration, call,
+      id, source: a.id, clip: `press/${a.id}.webm`, free: false, poses: a.id, group: 'press',
+      lift: 'bench', division: 'home', weight: kg, reps_declared: reps.length, from_s, until_s, call,
+      note: `the pair, ${kg / 2} kg each: fits the clip, not read` + (reps.length < a.reps.length ? `; ${reps.length} of the eye's ${a.reps.length} reps fall between Start! and Rack! (changed after run 1)` : ''),
     });
   }
   const sd = json<{ attempts: OtherCall[]; left_out?: { id: string; why: string }[] }>(join(DATA, 'squat-deadlift.json'));
@@ -350,11 +387,21 @@ function mulberry32(a: number) {
   };
 }
 
+/** The held-back side every clip had when run 1 was cut: `known` is every clip in that set, `clips` those held back. */
+export type Pin = { from: string; known: string[]; clips: string[] };
+
 /**
  * A third of the clips in each group, rounded up, by a seeded shuffle; all of a clip's attempts go together.
  * At least 2 sure reds are held back, or the next seed is taken.
  */
-export function holdout(attempts: Attempt[], seed0: number) {
+export function holdout(attempts: Attempt[], seed0: number, pin?: Pin) {
+  // pinned (after run 1): the clips run 1 knew keep their side; only clips new since then are shuffled, by group
+  if (pin) {
+    const fresh = attempts.filter(a => !pin.known.includes(a.source));
+    const h = fresh.length ? holdout(fresh, seed0) : { seed: seed0, clips: [] as string[] };
+    const held = new Set([...pin.clips.filter(c => attempts.some(a => a.source === c)), ...h.clips]);
+    return { seed: h.seed, pinned_from: pin.from, clips: [...held].sort(), attempts: attempts.filter(a => held.has(a.source)).map(a => a.id) };
+  }
   const groups = new Map<Group, string[]>();
   for (const a of attempts) {
     const g = groups.get(a.group) ?? [];
@@ -417,7 +464,14 @@ async function main() {
     $comment: 'The referee bot test set (plan 3.4d step 11), written by build-set.ts. The by-eye calls are the answer key: written before any run and never changed after. Times are ms from each window\'s start.',
     left_out: [...b.left_out, ...o.left_out], judge_calls: o.judged, attempts,
   }, null, 1) + '\n');
-  const h = holdout(attempts, Number(arg('seed') ?? 1));
+  // --pin <dir>: that dir's calls.json and holdout.json (the set run 1 used) fix every old clip's side
+  const pinDir = arg('pin');
+  const pin: Pin | undefined = pinDir ? {
+    from: `calls.json sha256 ${createHash('sha256').update(readFileSync(join(pinDir, 'calls.json'))).digest('hex')}`,
+    known: [...new Set(json<{ attempts: Attempt[] }>(join(pinDir, 'calls.json')).attempts.map(a => a.source))],
+    clips: json<{ clips: string[] }>(join(pinDir, 'holdout.json')).clips,
+  } : undefined;
+  const h = holdout(attempts, Number(arg('seed') ?? 1), pin);
   writeFileSync(join(out, 'holdout.json'), JSON.stringify({ $comment: 'Held back before any run (3.4d step 11): a third of the clips in each group, rounded up, by build-set.ts\'s seeded shuffle.', ...h }, null, 1) + '\n');
   const by = new Map<string, { n: number; red: number; white: number; either: number }>();
   for (const a of attempts) {
