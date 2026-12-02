@@ -4,7 +4,8 @@ import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { eq } from 'drizzle-orm';
 import type { Db } from '../../web/db';
 import { emails, lifters, meets, readouts } from '../../web/db/schema';
-import { emailLimitLine, emailsFailed, queueEmail, resendSender, retryAfterMs, RETRY_WAITS_MS, sendDue, type Sender } from '../../web/lib/email';
+import { emailLimitLine, emailsFailed, queueEmail, resendSender, retryAfterMs, RETRY_WAITS_MS, scrubLinks, sendDue, type Sender } from '../../web/lib/email';
+import { loggedEmails, loggedEmailLine, wouldHaveSentOn } from '../../web/lib/would-have-sent';
 import { readoutsSeen, recordReadout, recentReadouts } from '../../web/lib/host-data';
 import { freshDb, URL_ } from './setup';
 
@@ -139,6 +140,43 @@ describe.skipIf(!URL_)('the email limit', () => {
     expect(r.noKey).toBeGreaterThanOrEqual(1);
     const [e] = await db.select().from(emails).where(eq(emails.id, id));
     expect(e.status).toBe('no_key');
+  });
+
+  // "Emails it would have sent" (3.1): a working sign-in link is kept only on staging while nothing can be sent
+  it('takes the token out of a sent sign-in link; with no key it keeps it on staging only, for the list', async () => {
+    const l = await her('Gia');
+    const at = new Date('2027-03-11T12:00:00Z');
+    const link = 'https://first-meet-web-staging.onrender.com/signin/link?t=abcdefghijklmnopqrstuvwxyz0123456789ABCDEFG';
+    const body = `Tap to sign in:\n${link}\nIt works for 15 minutes.`;
+    const sentId = await queueEmail(db, { lifterId: l.id, kind: 'signin', subject: 'Your sign-in link', body, sendAfter: at });
+    let got = '';
+    await sendDue(db, async m => { got = m.text; return { ok: true, id: 're_gia' }; }, at, {} as NodeJS.ProcessEnv);
+    expect(got).toContain(link);
+    const [sent] = await db.select().from(emails).where(eq(emails.id, sentId));
+    expect(sent.body).not.toContain('abcdefghijklmnop');
+    expect(sent.body).toContain('/signin/link?t=sent');
+
+    const prod = { STAGING_TEST_SIGNIN: 'on', RENDER_SERVICE_NAME: 'first-meet-web' } as NodeJS.ProcessEnv;
+    const staging = { STAGING_TEST_SIGNIN: 'on', RENDER_SERVICE_NAME: 'first-meet-web-staging' } as NodeJS.ProcessEnv;
+    expect(wouldHaveSentOn(prod)).toBe(false);
+    expect(wouldHaveSentOn(staging)).toBe(true);
+    expect(wouldHaveSentOn({ ...staging, RESEND_API_KEY: 're_x' })).toBe(false);
+    const prodId = await queueEmail(db, { lifterId: l.id, kind: 'signin', subject: 'prod', body, sendAfter: at });
+    await sendDue(db, null, at, prod);
+    expect((await db.select().from(emails).where(eq(emails.id, prodId)))[0].body).not.toContain('abcdefghijklmnop');
+    const stgId = await queueEmail(db, { lifterId: l.id, kind: 'signin', subject: 'staging', body, sendAfter: at });
+    await sendDue(db, null, at, staging);
+    expect((await db.select().from(emails).where(eq(emails.id, stgId)))[0].body).toContain(link);
+
+    // the list: logged ones only, newest first, at most 20, with "<to> · <subject> · <time>"
+    const list = await loggedEmails(db);
+    expect(list.length).toBeLessThanOrEqual(20);
+    expect(list.every(e => e.id !== sentId)).toBe(true);
+    for (let i = 1; i < list.length; i++) expect(list[i - 1].at.getTime()).toBeGreaterThanOrEqual(list[i].at.getTime());
+    const mine = list.find(e => e.id === stgId)!;
+    expect(mine.to).toBe('gia@first-meet.invalid');
+    expect(loggedEmailLine({ ...mine, at: new Date('2027-03-11T17:05:00Z') })).toMatch(/^gia@first-meet\.invalid · staging · Mar 11, 12:05\sPM$/);
+    expect(scrubLinks('no link here')).toBe('no link here');
   });
 });
 

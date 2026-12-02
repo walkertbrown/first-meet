@@ -225,3 +225,8 @@ h1, h2, h3, p, ul, ol { margin: 0; }
 /* A banner is above everything, sheets included (look 5.10, item 92): the page, the scrim, the sheet,
    then the banner, the highest layer the page has. An open sheet's top edge stays under its bottom edge. */
 :root:has(.banner) .bottom-sheet { max-height: calc(var(--vh) - var(--banner-bottom, 24px) - 8px); }
+/* staging's "Emails it would have sent" (3.1): each link a full-height tap target, long links wrap */
+.would-have-sent { margin-top: 40px; }
+.logged-email { border-top: 1px solid var(--rule); padding: 16px 0; }
+.logged-email .body { margin: 4px 0; overflow-wrap: anywhere; }
+.logged-email .link { display: inline-block; min-height: 44px; padding: 10px 0; overflow-wrap: anywhere; }

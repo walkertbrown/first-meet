@@ -13,16 +13,8 @@ import { keys } from '@/lib/r2';
 import { logEvent } from '@/lib/queue';
 import { clipAfterLights, REMAKE_FAULT_KEY } from '@/lib/card/clip-job';
 
-export const PRODUCTION_SERVICE = 'first-meet-web';
-
-export function testSigninOn(env: Record<string, string | undefined> = process.env, host?: string | null) {
-  if (env.STAGING_TEST_SIGNIN !== 'on') return false;
-  const service = env.RENDER_SERVICE_NAME;
-  if (service) return service !== PRODUCTION_SERVICE;
-  // No service name: go by the request's host, which must be staging's or this computer.
-  const h = (host ?? '').toLowerCase().split(':')[0];
-  return h.includes('staging') || h === 'localhost' || h === '127.0.0.1';
-}
+// staging's own rule lives in web/lib/staging.ts, which the mailer reads without this file's imports
+export { PRODUCTION_SERVICE, testSigninOn } from '@/lib/staging';
 
 export const TEST_ACCOUNTS = {
   referee: { email: 'test-referee@first-meet.invalid', cardName: 'Test referee', isReferee: true, next: '/referee' },

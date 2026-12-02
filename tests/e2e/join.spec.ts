@@ -104,6 +104,31 @@ test('sign-in: the same "Check your email" for any address, and a used link says
   await expect(page.getByRole('button', { name: 'Email me a new one' })).toBeVisible();
 });
 
+// staging's "Emails it would have sent" (3.1): only while staging has no RESEND_API_KEY (#resend-signin)
+test('Emails it would have sent: the test admin sees the sign-in email just asked for; nobody else does', async ({ page }) => {
+  test.skip(process.env.E2E_RESEND_ON === '1', 'staging sends email now, so it has no such list');
+  const email = `logged-${runId()}@first-meet.invalid`;
+  await page.goto('/signin');
+  await page.getByLabel('Email').fill(email);
+  await page.getByRole('button', { name: 'Email me a link' }).click();
+  await expect(page.getByText(/^Check your email\./)).toBeVisible();
+  await page.context().clearCookies();
+  await page.goto('/signin/test');
+  await expect(page.getByRole('heading', { name: 'Test sign-in' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Emails it would have sent' })).toHaveCount(0);
+  await page.getByRole('button', { name: 'Sign in as the test admin' }).click();
+  await expect(page).toHaveURL(/\/ops/);
+  // the mailer logs it within a few seconds
+  await expect(async () => {
+    await page.goto('/signin/test');
+    await expect(page.getByRole('heading', { name: 'Emails it would have sent' })).toBeVisible({ timeout: 3000 });
+    await expect(page.locator('[data-test="logged-email"]').first()).toContainText(`${email} · `, { timeout: 2000 });
+  }).toPass({ timeout: 60_000 });
+  const first = page.locator('[data-test="logged-email"]').first();
+  await expect(first.getByRole('link', { name: /\/join$/ })).toBeVisible();
+  expect(await page.locator('[data-test="logged-email"]').count()).toBeLessThanOrEqual(20);
+});
+
 test('the webhook turns away an unsigned call', async ({ request }) => {
   const r = await request.post('/api/stripe/webhook', { data: '{"type":"checkout.session.completed"}', headers: { 'content-type': 'application/json' } });
   expect(r.status()).toBe(400);
