@@ -1,0 +1,193 @@
+== /signin 200
+-- signin-rest 390x844 light
+   sw 390/390 vh 844 | form 140+680 | last content bottom 224.0
+   "Email me a link" 20,756.0 350x64 bottomgap 24.0 rgb(22, 24, 31)
+-- signin-rest 390x844 dark
+   sw 390/390 vh 844 | form 140+680 | last content bottom 224.0
+   "Email me a link" 20,756.0 350x64 bottomgap 24.0 rgb(241, 239, 232)
+-- signin-rest 360x640 light
+   sw 360/360 vh 640 | form 140+476 | last content bottom 224.0
+   "Email me a link" 20,552.0 320x64 bottomgap 24.0 rgb(22, 24, 31)
+-- signin-rest 375x667 dark
+   sw 375/375 vh 667 | form 140+503 | last content bottom 224.0
+   "Email me a link" 20,579.0 335x64 bottomgap 24.0 rgb(241, 239, 232)
+-- signin-rest 768x1024 light
+   sw 768/768 vh 1024 | form 140+860 | last content bottom 224.0
+   "Email me a link" 20,936.0 560x64 bottomgap 24.0 rgb(22, 24, 31)
+-- signin-rest 1280x800 dark
+   sw 1280/1280 vh 800 | form 156+620 | last content bottom 240.0
+   "Email me a link" 80,304.0 560x64 bottomgap 432.0 rgb(241, 239, 232)
+-- signin-rest 1280x800 light
+   sw 1280/1280 vh 800 | form 156+620 | last content bottom 240.0
+   "Email me a link" 80,304.0 560x64 bottomgap 432.0 rgb(22, 24, 31)
+== /signin?expired=1 200
+-- signin-expired 390x844 light
+   sw 390/390 vh 844 | form 208+612 | last content bottom 292.0
+   "Email me a new one" 20,756.0 350x64 bottomgap 24.0 rgb(22, 24, 31)
+-- signin-expired 390x844 dark
+   sw 390/390 vh 844 | form 208+612 | last content bottom 292.0
+   "Email me a new one" 20,756.0 350x64 bottomgap 24.0 rgb(241, 239, 232)
+-- signin-expired 360x640 light
+   sw 360/360 vh 640 | form 208+408 | last content bottom 292.0
+   "Email me a new one" 20,552.0 320x64 bottomgap 24.0 rgb(22, 24, 31)
+-- signin-expired 375x667 dark
+   sw 375/375 vh 667 | form 208+435 | last content bottom 292.0
+   "Email me a new one" 20,579.0 335x64 bottomgap 24.0 rgb(241, 239, 232)
+-- signin-expired 768x1024 light
+   sw 768/768 vh 1024 | form 182+818 | last content bottom 266.0
+   "Email me a new one" 20,936.0 560x64 bottomgap 24.0 rgb(22, 24, 31)
+-- signin-expired 1280x800 dark
+   sw 1280/1280 vh 800 | form 198+578 | last content bottom 282.0
+   "Email me a new one" 80,346.0 560x64 bottomgap 390.0 rgb(241, 239, 232)
+-- signin-expired 1280x800 light
+   sw 1280/1280 vh 800 | form 198+578 | last content bottom 282.0
+   "Email me a new one" 80,346.0 560x64 bottomgap 390.0 rgb(22, 24, 31)
+== /signin?e=email 200
+-- signin-error 390x844 light
+   sw 390/390 vh 844 | form 140+680 | last content bottom 254.0
+   "Email me a link" 20,756.0 350x64 bottomgap 24.0 rgb(22, 24, 31)
+-- signin-error 390x844 dark
+   sw 390/390 vh 844 | form 140+680 | last content bottom 254.0
+   "Email me a link" 20,756.0 350x64 bottomgap 24.0 rgb(241, 239, 232)
+-- signin-error 360x640 light
+   sw 360/360 vh 640 | form 140+476 | last content bottom 276.0
+   "Email me a link" 20,552.0 320x64 bottomgap 24.0 rgb(22, 24, 31)
+-- signin-error 375x667 dark
+   sw 375/375 vh 667 | form 140+503 | last content bottom 276.0
+   "Email me a link" 20,579.0 335x64 bottomgap 24.0 rgb(241, 239, 232)
+-- signin-error 768x1024 light
+   sw 768/768 vh 1024 | form 140+860 | last content bottom 254.0
+   "Email me a link" 20,936.0 560x64 bottomgap 24.0 rgb(22, 24, 31)
+-- signin-error 1280x800 dark
+   sw 1280/1280 vh 800 | form 156+620 | last content bottom 270.0
+   "Email me a link" 80,334.0 560x64 bottomgap 402.0 rgb(241, 239, 232)
+-- signin-error 1280x800 light
+   sw 1280/1280 vh 800 | form 156+620 | last content bottom 270.0
+   "Email me a link" 80,334.0 560x64 bottomgap 402.0 rgb(22, 24, 31)
+-- signin error clearing, per frame:
+   13 err yes op1 inv true ring rgb(176, 30, 26) 0px 0px 0px 2px inset btn y756.0
+   161 err no inv null ring rgb(22, 24, 31) 0px 0px 0px 2px inset btn y756.0
+   focused: f-email rgb(22, 24, 31) 0px 0px 0px 2px inset outline 3px
+== /signin/test 200
+-- signin-test 390x844 light
+   sw 390/390 vh 844 | form 236+1252 | last content bottom 132.0
+   "Sign in as the test referee" 20,236.0 350x56 bottomgap 552.0 rgb(22, 24, 31)
+   "Sign in as the test admin" 20,304.0 350x56 bottomgap 484.0 rgba(0, 0, 0, 0)
+   "Sign in as a test lifter" 20,372.0 350x56 bottomgap 416.0 rgba(0, 0, 0, 0)
+   "Sign in as a test lifter in meet week" 20,440.0 350x80 bottomgap 324.0 rgba(0, 0, 0, 0)
+   "Sign in as a test lifter in meet week, Home" 20,532.0 350x80 bottomgap 232.0 rgba(0, 0, 0, 0)
+   "Sign in as a demo lifter who has totaled" 20,624.0 350x80 bottomgap 140.0 rgba(0, 0, 0, 0)
+   "Set the test meet’s flight hour now" 20,716.0 350x80 bottomgap 48.0 rgba(0, 0, 0, 0)
+   "Open the test meet’s platform now" 20,808.0 350x80 bottomgap -44.0 rgba(0, 0, 0, 0)
+   "Close the test meet’s platform now" 20,900.0 350x80 bottomgap -136.0 rgba(0, 0, 0, 0)
+   "Run the clip deadline now" 20,992.0 350x56 bottomgap -204.0 rgba(0, 0, 0, 0)
+   "Give the test lifter good bench and deadlift attempts now" 20,1060.0 350x104 bottomgap -320.0 rgba(0, 0, 0, 0)
+   "Make the test lifter’s next clip re-make fail" 20,1176.0 350x80 bottomgap -412.0 rgba(0, 0, 0, 0)
+   "Give the test meet five Barbell totals past its clip deadline" 20,1268.0 350x104 bottomgap -528.0 rgba(0, 0, 0, 0)
+   "Make the test lifter’s next referee frames go over the cap" 20,1384.0 350x104 bottomgap -644.0 rgba(0, 0, 0, 0)
+-- signin-test 390x844 dark
+   sw 390/390 vh 844 | form 236+1252 | last content bottom 132.0
+   "Sign in as the test referee" 20,236.0 350x56 bottomgap 552.0 rgb(241, 239, 232)
+   "Sign in as the test admin" 20,304.0 350x56 bottomgap 484.0 rgba(0, 0, 0, 0)
+   "Sign in as a test lifter" 20,372.0 350x56 bottomgap 416.0 rgba(0, 0, 0, 0)
+   "Sign in as a test lifter in meet week" 20,440.0 350x80 bottomgap 324.0 rgba(0, 0, 0, 0)
+   "Sign in as a test lifter in meet week, Home" 20,532.0 350x80 bottomgap 232.0 rgba(0, 0, 0, 0)
+   "Sign in as a demo lifter who has totaled" 20,624.0 350x80 bottomgap 140.0 rgba(0, 0, 0, 0)
+   "Set the test meet’s flight hour now" 20,716.0 350x80 bottomgap 48.0 rgba(0, 0, 0, 0)
+   "Open the test meet’s platform now" 20,808.0 350x80 bottomgap -44.0 rgba(0, 0, 0, 0)
+   "Close the test meet’s platform now" 20,900.0 350x80 bottomgap -136.0 rgba(0, 0, 0, 0)
+   "Run the clip deadline now" 20,992.0 350x56 bottomgap -204.0 rgba(0, 0, 0, 0)
+   "Give the test lifter good bench and deadlift attempts now" 20,1060.0 350x104 bottomgap -320.0 rgba(0, 0, 0, 0)
+   "Make the test lifter’s next clip re-make fail" 20,1176.0 350x80 bottomgap -412.0 rgba(0, 0, 0, 0)
+   "Give the test meet five Barbell totals past its clip deadline" 20,1268.0 350x104 bottomgap -528.0 rgba(0, 0, 0, 0)
+   "Make the test lifter’s next referee frames go over the cap" 20,1384.0 350x104 bottomgap -644.0 rgba(0, 0, 0, 0)
+-- signin-test 360x640 light
+   sw 360/360 vh 640 | form 236+1276 | last content bottom 132.0
+   "Sign in as the test referee" 20,236.0 320x80 bottomgap 324.0 rgb(22, 24, 31)
+   "Sign in as the test admin" 20,328.0 320x56 bottomgap 256.0 rgba(0, 0, 0, 0)
+   "Sign in as a test lifter" 20,396.0 320x56 bottomgap 188.0 rgba(0, 0, 0, 0)
+   "Sign in as a test lifter in meet week" 20,464.0 320x80 bottomgap 96.0 rgba(0, 0, 0, 0)
+   "Sign in as a test lifter in meet week, Home" 20,556.0 320x80 bottomgap 4.0 rgba(0, 0, 0, 0)
+   "Sign in as a demo lifter who has totaled" 20,648.0 320x80 bottomgap -88.0 rgba(0, 0, 0, 0)
+   "Set the test meet’s flight hour now" 20,740.0 320x80 bottomgap -180.0 rgba(0, 0, 0, 0)
+   "Open the test meet’s platform now" 20,832.0 320x80 bottomgap -272.0 rgba(0, 0, 0, 0)
+   "Close the test meet’s platform now" 20,924.0 320x80 bottomgap -364.0 rgba(0, 0, 0, 0)
+   "Run the clip deadline now" 20,1016.0 320x56 bottomgap -432.0 rgba(0, 0, 0, 0)
+   "Give the test lifter good bench and deadlift attempts now" 20,1084.0 320x104 bottomgap -548.0 rgba(0, 0, 0, 0)
+   "Make the test lifter’s next clip re-make fail" 20,1200.0 320x80 bottomgap -640.0 rgba(0, 0, 0, 0)
+   "Give the test meet five Barbell totals past its clip deadline" 20,1292.0 320x104 bottomgap -756.0 rgba(0, 0, 0, 0)
+   "Make the test lifter’s next referee frames go over the cap" 20,1408.0 320x104 bottomgap -872.0 rgba(0, 0, 0, 0)
+-- signin-test 375x667 dark
+   sw 375/375 vh 667 | form 236+1276 | last content bottom 132.0
+   "Sign in as the test referee" 20,236.0 335x80 bottomgap 351.0 rgb(241, 239, 232)
+   "Sign in as the test admin" 20,328.0 335x56 bottomgap 283.0 rgba(0, 0, 0, 0)
+   "Sign in as a test lifter" 20,396.0 335x56 bottomgap 215.0 rgba(0, 0, 0, 0)
+   "Sign in as a test lifter in meet week" 20,464.0 335x80 bottomgap 123.0 rgba(0, 0, 0, 0)
+   "Sign in as a test lifter in meet week, Home" 20,556.0 335x80 bottomgap 31.0 rgba(0, 0, 0, 0)
+   "Sign in as a demo lifter who has totaled" 20,648.0 335x80 bottomgap -61.0 rgba(0, 0, 0, 0)
+   "Set the test meet’s flight hour now" 20,740.0 335x80 bottomgap -153.0 rgba(0, 0, 0, 0)
+   "Open the test meet’s platform now" 20,832.0 335x80 bottomgap -245.0 rgba(0, 0, 0, 0)
+   "Close the test meet’s platform now" 20,924.0 335x80 bottomgap -337.0 rgba(0, 0, 0, 0)
+   "Run the clip deadline now" 20,1016.0 335x56 bottomgap -405.0 rgba(0, 0, 0, 0)
+   "Give the test lifter good bench and deadlift attempts now" 20,1084.0 335x104 bottomgap -521.0 rgba(0, 0, 0, 0)
+   "Make the test lifter’s next clip re-make fail" 20,1200.0 335x80 bottomgap -613.0 rgba(0, 0, 0, 0)
+   "Give the test meet five Barbell totals past its clip deadline" 20,1292.0 335x104 bottomgap -729.0 rgba(0, 0, 0, 0)
+   "Make the test lifter’s next referee frames go over the cap" 20,1408.0 335x104 bottomgap -845.0 rgba(0, 0, 0, 0)
+-- signin-test 768x1024 light
+   sw 768/768 vh 1024 | form 214+964 | last content bottom 132.0
+   "Sign in as the test referee" 20,214.0 680x56 bottomgap 754.0 rgb(22, 24, 31)
+   "Sign in as the test admin" 20,282.0 680x56 bottomgap 686.0 rgba(0, 0, 0, 0)
+   "Sign in as a test lifter" 20,350.0 680x56 bottomgap 618.0 rgba(0, 0, 0, 0)
+   "Sign in as a test lifter in meet week" 20,418.0 680x56 bottomgap 550.0 rgba(0, 0, 0, 0)
+   "Sign in as a test lifter in meet week, Home" 20,486.0 680x56 bottomgap 482.0 rgba(0, 0, 0, 0)
+   "Sign in as a demo lifter who has totaled" 20,554.0 680x56 bottomgap 414.0 rgba(0, 0, 0, 0)
+   "Set the test meet’s flight hour now" 20,622.0 680x56 bottomgap 346.0 rgba(0, 0, 0, 0)
+   "Open the test meet’s platform now" 20,690.0 680x56 bottomgap 278.0 rgba(0, 0, 0, 0)
+   "Close the test meet’s platform now" 20,758.0 680x56 bottomgap 210.0 rgba(0, 0, 0, 0)
+   "Run the clip deadline now" 20,826.0 680x56 bottomgap 142.0 rgba(0, 0, 0, 0)
+   "Give the test lifter good bench and deadlift attempts now" 20,894.0 680x56 bottomgap 74.0 rgba(0, 0, 0, 0)
+   "Make the test lifter’s next clip re-make fail" 20,962.0 680x56 bottomgap 6.0 rgba(0, 0, 0, 0)
+   "Give the test meet five Barbell totals past its clip deadline" 20,1030.0 680x56 bottomgap -62.0 rgba(0, 0, 0, 0)
+   "Make the test lifter’s next referee frames go over the cap" 20,1098.0 680x80 bottomgap -154.0 rgba(0, 0, 0, 0)
+-- signin-test 1280x800 dark
+   sw 1280/1280 vh 800 | form 230+964 | last content bottom 148.0
+   "Sign in as the test referee" 80,230.0 680x56 bottomgap 514.0 rgb(241, 239, 232)
+   "Sign in as the test admin" 80,298.0 680x56 bottomgap 446.0 rgba(0, 0, 0, 0)
+   "Sign in as a test lifter" 80,366.0 680x56 bottomgap 378.0 rgba(0, 0, 0, 0)
+   "Sign in as a test lifter in meet week" 80,434.0 680x56 bottomgap 310.0 rgba(0, 0, 0, 0)
+   "Sign in as a test lifter in meet week, Home" 80,502.0 680x56 bottomgap 242.0 rgba(0, 0, 0, 0)
+   "Sign in as a demo lifter who has totaled" 80,570.0 680x56 bottomgap 174.0 rgba(0, 0, 0, 0)
+   "Set the test meet’s flight hour now" 80,638.0 680x56 bottomgap 106.0 rgba(0, 0, 0, 0)
+   "Open the test meet’s platform now" 80,706.0 680x56 bottomgap 38.0 rgba(0, 0, 0, 0)
+   "Close the test meet’s platform now" 80,774.0 680x56 bottomgap -30.0 rgba(0, 0, 0, 0)
+   "Run the clip deadline now" 80,842.0 680x56 bottomgap -98.0 rgba(0, 0, 0, 0)
+   "Give the test lifter good bench and deadlift attempts now" 80,910.0 680x56 bottomgap -166.0 rgba(0, 0, 0, 0)
+   "Make the test lifter’s next clip re-make fail" 80,978.0 680x56 bottomgap -234.0 rgba(0, 0, 0, 0)
+   "Give the test meet five Barbell totals past its clip deadline" 80,1046.0 680x56 bottomgap -302.0 rgba(0, 0, 0, 0)
+   "Make the test lifter’s next referee frames go over the cap" 80,1114.0 680x80 bottomgap -394.0 rgba(0, 0, 0, 0)
+-- signin-test 1280x800 light
+   sw 1280/1280 vh 800 | form 230+964 | last content bottom 148.0
+   "Sign in as the test referee" 80,230.0 680x56 bottomgap 514.0 rgb(22, 24, 31)
+   "Sign in as the test admin" 80,298.0 680x56 bottomgap 446.0 rgba(0, 0, 0, 0)
+   "Sign in as a test lifter" 80,366.0 680x56 bottomgap 378.0 rgba(0, 0, 0, 0)
+   "Sign in as a test lifter in meet week" 80,434.0 680x56 bottomgap 310.0 rgba(0, 0, 0, 0)
+   "Sign in as a test lifter in meet week, Home" 80,502.0 680x56 bottomgap 242.0 rgba(0, 0, 0, 0)
+   "Sign in as a demo lifter who has totaled" 80,570.0 680x56 bottomgap 174.0 rgba(0, 0, 0, 0)
+   "Set the test meet’s flight hour now" 80,638.0 680x56 bottomgap 106.0 rgba(0, 0, 0, 0)
+   "Open the test meet’s platform now" 80,706.0 680x56 bottomgap 38.0 rgba(0, 0, 0, 0)
+   "Close the test meet’s platform now" 80,774.0 680x56 bottomgap -30.0 rgba(0, 0, 0, 0)
+   "Run the clip deadline now" 80,842.0 680x56 bottomgap -98.0 rgba(0, 0, 0, 0)
+   "Give the test lifter good bench and deadlift attempts now" 80,910.0 680x56 bottomgap -166.0 rgba(0, 0, 0, 0)
+   "Make the test lifter’s next clip re-make fail" 80,978.0 680x56 bottomgap -234.0 rgba(0, 0, 0, 0)
+   "Give the test meet five Barbell totals past its clip deadline" 80,1046.0 680x56 bottomgap -302.0 rgba(0, 0, 0, 0)
+   "Make the test lifter’s next referee frames go over the cap" 80,1114.0 680x80 bottomgap -394.0 rgba(0, 0, 0, 0)
+== /rules 200
+-- quotes /rules: straight 1: You pressed before the 'Press!' call. Next time,  | curly 23
+== /privacy 200
+-- quotes /privacy: straight 0 | curly 5
+== /signin 200
+-- quotes /signin: straight 0 | curly 0
+== / 200
+-- quotes /: straight 0 | curly 6
+== /demo 200
+-- quotes /demo: straight 0 | curly 0

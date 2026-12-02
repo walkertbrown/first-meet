@@ -1,0 +1,110 @@
+==== America/Chicago 200
+frames:
+  129 page-title y96 h88 "88 days" | body-l y200 h52 "pm Eastern · 5 pm Pacific." | body y532 h107 "ruary 26, at 6 am Eastern."
+  375 page-title y96 h88 "88 days" | body-l y200 h52 " Eastern (7 pm your time)." | body y532 h107 " Eastern (5 am your time)."
+-- chicago 360 dark
+   sw 360/360 body rgb(14, 15, 20)
+   title "Soo is live in 88 days" 20,96 320x88 Anybody 800 40px/44px rgb(241, 239, 232) | num num fv "lining-nums tabular-nums" ws normal | "88 days" 1 line
+   body-l live-time 20,200 320x52 18px/26px rgb(241, 239, 232) | shown "Saturday, February 27, at 8 pm Eastern (7 pm your time)." h52 | room h52 vis hidden | "(7 pm your time)" 1 line | "February 27" 1 line
+   body board-empty live-time 20,532 320x107 17px/25px rgb(169, 172, 182) | shown "No totals yet. The platform opens Friday, February 26, at 6 am Eastern (5 am your time)." h75 | room h75 vis hidden | "(5 am your time)" 2 lines BROKEN | "February 26" 1 line
+-- chicago 375 light
+   sw 375/375 body rgb(14, 15, 20)
+   title "Soo is live in 88 days" 20,96 335x88 Anybody 800 40px/44px rgb(241, 239, 232) | num num fv "lining-nums tabular-nums" ws normal | "88 days" 2 lines BROKEN
+   body-l live-time 20,200 335x52 18px/26px rgb(241, 239, 232) | shown "Saturday, February 27, at 8 pm Eastern (7 pm your time)." h52 | room h52 vis hidden | "(7 pm your time)" 2 lines BROKEN | "February 27" 1 line
+   body board-empty live-time 20,532 335x107 17px/25px rgb(169, 172, 182) | shown "No totals yet. The platform opens Friday, February 26, at 6 am Eastern (5 am your time)." h75 | room h75 vis hidden | "(5 am your time)" 2 lines BROKEN | "February 26" 1 line
+-- chicago 390 dark
+   sw 390/390 body rgb(14, 15, 20)
+   title "Soo is live in 88 days" 20,96 350x88 Anybody 800 40px/44px rgb(241, 239, 232) | num num fv "lining-nums tabular-nums" ws normal | "88 days" 2 lines BROKEN
+   body-l live-time 20,200 350x52 18px/26px rgb(241, 239, 232) | shown "Saturday, February 27, at 8 pm Eastern (7 pm your time)." h52 | room h52 vis hidden | "(7 pm your time)" 2 lines BROKEN | "February 27" 1 line
+   body board-empty live-time 20,532 350x107 17px/25px rgb(169, 172, 182) | shown "No totals yet. The platform opens Friday, February 26, at 6 am Eastern (5 am your time)." h75 | room h75 vis hidden | "(5 am your time)" 2 lines BROKEN | "February 26" 1 line
+-- chicago 390 light
+   sw 390/390 body rgb(14, 15, 20)
+   title "Soo is live in 88 days" 20,96 350x88 Anybody 800 40px/44px rgb(241, 239, 232) | num num fv "lining-nums tabular-nums" ws normal | "88 days" 2 lines BROKEN
+   body-l live-time 20,200 350x52 18px/26px rgb(241, 239, 232) | shown "Saturday, February 27, at 8 pm Eastern (7 pm your time)." h52 | room h52 vis hidden | "(7 pm your time)" 2 lines BROKEN | "February 27" 1 line
+   body board-empty live-time 20,532 350x107 17px/25px rgb(169, 172, 182) | shown "No totals yet. The platform opens Friday, February 26, at 6 am Eastern (5 am your time)." h75 | room h75 vis hidden | "(5 am your time)" 2 lines BROKEN | "February 26" 1 line
+-- chicago 1280 dark
+   sw 1280/1280 body rgb(14, 15, 20)
+   title "Soo is live in 88 days" 80,96 1120x44 Anybody 800 40px/44px rgb(241, 239, 232) | num num fv "lining-nums tabular-nums" ws normal | "88 days" 1 line
+   body-l live-time 80,156 1120x26 18px/26px rgb(241, 239, 232) | shown "Saturday, February 27, at 8 pm Eastern (7 pm your time)." h26 | room h26 vis hidden | "(7 pm your time)" 1 line | "February 27" 1 line
+   body board-empty live-time 80,306 1120x57 17px/25px rgb(169, 172, 182) | shown "No totals yet. The platform opens Friday, February 26, at 6 am Eastern (5 am your time)." h25 | room h25 vis hidden | "(5 am your time)" 1 line | "February 26" 1 line
+-- chicago 1280 light
+   sw 1280/1280 body rgb(14, 15, 20)
+   title "Soo is live in 88 days" 80,96 1120x44 Anybody 800 40px/44px rgb(241, 239, 232) | num num fv "lining-nums tabular-nums" ws normal | "88 days" 1 line
+   body-l live-time 80,156 1120x26 18px/26px rgb(241, 239, 232) | shown "Saturday, February 27, at 8 pm Eastern (7 pm your time)." h26 | room h26 vis hidden | "(7 pm your time)" 1 line | "February 27" 1 line
+   body board-empty live-time 80,306 1120x57 17px/25px rgb(169, 172, 182) | shown "No totals yet. The platform opens Friday, February 26, at 6 am Eastern (5 am your time)." h25 | room h25 vis hidden | "(5 am your time)" 1 line | "February 26" 1 line
+-- chicago sweep 320–430: 
+   335: sw 335/335 body rgb(14, 15, 20) /    body board-empty live-time 20,532 295x107 17px/25px rgb(169, 172, 182) | shown "No totals yet. The platform opens Friday, February 26, at 6 am Eastern (5 am your time)." h75 | room h75 vis hidden | "(5 am your time)" 2 lines BROKEN | "February 26" 1 line
+   336: sw 336/336 body rgb(14, 15, 20) /    body board-empty live-time 20,532 296x107 17px/25px rgb(169, 172, 182) | shown "No totals yet. The platform opens Friday, February 26, at 6 am Eastern (5 am your time)." h75 | room h75 vis hidden | "(5 am your time)" 2 lines BROKEN | "February 26" 1 line
+   337: sw 337/337 body rgb(14, 15, 20) /    body board-empty live-time 20,532 297x107 17px/25px rgb(169, 172, 182) | shown "No totals yet. The platform opens Friday, February 26, at 6 am Eastern (5 am your time)." h75 | room h75 vis hidden | "(5 am your time)" 2 lines BROKEN | "February 26" 1 line
+   338: sw 338/338 body rgb(14, 15, 20) /    body board-empty live-time 20,532 298x107 17px/25px rgb(169, 172, 182) | shown "No totals yet. The platform opens Friday, February 26, at 6 am Eastern (5 am your time)." h75 | room h75 vis hidden | "(5 am your time)" 2 lines BROKEN | "February 26" 1 line
+   339: sw 339/339 body rgb(14, 15, 20) /    body board-empty live-time 20,532 299x107 17px/25px rgb(169, 172, 182) | shown "No totals yet. The platform opens Friday, February 26, at 6 am Eastern (5 am your time)." h75 | room h75 vis hidden | "(5 am your time)" 2 lines BROKEN | "February 26" 1 line
+   340: sw 340/340 body rgb(14, 15, 20) /    body board-empty live-time 20,532 300x107 17px/25px rgb(169, 172, 182) | shown "No totals yet. The platform opens Friday, February 26, at 6 am Eastern (5 am your time)." h75 | room h75 vis hidden | "(5 am your time)" 2 lines BROKEN | "February 26" 1 line
+   341: sw 341/341 body rgb(14, 15, 20) /    body board-empty live-time 20,532 301x107 17px/25px rgb(169, 172, 182) | shown "No totals yet. The platform opens Friday, February 26, at 6 am Eastern (5 am your time)." h75 | room h75 vis hidden | "(5 am your time)" 2 lines BROKEN | "February 26" 1 line
+   342: sw 342/342 body rgb(14, 15, 20) /    body board-empty live-time 20,532 302x107 17px/25px rgb(169, 172, 182) | shown "No totals yet. The platform opens Friday, February 26, at 6 am Eastern (5 am your time)." h75 | room h75 vis hidden | "(5 am your time)" 2 lines BROKEN | "February 26" 1 line
+   343: sw 343/343 body rgb(14, 15, 20) /    body board-empty live-time 20,532 303x107 17px/25px rgb(169, 172, 182) | shown "No totals yet. The platform opens Friday, February 26, at 6 am Eastern (5 am your time)." h75 | room h75 vis hidden | "(5 am your time)" 2 lines BROKEN | "February 26" 1 line
+   344: sw 344/344 body rgb(14, 15, 20) /    body board-empty live-time 20,532 304x107 17px/25px rgb(169, 172, 182) | shown "No totals yet. The platform opens Friday, February 26, at 6 am Eastern (5 am your time)." h75 | room h75 vis hidden | "(5 am your time)" 2 lines BROKEN | "February 26" 1 line
+   345: sw 345/345 body rgb(14, 15, 20) /    body board-empty live-time 20,532 305x107 17px/25px rgb(169, 172, 182) | shown "No totals yet. The platform opens Friday, February 26, at 6 am Eastern (5 am your time)." h75 | room h75 vis hidden | "(5 am your time)" 2 lines BROKEN | "February 26" 1 line
+   346: sw 346/346 body rgb(14, 15, 20) /    body board-empty live-time 20,532 306x107 17px/25px rgb(169, 172, 182) | shown "No totals yet. The platform opens Friday, February 26, at 6 am Eastern (5 am your time)." h75 | room h75 vis hidden | "(5 am your time)" 2 lines BROKEN | "February 26" 1 line
+==== America/New_York 200
+frames:
+  294 page-title y96 h88 "88 days" | body-l y200 h52 "pm Eastern · 5 pm Pacific." | body y532 h107 "ruary 26, at 6 am Eastern."
+-- newyork 360 dark
+   sw 360/360 body rgb(14, 15, 20)
+   title "Soo is live in 88 days" 20,96 320x88 Anybody 800 40px/44px rgb(241, 239, 232) | num num fv "lining-nums tabular-nums" ws normal | "88 days" 1 line
+   body-l live-time 20,200 320x52 18px/26px rgb(241, 239, 232) | shown "Saturday, February 27, at 8 pm Eastern · 5 pm Pacific." h52 | room h52 vis hidden | no bracket | "February 27" 1 line
+   body board-empty live-time 20,532 320x107 17px/25px rgb(169, 172, 182) | shown "No totals yet. The platform opens Friday, February 26, at 6 am Eastern." h75 | room h75 vis hidden | no bracket | "February 26" 1 line
+-- newyork 390 dark
+   sw 390/390 body rgb(14, 15, 20)
+   title "Soo is live in 88 days" 20,96 350x88 Anybody 800 40px/44px rgb(241, 239, 232) | num num fv "lining-nums tabular-nums" ws normal | "88 days" 2 lines BROKEN
+   body-l live-time 20,200 350x52 18px/26px rgb(241, 239, 232) | shown "Saturday, February 27, at 8 pm Eastern · 5 pm Pacific." h52 | room h52 vis hidden | no bracket | "February 27" 1 line
+   body board-empty live-time 20,532 350x107 17px/25px rgb(169, 172, 182) | shown "No totals yet. The platform opens Friday, February 26, at 6 am Eastern." h75 | room h75 vis hidden | no bracket | "February 26" 1 line
+-- newyork 1280 light
+   sw 1280/1280 body rgb(14, 15, 20)
+   title "Soo is live in 88 days" 80,96 1120x44 Anybody 800 40px/44px rgb(241, 239, 232) | num num fv "lining-nums tabular-nums" ws normal | "88 days" 1 line
+   body-l live-time 80,156 1120x26 18px/26px rgb(241, 239, 232) | shown "Saturday, February 27, at 8 pm Eastern · 5 pm Pacific." h26 | room h26 vis hidden | no bracket | "February 27" 1 line
+   body board-empty live-time 80,306 1120x57 17px/25px rgb(169, 172, 182) | shown "No totals yet. The platform opens Friday, February 26, at 6 am Eastern." h25 | room h25 vis hidden | no bracket | "February 26" 1 line
+-- newyork sweep 320–430: 
+   374: sw 374/374 body rgb(14, 15, 20) /    title "Soo is live in 88 days" 20,96 334x88 Anybody 800 40px/44px rgb(241, 239, 232) | num num fv "lining-nums tabular-nums" ws normal | "88 days" 2 lines BROKEN
+   375: sw 375/375 body rgb(14, 15, 20) /    title "Soo is live in 88 days" 20,96 335x88 Anybody 800 40px/44px rgb(241, 239, 232) | num num fv "lining-nums tabular-nums" ws normal | "88 days" 2 lines BROKEN
+   376: sw 376/376 body rgb(14, 15, 20) /    title "Soo is live in 88 days" 20,96 336x88 Anybody 800 40px/44px rgb(241, 239, 232) | num num fv "lining-nums tabular-nums" ws normal | "88 days" 2 lines BROKEN
+   377: sw 377/377 body rgb(14, 15, 20) /    title "Soo is live in 88 days" 20,96 337x88 Anybody 800 40px/44px rgb(241, 239, 232) | num num fv "lining-nums tabular-nums" ws normal | "88 days" 2 lines BROKEN
+   378: sw 378/378 body rgb(14, 15, 20) /    title "Soo is live in 88 days" 20,96 338x88 Anybody 800 40px/44px rgb(241, 239, 232) | num num fv "lining-nums tabular-nums" ws normal | "88 days" 2 lines BROKEN
+   379: sw 379/379 body rgb(14, 15, 20) /    title "Soo is live in 88 days" 20,96 339x88 Anybody 800 40px/44px rgb(241, 239, 232) | num num fv "lining-nums tabular-nums" ws normal | "88 days" 2 lines BROKEN
+   380: sw 380/380 body rgb(14, 15, 20) /    title "Soo is live in 88 days" 20,96 340x88 Anybody 800 40px/44px rgb(241, 239, 232) | num num fv "lining-nums tabular-nums" ws normal | "88 days" 2 lines BROKEN
+   381: sw 381/381 body rgb(14, 15, 20) /    title "Soo is live in 88 days" 20,96 341x88 Anybody 800 40px/44px rgb(241, 239, 232) | num num fv "lining-nums tabular-nums" ws normal | "88 days" 2 lines BROKEN
+   382: sw 382/382 body rgb(14, 15, 20) /    title "Soo is live in 88 days" 20,96 342x88 Anybody 800 40px/44px rgb(241, 239, 232) | num num fv "lining-nums tabular-nums" ws normal | "88 days" 2 lines BROKEN
+   383: sw 383/383 body rgb(14, 15, 20) /    title "Soo is live in 88 days" 20,96 343x88 Anybody 800 40px/44px rgb(241, 239, 232) | num num fv "lining-nums tabular-nums" ws normal | "88 days" 2 lines BROKEN
+   384: sw 384/384 body rgb(14, 15, 20) /    title "Soo is live in 88 days" 20,96 344x88 Anybody 800 40px/44px rgb(241, 239, 232) | num num fv "lining-nums tabular-nums" ws normal | "88 days" 2 lines BROKEN
+   385: sw 385/385 body rgb(14, 15, 20) /    title "Soo is live in 88 days" 20,96 345x88 Anybody 800 40px/44px rgb(241, 239, 232) | num num fv "lining-nums tabular-nums" ws normal | "88 days" 2 lines BROKEN
+==== Europe/London 200
+frames:
+  280 page-title y96 h88 "88 days" | body-l y200 h52 "pm Eastern · 5 pm Pacific." | body y532 h107 "ruary 26, at 6 am Eastern."
+  490 page-title y96 h88 "88 days" | body-l y200 h52 " Eastern (1 am your time)." | body y532 h107 "Eastern (11 am your time)."
+-- london 360 dark
+   sw 360/360 body rgb(14, 15, 20)
+   title "Soo is live in 88 days" 20,96 320x88 Anybody 800 40px/44px rgb(241, 239, 232) | num num fv "lining-nums tabular-nums" ws normal | "88 days" 1 line
+   body-l live-time 20,200 320x52 18px/26px rgb(241, 239, 232) | shown "Saturday, February 27, at 8 pm Eastern (1 am your time)." h52 | room h52 vis hidden | "(1 am your time)" 1 line | "February 27" 1 line
+   body board-empty live-time 20,532 320x107 17px/25px rgb(169, 172, 182) | shown "No totals yet. The platform opens Friday, February 26, at 6 am Eastern (11 am your time)." h75 | room h75 vis hidden | "(11 am your time)" 2 lines BROKEN | "February 26" 1 line
+-- london 390 dark
+   sw 390/390 body rgb(14, 15, 20)
+   title "Soo is live in 88 days" 20,96 350x88 Anybody 800 40px/44px rgb(241, 239, 232) | num num fv "lining-nums tabular-nums" ws normal | "88 days" 2 lines BROKEN
+   body-l live-time 20,200 350x52 18px/26px rgb(241, 239, 232) | shown "Saturday, February 27, at 8 pm Eastern (1 am your time)." h52 | room h52 vis hidden | "(1 am your time)" 2 lines BROKEN | "February 27" 1 line
+   body board-empty live-time 20,532 350x107 17px/25px rgb(169, 172, 182) | shown "No totals yet. The platform opens Friday, February 26, at 6 am Eastern (11 am your time)." h75 | room h75 vis hidden | "(11 am your time)" 2 lines BROKEN | "February 26" 1 line
+-- london 1280 light
+   sw 1280/1280 body rgb(14, 15, 20)
+   title "Soo is live in 88 days" 80,96 1120x44 Anybody 800 40px/44px rgb(241, 239, 232) | num num fv "lining-nums tabular-nums" ws normal | "88 days" 1 line
+   body-l live-time 80,156 1120x26 18px/26px rgb(241, 239, 232) | shown "Saturday, February 27, at 8 pm Eastern (1 am your time)." h26 | room h26 vis hidden | "(1 am your time)" 1 line | "February 27" 1 line
+   body board-empty live-time 80,306 1120x57 17px/25px rgb(169, 172, 182) | shown "No totals yet. The platform opens Friday, February 26, at 6 am Eastern (11 am your time)." h25 | room h25 vis hidden | "(11 am your time)" 1 line | "February 26" 1 line
+-- london sweep 320–430: 
+   343: sw 343/343 body rgb(14, 15, 20) /    body board-empty live-time 20,532 303x107 17px/25px rgb(169, 172, 182) | shown "No totals yet. The platform opens Friday, February 26, at 6 am Eastern (11 am your time)." h75 | room h75 vis hidden | "(11 am your time)" 2 lines BROKEN | "February 26" 1 line
+   344: sw 344/344 body rgb(14, 15, 20) /    body board-empty live-time 20,532 304x107 17px/25px rgb(169, 172, 182) | shown "No totals yet. The platform opens Friday, February 26, at 6 am Eastern (11 am your time)." h75 | room h75 vis hidden | "(11 am your time)" 2 lines BROKEN | "February 26" 1 line
+   345: sw 345/345 body rgb(14, 15, 20) /    body board-empty live-time 20,532 305x107 17px/25px rgb(169, 172, 182) | shown "No totals yet. The platform opens Friday, February 26, at 6 am Eastern (11 am your time)." h75 | room h75 vis hidden | "(11 am your time)" 2 lines BROKEN | "February 26" 1 line
+   346: sw 346/346 body rgb(14, 15, 20) /    body board-empty live-time 20,532 306x107 17px/25px rgb(169, 172, 182) | shown "No totals yet. The platform opens Friday, February 26, at 6 am Eastern (11 am your time)." h75 | room h75 vis hidden | "(11 am your time)" 2 lines BROKEN | "February 26" 1 line
+   347: sw 347/347 body rgb(14, 15, 20) /    body board-empty live-time 20,532 307x107 17px/25px rgb(169, 172, 182) | shown "No totals yet. The platform opens Friday, February 26, at 6 am Eastern (11 am your time)." h75 | room h75 vis hidden | "(11 am your time)" 2 lines BROKEN | "February 26" 1 line
+   348: sw 348/348 body rgb(14, 15, 20) /    body board-empty live-time 20,532 308x107 17px/25px rgb(169, 172, 182) | shown "No totals yet. The platform opens Friday, February 26, at 6 am Eastern (11 am your time)." h75 | room h75 vis hidden | "(11 am your time)" 2 lines BROKEN | "February 26" 1 line
+   349: sw 349/349 body rgb(14, 15, 20) /    body board-empty live-time 20,532 309x107 17px/25px rgb(169, 172, 182) | shown "No totals yet. The platform opens Friday, February 26, at 6 am Eastern (11 am your time)." h75 | room h75 vis hidden | "(11 am your time)" 2 lines BROKEN | "February 26" 1 line
+   350: sw 350/350 body rgb(14, 15, 20) /    body board-empty live-time 20,532 310x107 17px/25px rgb(169, 172, 182) | shown "No totals yet. The platform opens Friday, February 26, at 6 am Eastern (11 am your time)." h75 | room h75 vis hidden | "(11 am your time)" 2 lines BROKEN | "February 26" 1 line
+   351: sw 351/351 body rgb(14, 15, 20) /    body board-empty live-time 20,532 311x107 17px/25px rgb(169, 172, 182) | shown "No totals yet. The platform opens Friday, February 26, at 6 am Eastern (11 am your time)." h75 | room h75 vis hidden | "(11 am your time)" 2 lines BROKEN | "February 26" 1 line
+   352: sw 352/352 body rgb(14, 15, 20) /    body board-empty live-time 20,532 312x107 17px/25px rgb(169, 172, 182) | shown "No totals yet. The platform opens Friday, February 26, at 6 am Eastern (11 am your time)." h75 | room h75 vis hidden | "(11 am your time)" 2 lines BROKEN | "February 26" 1 line
+   353: sw 353/353 body rgb(14, 15, 20) /    body board-empty live-time 20,532 313x107 17px/25px rgb(169, 172, 182) | shown "No totals yet. The platform opens Friday, February 26, at 6 am Eastern (11 am your time)." h75 | room h75 vis hidden | "(11 am your time)" 2 lines BROKEN | "February 26" 1 line
+   354: sw 354/354 body rgb(14, 15, 20) /    body board-empty live-time 20,532 314x107 17px/25px rgb(169, 172, 182) | shown "No totals yet. The platform opens Friday, February 26, at 6 am Eastern (11 am your time)." h75 | room h75 vis hidden | "(11 am your time)" 2 lines BROKEN | "February 26" 1 line
