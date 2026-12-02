@@ -132,13 +132,18 @@ const GYM_BENCH_KG = 60;
 
 /** The by-eye calls changed after run 1, each by The Playner's ruling (3.4d step 11, "Run 1's miss"). */
 export const CHANGED_AFTER_RUN_1: Record<string, { call: string; note: string }> = {
-  AMih: { call: 'red:no_lockout', note: 'changed after run 1: red no_lockout, Rack! before her lockout (The Playner, Dec 2, 9:15 AM UTC)' },
+  AMih: { call: 'red:no_lockout', note: 'changed after run 1: red no_lockout, the head spotter\'s hands are on the bar at about 27.8 s source (7.87 s in the cut), before lockout (VibeSearch, Dec 2, 3:17 AM; The Playner, 3:38 AM)' },
 };
 
 /**
  * The bench attempts. `opts.trace` may change each clip's phone trace before it's cut (test_pause.py's planted frames
  * and slower cameras, through pauses.ts); the server's tracks are never changed.
  */
+// gym clips that can't be entered truthfully as any lift the meet has (The Playner, Dec 2, 3:36 AM)
+const GYM_LEFT_OUT: Record<string, string> = {
+  hIuj: 'a lying press with one dumbbell: neither a Barbell bench nor Home\'s overhead press, so it can\'t be entered truthfully (The Playner, Dec 2)',
+};
+
 export function benchAttempts(opts: { trace?: (id: string, tr: Trace) => Trace } = {}): { attempts: Attempt[]; left_out: { id: string; why: string }[] } {
   const eye = json<Record<string, Eye>>(join(BENCH, 'eyetimes.json'));
   const read = (id: string) => json<Trace>(join(BENCH, 'traces', `${id}.json`));
@@ -181,6 +186,8 @@ export function benchAttempts(opts: { trace?: (id: string, tr: Trace) => Trace }
 
   // the gym reps: each sure rep its own attempt, one rep a cut (The Playner, 11:20 PM)
   for (const g of json<{ attempts: GymCall[] }>(join(BENCH, 'calls-run1.json')).attempts) {
+    const out = GYM_LEFT_OUT[g.id.slice(0, 4)];
+    if (out) { left_out.push({ id: `${g.id.slice(0, 4)}-r1`, why: out }, { id: `${g.id.slice(0, 4)}-r1-lost`, why: out }); continue; }
     const tr = trace(g.id), sv = server(g.id);
     // the cuts come from the trace as recorded, so a changed trace (opts.trace) never moves a command
     const reps = gymReps(g.id, read(g.id), g.start[0], g.reps, eye);
@@ -394,11 +401,13 @@ export type Pin = { from: string; known: string[]; clips: string[] };
  * A third of the clips in each group, rounded up, by a seeded shuffle; all of a clip's attempts go together.
  * At least 2 sure reds are held back, or the next seed is taken.
  */
-export function holdout(attempts: Attempt[], seed0: number, pin?: Pin) {
+export type Held = { seed: number; pinned_from?: string; clips: string[]; attempts: string[] };
+
+export function holdout(attempts: Attempt[], seed0: number, pin?: Pin): Held {
   // pinned (after run 1): the clips run 1 knew keep their side; only clips new since then are shuffled, by group
   if (pin) {
     const fresh = attempts.filter(a => !pin.known.includes(a.source));
-    const h = fresh.length ? holdout(fresh, seed0) : { seed: seed0, clips: [] as string[] };
+    const h: Pick<Held, 'seed' | 'clips'> = fresh.length ? holdout(fresh, seed0) : { seed: seed0, clips: [] };
     const held = new Set([...pin.clips.filter(c => attempts.some(a => a.source === c)), ...h.clips]);
     return { seed: h.seed, pinned_from: pin.from, clips: [...held].sort(), attempts: attempts.filter(a => held.has(a.source)).map(a => a.id) };
   }

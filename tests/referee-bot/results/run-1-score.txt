@@ -1,3 +1,5 @@
+(The four "bench reds" part notes were printed after the run, on run 1's own set: the first three at 72530b4, the fourth, "on-time Press!", with the hIuj fix. The Playner, Dec 2, 3:19 and 3:38 AM. Nothing else changed.)
+
 
 == tests/referee-bot/results/run-1.json  (runs: run_1, model claude-opus-5-5, commit d5cde95, 2026-12-02T09:09:18.654Z)
    -- run: 69 attempts
@@ -15,6 +17,7 @@
    note: bench reds, lost-track reds: 2 of 6 caught; missed: Nazt-lost, 6K8v-r3-lost, VM_y-r4-lost, xXFj-r1-lost
    note: bench reds, Nazt (a lockout red): 0 of 1 caught; missed: Nazt
    note: bench reds, sure reds with no Press!: 11 of 15 caught; missed: 6K8v-r3, Nv9h-r2, VM_y-r3, VM_y-r4
+   note: bench reds, sure reds with an on-time Press!: 0 of 0 caught
    note: Press! inside a stuck stretch: IA0P-r3-stuck -> white (answer white)
    -- item 113's allowance: the planted cuts (recorded) and the three pauses on the line
   AMih             counted   eye 0.57 s, sent: Pause: the bar was still 0.3 s before Press!  ->  left red (no_lockout), head red (no_lockout), right red (no_lockout)

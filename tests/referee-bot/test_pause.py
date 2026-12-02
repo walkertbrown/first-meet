@@ -129,11 +129,11 @@ class PauseAgainstEye(unittest.TestCase):
     def test_runs_cover_every_camera_tick_and_plant(self):
         got = {(r['camera'], r['tick'], r['plant']) for r in runs()}
         self.assertEqual(got, {(c, t, p) for c in (30, 20, 15) for t in _TICKS for p in (0, 0.05, -0.05)})
-        # the 14 benches with a Press! on a pause of 0.5 s or more by eye are sent a number on the recorded trace (IA0P
-        # rep 2's frozen track reads "not measured", and the lost-track cuts never have one), so the check has
-        # something to bite on, and a line blanked shows here
+        # the 13 benches with a Press! on a pause of 0.5 s or more by eye are sent a number on the recorded trace (IA0P
+        # rep 2's frozen track reads "not measured", and the lost-track cuts never have one; hIuj-r1 is left out,
+        # The Playner, Dec 2), so the check has something to bite on, and a line blanked shows here
         whites = [x['id'] for x in runs()[0]['rows'] if (x['eye_pause_s'] or 0) >= 0.5 and x['sent_s'] is not None]
-        self.assertEqual(len(whites), 14, whites)
+        self.assertEqual(len(whites), 13, whites)
 
     def test_unplanted_every_line_against_the_eye(self):
         bad = [f'{x["id"]} at {name(r)}: {against_eye(x)}' for r in runs() if not r['plant'] for x in r['rows']
