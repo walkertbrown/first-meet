@@ -34,6 +34,76 @@ class Pick(unittest.TestCase):
         for t in flagged:
             self.assertIn(t, times)
 
+    # plan 3.4d step 1 (Dec 2): the cap is 60, always; flagged spans shrink evenly, the bench's touch and pause last
+    HOME7 = [6866, 7666, 8800, 9800, 11000, 12000, 13333, 14333, 15800, 16666, 18466, 19400, 21266, 22133]   # CppI-t1
+
+    @staticmethod
+    def run_around(times, ms, step):
+        """How many frames run unbroken before and after the frame nearest `ms`."""
+        have = sorted(times)
+        own = min(have, key=lambda t: abs(t - ms))
+        i = have.index(own)
+        lo = i
+        while lo > 0 and have[lo] - have[lo - 1] < 1.5 * step:
+            lo -= 1
+        hi = i
+        while hi < len(have) - 1 and have[hi + 1] - have[hi] < 1.5 * step:
+            hi += 1
+        return own, i - lo, hi - i
+
+    def test_a_7_rep_home_bench_with_every_rep_flagged_ends_at_exactly_60_with_each_moments_own_frame_centred(self):
+        cmds = [(0, 'Bar is loaded.'), (333, 'Start!'), (22266, 'Rack!')]
+        moments = [{'ms': ms, 'flagged': True} for ms in self.HOME7] + [{'ms': 6866, 'flagged': True}]
+        frames = rf.frame_times(30, 23_533)
+        uncapped = rf.pick(30, 23_533, cmds, moments, cap=10_000)
+        self.assertGreater(len(uncapped), 150)   # every frame 0.4 s either side of 14 moments
+        times = rf.pick(30, 23_533, cmds, moments)
+        self.assertEqual(len(times), 60)
+        for ms in self.HOME7:
+            own, before, after = self.run_around(times, ms, 1000 / 30)
+            self.assertEqual(own, min(frames, key=lambda f: abs(f - ms)), ms)
+            self.assertGreaterEqual(before + after, 2, ms)   # its own frame and the ones nearest it
+            self.assertLessEqual(abs(before - after), 1, ms)   # centred on the moment by time
+
+    def test_every_flagged_span_shrinks_alike(self):
+        cmds = [(0, 'Bar is loaded.'), (333, 'Start!'), (22266, 'Rack!')]
+        times = rf.pick(30, 23_533, cmds, [{'ms': ms, 'flagged': True} for ms in self.HOME7])
+        sizes = {ms: sum(self.run_around(times, ms, 1000 / 30)[1:]) for ms in self.HOME7}
+        self.assertLessEqual(max(sizes.values()) - min(sizes.values()), 2, sizes)
+
+    def test_on_the_bench_the_lockout_shrinks_before_the_touch_and_the_pause(self):
+        cmds = [(0, 'Bar is loaded.'), (1000, 'Start!'), (3000, 'Press!'), (5000, 'Rack!')]
+        moments = [{'ms': 2400, 'flagged': True, 'before': rf.TOUCH_BEFORE_MS}, {'ms': 4200, 'flagged': True}]
+        every = rf.frame_times(15, 6000)
+        touch_and_pause = [t for t in every if 2400 - 700 <= t <= 3300]
+        times = rf.pick(15, 6000, cmds, moments, pause=(2400, 3000), cap=len(touch_and_pause) + 3)
+        for t in touch_and_pause:
+            self.assertIn(t, times)
+        self.assertIn(4200, times)   # the lockout keeps its own frame
+        self.assertLess(len([t for t in times if 3800 <= t <= 4600]), 12)   # but not its full 0.4 s
+        # with less room the touch and the pause shrink too, and the cap still holds
+        tight = rf.pick(15, 6000, cmds, moments, pause=(2400, 3000), cap=10)
+        self.assertEqual(len(tight), 10)
+        self.assertIn(2400, tight)
+        self.assertIn(4200, tight)
+
+    def test_a_capped_pick_reports_its_flagged_count_and_the_spans_as_cut(self):
+        moments = [{'ms': ms, 'flagged': True} for ms in self.HOME7]
+        rep = {}
+        rf.pick(30, 23_533, [(500, 'Start!'), (23_000, 'Rack!')], moments, report=rep)
+        self.assertGreater(rep['capped']['flagged'], 150)
+        spans = rep['capped']['spans_ms']
+        self.assertEqual(len(spans), len(self.HOME7))
+        self.assertTrue(all(lo < ms < hi and hi - lo < 800 for (lo, hi), ms in zip(spans, self.HOME7)))
+        under = {}
+        rf.pick(30, 23_533, [(500, 'Start!'), (23_000, 'Rack!')], moments[:1], report=under)
+        self.assertEqual(under, {})
+
+    def test_more_moments_than_the_cap_still_ends_at_the_cap(self):
+        cmds = [(0, 'Weights ready.'), (500, 'Start!'), (40_000, 'Rack!')]
+        moments = [{'ms': 1000 + i * 500, 'flagged': True} for i in range(78)]
+        self.assertEqual(len(rf.pick(15, 41_000, cmds, moments)), 60)
+
     def test_the_bench_pause_is_every_frame_from_the_lowest_point_to_0_3_s_after_press(self):
         cmds = [(0, 'Bar is loaded.'), (1000, 'Start!'), (3000, 'Press!'), (5000, 'Rack!')]
         times = rf.pick(15, 6000, cmds, [], pause=(2400, 3000))
@@ -270,17 +340,18 @@ class BenchFrames(unittest.TestCase):
             self.assertTrue(any(abs(t - u) <= 34 for u in times), t)   # within half a frame: pick merges closer ones
 
     def around(self, times, how, touch, lockout):
-        """The touch and lockout found within a frame of where the bar was, and every frame 0.4 s either side."""
+        """The touch and lockout found within a frame of where the bar was; every frame from 0.7 s before the touch
+        to 0.4 s after it, and 0.4 s either side of the lockout (plan 3.4d, Dec 2)."""
         self.assertLessEqual(abs(how['touch'] - touch), 70, how)
         self.assertLessEqual(abs(how['lockout'] - lockout), 70, how)
-        self.has(times, how['touch'] - 400, how['touch'] + 400)
+        self.has(times, how['touch'] - 700, how['touch'] + 400)
         self.has(times, how['lockout'] - 400, how['lockout'] + 400)
 
     def extra(self, times, a, b):
         """Frames between a and b beyond the 2-a-second ones."""
         return [t for t in times if a <= t <= b and t % 500]
 
-    def test_from_the_path_every_frame_0_4_s_either_side_of_the_touch_and_the_lockout(self):
+    def test_from_the_path_every_frame_from_0_7_s_before_the_touch_and_0_4_s_either_side_of_the_lockout(self):
         cases = ((NO_PRESS, {'start_ms': 1000, 'press_ms': None, 'rack_ms': 4000}),
                  (PRESS, {'start_ms': 1000, 'press_ms': 2600, 'rack_ms': 5600}))
         for commands, bench in cases:
@@ -292,7 +363,7 @@ class BenchFrames(unittest.TestCase):
             self.around(times, how, 2000, lock)
             if bench['press_ms'] is not None:
                 self.has(times, how['touch'], 2900)   # the pause: the touch to 0.3 s after Press!
-            self.assertFalse(self.extra(times, 1000, 1550))
+            self.assertFalse(self.extra(times, 1000, 1250))   # nothing extra before 0.7 s ahead of the touch
 
     def test_from_the_wrists(self):
         for commands, bench in ((NO_PRESS, {'start_ms': 1000, 'press_ms': None, 'rack_ms': 4000}),
@@ -302,7 +373,7 @@ class BenchFrames(unittest.TestCase):
             self.assertEqual(min(asked), 1000)
             self.assertGreaterEqual(max(asked), (4000 if bench['press_ms'] is None else 5600) - 67)
             self.around(times, how, 2100, 3100)
-            self.assertFalse(self.extra(times, 1000, 1650))
+            self.assertFalse(self.extra(times, 1000, 1350))
 
     def test_partway(self):
         for commands, bench in ((NO_PRESS, {'start_ms': 1000, 'press_ms': None, 'rack_ms': 4000}),

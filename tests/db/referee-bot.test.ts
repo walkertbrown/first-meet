@@ -9,8 +9,10 @@ import { ORDER } from '../../web/lib/meet';
 import { keys } from '../../web/lib/r2';
 import {
   botOps, botWatch, costThisMonth, doubt, enqueue, framesJob, framesStarted, framesToStart, lease, notRunning, runJob, setSetting, sweep, takeFrames,
-  TEST_ANSWERS_KEY, type FrameStore,
+  FRAME_CAP, OVER_CAP_TEST_LINKS, TEST_ANSWERS_KEY, type FrameStore,
 } from '../../web/lib/referee/bot';
+import { ERROR_KINDS } from '../../web/lib/ops';
+import { OVER_CAP_TEST_KEY } from '../../web/lib/test-signin';
 import { NOT_SURE_NOTE } from '../../web/lib/referee/lamps';
 import { botQueue, botQueueLine, botSide } from '../../web/lib/referee/bot-view';
 import { changeLights } from '../../web/lib/referee';
@@ -199,6 +201,136 @@ describe.skipIf(!URL_)('the referee bot', () => {
     await takeFrames(db, { job_id: id, ok: false, error: 'again' });
     expect(await job(id)).toMatchObject({ status: 'doubt', doubtReason: 'no_frames' });
     expect(await attempt(sq)).toMatchObject({ status: 'judged', call: 'white' });
+  });
+
+  it("the same report twice (the worker asks again after an edge 502 or 504): the second is a 409 and changes nothing", async () => {
+    await setSetting(db, TEST_ANSWERS_KEY, 'red_white_white');
+    const sq = await closeCall();
+    const [id] = await enqueue(db, STAGING);
+    const good = { job_id: id, ok: true, frames: [0, 1, 2].map(n => ({ n, t_ms: 1500 + n * 500, sha256: 'ab'.repeat(32) })) };
+    await framesStarted(db, id);
+    for (const n of [0, 1, 2]) store.objects.set(keys.refereeFrame(sq, n), 'jpeg');
+    expect(await takeFrames(db, good)).toMatchObject({ status: 200, ready: true });
+    const once = await job(id);
+    expect(await takeFrames(db, good)).toEqual({ status: 409 });
+    expect(await job(id)).toEqual(once);
+    // one set of frames and one judging: the lamps run once, one result lands
+    await run(id);
+    expect(await takeFrames(db, good)).toEqual({ status: 409 });
+    const judged = await job(id);
+    expect(judged.status).toBe('done');
+    expect(await attempt(sq)).toMatchObject({ status: 'judged', call: 'white' });
+    const [{ n }] = await db.execute<{ n: number }>(sql`select count(*)::int as n from events where kind = 'referee_frames' and detail->>'job_id' = ${id}`);
+    expect(n).toBe(1);
+    expect(await job(id)).toEqual(judged);
+    // a failure report repeated on the first run: taken once, so the retry still comes 5 minutes later
+    await setSetting(db, TEST_ANSWERS_KEY, 'red_white_white');
+    await closeCall();
+    const [id1] = await enqueue(db, STAGING);
+    await framesStarted(db, id1);
+    const fail1 = { job_id: id1, ok: false, error: 'HTTPError: HTTP Error 503' };
+    expect(await takeFrames(db, fail1)).toMatchObject({ status: 200, ready: false });
+    const after1 = await job(id1);
+    expect(await takeFrames(db, { ...fail1, error: 'another' })).toEqual({ status: 409 });
+    expect(await job(id1)).toEqual(after1);
+    expect(after1).toMatchObject({ status: 'waiting_frames', framesTries: 1 });
+    // a failure report repeated on the last run: the first turns the job to doubt, the second is a 409
+    await setSetting(db, TEST_ANSWERS_KEY, 'red_white_white');
+    const sq2 = await closeCall();
+    const [id2] = await enqueue(db, STAGING);
+    await framesStarted(db, id2);
+    await db.update(refereeJobs).set({ framesTries: 2 }).where(eq(refereeJobs.id, id2));
+    const bad = { job_id: id2, ok: false, error: 'RuntimeError: the cut failed' };
+    await takeFrames(db, bad);
+    const doubted = await job(id2);
+    expect(doubted).toMatchObject({ status: 'doubt', doubtReason: 'no_frames' });
+    expect(await takeFrames(db, bad)).toEqual({ status: 409 });
+    expect(await job(id2)).toEqual(doubted);
+    expect(await attempt(sq2)).toMatchObject({ status: 'judged', call: 'white' });
+    expect(sq).not.toBe(sq2);
+  });
+
+  it('frames over the cap (3.4d step 1): never dropped quietly, an ERRORS line on /ops, and the job is doubt at once, three whites', async () => {
+    await setSetting(db, TEST_ANSWERS_KEY, 'red_white_white');
+    const sq = await closeCall();
+    const [id] = await enqueue(db, STAGING);
+    await framesStarted(db, id);
+    const frames = Array.from({ length: FRAME_CAP + 1 }, (_, n) => ({ n, t_ms: 1000 + n * 33 }));
+    expect(await takeFrames(db, { job_id: id, ok: true, frames })).toMatchObject({ status: 200, ready: false });
+    // the first run: no retry, since the same cut would go over again
+    expect(await job(id)).toMatchObject({ status: 'doubt', doubtReason: 'no_frames', framesTries: 1, frames: null });
+    expect((await job(id)).lastError).toContain('61 frames, over the cap of 60');
+    expect(await attempt(sq)).toMatchObject({ status: 'judged', call: 'white' });
+    const [e] = await db.execute<{ message: string }>(sql`select detail->>'message' as message from events where kind = 'error' and attempt_id = ${sq}`);
+    expect(e.message).toBe('Referee bot frames: over_cap: 61 frames, over the cap of 60');
+    expect(ERROR_KINDS).toContain('error');
+  });
+
+  it('a frame numbered past the cap counts as over it too', async () => {
+    const sq = await closeCall();
+    await setSetting(db, TEST_ANSWERS_KEY, 'red_white_white');
+    const sq2 = await closeCall();
+    const [id] = await enqueue(db, STAGING);
+    expect((await job(id)).attemptId).toBe(sq2);
+    await framesStarted(db, id);
+    expect(await takeFrames(db, { job_id: id, ok: true, frames: [{ n: 0, t_ms: 1000 }, { n: FRAME_CAP, t_ms: 1033 }] })).toMatchObject({ ready: false });
+    expect(await job(id)).toMatchObject({ status: 'doubt', doubtReason: 'no_frames' });
+    expect(await attempt(sq)).toMatchObject({ status: 'close_call' });
+  });
+
+  it("the worker's own over_cap report is doubt at once too, an ERRORS line with the worker's count", async () => {
+    await setSetting(db, TEST_ANSWERS_KEY, 'red_white_white');
+    const sq = await closeCall();
+    const [id] = await enqueue(db, STAGING);
+    await framesStarted(db, id);
+    await takeFrames(db, { job_id: id, ok: false, error: 'RuntimeError: over_cap: 177 frames, over the cap of 60' });
+    expect(await job(id)).toMatchObject({ status: 'doubt', doubtReason: 'no_frames', framesTries: 1 });
+    expect(await attempt(sq)).toMatchObject({ status: 'judged', call: 'white' });
+    const [e] = await db.execute<{ message: string }>(sql`select detail->>'message' as message from events where kind = 'error' and attempt_id = ${sq}`);
+    expect(e.message).toBe('Referee bot frames: RuntimeError: over_cap: 177 frames, over the cap of 60');
+  });
+
+  it("staging's over-the-cap switch: the test lifter's next frames job gets 4 links and a cut to the full cap, once", async () => {
+    await setSetting(db, TEST_ANSWERS_KEY, 'red_white_white');
+    const sq = await closeCall();
+    const [id] = await enqueue(db, STAGING);
+    const { lifterId } = await attempt(sq);
+    await db.insert(opsSettings).values({ key: OVER_CAP_TEST_KEY, value: `${crypto.randomUUID()},${lifterId}` });
+    const j = await framesJob(db, store, id, {});
+    expect(j).toMatchObject({ cut_to_cap: true });
+    expect(j!.upload_urls).toHaveLength(OVER_CAP_TEST_LINKS);
+    // used up: the next run (there is none on this road) would be as usual
+    expect(await db.select().from(opsSettings).where(eq(opsSettings.key, OVER_CAP_TEST_KEY))).toEqual([]);
+    const again = await framesJob(db, store, id, {});
+    expect(again).not.toHaveProperty('cut_to_cap');
+    expect(again!.upload_urls).toHaveLength(FRAME_CAP);
+  });
+
+  it("the over-the-cap switch leaves other lifters' frames alone", async () => {
+    await setSetting(db, TEST_ANSWERS_KEY, 'red_white_white');
+    await closeCall();
+    const [id] = await enqueue(db, STAGING);
+    await db.insert(opsSettings).values({ key: OVER_CAP_TEST_KEY, value: crypto.randomUUID() });
+    expect((await framesJob(db, store, id, {}))!.upload_urls).toHaveLength(FRAME_CAP);
+    expect(await db.select().from(opsSettings).where(eq(opsSettings.key, OVER_CAP_TEST_KEY))).toHaveLength(1);
+  });
+
+  it('"Frames fail" (staging): its frames runs fail in the worker, both of them, then doubt, three whites', async () => {
+    await setSetting(db, TEST_ANSWERS_KEY, 'frames_fail');
+    const sq = await closeCall();
+    const [id] = await enqueue(db, STAGING);
+    expect(await job(id)).toMatchObject({ testAnswers: 'frames_fail' });
+    expect(await framesJob(db, store, id, {})).toMatchObject({ fault: 'frames_fail' });
+    await framesStarted(db, id);
+    await takeFrames(db, { job_id: id, ok: false, error: 'RuntimeError: the cut failed: test answer "Frames fail"' });
+    expect(await job(id)).toMatchObject({ status: 'waiting_frames' });
+    await db.update(refereeJobs).set({ framesStartedAt: sql`now() - interval '6 minutes'` }).where(eq(refereeJobs.id, id));
+    expect(await framesJob(db, store, id, {})).toMatchObject({ fault: 'frames_fail' });
+    await framesStarted(db, id);
+    await takeFrames(db, { job_id: id, ok: false, error: 'RuntimeError: the cut failed: test answer "Frames fail"' });
+    expect(await job(id)).toMatchObject({ status: 'doubt', doubtReason: 'no_frames' });
+    expect(await attempt(sq)).toMatchObject({ status: 'judged', call: 'white' });
+    expect(await notRunning(db, STAGING)).toBe("the frames couldn't be made");
   });
 
   it('"Red, white, white": three lamps, a 2–1 good lift, each lamp\'s note stored, shown on 5.33 not on her attempt', async () => {

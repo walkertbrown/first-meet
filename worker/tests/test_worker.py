@@ -175,6 +175,60 @@ class OneBadClip(unittest.TestCase):
         self.assertIn('referee frames j1: skipped, the job fetch answered 0', log.getvalue())
 
 
+class RefereeFramesOverTheCap(unittest.TestCase):
+    """3.4d step 1 (Dec 2): more frames than upload links stops before any upload and reports `over_cap`."""
+
+    def setUp(self):
+        try:
+            import main
+        except ImportError as e:  # the Render SDK isn't installed
+            self.skipTest(str(e))
+        self.main = main
+        self.sent, self.cut, self.puts = [], [], []
+        self._saved = (main.post, main.rf.make_frames, main.urllib.request.urlretrieve, main.urllib.request.urlopen)
+        main.urllib.request.urlretrieve = lambda url, path: open(path, 'wb').close()
+        main.urllib.request.urlopen = lambda req, timeout=None: self.puts.append(req) or self.fail('nothing is uploaded')
+
+    def tearDown(self):
+        self.main.post, self.main.rf.make_frames, self.main.urllib.request.urlretrieve, self.main.urllib.request.urlopen = self._saved
+
+    def job(self, links, **more):
+        job = {'job_id': 'j1', 'video_url': 'https://r2.test/v', 'commands': [[200, 'Bar is loaded.']], 'moments': [], 'bench': None,
+               'upload_urls': [f'https://r2.test/{n}' for n in range(links)], **more}
+        self.main.post = lambda path, payload, timeout=30: (self.sent.append((path, payload)), (200, job if path.endswith('-job') else None))[1]
+
+    def frames(self, n):
+        def make(video, commands, moments, bench, cap=60, window=None):
+            self.cut.append(cap)
+            return [(t * 33, b'jpeg') for t in range(n)], None
+        self.main.rf.make_frames = make
+
+    def test_more_frames_than_links_reports_over_cap_with_the_count_and_uploads_nothing(self):
+        self.job(4, cut_to_cap=True)
+        self.frames(37)
+        out = self.main.referee_frames_or_report('j1')
+        self.assertEqual(self.cut, [60])   # the switch: cut to the full cap, whatever the links
+        self.assertEqual(self.puts, [])
+        self.assertEqual(self.sent[-1][0], '/api/internal/referee-frames')
+        self.assertEqual(self.sent[-1][1]['ok'], False)
+        self.assertEqual(self.sent[-1][1]['error'], 'RuntimeError: over_cap: 37 frames, over the cap of 4')
+        self.assertIn('over_cap', out['error'])
+
+    def test_without_the_switch_it_cuts_to_the_links_it_has(self):
+        self.job(60)
+        self.frames(61)
+        self.main.referee_frames_or_report('j1')
+        self.assertEqual(self.cut, [60])
+        self.assertIn('over_cap: 61 frames, over the cap of 60', self.sent[-1][1]['error'])
+
+    def test_frames_fail_fails_as_a_cut_does_before_any_cut(self):
+        self.job(60, fault='frames_fail')
+        self.frames(10)
+        self.main.referee_frames_or_report('j1')
+        self.assertEqual(self.cut, [])
+        self.assertEqual(self.sent[-1][1], {'job_id': 'j1', 'ok': False, 'error': 'RuntimeError: the cut failed: test answer "Frames fail"', 'commit': self.main.COMMIT})
+
+
 class EndCardStillDrawing(unittest.TestCase):
     """render_clip's end card (NerdCider, 64d5e85): a 503 is "still drawing", so the run waits and asks again."""
 
@@ -233,3 +287,52 @@ class EndCardStillDrawing(unittest.TestCase):
 
 if __name__ == '__main__':
     unittest.main()
+
+
+class RefereeFramesAskAgainPastTheEdge(unittest.TestCase):
+    """Staging, Dec 1 23:12: Render's edge answered a finished frames report 429 and the frames were lost."""
+
+    def setUp(self):
+        try:
+            import main
+        except ImportError as e:  # the Render SDK isn't installed
+            self.skipTest(str(e))
+        self.main = main
+        self._post = main.post
+
+    def tearDown(self):
+        self.main.post = self._post
+
+    def answers(self, *codes):
+        sent, left = [], list(codes)
+        self.main.post = lambda path, payload, timeout=30: (sent.append(path), (left.pop(0), None))[1]
+        return sent
+
+    def test_a_429_then_200_is_one_report(self):
+        waits = []
+        sent = self.answers(429, 503, 200)
+        self.assertEqual(self.main.post_again('/api/internal/referee-frames', {}, sleep=waits.append), (200, None))
+        self.assertEqual(len(sent), 3)
+        self.assertEqual(waits, [2, 5])
+
+    def test_it_gives_up_after_four_tries(self):
+        waits = []
+        sent = self.answers(429, 429, 429, 429, 200)
+        self.assertEqual(self.main.post_again('/x', {}, sleep=waits.append)[0], 429)
+        self.assertEqual(len(sent), 4)
+        self.assertEqual(waits, [2, 5, 10])
+
+    def test_the_apps_own_answers_are_not_asked_again(self):
+        for code in (200, 400, 401, 409, 0):
+            sent = self.answers(code, 200)
+            self.assertEqual(self.main.post_again('/x', {}, sleep=lambda s: None)[0], code)
+            self.assertEqual(len(sent), 1)
+
+    def test_a_409_after_asking_again_counts_as_landed(self):
+        sent = self.answers(502, 409)
+        self.assertEqual(self.main.post_again('/api/internal/referee-frames', {}, sleep=lambda s: None)[0], 200)
+        self.assertEqual(len(sent), 2)
+
+    def test_a_409_on_the_first_try_is_still_a_409(self):
+        self.answers(409)
+        self.assertEqual(self.main.post_again('/x', {}, sleep=lambda s: None)[0], 409)

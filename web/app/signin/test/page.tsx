@@ -3,7 +3,7 @@ import { remakeOn } from '@/lib/card/clip-remake';
 import { notFound } from 'next/navigation';
 import { Footer, Wordmark } from '@/components/chrome';
 import { db, hasDb } from '@/db';
-import { GOOD_PRESSES_LABEL, REMAKE_FAULT_LABEL, SPOT_SCENE_LABEL, WINDOW_BUTTONS, testMeetExists, testSigninOn } from '@/lib/test-signin';
+import { GOOD_PRESSES_LABEL, OVER_CAP_LABEL, REMAKE_FAULT_LABEL, SPOT_SCENE_LABEL, WINDOW_BUTTONS, testMeetExists, testSigninOn } from '@/lib/test-signin';
 
 // Staging's test accounts (plan 3.1). Anywhere else this page doesn't exist.
 export const dynamic = 'force-dynamic';
@@ -32,6 +32,7 @@ export default async function Page() {
           {testMeet && remakeOn() && <button className="btn ghost" name="who" value="good-presses" type="submit">{GOOD_PRESSES_LABEL}</button>}
           {testMeet && remakeOn() && <button className="btn ghost" name="who" value="remake-fault" type="submit">{REMAKE_FAULT_LABEL}</button>}
           {testMeet && <button className="btn ghost" name="who" value="spot-scene" type="submit">{SPOT_SCENE_LABEL}</button>}
+          {testMeet && <button className="btn ghost" name="who" value="frames-over-cap" type="submit">{OVER_CAP_LABEL}</button>}
         </form>
       </main>
       <Footer />

@@ -18,7 +18,7 @@ import { keys } from '@/lib/r2';
 import { refereeReasons } from '@/lib/reason-words';
 import { WHY } from '@/lib/referee';
 import { divisionName, liftName, measuredLines, weightText } from '@/lib/referee-view';
-import { PRODUCTION_SERVICE } from '@/lib/test-signin';
+import { OVER_CAP_TEST_KEY, PRODUCTION_SERVICE } from '@/lib/test-signin';
 import { askLamps, lampAsker, SDK_RETRIES, CALL_TIMEOUT_MS, TEST_ANSWERS, type LampResult, type Prefix, type TestAnswers } from './lamps';
 import {
   SPOT_FRAME_CAP, SPOT_TEST, askSpot, attemptLabel, fakeSpotCall, landSpot, realSpotCall, spotAttempts, spotFinding, spotTime, spotWords, startMs, syncSpotChecks,
@@ -38,6 +38,13 @@ export const RETRY_AFTER_MS = 60_000;
 export const FAST_CLOCK = 60;
 export const FRAME_CAP = 60;
 export const TEST_ANSWERS_KEY = 'referee_test_answers';
+/**
+ * Staging's "Make the test lifter's next referee frames go over the cap" (3.4d step 1, Dec 2): the meet-week test
+ * lifters' ids, comma-separated. Her next frames job hands the worker only OVER_CAP_TEST_LINKS upload links and has it
+ * cut to the full cap, so the real worker goes over on the real path. Used up by that job. Only /signin/test writes it
+ * (`OVER_CAP_TEST_KEY`).
+ */
+export const OVER_CAP_TEST_LINKS = 4;
 
 export type DoubtReason = 'no_key' | 'spend_limit' | 'api_failing' | 'too_slow' | 'no_frames';
 
@@ -211,11 +218,16 @@ export async function framesJob(db: Db, store: FrameStore, jobId: string, env: R
     }
   }
   if (a.judgedFrameMs !== null) moments.push({ ms: a.judgedFrameMs, flagged: true });
-  const upload_urls = await Promise.all(Array.from({ length: FRAME_CAP }, (_, n) => store.signedPut(keys.refereeFrame(a.id, n))));
+  // staging's over-the-cap switch, used up here (the over-cap road has no retry)
+  const [over] = await db.delete(opsSettings)
+    .where(and(eq(opsSettings.key, OVER_CAP_TEST_KEY), sql`${a.lifterId}::text = any(string_to_array(${opsSettings.value}, ','))`))
+    .returning({ key: opsSettings.key });
+  const upload_urls = await Promise.all(Array.from({ length: over ? OVER_CAP_TEST_LINKS : FRAME_CAP }, (_, n) => store.signedPut(keys.refereeFrame(a.id, n))));
   return {
     job_id: jobId, attempt_id: a.id, video_url: await store.signedGet(a.videoKey!),
-    commands: commandList(ct), moments, bench, upload_urls,
-    ...(env.FAULT === 'referee' ? { fault: true as const } : {}),
+    commands: commandList(ct), moments, bench, upload_urls, ...(over ? { cut_to_cap: true as const } : {}),
+    // staging's "Frames fail" (3.4d step 7): both its runs fail in the worker, as a failed cut does
+    ...(row.j.testAnswers === 'frames_fail' ? { fault: 'frames_fail' as const } : env.FAULT === 'referee' ? { fault: true as const } : {}),
   };
 }
 
@@ -235,13 +247,35 @@ async function spotFramesJob(db: Db, store: FrameStore, j: JobRow, env: Record<s
 
 export type FramesPost = { job_id: string; ok: boolean; frames?: { n: number; t_ms: number; sha256?: string; attempt_id?: string }[]; error?: string; bench_way?: 'path' | 'partway' | 'wrists' | 'window' | null; secs?: number; commit?: string | null };
 
-/** POST /api/internal/referee-frames: the frames are ready, or the run failed (a retry, then `no_frames`). */
+/** The words a frames run over the cap fails with, from the worker or found here (3.4d step 1). */
+export const OVER_CAP = 'over_cap';
+
+/** POST /api/internal/referee-frames: the frames are ready, or the run failed (a retry, then `no_frames`; over the cap: at once). */
 export async function takeFrames(db: Db, p: FramesPost) {
   const [row] = await db.select({ j: refereeJobs }).from(refereeJobs).where(eq(refereeJobs.id, p.job_id));
   const spot = row?.j.kind === 'spot_check';
   if (!row || !(row.j.attemptId || (spot && row.j.lifterId))) return { status: 404 as const };
   if (row.j.status !== 'waiting_frames') return { status: 409 as const };
+  // a report is taken once (3.4d step 7, Dec 2): the worker asks again after an edge 502 or 504 that may have come
+  // after the app saved it, so a second report for this run of the frames job is a 409 and changes nothing
+  const [had] = await db.execute<{ one: number }>(sql`select 1 as one from events where kind = 'referee_frames'
+    and detail->>'job_id' = ${p.job_id}
+    and at >= coalesce((select frames_started_at from referee_jobs where id = ${p.job_id}), 'epoch') limit 1`);
+  if (had) return { status: 409 as const };
   const cap = spot ? SPOT_FRAME_CAP : FRAME_CAP;
+  // 3.4d step 1 (Dec 2): more frames than the cap fails loudly, never by quietly dropping the ones past it. It goes to
+  // ERRORS on /ops and the job is `doubt` at once (three whites, her total lands): the same cut would only fail again.
+  const posted = p.ok ? (p.frames ?? []) : [];
+  const overCap = posted.length > cap || posted.some(f => !(Number.isInteger(f.n) && f.n >= 0 && f.n < cap))
+    || (!p.ok && (p.error ?? '').includes(OVER_CAP));
+  if (overCap) {
+    const why = p.ok ? `${OVER_CAP}: ${posted.length} frames, over the cap of ${cap}` : (p.error ?? OVER_CAP).slice(0, 300);
+    await logEvent(db, 'error', { message: `Referee bot frames: ${why}`, job_id: p.job_id }, row.j.attemptId ?? undefined);
+    await logEvent(db, 'referee_frames', { job_id: p.job_id, ok: false, frames: 0, secs: p.secs ?? null, error: why, commit: p.commit ?? null, spot: spot || undefined }, row.j.attemptId ?? undefined);
+    await db.update(refereeJobs).set({ lastError: why }).where(eq(refereeJobs.id, p.job_id));
+    await doubt(db, p.job_id, 'no_frames');
+    return { status: 200 as const, ready: false };
+  }
   const frames: RefereeFrame[] = p.ok ? (p.frames ?? []).filter(f => Number.isInteger(f.n) && f.n >= 0 && f.n < cap && Number.isFinite(f.t_ms))
     .map(f => ({
       n: f.n, t_ms: Math.round(f.t_ms), key: spot ? keys.spotFrame(row.j.id, f.n) : keys.refereeFrame(row.j.attemptId!, f.n),
