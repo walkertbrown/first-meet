@@ -53,9 +53,10 @@ def _rotation(frame) -> int:
 
 
 def upright_rgb(frame, np):
-    """A decoded frame as one contiguous RGB array, turned upright. PyAV pads each row to 32 bytes, so a frame
-    whose width x 3 isn't a multiple of 32 (600, 1080 or 360 wide) comes back strided, and MediaPipe's Image reads a
-    strided array as if it weren't: it found nobody in any frame of a 600-wide clip (Dec 2)."""
+    """A decoded frame as one contiguous RGB array, turned upright. PyAV pads the rows of a frame whose width isn't
+    a multiple of 16 (1080, 600, 540 or 360 wide; NerdCider, Dec 2), so it comes back strided, and MediaPipe's Image
+    reads a strided array as if it weren't: it found nobody in any frame of a 600-wide clip, or of a phone's upright
+    1080 x 1920 recording with no rotation tag (Dec 2)."""
     arr = frame.to_ndarray(format='rgb24')
     rot = _rotation(frame)
     if rot:

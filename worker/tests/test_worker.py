@@ -23,6 +23,45 @@ class UprightRgb(unittest.TestCase):
             self.assertEqual(a.shape, (64, w, 3))
 
 
+def _portrait_copy(src: str, out: str, w: int) -> None:
+    """The deadlift demo laid upright in a w x (w * 16 / 9) frame with no rotation tag, as a phone held upright may store
+    its recording (plan 3.3: the squat and deadlift are filmed upright, at 720p)."""
+    import av
+    import numpy as np
+    h = w * 16 // 9
+    with av.open(src) as inp, av.open(out, 'w') as o:
+        s = o.add_stream('libx264', rate=30)
+        s.width, s.height, s.pix_fmt = w, h, 'yuv420p'
+        for f in inp.decode(video=0):
+            small = np.ascontiguousarray(f.reformat(width=w, height=w * 9 // 16 // 2 * 2, format='rgb24').to_ndarray())
+            canvas = np.zeros((h, w, 3), np.uint8)
+            top = (h - small.shape[0]) // 2
+            canvas[top:top + small.shape[0]] = small
+            for pkt in s.encode(av.VideoFrame.from_ndarray(canvas, format='rgb24')):
+                o.mux(pkt)
+        for pkt in s.encode():
+            o.mux(pkt)
+
+
+class PosesAtPhoneWidths(unittest.TestCase):
+    """The Playner, Dec 2: an upright recording stored with no rotation tag, at 720 wide (the product's ask) and
+    1080 wide. PyAV pads a width that isn't a multiple of 16, so 1080 decodes strided; before the fix the worker found
+    nobody in it (0 of 15 frames). 720 isn't padded, and stays covered."""
+
+    def test_an_upright_720_and_1080_wide_recording_has_poses(self):
+        import tempfile
+        src = str(Path(__file__).resolve().parents[2] / 'tests/clips/deadlift-demo.webm')
+        times = list(range(0, 3000, 200))
+        with tempfile.TemporaryDirectory() as d:
+            for w in (720, 1080):
+                out = str(Path(d) / f'upright-{w}.mp4')
+                _portrait_copy(src, out, w)
+                info = poses.clip_info(out)
+                self.assertEqual((info.w, info.h), (w, w * 16 // 9))
+                found = sum(1 for f in poses.find_at(out, times) if f['p'])
+                self.assertGreaterEqual(found, round(0.8 * len(times)), f'{w} wide: poses on {found} of {len(times)} frames')
+
+
 class VendorGl(unittest.TestCase):
     def test_reads_a_deb(self):
         import io
