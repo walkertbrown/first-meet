@@ -7,6 +7,7 @@ import { R2 } from '../../web/lib/r2';
 
 type Seen = { method: string; url: string; headers: IncomingMessage['headers']; body: string };
 const seen: Seen[] = [];
+const busyHits = new Map<string, number>();
 let server: Server;
 let endpoint = '';
 
@@ -17,6 +18,13 @@ beforeAll(async () => {
     req.on('end', () => {
       seen.push({ method: req.method!, url: req.url!, headers: req.headers, body });
       if (req.method === 'PUT' && !req.headers['content-length']) { res.statusCode = 411; return res.end(); }
+      // ".../busy-<n>-..." answers 503 its first n times, as a busy R2 does
+      const busy = /busy-(\d+)-/.exec(req.url!);
+      if (busy) {
+        const k = `${req.method} ${req.url}`;
+        busyHits.set(k, (busyHits.get(k) ?? 0) + 1);
+        if (busyHits.get(k)! <= Number(busy[1])) { res.statusCode = 503; return res.end('SlowDown'); }
+      }
       res.statusCode = 200;
       res.end();
     });
@@ -45,5 +53,31 @@ describe('R2 client', () => {
     seen.length = 0;
     await client().put('health/ok.txt', new TextEncoder().encode('ok'), 'text/plain');
     expect(seen[0].headers['content-length']).toBe('2');
+  });
+});
+
+describe('a busy R2 (a 5xx): two more tries for a request that is safe to send again', () => {
+  const tries = (key: string, method: string) => seen.filter(x => x.method === method && x.url.includes(key)).length;
+
+  it('a copy that gets 503 twice is made on the third try', async () => {
+    await client().copy('samples/good.mp4', 'videos/busy-2-a.mp4');
+    expect(tries('busy-2-a', 'PUT')).toBe(3);
+  });
+
+  it('three 503s in a row: the copy fails, after three tries and no more', async () => {
+    await expect(client().copy('samples/good.mp4', 'videos/busy-3-b.mp4')).rejects.toThrow('R2 copy 503');
+    expect(tries('busy-3-b', 'PUT')).toBe(3);
+  });
+
+  it('HEAD and a JSON PUT are tried again too', async () => {
+    expect(await client().head('videos/busy-1-c.mp4')).toMatchObject({ bytes: 0 });
+    expect(tries('busy-1-c', 'HEAD')).toBe(2);
+    await client().putJson('poses/busy-1-d.json', { ok: true });
+    expect(tries('busy-1-d', 'PUT')).toBe(2);
+  });
+
+  it("starting an upload (a POST) isn't sent twice", async () => {
+    await expect(client().startUpload('videos/busy-1-e.webm', 'video/webm')).rejects.toThrow('R2 start upload 503');
+    expect(tries('busy-1-e', 'POST')).toBe(1);
   });
 });
