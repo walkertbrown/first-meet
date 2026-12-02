@@ -121,8 +121,32 @@ test('a lift on her own camera is judged, through the offline sheet\'s OK', asyn
     await expect(page.locator('.stage')).toBeVisible({ timeout: 2000 });
     await expect(page.getByRole('button', { name: "I'm ready" })).toBeHidden({ timeout: 2000 });
   }).toPass({ timeout: 30_000 });
+  // plan 5.x stage step 3 (phase 6): the weight line, above the segments, never moving, until "SQUAT!"
+  const wl = page.locator('.weightline');
+  await expect(wl).toHaveText(/^Turn (the plates|your dumbbells or kettlebell) toward the phone so it can see the weight\.$/, { timeout: 60_000 });
+  await page.evaluate(() => {
+    const w = window as unknown as { wlTops: number[]; wlOver: boolean };
+    w.wlTops = []; w.wlOver = false;
+    const tick = () => {
+      const el = document.querySelector('.weightline');
+      if (!el || el.classList.contains('out')) return;
+      const r = el.getBoundingClientRect(), parts = document.querySelector('.spotparts')!.getBoundingClientRect();
+      w.wlTops.push(Math.round(r.top * 2) / 2);
+      if (r.bottom > parts.top) w.wlOver = true;
+      requestAnimationFrame(tick);
+    };
+    tick();
+  });
   // recording: once it stops, the phone has the clip and goes to send it
   await expect(page.locator('.stage.recording')).toBeVisible({ timeout: 90_000 });
+  await expect(wl).toHaveClass(/\bout\b/);
+  const { tops, over } = await page.evaluate(() => {
+    const w = window as unknown as { wlTops: number[]; wlOver: boolean };
+    return { tops: w.wlTops, over: w.wlOver };
+  });
+  expect(tops.length).toBeGreaterThan(10);
+  expect(Math.max(...tops) - Math.min(...tops)).toBe(0);
+  expect(over).toBe(false);
   await context.setOffline(true);
   await expect(page.getByText('Your lift is saved on this phone')).toBeVisible({ timeout: 90_000 });
   await page.getByRole('button', { name: 'OK', exact: true }).click();

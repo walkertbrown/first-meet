@@ -7,6 +7,12 @@ import { refereeWords, UNAVAILABLE_SMALL } from '@/lib/referee/words';
 
 export const MEET_WORDS = {
   soft: { barbell: 'Bar is loaded.', home: 'Weights ready.' },
+  /** Plan 5.x stage step 3 (phase 6): the weight line, on every meet attempt, until "Start!". It asks for the
+   *  weight to be seen, never a number read. Home has one line: the attempt doesn't know which she holds. */
+  weight: {
+    barbell: 'Turn the plates toward the phone so it can see the weight.',
+    home: 'Turn your dumbbells or kettlebell toward the phone so it can see the weight.',
+  },
   squat: 'SQUAT!',
   rack: 'RACK!',
   sending: 'Sending to the judges',
@@ -164,6 +170,15 @@ export const SETUP_LINES = {
 export function setupLine(lift: string, division: 'barbell' | 'home'): string | null {
   if (lift !== 'bench') return null;
   return division === 'home' ? SETUP_LINES.press : SETUP_LINES.bench;
+}
+
+/**
+ * Whether this event takes the weight line off (plan 5.x stage step 3): on the frame "Start!" (the squat's
+ * "Squat!") begins; on a lift with no start command, its first rep, or its end ("Down!" or "Rack!") if no rep
+ * comes first. Never "Press!": that comes after "Start!".
+ */
+export function weightLineGoes(ev: { type: string; word?: string }): boolean {
+  return ev.type === 'end' || ev.type === 'rep' || (ev.type === 'call' && ev.word !== 'press');
 }
 
 /**

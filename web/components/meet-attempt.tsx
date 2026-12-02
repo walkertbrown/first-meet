@@ -31,7 +31,7 @@ import { useRefereeBot } from '@/components/referee-bot';
 import { refereeWords } from '@/lib/referee/words';
 import {
   COMMAND_TEXT, MEET_WORDS, REFUSED_WORDS, hudLine, liftCaps, liftCommands, loadingLine, meetResult, nextButton, noRepLine, sampleRepsLine,
-  setupLine, spotLineShown, standInLine, VOID_SHEETS, voidSaysLost, weightDigits, WINDOW_WORDS, type MeetResult,
+  setupLine, spotLineShown, standInLine, VOID_SHEETS, voidSaysLost, weightDigits, weightLineGoes, WINDOW_WORDS, type MeetResult,
 } from '@/lib/stage/meet-words';
 import { WindowText } from '@/components/window-words';
 import { keepSending, getPending, savePending, type UploadStatus } from '@/lib/stage/uploader';
@@ -164,6 +164,8 @@ export function MeetAttempt({ attempt, lifter, because, voicePack, onNext, nextL
   const [slow, setSlow] = useState(false);
   const [parts, setParts] = useState<Record<Part, boolean>>(NO_PARTS);
   const [line, setLine] = useState<string | null>(null);
+  /** Plan 5.x stage step 3: the weight line, 'out' while it fades on "Start!" */
+  const [weightLine, setWeightLine] = useState<'off' | 'on' | 'out'>('off');
   const [command, setCommand] = useState<Command>(null);
   const [recSec, setRecSec] = useState(0);
   const [recOn, setRecOn] = useState(false);
@@ -279,7 +281,7 @@ export function MeetAttempt({ attempt, lifter, because, voicePack, onNext, nextL
   useEffect(() => () => { runRef.current++; stopCamera(); }, [stopCamera]);
 
   const resetStage = () => {
-    setPhase('loading'); setSlow(false); setParts(NO_PARTS); setLine(null); setCommand(null); setRecOn(false); setReps(0);
+    setPhase('loading'); setSlow(false); setParts(NO_PARTS); setLine(null); setWeightLine('off'); setCommand(null); setRecOn(false); setReps(0);
     setLamps(['off', 'off', 'off']); setWaitLine(''); setBusy(false); setSlowUpload(false); setSpill(''); setResult(null); setResultOn(false); setLitCall(null);
     setFrozen(false); setMarks(null); setReplaying(false); setSample(null); setError(''); setShownLift(attempt.lift);
     setResumedSample(false); setSettledOpen(false);
@@ -539,6 +541,8 @@ export function MeetAttempt({ attempt, lifter, because, voicePack, onNext, nextL
     // "Film again" after the bench's void (look 5.14c) goes back to the tap, with its words as at the start
     if (atTap) { setPhase('tap'); setTapWords({ which: 'tap', on: true }); }
     else { setPhase('spot'); setLine(setup); }
+    // plan 5.x stage step 3: the weight line comes with the set-up line (or where it would be), every attempt
+    if (!spotOnly) setWeightLine('on');
     // The bench's grey frames (3.4b): BAR_FRAME_H tall, the camera frame's shape
     const gc = document.createElement('canvas');
     const gw = smallWidth(d.w, d.h, BAR_FRAME_H);
@@ -641,6 +645,8 @@ export function MeetAttempt({ attempt, lifter, because, voicePack, onNext, nextL
       const handle = (evs: MeetEvent[], now: number): boolean => {
         const o = orientRef.current;
         for (const ev of evs) {
+          // on the frame "Start!" begins; the command's own flushSync draws it on that frame
+          if (weightLineGoes(ev)) setWeightLine(w => (w === 'on' ? 'out' : w));
           if (ev.type === 'spot') { setParts(cur => (PARTS.every(k => cur[k] === ev.spot.parts[k]) ? cur : ev.spot.parts)); setLine(spotLineShown(setup, seenYet, ev.spot.line)); }
           else if (ev.type === 'good-spot') {
             setPhase('good-spot'); setLine(null); setParts({ head: true, hips: true, knees: true, feet: true });
@@ -1375,7 +1381,14 @@ export function MeetAttempt({ attempt, lifter, because, voicePack, onNext, nextL
           <div className="command" aria-live="assertive">
             {command && <span key={command.text} className={`c ${command.kind === 'soft' ? 'soft hold' : 'on'}`}>{command.text}</span>}
           </div>
-          {phase === 'spot' && line && !turnUp.on && <p className="spotline" aria-live="polite">{line}</p>}
+          {/* the weight line sits where the spot line was, 8 px under its 52 px box, and never moves when a spot
+              line swaps or wraps: the stack grows upward (plan 5.x stage step 3, look 6 step 2) */}
+          <div className={`spotstack${bench ? ' overtap' : ''}`}>
+            {phase === 'spot' && line && !turnUp.on && <p className="spotline" aria-live="polite">{line}</p>}
+            {weightLine !== 'off' && !turnUp.on && (
+              <p className={`weightline${weightLine === 'out' ? ' out' : ''}`}>{home ? MEET_WORDS.weight.home : MEET_WORDS.weight.barbell}</p>
+            )}
+          </div>
           {turnUp.on && (
             // 3.10, look 4a: the turning phone and its line; with no gravity ("Not now" or no sensor) the drawing
             // is dimmed and still, with the rotation-lock line under it at full strength

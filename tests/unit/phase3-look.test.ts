@@ -61,7 +61,7 @@ describe('phase 3 look fixes', () => {
     expect(tryCss).toContain('.footage .held-dim { transition: none; }');
   });
   it('LookieBot 3: every tap on the sideways bench camera view reaches the plate', () => {
-    expect(platform).toContain('.meet-app .hud, .meet-app .stage .lamps, .meet-app .waitline, .meet-app .spotparts, .meet-app .spotline { pointer-events: none; }');
+    expect(platform).toContain('.meet-app .hud, .meet-app .stage .lamps, .meet-app .waitline, .meet-app .spotparts, .meet-app .spotline, .meet-app .spotstack { pointer-events: none; }');
     expect(platform).toContain('.meet-app .hud button { pointer-events: auto; }');
   });
   it('LookieBot 4: every corner page state keeps the live page\'s top', () => {
