@@ -24,6 +24,17 @@ export async function hostMeet(db: Db, now = new Date()): Promise<MeetRow | null
   return next[0] ?? null;
 }
 
+/** The meet /live shows (plan 5.6, 3.2): only a `real` meet, never the test meet, a demo or a sample, even on
+ *  staging. The latest one that has opened; else the next. `/live/<meet>` still shows what its slug names. */
+export async function liveMeet(db: Db, now = new Date()): Promise<MeetRow | null> {
+  const open = await db.select().from(meets)
+    .where(and(eq(meets.kind, 'real'), isNotNull(meets.opensAt), lte(meets.opensAt, now)))
+    .orderBy(desc(meets.opensAt)).limit(1);
+  if (open[0]) return open[0];
+  const next = await db.select().from(meets).where(eq(meets.kind, 'real')).orderBy(asc(meets.opensAt)).limit(1);
+  return next[0] ?? null;
+}
+
 /** Everyone in a meet, with her attempts, as the board and the desk see her. */
 export async function meetLifters(db: Db, meetId: string, opts: { since?: Date } = {}): Promise<(HostLifter & { createdAt: Date })[]> {
   const people = await db.select().from(lifters).where(and(eq(lifters.meetId, meetId), sql`${lifters.deletedAt} is null`,

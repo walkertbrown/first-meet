@@ -3,6 +3,8 @@
 // `:root:has(.lights-down)` the Lights down tokens unless the page's theme is Day
 // (`data-theme="light"`, her choice on this device, or `?theme=light`). It is plain CSS: there is
 // no light first paint, and leaving the page leaves the theme as it was.
-export function LightsDown() {
-  return <i className="lights-down" hidden aria-hidden="true" />;
+export function LightsDown({ always = false }: { always?: boolean }) {
+  return <i className={always ? 'lights-down lights-always' : 'lights-down'} hidden aria-hidden="true" />;
 }
+// `always` (plan 5.6, Dec 2): /live is Lights down whatever she picked on this device, Day included:
+// globals.css gives `:root:has(.lights-always)` the Lights down tokens even under `data-theme="light"`.

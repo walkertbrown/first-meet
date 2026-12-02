@@ -27,7 +27,7 @@ export async function LivePage({ meet }: { meet: MeetRow }) {
   const board: BoardLifter[] = list.map(l => ({ id: l.id, name: l.name, ageGroup: l.ageGroup, age: l.age, division: l.division, units: l.units, attempts: l.attempts }));
   return (
     <div className="wrap page live-page">
-      <LightsDown />
+      <LightsDown always />
       <LivePoll />
       {me && <SooReadouts />}
       <header className="topbar"><Wordmark /></header>

@@ -1,0 +1,6 @@
+[
+  { "slug": "winter-2027", "name": "Winter 2027", "blockStartsOn": "2026-12-07",
+    "opensAt": "2027-02-26T11:00:00Z", "closesAt": "2027-02-27T23:00:00Z", "liveAt": "2027-02-28T01:00:00Z" },
+  { "slug": "spring-2027", "name": "Spring 2027", "blockStartsOn": "2027-03-01",
+    "opensAt": "2027-05-21T10:00:00Z", "closesAt": "2027-05-22T22:00:00Z", "liveAt": "2027-05-23T00:00:00Z" }
+]

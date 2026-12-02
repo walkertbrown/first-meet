@@ -14,10 +14,18 @@ describe('Lights down on the platform (look 2)', () => {
   });
 
   it('the dark tokens apply to a page with the mark, unless it is Day', () => {
-    const block = css.match(/:root\[data-theme="dark"\],\s*:root:not\(\[data-theme="light"\]\):has\(\.lights-down\)\s*\{([^}]*)\}/);
+    const block = css.match(/:root\[data-theme="dark"\],\s*:root:not\(\[data-theme="light"\]\):has\(\.lights-down\),[^{]*\{([^}]*)\}/);
     expect(block).not.toBeNull();
     expect(block![1]).toMatch(/color-scheme: dark/);
     expect(block![1]).toMatch(/--chalk: #0E0F14/);
+  });
+
+  it('/live is Lights down whatever her own choice (5.6): the always mark, and the tokens even under Day', () => {
+    expect(renderToStaticMarkup(<LightsDown always />)).toBe('<i class="lights-down lights-always" hidden="" aria-hidden="true"></i>');
+    const block = css.match(/:root\[data-theme="dark"\],\s*:root:not\(\[data-theme="light"\]\):has\(\.lights-down\),\s*:root:has\(\.lights-always\)\s*\{([^}]*)\}/);
+    expect(block).not.toBeNull();
+    expect(block![1]).toMatch(/--chalk: #0E0F14/);
+    for (const p of ['web/app/live/live-page.tsx', 'web/app/live/no-meet.tsx']) expect(readFileSync(p, 'utf8')).toMatch(/<LightsDown always \/>/);
   });
 
   it('every platform screen and the corner page carry it; Day picked in her settings leaves it off', () => {

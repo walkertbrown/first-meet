@@ -8,8 +8,10 @@ import { attempts, flightHourVotes, flights, lifters, meets } from '../../web/db
 import { meetWeekPlace, saveOpeners, saveVotes } from '../../web/lib/meet-week';
 import { meetWeekAccount, setTestHourNow, testAccount, testMeetDates, testMeetExists, testMeetWindow, testSpotScene, SPOT_SCENE_TOTALS, TEST_MEET_SLUG } from '../../web/lib/test-signin';
 import { boardRows } from '../../web/lib/board';
+import { meetEyebrow } from '../../web/lib/live-page';
+import { ensureRealMeets } from '../../web/lib/next-block';
 import { topThree } from '../../web/lib/referee/spot';
-import { meetLifters } from '../../web/lib/host-data';
+import { hostMeet, liveMeet, meetLifters } from '../../web/lib/host-data';
 import { pastDeadline } from '../../web/lib/meet-window';
 import { platformView } from '../../web/lib/platform-view';
 import { boardFinalReady } from '../../web/lib/meet-window';
@@ -50,6 +52,18 @@ describe.skipIf(!URL_)('meet week', () => {
     const { id } = await testAccount(db, 'lifter');
     expect((await her(id)).meetId).toBeNull();
     expect(await testMeetExists(db)).toBe(false);
+  });
+
+  it('/live picks only a real meet (5.6, 3.2): with the test meet made and open, /live still shows Winter 2027', async () => {
+    await ensureRealMeets(db);
+    await meetWeekAccount(db, 'meetweek', NOW);
+    const [t] = await db.select().from(meets).where(eq(meets.slug, TEST_MEET_SLUG));
+    await db.update(meets).set({ opensAt: new Date(Date.now() - 3_600_000) }).where(eq(meets.id, t.id));
+    expect((await hostMeet(db))?.slug).toBe(TEST_MEET_SLUG);
+    const live = await liveMeet(db);
+    expect(live).toMatchObject({ slug: 'winter-2027', name: 'Winter 2027', kind: 'real' });
+    expect(meetEyebrow(live!.name)).toBe('MEET NIGHT · WINTER 2027');
+    await db.update(meets).set({ opensAt: t.opensAt }).where(eq(meets.id, t.id));
   });
 
   it('Barbell: in week 12 of the test meet, the demo\'s caps, four flightmates in a two-way tie, a corner link', async () => {
