@@ -2,7 +2,8 @@
 // Parts join as they're configured: the database, R2 (a HEAD of health/ok.txt and each sample lift) and Render's
 // Workflow API (cached for 60 s). FAULT=db|r2|judge (staging only) fails that part on purpose (2.1, the uptime test).
 import { sql } from 'drizzle-orm';
-import { cachedFor, checkHealth, type PartCheck } from '@/lib/health';
+import { cachedFor, checkHealth, withJudgeCommit, type PartCheck } from '@/lib/health';
+import { latestJudgeCommit } from '@/lib/ops';
 import { db, hasDb } from '@/db';
 import { hasR2, keys, r2 } from '@/lib/r2';
 import { missingSamples } from '@/lib/health';
@@ -35,7 +36,9 @@ export async function GET() {
   if (hasDb()) parts.db = async () => { fault('db'); await db().execute(sql`select 1`); };
   if (hasR2()) parts.r2 = async () => { fault('r2'); if (!(await r2().head(keys.health))) throw new Error('health/ok.txt missing'); await sampleClips(); };
   if (process.env.RENDER_API_KEY) parts.judge = async () => { fault('judge'); await workflowApi(); };
-  const h = await checkHealth(parts, process.env.NEXT_PUBLIC_COMMIT ?? 'unknown');
+  let h = await checkHealth(parts, process.env.NEXT_PUBLIC_COMMIT ?? 'unknown');
+  // the judge's own commit, beside the web's (2.1); left out if the database can't say
+  if (hasDb()) { const jc = await latestJudgeCommit(db()).then(j => ({ j }), () => null); if (jc) h = withJudgeCommit(h, jc.j); }
   // the uptime check's other two issues (2.4); never part of `ok`, and a failure here leaves them out
   let watch: Watch | null = null;
   if (hasDb()) watch = await watchNumbers(db()).catch(() => null);

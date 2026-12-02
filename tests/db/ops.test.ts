@@ -5,7 +5,7 @@ import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { eq, sql } from 'drizzle-orm';
 import type { Db } from '../../web/db';
 import { attempts, events, judgeQueue, judgeWorkers, lifters, meets } from '../../web/db/schema';
-import { benchRows, commitsDiffer, errorText, failedOf, feedRows, opsNumbers, opsSections, poseRunRows, uploadRows, type OpsNumbers } from '../../web/lib/ops';
+import { benchRows, commitsDiffer, errorText, failedOf, feedRows, latestJudgeCommit, opsNumbers, opsSections, poseRunRows, uploadRows, type OpsNumbers } from '../../web/lib/ops';
 import { freshDb, URL_ } from './setup';
 
 const BUDGETS = { runStartsPerMin: 10, cpuPerMin: 4, workersMax: 30 };
@@ -144,6 +144,12 @@ describe.skipIf(!URL_)('/ops numbers', () => {
     expect(n.commits.web).toBe('ccccccc');
     expect(['aaaaaaa', 'bbbbbbb']).toContain(n.commits.judge);
     expect(commitsDiffer(n.commits)).toBe(true);
+  });
+
+  it('latestJudgeCommit: the judge\'s newest commit, with that result\'s time, for /healthz (2.1)', async () => {
+    const j = await latestJudgeCommit(db);
+    expect(j?.commit.slice(0, 7)).toBe(n.commits.judge);
+    expect(Number.isNaN(Date.parse(j!.at))).toBe(false);
   });
 
   it('UPLOADS: failed or refused uploads in 24 h against all uploads, by device, from every real phone and never a sample', () => {

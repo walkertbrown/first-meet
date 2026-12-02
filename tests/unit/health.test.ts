@@ -1,6 +1,6 @@
 // /healthz (plan 2.4): 200 or 503 with which part failed, and the commit.
 import { describe, expect, it } from 'vitest';
-import { cachedFor, checkHealth } from '../../web/lib/health';
+import { cachedFor, checkHealth, withJudgeCommit } from '../../web/lib/health';
 
 describe('the health check', () => {
   it('is ok when every part is, with the short commit', async () => {
@@ -47,5 +47,17 @@ describe('missingSamples (every demo sample lift is in the bucket)', () => {
     const have = new Set(['samples/good.mp4']);
     expect(await missingSamples(async k => (have.has(k) ? { bytes: 1 } : null), ['samples/good.mp4', 'samples/close.mp4'])).toEqual(['samples/close.mp4']);
     expect(await missingSamples(async () => ({ bytes: 1 }), ['samples/good.mp4'])).toEqual([]);
+  });
+});
+
+describe('parts.judge_commit on /healthz (2.1)', () => {
+  const h = { ok: true, commit: 'd8dae01', parts: { web: 'ok' } };
+  it('gives the judge\'s latest commit, short, with its time, and never changes ok', () => {
+    const at = '2026-12-02T12:00:00.000Z';
+    expect(withJudgeCommit(h, { commit: 'd8dae01f00ba7', at })).toEqual({ ok: true, commit: 'd8dae01', parts: { web: 'ok', judge_commit: 'd8dae01', judge_commit_at: at } });
+    expect(withJudgeCommit({ ...h, ok: false }, { commit: 'abc1234', at }).ok).toBe(false);
+  });
+  it('says "none yet" before the judge has reported one', () => {
+    expect(withJudgeCommit(h, null).parts).toEqual({ web: 'ok', judge_commit: 'none yet', judge_commit_at: 'none yet' });
   });
 });
