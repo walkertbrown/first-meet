@@ -25,6 +25,13 @@ export type Attempt = {
   padFound?: boolean;
   /** her shoulders and hips marked under 0.5 between these times (a top the phone can't read) */
   unseen?: { fromS: number; toS: number };
+  /** no pose at all between these times (the worker lost her) */
+  gone?: { fromS: number; toS: number };
+  /** cut the clip from fromS to toS and close it up, so what came after comes toS − fromS sooner (`untilS` is in the
+   *  clip's own time, before the cut) */
+  splice?: { fromS: number; toS: number };
+  /** pad with her last pose as it was: she stays there, in shot */
+  padHold?: boolean;
 };
 export const ATTEMPTS: Attempt[] = [
   { id: 'demo rep 1', clip: 'deadlift-demo', loadedS: 0, untilS: 4.1, eye: 'white' },
@@ -52,11 +59,14 @@ export type Outcome = {
 
 export function framesOf(a: Attempt, p: Pose): Frame[] {
   const fr = p.frames.filter(f => f.t >= a.loadedS * 1000 && f.t <= a.untilS * 1000)
-    .map(f => a.unseen && f.p && f.t >= a.unseen.fromS * 1000 && f.t <= a.unseen.toS * 1000 ? { ...f, p: dim(f.p) } : f);
+    .map(f => a.unseen && f.p && f.t >= a.unseen.fromS * 1000 && f.t <= a.unseen.toS * 1000 ? { ...f, p: dim(f.p) } : f)
+    .map(f => (a.gone && f.t >= a.gone.fromS * 1000 && f.t <= a.gone.toS * 1000 ? { ...f, p: null } : f))
+    .filter(f => !a.splice || f.t <= a.splice.fromS * 1000 || f.t > a.splice.toS * 1000)
+    .map(f => (a.splice && f.t > a.splice.toS * 1000 ? { ...f, t: Math.round(f.t - (a.splice.toS - a.splice.fromS) * 1000) } : f));
   if (a.padToS) {
     const step = 1000 / p.fps;
     const last = fr[fr.length - 1];
-    const fill = a.padFound ? dim(last.p!) : null;
+    const fill = a.padHold ? last.p : a.padFound ? dim(last.p!) : null;
     for (let t = last.t + step; t <= a.padToS * 1000; t += step) fr.push({ t: Math.round(t), p: fill } as Frame);
   }
   return fr;

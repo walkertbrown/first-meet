@@ -101,6 +101,30 @@ describe('the licensed deadlift clips (item 122)', () => {
     expect(o.call).toBe('close visibility');
   });
 
+  it('warden-350 with no pose for 1 s over its top, then found lowering under 120° and staying in shot: close visibility, never red', () => {
+    // the share is only 0.08, so without "seen the whole way up" this would be red (The Playner, Dec 2, after VibeSearch)
+    const base = ATTEMPTS.find(a => a.id === 'warden-350')!;
+    const lost = (secs: number) => runAttempt({ ...base, id: 'warden-350-top-missed', gone: { fromS: 25.5, toS: 25.5 + secs },
+      splice: { fromS: 25.5 + secs, toS: 31.45 }, untilS: 32.4, padToS: 40, padHold: true });
+    const o = lost(1);
+    expect(o.downWhy).toBe('clock');
+    expect(o.lowVisShare).toBeLessThan(RULES.visibilityCloseCallShare);
+    expect(o.repCall).toBe('red no_lockout');
+    expect(o.call).toBe('close visibility');
+    expect(lost(0.3).call).toBe('close visibility');
+    expect(lost(0.1).call).toBe('red no_lockout'); // a blip of a few frames is let through
+  });
+
+  it('warden-350, a clean lift whose pose is lost on the way up (25.3 s, hip 126°) until the clock: close visibility, never red', () => {
+    // no-pose frames are left out only once she's found lowering the bar (hip back under 120°); he never is, so they count
+    const base = ATTEMPTS.find(a => a.id === 'warden-350')!;
+    const o = runAttempt({ ...base, id: 'warden-350-lost', gone: { fromS: 25.3, toS: 99 }, padToS: 40 });
+    expect(o.downWhy).toBe('clock');
+    expect(o.repCall).toBe('red no_lockout');
+    expect(o.lowVisShare).toBeGreaterThan(RULES.visibilityCloseCallShare);
+    expect(o.call).toBe('close visibility');
+  });
+
   it('warden-350, a clean lift, with its top\'s shoulders and hips under 0.5: close visibility, never red (VibeSearch\'s case)', () => {
     const base = ATTEMPTS.find(a => a.id === 'warden-350')!;
     const o = runAttempt({ ...base, id: 'warden-350-top-unseen', unseen: { fromS: 26.5, toS: 29.0 } });

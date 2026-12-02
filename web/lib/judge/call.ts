@@ -154,6 +154,32 @@ type DeadliftSeen = { t: number; hip: number; knee: number; p: Pt[] };
  *   stillness at a 140–150° top is never read as a hitch (The Playner, Dec 2).
  * `downSoft`: "Down!" came with her hip or knee under 160° (the referees' line, 3.4).
  */
+/** A clock Down!'s window without its no-pose frames after she's found lowering the bar (see judgeDeadlift). */
+function framesForShare(frames: Frame[], d: Dims, side: Side, lowerBelowDeg: number): Frame[] {
+  const found = frames.filter(f => f.p).map(f => ({ t: f.t, hip: measure(f.p!, d, side).hip_deg }));
+  if (!found.length) return frames;
+  const high = found.reduce((a, b) => (b.hip > a.hip ? b : a));
+  const lowered = found.find(f => f.t > high.t && f.hip < lowerBelowDeg);
+  return lowered ? frames.filter(f => f.p || f.t < lowered.t) : frames;
+}
+
+/** The longest stretch (ms) between the window opening and her being found lowering the bar after `topMs` (hip back under
+ *  120°; or "Down!" if she never is) where her near shoulder, hip or knee can't be read: no pose, or one under 0.5. */
+export function redGap(span: Frame[], d: Dims, side: Side, startMs: number, topMs: number, endMs: number, rules: Rules = RULES): number {
+  const s = SIDES[side];
+  const lowered = span.find(f => f.p && f.t > topMs && measure(f.p, d, side).hip_deg < rules.deadlift.rearmBelowDeg);
+  const until = lowered ? lowered.t : endMs;
+  let longest = 0, badFrom: number | null = null;
+  for (const f of span) {
+    if (f.t < startMs || f.t > until) continue;
+    const ok = !!f.p && [s.shoulder, s.hip, s.knee].every(i => f.p![i][2] >= rules.visibilityMin);
+    if (!ok && badFrom === null) badFrom = f.t;
+    if (ok && badFrom !== null) { longest = Math.max(longest, f.t - badFrom); badFrom = null; }
+  }
+  if (badFrom !== null) longest = Math.max(longest, until - badFrom);
+  return longest;
+}
+
 export function judgeDeadlift(all: Frame[], d: Dims, w: Window, rules: Rules = RULES): AttemptResult & { downSoft: boolean } {
   const r = rules.deadlift;
   const frames = inWindow(all, w);
@@ -211,15 +237,21 @@ export function judgeDeadlift(all: Frame[], d: Dims, w: Window, rules: Rules = R
     if (m.hip_deg < r.straightDeg || m.knee_deg < r.straightDeg) downSoft = true;
   }
   // The window's visibility share (3.4, CT-ITEM-122). When "Down!" came from the 12 s clock (no still top in the window),
-  // frames where no one was found at all are left out, so walking off after a failed pull can't turn its red into a
-  // close call. A frame where she's found but her shoulder, hip or knee reads under 0.5 still counts, so a top the phone
-  // can't read stays a close call, never red (The Playner, Dec 2, after VibeSearch and NerdCider).
-  const lowVisShare = lowVisibilityShare(stillSeen ? frames : frames.filter(f => f.p), side, rules, WINDOW_POINTS.deadlift);
+  // frames where no one was found at all are left out once she's been found lowering the bar (a found frame after her
+  // highest hip, with her hip back under 120°): walking off after a failed pull can't turn its red into a close call.
+  // Before that they count, so a pull whose pose is lost on the way up stays a close call. A frame where she's found but
+  // her shoulder, hip or knee reads under 0.5 always counts, so a top the phone can't read is close, never red
+  // (The Playner, Dec 2, after VibeSearch and NerdCider).
+  const lowVisShare = lowVisibilityShare(stillSeen ? frames : framesForShare(frames, d, side, r.rearmBelowDeg), side, rules, WINDOW_POINTS.deadlift);
   // the last stretch is a rep when she reached a still top in it, or when it's the only one
   if (stillAt || !reps.length) close(stillAt?.t);
   let call: Call;
   if (lowVisShare > rules.visibilityCloseCallShare) call = VISIBILITY;
   else if (!reps.length) call = VISIBILITY;
   else call = reps[0].call;
+  // A red needs her seen the whole way up (3.4, CT-ITEM-122, The Playner, Dec 2): from the window opening until she's
+  // found lowering the bar, her near shoulder, hip and knee read 0.5 or more, with no gap over 0.2 s (no pose, or any of
+  // the three low). Otherwise the phone may have missed her top, and it's close, never red.
+  if (call.light === 'red' && call.reason === 'no_lockout' && redGap(span, d, side, w.start, reps[0].judgedFrameMs, w.end, rules) > r.redSeenGapMaxMs) call = VISIBILITY;
   return { call, judgedFrameMs: reps[0]?.judgedFrameMs ?? null, reps, side, lowVisShare, noRep: !reps.length, downSoft };
 }

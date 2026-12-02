@@ -37,6 +37,7 @@
     "hitchDropDeg": 8,
     "hitchTopDeg": 140,
     "rearmBelowDeg": 120,
+    "redSeenGapMaxMs": 200,
     "homeNoRepMs": 8000
   },
   "bench": {
