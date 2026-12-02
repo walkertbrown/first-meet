@@ -289,12 +289,8 @@ def grab(path: str, times_ms: list[int]) -> list[Image.Image]:
 
 
 def _upright(frame, np) -> Image.Image:
-    from poses import _rotation
-    arr = frame.to_ndarray(format='rgb24')
-    rot = _rotation(frame)
-    if rot:
-        arr = np.ascontiguousarray(np.rot90(arr, k=rot // 90))
-    return Image.fromarray(arr)
+    from poses import upright_rgb
+    return Image.fromarray(upright_rgb(frame, np))
 
 
 def spot_times(clip: dict) -> list[int]:

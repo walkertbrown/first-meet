@@ -9,6 +9,72 @@ sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 import poses  # noqa: E402
 
 
+class UprightRgb(unittest.TestCase):
+    """MediaPipe's Image misreads a strided array, and PyAV pads rows to 32 bytes (Dec 2: no poses on a 600-wide clip)."""
+
+    def test_contiguous_at_every_width(self):
+        import av
+        import numpy as np
+        for w in (360, 480, 600, 720, 1080, 1280):
+            f = av.VideoFrame(w, 64, 'yuv420p')
+            self.assertFalse(f.to_ndarray(format='rgb24').flags['C_CONTIGUOUS'] and w in (360, 600, 1080), f'{w}: PyAV no longer pads')
+            a = poses.upright_rgb(f, np)
+            self.assertTrue(a.flags['C_CONTIGUOUS'], w)
+            self.assertEqual(a.shape, (64, w, 3))
+
+
+def _portrait_copy(src: str, out: str, w: int) -> None:
+    """The deadlift demo laid upright in a w x (w * 16 / 9) frame with no rotation tag, as a phone held upright may store
+    its recording (plan 3.3: the squat and deadlift are filmed upright, at 720p)."""
+    import av
+    import numpy as np
+    h = w * 16 // 9
+    with av.open(src) as inp, av.open(out, 'w') as o:
+        s = o.add_stream('libx264', rate=30)
+        s.width, s.height, s.pix_fmt = w, h, 'yuv420p'
+        for f in inp.decode(video=0):
+            small = np.ascontiguousarray(f.reformat(width=w, height=w * 9 // 16 // 2 * 2, format='rgb24').to_ndarray())
+            canvas = np.zeros((h, w, 3), np.uint8)
+            top = (h - small.shape[0]) // 2
+            canvas[top:top + small.shape[0]] = small
+            for pkt in s.encode(av.VideoFrame.from_ndarray(canvas, format='rgb24')):
+                o.mux(pkt)
+        for pkt in s.encode():
+            o.mux(pkt)
+
+
+class PosesAtPhoneWidths(unittest.TestCase):
+    """The Playner, Dec 2: an upright recording stored with no rotation tag, at 720 wide (the product's ask), 1080
+    and 540 wide. PyAV pads a width that isn't a multiple of 16, so 1080 and 540 decode strided; before the fix the worker found
+    nobody in it (0 of 15 frames). 720 isn't padded, and stays covered."""
+
+    def test_an_upright_720_1080_and_540_wide_recording_has_poses(self):
+        import tempfile
+        src = str(Path(__file__).resolve().parents[2] / 'tests/clips/deadlift-demo.webm')
+        times = list(range(0, 3000, 200))
+        with tempfile.TemporaryDirectory() as d:
+            for w in (720, 1080, 540):
+                out = str(Path(d) / f'upright-{w}.mp4')
+                _portrait_copy(src, out, w)
+                info = poses.clip_info(out)
+                self.assertEqual((info.w, info.h), (w, w * 16 // 9))
+                found = sum(1 for f in poses.find_at(out, times) if f['p'])
+                self.assertGreaterEqual(found, round(0.8 * len(times)), f'{w} wide: poses on {found} of {len(times)} frames')
+
+
+class RefereeFramesUpright(unittest.TestCase):
+    """The referee bot's JPEGs come through the same decode: a padded 1080 or 540 wide frame keeps its pixels."""
+
+    def test_a_padded_frame_keeps_its_pixels(self):
+        import av
+        import numpy as np
+        import referee_frames
+        for w in (1080, 540, 720):
+            src = (np.arange(64 * w * 3, dtype=np.uint32) % 251).astype(np.uint8).reshape(64, w, 3)
+            f = av.VideoFrame.from_ndarray(src, format='rgb24')
+            self.assertTrue(np.array_equal(np.asarray(referee_frames._upright(f, np)), src), w)
+
+
 class VendorGl(unittest.TestCase):
     def test_reads_a_deb(self):
         import io
