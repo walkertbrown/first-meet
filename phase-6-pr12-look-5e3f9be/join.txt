@@ -1,0 +1,633 @@
+landing join links: []
+== /join 200 https://first-meet-web-staging.onrender.com/join
+-- join-1-rest 360 light
+   sw 360/360 body rgb(243, 244, 241)
+   main 20.0,64.0 320.0x1163.0
+   SPILL LEGEND. 58>4 "Can you use a barbell and a bench? At a " | LEGEND. 82>4 "Do you have dumbbells or a kettlebell at" | LEGEND. 78>4 "Where would you rather lift on meet week"
+   eyebrow "STEP 1 OF 5" 20.0,72.0 320.0x16.0 Anybody 700 13px/16px ls 1.17px rgb(74, 78, 89)
+   page-title "Pick your meet" 20.0,104.0 320.0x88.0 Anybody 800 40px/44px ls -0.4px rgb(22, 24, 31)
+   page-title "Pick your division" 20.0,352.0 320.0x88.0 Anybody 800 40px/44px ls -0.4px rgb(22, 24, 31)
+   segments 20.0,569.0 240.0x48.0 border 0px rgb(22, 24, 31) r 4px | seg 20.0,569.0 120.0x48.0 600 15px
+   choice "Winter 2027 / Train from Mon Dec 7 · meet weekend Feb 26⁠–⁠2" 20.0,220.0 320.0x92.0 shadow rgb(22, 24, 31) 0px 0px 0px 2.5px pad 12px 14px
+   choice "Barbell: squat, bench press, deadlift" 20.0,901.0 320.0x46.0 shadow rgb(22, 24, 31) 0px 0px 0px 2.5px pad 12px 14px
+   btn "Next" 20.0,1139.0 320.0x64.0 bg rgb(22, 24, 31) fg rgb(243, 244, 241) r 4px 800 20px dis false
+   small "You can switch until week 8." 15px/22px rgb(74, 78, 89)
+-- join-1-rest 390 light
+   sw 390/390 body rgb(243, 244, 241)
+   main 20.0,64.0 350.0x1073.0
+   SPILL LEGEND. 58>4 "Can you use a barbell and a bench? At a " | LEGEND. 82>4 "Do you have dumbbells or a kettlebell at" | LEGEND. 78>4 "Where would you rather lift on meet week"
+   eyebrow "STEP 1 OF 5" 20.0,72.0 350.0x16.0 Anybody 700 13px/16px ls 1.17px rgb(74, 78, 89)
+   page-title "Pick your meet" 20.0,104.0 350.0x44.0 Anybody 800 40px/44px ls -0.4px rgb(22, 24, 31)
+   page-title "Pick your division" 20.0,308.0 350.0x88.0 Anybody 800 40px/44px ls -0.4px rgb(22, 24, 31)
+   segments 20.0,525.0 240.0x48.0 border 0px rgb(22, 24, 31) r 4px | seg 20.0,525.0 120.0x48.0 600 15px
+   choice "Winter 2027 / Train from Mon Dec 7 · meet weekend Feb 26⁠–⁠2" 20.0,176.0 350.0x92.0 shadow rgb(22, 24, 31) 0px 0px 0px 2.5px pad 12px 14px
+   choice "Barbell: squat, bench press, deadlift" 20.0,833.0 350.0x46.0 shadow rgb(22, 24, 31) 0px 0px 0px 2.5px pad 12px 14px
+   btn "Next" 20.0,1049.0 350.0x64.0 bg rgb(22, 24, 31) fg rgb(243, 244, 241) r 4px 800 20px dis false
+   small "You can switch until week 8." 15px/22px rgb(74, 78, 89)
+-- join-1-rest 390 dark
+   sw 390/390 body rgb(14, 15, 20)
+   main 20.0,64.0 350.0x1073.0
+   SPILL LEGEND. 58>4 "Can you use a barbell and a bench? At a " | LEGEND. 82>4 "Do you have dumbbells or a kettlebell at" | LEGEND. 78>4 "Where would you rather lift on meet week"
+   eyebrow "STEP 1 OF 5" 20.0,72.0 350.0x16.0 Anybody 700 13px/16px ls 1.17px rgb(169, 172, 182)
+   page-title "Pick your meet" 20.0,104.0 350.0x44.0 Anybody 800 40px/44px ls -0.4px rgb(241, 239, 232)
+   page-title "Pick your division" 20.0,308.0 350.0x88.0 Anybody 800 40px/44px ls -0.4px rgb(241, 239, 232)
+   segments 20.0,525.0 240.0x48.0 border 0px rgb(241, 239, 232) r 4px | seg 20.0,525.0 120.0x48.0 600 15px
+   choice "Winter 2027 / Train from Mon Dec 7 · meet weekend Feb 26⁠–⁠2" 20.0,176.0 350.0x92.0 shadow rgb(241, 239, 232) 0px 0px 0px 2.5px pad 12px 14px
+   choice "Barbell: squat, bench press, deadlift" 20.0,833.0 350.0x46.0 shadow rgb(241, 239, 232) 0px 0px 0px 2.5px pad 12px 14px
+   btn "Next" 20.0,1049.0 350.0x64.0 bg rgb(241, 239, 232) fg rgb(14, 15, 20) r 4px 800 20px dis false
+   small "You can switch until week 8." 15px/22px rgb(169, 172, 182)
+-- join-1-rest 1280 dark
+   sw 1280/1280 body rgb(14, 15, 20)
+   main 80.0,64.0 560.0x991.0
+   SPILL LEGEND. 58>4 "Can you use a barbell and a bench? At a " | LEGEND. 82>4 "Do you have dumbbells or a kettlebell at" | LEGEND. 78>4 "Where would you rather lift on meet week"
+   eyebrow "STEP 1 OF 5" 80.0,88.0 560.0x16.0 Anybody 700 13px/16px ls 1.17px rgb(169, 172, 182)
+   page-title "Pick your meet" 80.0,120.0 560.0x44.0 Anybody 800 40px/44px ls -0.4px rgb(241, 239, 232)
+   page-title "Pick your division" 80.0,302.0 560.0x44.0 Anybody 800 40px/44px ls -0.4px rgb(241, 239, 232)
+   segments 80.0,451.0 240.0x48.0 border 0px rgb(241, 239, 232) r 4px | seg 80.0,451.0 120.0x48.0 600 15px
+   choice "Winter 2027 / Train from Mon Dec 7 · meet weekend Feb 26⁠–⁠2" 80.0,192.0 560.0x70.0 shadow rgb(241, 239, 232) 0px 0px 0px 2.5px pad 12px 14px
+   choice "Barbell: squat, bench press, deadlift" 80.0,735.0 560.0x46.0 shadow rgb(241, 239, 232) 0px 0px 0px 2.5px pad 12px 14px
+   btn "Next" 80.0,967.0 560.0x64.0 bg rgb(241, 239, 232) fg rgb(14, 15, 20) r 4px 800 20px dis false
+   small "You can switch until week 8." 15px/22px rgb(169, 172, 182)
+-- join-1-rest 1280 light
+   sw 1280/1280 body rgb(243, 244, 241)
+   main 80.0,64.0 560.0x991.0
+   SPILL LEGEND. 58>4 "Can you use a barbell and a bench? At a " | LEGEND. 82>4 "Do you have dumbbells or a kettlebell at" | LEGEND. 78>4 "Where would you rather lift on meet week"
+   eyebrow "STEP 1 OF 5" 80.0,88.0 560.0x16.0 Anybody 700 13px/16px ls 1.17px rgb(74, 78, 89)
+   page-title "Pick your meet" 80.0,120.0 560.0x44.0 Anybody 800 40px/44px ls -0.4px rgb(22, 24, 31)
+   page-title "Pick your division" 80.0,302.0 560.0x44.0 Anybody 800 40px/44px ls -0.4px rgb(22, 24, 31)
+   segments 80.0,451.0 240.0x48.0 border 0px rgb(22, 24, 31) r 4px | seg 80.0,451.0 120.0x48.0 600 15px
+   choice "Winter 2027 / Train from Mon Dec 7 · meet weekend Feb 26⁠–⁠2" 80.0,192.0 560.0x70.0 shadow rgb(22, 24, 31) 0px 0px 0px 2.5px pad 12px 14px
+   choice "Barbell: squat, bench press, deadlift" 80.0,735.0 560.0x46.0 shadow rgb(22, 24, 31) 0px 0px 0px 2.5px pad 12px 14px
+   btn "Next" 80.0,967.0 560.0x64.0 bg rgb(22, 24, 31) fg rgb(243, 244, 241) r 4px 800 20px dis false
+   small "You can switch until week 8." 15px/22px rgb(74, 78, 89)
+-- join-1-barbell 360 light
+   sw 360/360 body rgb(243, 244, 241)
+   main 20.0,64.0 320.0x1163.0
+   SPILL LEGEND. 58>4 "Can you use a barbell and a bench? At a " | LEGEND. 82>4 "Do you have dumbbells or a kettlebell at" | LEGEND. 78>4 "Where would you rather lift on meet week"
+   eyebrow "STEP 1 OF 5" 20.0,72.0 320.0x16.0 Anybody 700 13px/16px ls 1.17px rgb(74, 78, 89)
+   page-title "Pick your meet" 20.0,104.0 320.0x88.0 Anybody 800 40px/44px ls -0.4px rgb(22, 24, 31)
+   page-title "Pick your division" 20.0,352.0 320.0x88.0 Anybody 800 40px/44px ls -0.4px rgb(22, 24, 31)
+   segments 20.0,569.0 240.0x48.0 border 0px rgb(22, 24, 31) r 4px | seg 20.0,569.0 120.0x48.0 600 15px
+   choice "Winter 2027 / Train from Mon Dec 7 · meet weekend Feb 26⁠–⁠2" 20.0,220.0 320.0x92.0 shadow rgb(22, 24, 31) 0px 0px 0px 2.5px pad 12px 14px
+   choice "Barbell: squat, bench press, deadlift" 20.0,901.0 320.0x46.0 shadow rgb(22, 24, 31) 0px 0px 0px 2.5px pad 12px 14px
+   btn "Next" 20.0,1139.0 320.0x64.0 bg rgb(22, 24, 31) fg rgb(243, 244, 241) r 4px 800 20px dis false
+   small "You can switch until week 8." 15px/22px rgb(74, 78, 89)
+-- join-1-barbell 390 light
+   sw 390/390 body rgb(243, 244, 241)
+   main 20.0,64.0 350.0x1073.0
+   SPILL LEGEND. 58>4 "Can you use a barbell and a bench? At a " | LEGEND. 82>4 "Do you have dumbbells or a kettlebell at" | LEGEND. 78>4 "Where would you rather lift on meet week"
+   eyebrow "STEP 1 OF 5" 20.0,72.0 350.0x16.0 Anybody 700 13px/16px ls 1.17px rgb(74, 78, 89)
+   page-title "Pick your meet" 20.0,104.0 350.0x44.0 Anybody 800 40px/44px ls -0.4px rgb(22, 24, 31)
+   page-title "Pick your division" 20.0,308.0 350.0x88.0 Anybody 800 40px/44px ls -0.4px rgb(22, 24, 31)
+   segments 20.0,525.0 240.0x48.0 border 0px rgb(22, 24, 31) r 4px | seg 20.0,525.0 120.0x48.0 600 15px
+   choice "Winter 2027 / Train from Mon Dec 7 · meet weekend Feb 26⁠–⁠2" 20.0,176.0 350.0x92.0 shadow rgb(22, 24, 31) 0px 0px 0px 2.5px pad 12px 14px
+   choice "Barbell: squat, bench press, deadlift" 20.0,833.0 350.0x46.0 shadow rgb(22, 24, 31) 0px 0px 0px 2.5px pad 12px 14px
+   btn "Next" 20.0,1049.0 350.0x64.0 bg rgb(22, 24, 31) fg rgb(243, 244, 241) r 4px 800 20px dis false
+   small "You can switch until week 8." 15px/22px rgb(74, 78, 89)
+-- join-1-barbell 390 dark
+   sw 390/390 body rgb(14, 15, 20)
+   main 20.0,64.0 350.0x1073.0
+   SPILL LEGEND. 58>4 "Can you use a barbell and a bench? At a " | LEGEND. 82>4 "Do you have dumbbells or a kettlebell at" | LEGEND. 78>4 "Where would you rather lift on meet week"
+   eyebrow "STEP 1 OF 5" 20.0,72.0 350.0x16.0 Anybody 700 13px/16px ls 1.17px rgb(169, 172, 182)
+   page-title "Pick your meet" 20.0,104.0 350.0x44.0 Anybody 800 40px/44px ls -0.4px rgb(241, 239, 232)
+   page-title "Pick your division" 20.0,308.0 350.0x88.0 Anybody 800 40px/44px ls -0.4px rgb(241, 239, 232)
+   segments 20.0,525.0 240.0x48.0 border 0px rgb(241, 239, 232) r 4px | seg 20.0,525.0 120.0x48.0 600 15px
+   choice "Winter 2027 / Train from Mon Dec 7 · meet weekend Feb 26⁠–⁠2" 20.0,176.0 350.0x92.0 shadow rgb(241, 239, 232) 0px 0px 0px 2.5px pad 12px 14px
+   choice "Barbell: squat, bench press, deadlift" 20.0,833.0 350.0x46.0 shadow rgb(241, 239, 232) 0px 0px 0px 2.5px pad 12px 14px
+   btn "Next" 20.0,1049.0 350.0x64.0 bg rgb(241, 239, 232) fg rgb(14, 15, 20) r 4px 800 20px dis false
+   small "You can switch until week 8." 15px/22px rgb(169, 172, 182)
+-- join-1-barbell 1280 dark
+   sw 1280/1280 body rgb(14, 15, 20)
+   main 80.0,64.0 560.0x991.0
+   SPILL LEGEND. 58>4 "Can you use a barbell and a bench? At a " | LEGEND. 82>4 "Do you have dumbbells or a kettlebell at" | LEGEND. 78>4 "Where would you rather lift on meet week"
+   eyebrow "STEP 1 OF 5" 80.0,88.0 560.0x16.0 Anybody 700 13px/16px ls 1.17px rgb(169, 172, 182)
+   page-title "Pick your meet" 80.0,120.0 560.0x44.0 Anybody 800 40px/44px ls -0.4px rgb(241, 239, 232)
+   page-title "Pick your division" 80.0,302.0 560.0x44.0 Anybody 800 40px/44px ls -0.4px rgb(241, 239, 232)
+   segments 80.0,451.0 240.0x48.0 border 0px rgb(241, 239, 232) r 4px | seg 80.0,451.0 120.0x48.0 600 15px
+   choice "Winter 2027 / Train from Mon Dec 7 · meet weekend Feb 26⁠–⁠2" 80.0,192.0 560.0x70.0 shadow rgb(241, 239, 232) 0px 0px 0px 2.5px pad 12px 14px
+   choice "Barbell: squat, bench press, deadlift" 80.0,735.0 560.0x46.0 shadow rgb(241, 239, 232) 0px 0px 0px 2.5px pad 12px 14px
+   btn "Next" 80.0,967.0 560.0x64.0 bg rgb(241, 239, 232) fg rgb(14, 15, 20) r 4px 800 20px dis false
+   small "You can switch until week 8." 15px/22px rgb(169, 172, 182)
+-- join-1-barbell 1280 light
+   sw 1280/1280 body rgb(243, 244, 241)
+   main 80.0,64.0 560.0x991.0
+   SPILL LEGEND. 58>4 "Can you use a barbell and a bench? At a " | LEGEND. 82>4 "Do you have dumbbells or a kettlebell at" | LEGEND. 78>4 "Where would you rather lift on meet week"
+   eyebrow "STEP 1 OF 5" 80.0,88.0 560.0x16.0 Anybody 700 13px/16px ls 1.17px rgb(74, 78, 89)
+   page-title "Pick your meet" 80.0,120.0 560.0x44.0 Anybody 800 40px/44px ls -0.4px rgb(22, 24, 31)
+   page-title "Pick your division" 80.0,302.0 560.0x44.0 Anybody 800 40px/44px ls -0.4px rgb(22, 24, 31)
+   segments 80.0,451.0 240.0x48.0 border 0px rgb(22, 24, 31) r 4px | seg 80.0,451.0 120.0x48.0 600 15px
+   choice "Winter 2027 / Train from Mon Dec 7 · meet weekend Feb 26⁠–⁠2" 80.0,192.0 560.0x70.0 shadow rgb(22, 24, 31) 0px 0px 0px 2.5px pad 12px 14px
+   choice "Barbell: squat, bench press, deadlift" 80.0,735.0 560.0x46.0 shadow rgb(22, 24, 31) 0px 0px 0px 2.5px pad 12px 14px
+   btn "Next" 80.0,967.0 560.0x64.0 bg rgb(22, 24, 31) fg rgb(243, 244, 241) r 4px 800 20px dis false
+   small "You can switch until week 8." 15px/22px rgb(74, 78, 89)
+-- join-1-home-noweights 360 light
+   sw 360/360 body rgb(243, 244, 241)
+   main 20.0,64.0 320.0x1253.0
+   SPILL LEGEND. 58>4 "Can you use a barbell and a bench? At a " | LEGEND. 82>4 "Do you have dumbbells or a kettlebell at" | LEGEND. 78>4 "Where would you rather lift on meet week"
+   eyebrow "STEP 1 OF 5" 20.0,72.0 320.0x16.0 Anybody 700 13px/16px ls 1.17px rgb(74, 78, 89)
+   page-title "Pick your meet" 20.0,104.0 320.0x88.0 Anybody 800 40px/44px ls -0.4px rgb(22, 24, 31)
+   page-title "Pick your division" 20.0,352.0 320.0x88.0 Anybody 800 40px/44px ls -0.4px rgb(22, 24, 31)
+   segments 20.0,569.0 240.0x48.0 border 0px rgb(22, 24, 31) r 4px | seg 20.0,569.0 120.0x48.0 600 15px
+   choice "Winter 2027 / Train from Mon Dec 7 · meet weekend Feb 26⁠–⁠2" 20.0,220.0 320.0x92.0 shadow rgb(22, 24, 31) 0px 0px 0px 2.5px pad 12px 14px
+   choice "Home: goblet squat, overhead press, deadlift with dumbbells " 20.0,901.0 320.0x90.0 shadow rgb(22, 24, 31) 0px 0px 0px 2.5px pad 12px 14px
+   btn "Next" 20.0,1229.0 320.0x64.0 bg rgb(22, 24, 31) fg rgb(243, 244, 241) r 4px 800 20px dis false
+   small "You can switch until week 8." 15px/22px rgb(74, 78, 89)
+   small "You’ll need a pair of dumbbells or a kettlebell for Home. A pair of 10" 15px/22px rgb(74, 78, 89)
+-- join-1-home-noweights 390 light
+   sw 390/390 body rgb(243, 244, 241)
+   main 20.0,64.0 350.0x1163.0
+   SPILL LEGEND. 58>4 "Can you use a barbell and a bench? At a " | LEGEND. 82>4 "Do you have dumbbells or a kettlebell at" | LEGEND. 78>4 "Where would you rather lift on meet week"
+   eyebrow "STEP 1 OF 5" 20.0,72.0 350.0x16.0 Anybody 700 13px/16px ls 1.17px rgb(74, 78, 89)
+   page-title "Pick your meet" 20.0,104.0 350.0x44.0 Anybody 800 40px/44px ls -0.4px rgb(22, 24, 31)
+   page-title "Pick your division" 20.0,308.0 350.0x88.0 Anybody 800 40px/44px ls -0.4px rgb(22, 24, 31)
+   segments 20.0,525.0 240.0x48.0 border 0px rgb(22, 24, 31) r 4px | seg 20.0,525.0 120.0x48.0 600 15px
+   choice "Winter 2027 / Train from Mon Dec 7 · meet weekend Feb 26⁠–⁠2" 20.0,176.0 350.0x92.0 shadow rgb(22, 24, 31) 0px 0px 0px 2.5px pad 12px 14px
+   choice "Home: goblet squat, overhead press, deadlift with dumbbells " 20.0,833.0 350.0x68.0 shadow rgb(22, 24, 31) 0px 0px 0px 2.5px pad 12px 14px
+   btn "Next" 20.0,1139.0 350.0x64.0 bg rgb(22, 24, 31) fg rgb(243, 244, 241) r 4px 800 20px dis false
+   small "You can switch until week 8." 15px/22px rgb(74, 78, 89)
+   small "You’ll need a pair of dumbbells or a kettlebell for Home. A pair of 10" 15px/22px rgb(74, 78, 89)
+-- join-1-home-noweights 390 dark
+   sw 390/390 body rgb(14, 15, 20)
+   main 20.0,64.0 350.0x1163.0
+   SPILL LEGEND. 58>4 "Can you use a barbell and a bench? At a " | LEGEND. 82>4 "Do you have dumbbells or a kettlebell at" | LEGEND. 78>4 "Where would you rather lift on meet week"
+   eyebrow "STEP 1 OF 5" 20.0,72.0 350.0x16.0 Anybody 700 13px/16px ls 1.17px rgb(169, 172, 182)
+   page-title "Pick your meet" 20.0,104.0 350.0x44.0 Anybody 800 40px/44px ls -0.4px rgb(241, 239, 232)
+   page-title "Pick your division" 20.0,308.0 350.0x88.0 Anybody 800 40px/44px ls -0.4px rgb(241, 239, 232)
+   segments 20.0,525.0 240.0x48.0 border 0px rgb(241, 239, 232) r 4px | seg 20.0,525.0 120.0x48.0 600 15px
+   choice "Winter 2027 / Train from Mon Dec 7 · meet weekend Feb 26⁠–⁠2" 20.0,176.0 350.0x92.0 shadow rgb(241, 239, 232) 0px 0px 0px 2.5px pad 12px 14px
+   choice "Home: goblet squat, overhead press, deadlift with dumbbells " 20.0,833.0 350.0x68.0 shadow rgb(241, 239, 232) 0px 0px 0px 2.5px pad 12px 14px
+   btn "Next" 20.0,1139.0 350.0x64.0 bg rgb(241, 239, 232) fg rgb(14, 15, 20) r 4px 800 20px dis false
+   small "You can switch until week 8." 15px/22px rgb(169, 172, 182)
+   small "You’ll need a pair of dumbbells or a kettlebell for Home. A pair of 10" 15px/22px rgb(169, 172, 182)
+-- join-1-home-noweights 1280 dark
+   sw 1280/1280 body rgb(14, 15, 20)
+   main 80.0,64.0 560.0x1059.0
+   SPILL LEGEND. 58>4 "Can you use a barbell and a bench? At a " | LEGEND. 82>4 "Do you have dumbbells or a kettlebell at" | LEGEND. 78>4 "Where would you rather lift on meet week"
+   eyebrow "STEP 1 OF 5" 80.0,88.0 560.0x16.0 Anybody 700 13px/16px ls 1.17px rgb(169, 172, 182)
+   page-title "Pick your meet" 80.0,120.0 560.0x44.0 Anybody 800 40px/44px ls -0.4px rgb(241, 239, 232)
+   page-title "Pick your division" 80.0,302.0 560.0x44.0 Anybody 800 40px/44px ls -0.4px rgb(241, 239, 232)
+   segments 80.0,451.0 240.0x48.0 border 0px rgb(241, 239, 232) r 4px | seg 80.0,451.0 120.0x48.0 600 15px
+   choice "Winter 2027 / Train from Mon Dec 7 · meet weekend Feb 26⁠–⁠2" 80.0,192.0 560.0x70.0 shadow rgb(241, 239, 232) 0px 0px 0px 2.5px pad 12px 14px
+   choice "Home: goblet squat, overhead press, deadlift with dumbbells " 80.0,735.0 560.0x68.0 shadow rgb(241, 239, 232) 0px 0px 0px 2.5px pad 12px 14px
+   btn "Next" 80.0,1035.0 560.0x64.0 bg rgb(241, 239, 232) fg rgb(14, 15, 20) r 4px 800 20px dis false
+   small "You can switch until week 8." 15px/22px rgb(169, 172, 182)
+   small "You’ll need a pair of dumbbells or a kettlebell for Home. A pair of 10" 15px/22px rgb(169, 172, 182)
+-- join-1-home-noweights 1280 light
+   sw 1280/1280 body rgb(243, 244, 241)
+   main 80.0,64.0 560.0x1059.0
+   SPILL LEGEND. 58>4 "Can you use a barbell and a bench? At a " | LEGEND. 82>4 "Do you have dumbbells or a kettlebell at" | LEGEND. 78>4 "Where would you rather lift on meet week"
+   eyebrow "STEP 1 OF 5" 80.0,88.0 560.0x16.0 Anybody 700 13px/16px ls 1.17px rgb(74, 78, 89)
+   page-title "Pick your meet" 80.0,120.0 560.0x44.0 Anybody 800 40px/44px ls -0.4px rgb(22, 24, 31)
+   page-title "Pick your division" 80.0,302.0 560.0x44.0 Anybody 800 40px/44px ls -0.4px rgb(22, 24, 31)
+   segments 80.0,451.0 240.0x48.0 border 0px rgb(22, 24, 31) r 4px | seg 80.0,451.0 120.0x48.0 600 15px
+   choice "Winter 2027 / Train from Mon Dec 7 · meet weekend Feb 26⁠–⁠2" 80.0,192.0 560.0x70.0 shadow rgb(22, 24, 31) 0px 0px 0px 2.5px pad 12px 14px
+   choice "Home: goblet squat, overhead press, deadlift with dumbbells " 80.0,735.0 560.0x68.0 shadow rgb(22, 24, 31) 0px 0px 0px 2.5px pad 12px 14px
+   btn "Next" 80.0,1035.0 560.0x64.0 bg rgb(22, 24, 31) fg rgb(243, 244, 241) r 4px 800 20px dis false
+   small "You can switch until week 8." 15px/22px rgb(74, 78, 89)
+   small "You’ll need a pair of dumbbells or a kettlebell for Home. A pair of 10" 15px/22px rgb(74, 78, 89)
+== after Next: https://first-meet-web-staging.onrender.com/join/about
+-- join-2-rest 360 light
+   sw 360/360 body rgb(243, 244, 241)
+   main 20.0,64.0 320.0x1948.0
+   SPILL LEGEND. 43>4 "Units"
+   eyebrow "STEP 2 OF 5" 20.0,72.0 320.0x16.0 Anybody 700 13px/16px ls 1.17px rgb(74, 78, 89)
+   page-title "About you" 20.0,104.0 320.0x44.0 Anybody 800 40px/44px ls -0.4px rgb(22, 24, 31)
+   input 20.0,266.0 320.0x56.0 bg rgb(255, 255, 255) shadow rgb(211, 214, 209) 0px 0px 0px 1px inset r 4px pad 16px 17px/25px "Atkinson Hyperlegible Next"
+   label "Name on your card" 700 15px/20px rgb(22, 24, 31)
+   help 15px/22px rgb(74, 78, 89)
+   segments 20.0,1130.0 320.0x48.0 border 0px rgb(22, 24, 31) r 4px | seg 20.0,1130.0 160.0x48.0 600 15px
+   btn "Next" 20.0,1924.0 320.0x64.0 bg rgb(22, 24, 31) fg rgb(243, 244, 241) r 4px 800 20px dis false
+-- join-2-rest 390 light
+   sw 390/390 body rgb(243, 244, 241)
+   main 20.0,64.0 350.0x1923.0
+   SPILL LEGEND. 43>4 "Units"
+   eyebrow "STEP 2 OF 5" 20.0,72.0 350.0x16.0 Anybody 700 13px/16px ls 1.17px rgb(74, 78, 89)
+   page-title "About you" 20.0,104.0 350.0x44.0 Anybody 800 40px/44px ls -0.4px rgb(22, 24, 31)
+   input 20.0,241.0 350.0x56.0 bg rgb(255, 255, 255) shadow rgb(211, 214, 209) 0px 0px 0px 1px inset r 4px pad 16px 17px/25px "Atkinson Hyperlegible Next"
+   label "Name on your card" 700 15px/20px rgb(22, 24, 31)
+   help 15px/22px rgb(74, 78, 89)
+   segments 20.0,1105.0 350.0x48.0 border 0px rgb(22, 24, 31) r 4px | seg 20.0,1105.0 175.0x48.0 600 15px
+   btn "Next" 20.0,1899.0 350.0x64.0 bg rgb(22, 24, 31) fg rgb(243, 244, 241) r 4px 800 20px dis false
+-- join-2-rest 390 dark
+   sw 390/390 body rgb(14, 15, 20)
+   main 20.0,64.0 350.0x1923.0
+   SPILL LEGEND. 43>4 "Units"
+   eyebrow "STEP 2 OF 5" 20.0,72.0 350.0x16.0 Anybody 700 13px/16px ls 1.17px rgb(169, 172, 182)
+   page-title "About you" 20.0,104.0 350.0x44.0 Anybody 800 40px/44px ls -0.4px rgb(241, 239, 232)
+   input 20.0,241.0 350.0x56.0 bg rgb(23, 25, 32) shadow rgb(42, 45, 55) 0px 0px 0px 1px inset r 4px pad 16px 17px/25px "Atkinson Hyperlegible Next"
+   label "Name on your card" 700 15px/20px rgb(241, 239, 232)
+   help 15px/22px rgb(169, 172, 182)
+   segments 20.0,1105.0 350.0x48.0 border 0px rgb(241, 239, 232) r 4px | seg 20.0,1105.0 175.0x48.0 600 15px
+   btn "Next" 20.0,1899.0 350.0x64.0 bg rgb(241, 239, 232) fg rgb(14, 15, 20) r 4px 800 20px dis false
+-- join-2-rest 1280 dark
+   sw 1280/1280 body rgb(14, 15, 20)
+   main 80.0,64.0 560.0x1889.0
+   SPILL LEGEND. 43>4 "Units"
+   eyebrow "STEP 2 OF 5" 80.0,88.0 560.0x16.0 Anybody 700 13px/16px ls 1.17px rgb(169, 172, 182)
+   page-title "About you" 80.0,120.0 560.0x44.0 Anybody 800 40px/44px ls -0.4px rgb(241, 239, 232)
+   input 80.0,257.0 560.0x56.0 bg rgb(23, 25, 32) shadow rgb(42, 45, 55) 0px 0px 0px 1px inset r 4px pad 16px 17px/25px "Atkinson Hyperlegible Next"
+   label "Name on your card" 700 15px/20px rgb(241, 239, 232)
+   help 15px/22px rgb(169, 172, 182)
+   segments 80.0,1055.0 560.0x48.0 border 0px rgb(241, 239, 232) r 4px | seg 80.0,1055.0 280.0x48.0 600 15px
+   btn "Next" 80.0,1865.0 560.0x64.0 bg rgb(241, 239, 232) fg rgb(14, 15, 20) r 4px 800 20px dis false
+-- join-2-rest 1280 light
+   sw 1280/1280 body rgb(243, 244, 241)
+   main 80.0,64.0 560.0x1889.0
+   SPILL LEGEND. 43>4 "Units"
+   eyebrow "STEP 2 OF 5" 80.0,88.0 560.0x16.0 Anybody 700 13px/16px ls 1.17px rgb(74, 78, 89)
+   page-title "About you" 80.0,120.0 560.0x44.0 Anybody 800 40px/44px ls -0.4px rgb(22, 24, 31)
+   input 80.0,257.0 560.0x56.0 bg rgb(255, 255, 255) shadow rgb(211, 214, 209) 0px 0px 0px 1px inset r 4px pad 16px 17px/25px "Atkinson Hyperlegible Next"
+   label "Name on your card" 700 15px/20px rgb(22, 24, 31)
+   help 15px/22px rgb(74, 78, 89)
+   segments 80.0,1055.0 560.0x48.0 border 0px rgb(22, 24, 31) r 4px | seg 80.0,1055.0 280.0x48.0 600 15px
+   btn "Next" 80.0,1865.0 560.0x64.0 bg rgb(22, 24, 31) fg rgb(243, 244, 241) r 4px 800 20px dis false
+== after Next: https://first-meet-web-staging.onrender.com/join/about
+-- join-2-error 360 light
+   sw 360/360 body rgb(243, 244, 241)
+   main 20.0,64.0 320.0x1904.0
+   SPILL LEGEND. 43>4 "Units"
+   eyebrow "STEP 2 OF 5" 20.0,72.0 320.0x16.0 Anybody 700 13px/16px ls 1.17px rgb(74, 78, 89)
+   page-title "About you" 20.0,104.0 320.0x44.0 Anybody 800 40px/44px ls -0.4px rgb(22, 24, 31)
+   input 20.0,266.0 320.0x56.0 bg rgb(255, 255, 255) shadow rgb(176, 30, 26) 0px 0px 0px 2px inset r 4px pad 16px 17px/25px "Atkinson Hyperlegible Next"
+   label "Name on your card" 700 15px/20px rgb(22, 24, 31)
+   help 15px/22px rgb(74, 78, 89)
+   error "Add the name you’d like on your card." 15px/22px rgb(176, 30, 26)
+   error "Pick the year you were born." 15px/22px rgb(176, 30, 26)
+   invalid ring rgb(176, 30, 26) 0px 0px 0px 2px inset
+   segments 20.0,1086.0 320.0x48.0 border 0px rgb(22, 24, 31) r 4px | seg 20.0,1086.0 160.0x48.0 600 15px
+   btn "Next" 20.0,1880.0 320.0x64.0 bg rgb(22, 24, 31) fg rgb(243, 244, 241) r 4px 800 20px dis false
+-- join-2-error 390 light
+   sw 390/390 body rgb(243, 244, 241)
+   main 20.0,64.0 350.0x1857.0
+   SPILL LEGEND. 43>4 "Units"
+   eyebrow "STEP 2 OF 5" 20.0,72.0 350.0x16.0 Anybody 700 13px/16px ls 1.17px rgb(74, 78, 89)
+   page-title "About you" 20.0,104.0 350.0x44.0 Anybody 800 40px/44px ls -0.4px rgb(22, 24, 31)
+   input 20.0,241.0 350.0x56.0 bg rgb(255, 255, 255) shadow rgb(176, 30, 26) 0px 0px 0px 2px inset r 4px pad 16px 17px/25px "Atkinson Hyperlegible Next"
+   label "Name on your card" 700 15px/20px rgb(22, 24, 31)
+   help 15px/22px rgb(74, 78, 89)
+   error "Add the name you’d like on your card." 15px/22px rgb(176, 30, 26)
+   error "Pick the year you were born." 15px/22px rgb(176, 30, 26)
+   invalid ring rgb(176, 30, 26) 0px 0px 0px 2px inset
+   segments 20.0,1039.0 350.0x48.0 border 0px rgb(22, 24, 31) r 4px | seg 20.0,1039.0 175.0x48.0 600 15px
+   btn "Next" 20.0,1833.0 350.0x64.0 bg rgb(22, 24, 31) fg rgb(243, 244, 241) r 4px 800 20px dis false
+-- join-2-error 390 dark
+   sw 390/390 body rgb(14, 15, 20)
+   main 20.0,64.0 350.0x1857.0
+   SPILL LEGEND. 43>4 "Units"
+   eyebrow "STEP 2 OF 5" 20.0,72.0 350.0x16.0 Anybody 700 13px/16px ls 1.17px rgb(169, 172, 182)
+   page-title "About you" 20.0,104.0 350.0x44.0 Anybody 800 40px/44px ls -0.4px rgb(241, 239, 232)
+   input 20.0,241.0 350.0x56.0 bg rgb(23, 25, 32) shadow rgb(255, 139, 126) 0px 0px 0px 2px inset r 4px pad 16px 17px/25px "Atkinson Hyperlegible Next"
+   label "Name on your card" 700 15px/20px rgb(241, 239, 232)
+   help 15px/22px rgb(169, 172, 182)
+   error "Add the name you’d like on your card." 15px/22px rgb(255, 139, 126)
+   error "Pick the year you were born." 15px/22px rgb(255, 139, 126)
+   invalid ring rgb(255, 139, 126) 0px 0px 0px 2px inset
+   segments 20.0,1039.0 350.0x48.0 border 0px rgb(241, 239, 232) r 4px | seg 20.0,1039.0 175.0x48.0 600 15px
+   btn "Next" 20.0,1833.0 350.0x64.0 bg rgb(241, 239, 232) fg rgb(14, 15, 20) r 4px 800 20px dis false
+-- join-2-error 1280 dark
+   sw 1280/1280 body rgb(14, 15, 20)
+   main 80.0,64.0 560.0x1889.0
+   SPILL LEGEND. 43>4 "Units"
+   eyebrow "STEP 2 OF 5" 80.0,88.0 560.0x16.0 Anybody 700 13px/16px ls 1.17px rgb(169, 172, 182)
+   page-title "About you" 80.0,120.0 560.0x44.0 Anybody 800 40px/44px ls -0.4px rgb(241, 239, 232)
+   input 80.0,257.0 560.0x56.0 bg rgb(23, 25, 32) shadow rgb(255, 139, 126) 0px 0px 0px 2px inset r 4px pad 16px 17px/25px "Atkinson Hyperlegible Next"
+   label "Name on your card" 700 15px/20px rgb(241, 239, 232)
+   help 15px/22px rgb(169, 172, 182)
+   error "Add the name you’d like on your card." 15px/22px rgb(255, 139, 126)
+   error "Pick the year you were born." 15px/22px rgb(255, 139, 126)
+   invalid ring rgb(255, 139, 126) 0px 0px 0px 2px inset
+   segments 80.0,1055.0 560.0x48.0 border 0px rgb(241, 239, 232) r 4px | seg 80.0,1055.0 280.0x48.0 600 15px
+   btn "Next" 80.0,1865.0 560.0x64.0 bg rgb(241, 239, 232) fg rgb(14, 15, 20) r 4px 800 20px dis false
+-- join-2-error 1280 light
+   sw 1280/1280 body rgb(243, 244, 241)
+   main 80.0,64.0 560.0x1889.0
+   SPILL LEGEND. 43>4 "Units"
+   eyebrow "STEP 2 OF 5" 80.0,88.0 560.0x16.0 Anybody 700 13px/16px ls 1.17px rgb(74, 78, 89)
+   page-title "About you" 80.0,120.0 560.0x44.0 Anybody 800 40px/44px ls -0.4px rgb(22, 24, 31)
+   input 80.0,257.0 560.0x56.0 bg rgb(255, 255, 255) shadow rgb(176, 30, 26) 0px 0px 0px 2px inset r 4px pad 16px 17px/25px "Atkinson Hyperlegible Next"
+   label "Name on your card" 700 15px/20px rgb(22, 24, 31)
+   help 15px/22px rgb(74, 78, 89)
+   error "Add the name you’d like on your card." 15px/22px rgb(176, 30, 26)
+   error "Pick the year you were born." 15px/22px rgb(176, 30, 26)
+   invalid ring rgb(176, 30, 26) 0px 0px 0px 2px inset
+   segments 80.0,1055.0 560.0x48.0 border 0px rgb(22, 24, 31) r 4px | seg 80.0,1055.0 280.0x48.0 600 15px
+   btn "Next" 80.0,1865.0 560.0x64.0 bg rgb(22, 24, 31) fg rgb(243, 244, 241) r 4px 800 20px dis false
+-- join-2-filled 360 light
+   sw 360/360 body rgb(243, 244, 241)
+   main 20.0,-779.0 320.0x1904.0
+   SPILL INPUT.input 555>320 "" | INPUT.input 325>320 "" | LEGEND. 43>4 "Units"
+   eyebrow "STEP 2 OF 5" 20.0,-771.0 320.0x16.0 Anybody 700 13px/16px ls 1.17px rgb(74, 78, 89)
+   page-title "About you" 20.0,-739.0 320.0x44.0 Anybody 800 40px/44px ls -0.4px rgb(22, 24, 31)
+   input 20.0,-577.0 320.0x56.0 bg rgb(255, 255, 255) shadow rgb(176, 30, 26) 0px 0px 0px 2px inset r 4px pad 16px 17px/25px "Atkinson Hyperlegible Next"
+   label "Name on your card" 700 15px/20px rgb(22, 24, 31)
+   help 15px/22px rgb(74, 78, 89)
+   error "Add the name you’d like on your card." 15px/22px rgb(176, 30, 26)
+   error "Pick the year you were born." 15px/22px rgb(176, 30, 26)
+   invalid ring rgb(176, 30, 26) 0px 0px 0px 2px inset
+   segments 20.0,243.0 320.0x48.0 border 0px rgb(22, 24, 31) r 4px | seg 20.0,243.0 160.0x48.0 600 15px
+   btn "Next" 20.0,1037.0 320.0x64.0 bg rgb(22, 24, 31) fg rgb(243, 244, 241) r 4px 800 20px dis false
+-- join-2-filled 390 light
+   sw 390/390 body rgb(243, 244, 241)
+   main 20.0,-779.0 350.0x1857.0
+   SPILL INPUT.input 555>350 "" | LEGEND. 43>4 "Units"
+   eyebrow "STEP 2 OF 5" 20.0,-771.0 350.0x16.0 Anybody 700 13px/16px ls 1.17px rgb(74, 78, 89)
+   page-title "About you" 20.0,-739.0 350.0x44.0 Anybody 800 40px/44px ls -0.4px rgb(22, 24, 31)
+   input 20.0,-602.0 350.0x56.0 bg rgb(255, 255, 255) shadow rgb(176, 30, 26) 0px 0px 0px 2px inset r 4px pad 16px 17px/25px "Atkinson Hyperlegible Next"
+   label "Name on your card" 700 15px/20px rgb(22, 24, 31)
+   help 15px/22px rgb(74, 78, 89)
+   error "Add the name you’d like on your card." 15px/22px rgb(176, 30, 26)
+   error "Pick the year you were born." 15px/22px rgb(176, 30, 26)
+   invalid ring rgb(176, 30, 26) 0px 0px 0px 2px inset
+   segments 20.0,196.0 350.0x48.0 border 0px rgb(22, 24, 31) r 4px | seg 20.0,196.0 175.0x48.0 600 15px
+   btn "Next" 20.0,990.0 350.0x64.0 bg rgb(22, 24, 31) fg rgb(243, 244, 241) r 4px 800 20px dis false
+-- join-2-filled 390 dark
+   sw 390/390 body rgb(14, 15, 20)
+   main 20.0,-779.0 350.0x1857.0
+   SPILL INPUT.input 555>350 "" | LEGEND. 43>4 "Units"
+   eyebrow "STEP 2 OF 5" 20.0,-771.0 350.0x16.0 Anybody 700 13px/16px ls 1.17px rgb(169, 172, 182)
+   page-title "About you" 20.0,-739.0 350.0x44.0 Anybody 800 40px/44px ls -0.4px rgb(241, 239, 232)
+   input 20.0,-602.0 350.0x56.0 bg rgb(23, 25, 32) shadow rgb(255, 139, 126) 0px 0px 0px 2px inset r 4px pad 16px 17px/25px "Atkinson Hyperlegible Next"
+   label "Name on your card" 700 15px/20px rgb(241, 239, 232)
+   help 15px/22px rgb(169, 172, 182)
+   error "Add the name you’d like on your card." 15px/22px rgb(255, 139, 126)
+   error "Pick the year you were born." 15px/22px rgb(255, 139, 126)
+   invalid ring rgb(255, 139, 126) 0px 0px 0px 2px inset
+   segments 20.0,196.0 350.0x48.0 border 0px rgb(241, 239, 232) r 4px | seg 20.0,196.0 175.0x48.0 600 15px
+   btn "Next" 20.0,990.0 350.0x64.0 bg rgb(241, 239, 232) fg rgb(14, 15, 20) r 4px 800 20px dis false
+-- join-2-filled 1280 dark
+   sw 1280/1280 body rgb(14, 15, 20)
+   main 80.0,-779.0 560.0x1889.0
+   SPILL LEGEND. 43>4 "Units"
+   eyebrow "STEP 2 OF 5" 80.0,-755.0 560.0x16.0 Anybody 700 13px/16px ls 1.17px rgb(169, 172, 182)
+   page-title "About you" 80.0,-723.0 560.0x44.0 Anybody 800 40px/44px ls -0.4px rgb(241, 239, 232)
+   input 80.0,-586.0 560.0x56.0 bg rgb(23, 25, 32) shadow rgb(255, 139, 126) 0px 0px 0px 2px inset r 4px pad 16px 17px/25px "Atkinson Hyperlegible Next"
+   label "Name on your card" 700 15px/20px rgb(241, 239, 232)
+   help 15px/22px rgb(169, 172, 182)
+   error "Add the name you’d like on your card." 15px/22px rgb(255, 139, 126)
+   error "Pick the year you were born." 15px/22px rgb(255, 139, 126)
+   invalid ring rgb(255, 139, 126) 0px 0px 0px 2px inset
+   segments 80.0,212.0 560.0x48.0 border 0px rgb(241, 239, 232) r 4px | seg 80.0,212.0 280.0x48.0 600 15px
+   btn "Next" 80.0,1022.0 560.0x64.0 bg rgb(241, 239, 232) fg rgb(14, 15, 20) r 4px 800 20px dis false
+-- join-2-filled 1280 light
+   sw 1280/1280 body rgb(243, 244, 241)
+   main 80.0,-779.0 560.0x1889.0
+   SPILL LEGEND. 43>4 "Units"
+   eyebrow "STEP 2 OF 5" 80.0,-755.0 560.0x16.0 Anybody 700 13px/16px ls 1.17px rgb(74, 78, 89)
+   page-title "About you" 80.0,-723.0 560.0x44.0 Anybody 800 40px/44px ls -0.4px rgb(22, 24, 31)
+   input 80.0,-586.0 560.0x56.0 bg rgb(255, 255, 255) shadow rgb(176, 30, 26) 0px 0px 0px 2px inset r 4px pad 16px 17px/25px "Atkinson Hyperlegible Next"
+   label "Name on your card" 700 15px/20px rgb(22, 24, 31)
+   help 15px/22px rgb(74, 78, 89)
+   error "Add the name you’d like on your card." 15px/22px rgb(176, 30, 26)
+   error "Pick the year you were born." 15px/22px rgb(176, 30, 26)
+   invalid ring rgb(176, 30, 26) 0px 0px 0px 2px inset
+   segments 80.0,212.0 560.0x48.0 border 0px rgb(22, 24, 31) r 4px | seg 80.0,212.0 280.0x48.0 600 15px
+   btn "Next" 80.0,1022.0 560.0x64.0 bg rgb(22, 24, 31) fg rgb(243, 244, 241) r 4px 800 20px dis false
+== after Next: https://first-meet-web-staging.onrender.com/join/ready
+-- join-3-rest 360 light
+   sw 360/360 body rgb(243, 244, 241)
+   main 20.0,64.0 320.0x1379.0
+   SPILL LEGEND. 76>4 "Has a doctor ever said you have a heart " | LEGEND. 56>4 "Do you get chest pain at rest, in daily " | LEGEND. 76>4 "In the last year, have you lost your bal" | LEGEND. 81>4 "Do you have another long-term health con" | LEGEND. 81>4 "Do you take medicine for a long-term con"
+   eyebrow "STEP 3 OF 5" 20.0,72.0 320.0x16.0 Anybody 700 13px/16px ls 1.17px rgb(74, 78, 89)
+   page-title "A few health questions" 20.0,104.0 320.0x88.0 Anybody 800 40px/44px ls -0.4px rgb(22, 24, 31)
+   segments 20.0,363.0 240.0x48.0 border 0px rgb(22, 24, 31) r 4px | seg 20.0,363.0 120.0x48.0 600 15px
+   btn "Next" 20.0,1355.0 320.0x64.0 bg rgb(231, 233, 229) fg rgb(98, 103, 114) r 4px 800 20px dis true
+-- join-3-rest 390 light
+   sw 390/390 body rgb(243, 244, 241)
+   main 20.0,64.0 350.0x1379.0
+   SPILL LEGEND. 76>4 "Has a doctor ever said you have a heart " | LEGEND. 56>4 "Do you get chest pain at rest, in daily " | LEGEND. 76>4 "In the last year, have you lost your bal" | LEGEND. 81>4 "Do you have another long-term health con" | LEGEND. 81>4 "Do you take medicine for a long-term con"
+   eyebrow "STEP 3 OF 5" 20.0,72.0 350.0x16.0 Anybody 700 13px/16px ls 1.17px rgb(74, 78, 89)
+   page-title "A few health questions" 20.0,104.0 350.0x88.0 Anybody 800 40px/44px ls -0.4px rgb(22, 24, 31)
+   segments 20.0,363.0 240.0x48.0 border 0px rgb(22, 24, 31) r 4px | seg 20.0,363.0 120.0x48.0 600 15px
+   btn "Next" 20.0,1355.0 350.0x64.0 bg rgb(231, 233, 229) fg rgb(98, 103, 114) r 4px 800 20px dis true
+-- join-3-rest 390 dark
+   sw 390/390 body rgb(14, 15, 20)
+   main 20.0,64.0 350.0x1379.0
+   SPILL LEGEND. 76>4 "Has a doctor ever said you have a heart " | LEGEND. 56>4 "Do you get chest pain at rest, in daily " | LEGEND. 76>4 "In the last year, have you lost your bal" | LEGEND. 81>4 "Do you have another long-term health con" | LEGEND. 81>4 "Do you take medicine for a long-term con"
+   eyebrow "STEP 3 OF 5" 20.0,72.0 350.0x16.0 Anybody 700 13px/16px ls 1.17px rgb(169, 172, 182)
+   page-title "A few health questions" 20.0,104.0 350.0x88.0 Anybody 800 40px/44px ls -0.4px rgb(241, 239, 232)
+   segments 20.0,363.0 240.0x48.0 border 0px rgb(241, 239, 232) r 4px | seg 20.0,363.0 120.0x48.0 600 15px
+   btn "Next" 20.0,1355.0 350.0x64.0 bg rgb(33, 36, 45) fg rgb(138, 142, 154) r 4px 800 20px dis true
+-- join-3-rest 1280 dark
+   sw 1280/1280 body rgb(14, 15, 20)
+   main 80.0,64.0 560.0x1198.0
+   SPILL LEGEND. 76>4 "Has a doctor ever said you have a heart " | LEGEND. 56>4 "Do you get chest pain at rest, in daily " | LEGEND. 76>4 "In the last year, have you lost your bal" | LEGEND. 81>4 "Do you have another long-term health con" | LEGEND. 81>4 "Do you take medicine for a long-term con"
+   eyebrow "STEP 3 OF 5" 80.0,88.0 560.0x16.0 Anybody 700 13px/16px ls 1.17px rgb(169, 172, 182)
+   page-title "A few health questions" 80.0,120.0 560.0x44.0 Anybody 800 40px/44px ls -0.4px rgb(241, 239, 232)
+   segments 80.0,286.0 240.0x48.0 border 0px rgb(241, 239, 232) r 4px | seg 80.0,286.0 120.0x48.0 600 15px
+   btn "Next" 80.0,1174.0 560.0x64.0 bg rgb(33, 36, 45) fg rgb(138, 142, 154) r 4px 800 20px dis true
+-- join-3-rest 1280 light
+   sw 1280/1280 body rgb(243, 244, 241)
+   main 80.0,64.0 560.0x1198.0
+   SPILL LEGEND. 76>4 "Has a doctor ever said you have a heart " | LEGEND. 56>4 "Do you get chest pain at rest, in daily " | LEGEND. 76>4 "In the last year, have you lost your bal" | LEGEND. 81>4 "Do you have another long-term health con" | LEGEND. 81>4 "Do you take medicine for a long-term con"
+   eyebrow "STEP 3 OF 5" 80.0,88.0 560.0x16.0 Anybody 700 13px/16px ls 1.17px rgb(74, 78, 89)
+   page-title "A few health questions" 80.0,120.0 560.0x44.0 Anybody 800 40px/44px ls -0.4px rgb(22, 24, 31)
+   segments 80.0,286.0 240.0x48.0 border 0px rgb(22, 24, 31) r 4px | seg 80.0,286.0 120.0x48.0 600 15px
+   btn "Next" 80.0,1174.0 560.0x64.0 bg rgb(231, 233, 229) fg rgb(98, 103, 114) r 4px 800 20px dis true
+-- join-3-doctor 360 light
+   sw 360/360 body rgb(243, 244, 241)
+   main 20.0,-413.0 320.0x1795.0
+   SPILL LEGEND. 76>4 "Has a doctor ever said you have a heart " | LEGEND. 56>4 "Do you get chest pain at rest, in daily " | LEGEND. 76>4 "In the last year, have you lost your bal" | LEGEND. 81>4 "Do you have another long-term health con" | LEGEND. 81>4 "Do you take medicine for a long-term con"
+   eyebrow "STEP 3 OF 5" 20.0,-405.0 320.0x16.0 Anybody 700 13px/16px ls 1.17px rgb(74, 78, 89)
+   page-title "A few health questions" 20.0,-373.0 320.0x88.0 Anybody 800 40px/44px ls -0.4px rgb(22, 24, 31)
+   sheet-title "Please check with your doctor before you start" 40.0,876.0 280.0x128.0 Anybody 800 28px/32px ls -0.28px rgb(22, 24, 31)
+   segments 20.0,-114.0 240.0x48.0 border 0px rgb(22, 24, 31) r 4px | seg 20.0,-114.0 120.0x48.0 600 15px
+   btn "Next" 20.0,1294.0 320.0x64.0 bg rgb(231, 233, 229) fg rgb(98, 103, 114) r 4px 800 20px dis true
+   check 40.0,1178.0 24.0x24.0 shadow rgb(22, 24, 31) 0px 0px 0px 1.5px inset r 3px | text 17px/24px
+   doctor-card 20.0,854.0 320.0x392.0 bg rgb(255, 255, 255) shadow rgb(211, 214, 209) 0px 0px 0px 1px pad 22px 20px 20px
+-- join-3-doctor 390 light
+   sw 390/390 body rgb(243, 244, 241)
+   main 20.0,-413.0 350.0x1738.0
+   SPILL LEGEND. 76>4 "Has a doctor ever said you have a heart " | LEGEND. 56>4 "Do you get chest pain at rest, in daily " | LEGEND. 76>4 "In the last year, have you lost your bal" | LEGEND. 81>4 "Do you have another long-term health con" | LEGEND. 81>4 "Do you take medicine for a long-term con"
+   eyebrow "STEP 3 OF 5" 20.0,-405.0 350.0x16.0 Anybody 700 13px/16px ls 1.17px rgb(74, 78, 89)
+   page-title "A few health questions" 20.0,-373.0 350.0x88.0 Anybody 800 40px/44px ls -0.4px rgb(22, 24, 31)
+   sheet-title "Please check with your doctor before you start" 40.0,876.0 310.0x96.0 Anybody 800 28px/32px ls -0.28px rgb(22, 24, 31)
+   segments 20.0,-114.0 240.0x48.0 border 0px rgb(22, 24, 31) r 4px | seg 20.0,-114.0 120.0x48.0 600 15px
+   btn "Next" 20.0,1237.0 350.0x64.0 bg rgb(231, 233, 229) fg rgb(98, 103, 114) r 4px 800 20px dis true
+   check 40.0,1121.0 24.0x24.0 shadow rgb(22, 24, 31) 0px 0px 0px 1.5px inset r 3px | text 17px/24px
+   doctor-card 20.0,854.0 350.0x335.0 bg rgb(255, 255, 255) shadow rgb(211, 214, 209) 0px 0px 0px 1px pad 22px 20px 20px
+-- join-3-doctor 390 dark
+   sw 390/390 body rgb(14, 15, 20)
+   main 20.0,-413.0 350.0x1738.0
+   SPILL LEGEND. 76>4 "Has a doctor ever said you have a heart " | LEGEND. 56>4 "Do you get chest pain at rest, in daily " | LEGEND. 76>4 "In the last year, have you lost your bal" | LEGEND. 81>4 "Do you have another long-term health con" | LEGEND. 81>4 "Do you take medicine for a long-term con"
+   eyebrow "STEP 3 OF 5" 20.0,-405.0 350.0x16.0 Anybody 700 13px/16px ls 1.17px rgb(169, 172, 182)
+   page-title "A few health questions" 20.0,-373.0 350.0x88.0 Anybody 800 40px/44px ls -0.4px rgb(241, 239, 232)
+   sheet-title "Please check with your doctor before you start" 40.0,876.0 310.0x96.0 Anybody 800 28px/32px ls -0.28px rgb(241, 239, 232)
+   segments 20.0,-114.0 240.0x48.0 border 0px rgb(241, 239, 232) r 4px | seg 20.0,-114.0 120.0x48.0 600 15px
+   btn "Next" 20.0,1237.0 350.0x64.0 bg rgb(33, 36, 45) fg rgb(138, 142, 154) r 4px 800 20px dis true
+   check 40.0,1121.0 24.0x24.0 shadow rgb(241, 239, 232) 0px 0px 0px 1.5px inset r 3px | text 17px/24px
+   doctor-card 20.0,854.0 350.0x335.0 bg rgb(23, 25, 32) shadow rgb(42, 45, 55) 0px 0px 0px 1px pad 22px 20px 20px
+-- join-3-doctor 1280 dark
+   sw 1280/1280 body rgb(14, 15, 20)
+   main 80.0,-413.0 560.0x1471.0
+   SPILL LEGEND. 76>4 "Has a doctor ever said you have a heart " | LEGEND. 56>4 "Do you get chest pain at rest, in daily " | LEGEND. 76>4 "In the last year, have you lost your bal" | LEGEND. 81>4 "Do you have another long-term health con" | LEGEND. 81>4 "Do you take medicine for a long-term con"
+   eyebrow "STEP 3 OF 5" 80.0,-389.0 560.0x16.0 Anybody 700 13px/16px ls 1.17px rgb(169, 172, 182)
+   page-title "A few health questions" 80.0,-357.0 560.0x44.0 Anybody 800 40px/44px ls -0.4px rgb(241, 239, 232)
+   sheet-title "Please check with your doctor before you start" 100.0,679.0 520.0x64.0 Anybody 800 28px/32px ls -0.28px rgb(241, 239, 232)
+   segments 80.0,-191.0 240.0x48.0 border 0px rgb(241, 239, 232) r 4px | seg 80.0,-191.0 120.0x48.0 600 15px
+   btn "Next" 80.0,970.0 560.0x64.0 bg rgb(33, 36, 45) fg rgb(138, 142, 154) r 4px 800 20px dis true
+   check 100.0,842.0 24.0x24.0 shadow rgb(241, 239, 232) 0px 0px 0px 1.5px inset r 3px | text 17px/24px
+   doctor-card 80.0,657.0 560.0x249.0 bg rgb(23, 25, 32) shadow rgb(42, 45, 55) 0px 0px 0px 1px pad 22px 20px 20px
+-- join-3-doctor 1280 light
+   sw 1280/1280 body rgb(243, 244, 241)
+   main 80.0,-413.0 560.0x1471.0
+   SPILL LEGEND. 76>4 "Has a doctor ever said you have a heart " | LEGEND. 56>4 "Do you get chest pain at rest, in daily " | LEGEND. 76>4 "In the last year, have you lost your bal" | LEGEND. 81>4 "Do you have another long-term health con" | LEGEND. 81>4 "Do you take medicine for a long-term con"
+   eyebrow "STEP 3 OF 5" 80.0,-389.0 560.0x16.0 Anybody 700 13px/16px ls 1.17px rgb(74, 78, 89)
+   page-title "A few health questions" 80.0,-357.0 560.0x44.0 Anybody 800 40px/44px ls -0.4px rgb(22, 24, 31)
+   sheet-title "Please check with your doctor before you start" 100.0,679.0 520.0x64.0 Anybody 800 28px/32px ls -0.28px rgb(22, 24, 31)
+   segments 80.0,-191.0 240.0x48.0 border 0px rgb(22, 24, 31) r 4px | seg 80.0,-191.0 120.0x48.0 600 15px
+   btn "Next" 80.0,970.0 560.0x64.0 bg rgb(231, 233, 229) fg rgb(98, 103, 114) r 4px 800 20px dis true
+   check 100.0,842.0 24.0x24.0 shadow rgb(22, 24, 31) 0px 0px 0px 1.5px inset r 3px | text 17px/24px
+   doctor-card 80.0,657.0 560.0x249.0 bg rgb(255, 255, 255) shadow rgb(211, 214, 209) 0px 0px 0px 1px pad 22px 20px 20px
+== after Next: https://first-meet-web-staging.onrender.com/join/rules
+-- join-4-rules 360 light
+   sw 360/360 body rgb(243, 244, 241)
+   main 20.0,64.0 320.0x1895.0
+   eyebrow "STEP 4 OF 5" 20.0,72.0 320.0x16.0 Anybody 700 13px/16px ls 1.17px rgb(74, 78, 89)
+   page-title "How First Meet works" 20.0,104.0 320.0x88.0 Anybody 800 40px/44px ls -0.4px rgb(22, 24, 31)
+   eyebrow "YOUR ATTEMPTS" 20.0,208.0 320.0x16.0 Anybody 700 13px/16px ls 1.17px rgb(74, 78, 89)
+   eyebrow "THE LIGHTS" 20.0,450.0 320.0x16.0 Anybody 700 13px/16px ls 1.17px rgb(74, 78, 89)
+   eyebrow "NO SCALES" 20.0,923.0 320.0x16.0 Anybody 700 13px/16px ls 1.17px rgb(74, 78, 89)
+   eyebrow "YOUR VIDEO" 20.0,1015.0 320.0x16.0 Anybody 700 13px/16px ls 1.17px rgb(74, 78, 89)
+   eyebrow "YOUR SAFETY" 20.0,1257.0 320.0x16.0 Anybody 700 13px/16px ls 1.17px rgb(74, 78, 89)
+   btn "Next" 20.0,1871.0 320.0x64.0 bg rgb(231, 233, 229) fg rgb(98, 103, 114) r 4px 800 20px dis true
+   check 20.0,1779.0 24.0x24.0 shadow rgb(22, 24, 31) 0px 0px 0px 1.5px inset r 3px | text 17px/24px
+   waiver 20.0,1403.0 320.0x352.0 bg rgb(255, 255, 255) shadow rgb(211, 214, 209) 0px 0px 0px 1px pad 22px 20px 20px
+-- join-4-rules 390 light
+   sw 390/390 body rgb(243, 244, 241)
+   main 20.0,64.0 350.0x1795.0
+   eyebrow "STEP 4 OF 5" 20.0,72.0 350.0x16.0 Anybody 700 13px/16px ls 1.17px rgb(74, 78, 89)
+   page-title "How First Meet works" 20.0,104.0 350.0x88.0 Anybody 800 40px/44px ls -0.4px rgb(22, 24, 31)
+   eyebrow "YOUR ATTEMPTS" 20.0,208.0 350.0x16.0 Anybody 700 13px/16px ls 1.17px rgb(74, 78, 89)
+   eyebrow "THE LIGHTS" 20.0,425.0 350.0x16.0 Anybody 700 13px/16px ls 1.17px rgb(74, 78, 89)
+   eyebrow "NO SCALES" 20.0,873.0 350.0x16.0 Anybody 700 13px/16px ls 1.17px rgb(74, 78, 89)
+   eyebrow "YOUR VIDEO" 20.0,965.0 350.0x16.0 Anybody 700 13px/16px ls 1.17px rgb(74, 78, 89)
+   eyebrow "YOUR SAFETY" 20.0,1182.0 350.0x16.0 Anybody 700 13px/16px ls 1.17px rgb(74, 78, 89)
+   btn "Next" 20.0,1771.0 350.0x64.0 bg rgb(231, 233, 229) fg rgb(98, 103, 114) r 4px 800 20px dis true
+   check 20.0,1679.0 24.0x24.0 shadow rgb(22, 24, 31) 0px 0px 0px 1.5px inset r 3px | text 17px/24px
+   waiver 20.0,1328.0 350.0x327.0 bg rgb(255, 255, 255) shadow rgb(211, 214, 209) 0px 0px 0px 1px pad 22px 20px 20px
+-- join-4-rules 390 dark
+   sw 390/390 body rgb(14, 15, 20)
+   main 20.0,64.0 350.0x1795.0
+   eyebrow "STEP 4 OF 5" 20.0,72.0 350.0x16.0 Anybody 700 13px/16px ls 1.17px rgb(169, 172, 182)
+   page-title "How First Meet works" 20.0,104.0 350.0x88.0 Anybody 800 40px/44px ls -0.4px rgb(241, 239, 232)
+   eyebrow "YOUR ATTEMPTS" 20.0,208.0 350.0x16.0 Anybody 700 13px/16px ls 1.17px rgb(169, 172, 182)
+   eyebrow "THE LIGHTS" 20.0,425.0 350.0x16.0 Anybody 700 13px/16px ls 1.17px rgb(169, 172, 182)
+   eyebrow "NO SCALES" 20.0,873.0 350.0x16.0 Anybody 700 13px/16px ls 1.17px rgb(169, 172, 182)
+   eyebrow "YOUR VIDEO" 20.0,965.0 350.0x16.0 Anybody 700 13px/16px ls 1.17px rgb(169, 172, 182)
+   eyebrow "YOUR SAFETY" 20.0,1182.0 350.0x16.0 Anybody 700 13px/16px ls 1.17px rgb(169, 172, 182)
+   btn "Next" 20.0,1771.0 350.0x64.0 bg rgb(33, 36, 45) fg rgb(138, 142, 154) r 4px 800 20px dis true
+   check 20.0,1679.0 24.0x24.0 shadow rgb(241, 239, 232) 0px 0px 0px 1.5px inset r 3px | text 17px/24px
+   waiver 20.0,1328.0 350.0x327.0 bg rgb(23, 25, 32) shadow rgb(42, 45, 55) 0px 0px 0px 1px pad 22px 20px 20px
+-- join-4-rules 1280 dark
+   sw 1280/1280 body rgb(14, 15, 20)
+   main 80.0,64.0 560.0x1408.0
+   eyebrow "STEP 4 OF 5" 80.0,88.0 560.0x16.0 Anybody 700 13px/16px ls 1.17px rgb(169, 172, 182)
+   page-title "How First Meet works" 80.0,120.0 560.0x44.0 Anybody 800 40px/44px ls -0.4px rgb(241, 239, 232)
+   eyebrow "YOUR ATTEMPTS" 80.0,180.0 560.0x16.0 Anybody 700 13px/16px ls 1.17px rgb(169, 172, 182)
+   eyebrow "THE LIGHTS" 80.0,347.0 560.0x16.0 Anybody 700 13px/16px ls 1.17px rgb(169, 172, 182)
+   eyebrow "NO SCALES" 80.0,645.0 560.0x16.0 Anybody 700 13px/16px ls 1.17px rgb(169, 172, 182)
+   eyebrow "YOUR VIDEO" 80.0,737.0 560.0x16.0 Anybody 700 13px/16px ls 1.17px rgb(169, 172, 182)
+   eyebrow "YOUR SAFETY" 80.0,904.0 560.0x16.0 Anybody 700 13px/16px ls 1.17px rgb(169, 172, 182)
+   btn "Next" 80.0,1384.0 560.0x64.0 bg rgb(33, 36, 45) fg rgb(138, 142, 154) r 4px 800 20px dis true
+   check 80.0,1276.0 24.0x24.0 shadow rgb(241, 239, 232) 0px 0px 0px 1.5px inset r 3px | text 17px/24px
+   waiver 80.0,1025.0 560.0x227.0 bg rgb(23, 25, 32) shadow rgb(42, 45, 55) 0px 0px 0px 1px pad 22px 20px 20px
+-- join-4-rules 1280 light
+   sw 1280/1280 body rgb(243, 244, 241)
+   main 80.0,64.0 560.0x1408.0
+   eyebrow "STEP 4 OF 5" 80.0,88.0 560.0x16.0 Anybody 700 13px/16px ls 1.17px rgb(74, 78, 89)
+   page-title "How First Meet works" 80.0,120.0 560.0x44.0 Anybody 800 40px/44px ls -0.4px rgb(22, 24, 31)
+   eyebrow "YOUR ATTEMPTS" 80.0,180.0 560.0x16.0 Anybody 700 13px/16px ls 1.17px rgb(74, 78, 89)
+   eyebrow "THE LIGHTS" 80.0,347.0 560.0x16.0 Anybody 700 13px/16px ls 1.17px rgb(74, 78, 89)
+   eyebrow "NO SCALES" 80.0,645.0 560.0x16.0 Anybody 700 13px/16px ls 1.17px rgb(74, 78, 89)
+   eyebrow "YOUR VIDEO" 80.0,737.0 560.0x16.0 Anybody 700 13px/16px ls 1.17px rgb(74, 78, 89)
+   eyebrow "YOUR SAFETY" 80.0,904.0 560.0x16.0 Anybody 700 13px/16px ls 1.17px rgb(74, 78, 89)
+   btn "Next" 80.0,1384.0 560.0x64.0 bg rgb(231, 233, 229) fg rgb(98, 103, 114) r 4px 800 20px dis true
+   check 80.0,1276.0 24.0x24.0 shadow rgb(22, 24, 31) 0px 0px 0px 1.5px inset r 3px | text 17px/24px
+   waiver 80.0,1025.0 560.0x227.0 bg rgb(255, 255, 255) shadow rgb(211, 214, 209) 0px 0px 0px 1px pad 22px 20px 20px
+== after Next: https://first-meet-web-staging.onrender.com/join/pay
+-- join-5-pay 360 light
+   sw 360/360 body rgb(243, 244, 241)
+   main 20.0,64.0 320.0x576.0
+   eyebrow "STEP 5 OF 5" 20.0,72.0 320.0x16.0 Anybody 700 13px/16px ls 1.17px rgb(74, 78, 89)
+   page-title "Your meet" 20.0,104.0 320.0x44.0 Anybody 800 40px/44px ls -0.4px rgb(22, 24, 31)
+   choice "One block · $59 / 12 weeks of training and the Winter meet." 20.0,176.0 320.0x70.0 shadow rgb(22, 24, 31) 0px 0px 0px 2.5px pad 12px 14px
+   choice "A year · $149 / Four blocks and four meets. Save $87." 20.0,254.0 320.0x70.0 shadow rgb(211, 214, 209) 0px 0px 0px 1px pad 12px 14px
+   btn "Pay with Stripe" 20.0,372.0 320.0x64.0 bg rgb(22, 24, 31) fg rgb(243, 244, 241) r 4px 800 20px dis false
+-- join-5-pay 390 light
+   sw 390/390 body rgb(243, 244, 241)
+   main 20.0,64.0 350.0x780.0
+   eyebrow "STEP 5 OF 5" 20.0,72.0 350.0x16.0 Anybody 700 13px/16px ls 1.17px rgb(74, 78, 89)
+   page-title "Your meet" 20.0,104.0 350.0x44.0 Anybody 800 40px/44px ls -0.4px rgb(22, 24, 31)
+   choice "One block · $59 / 12 weeks of training and the Winter meet." 20.0,176.0 350.0x70.0 shadow rgb(22, 24, 31) 0px 0px 0px 2.5px pad 12px 14px
+   choice "A year · $149 / Four blocks and four meets. Save $87." 20.0,254.0 350.0x70.0 shadow rgb(211, 214, 209) 0px 0px 0px 1px pad 12px 14px
+   btn "Pay with Stripe" 20.0,372.0 350.0x64.0 bg rgb(22, 24, 31) fg rgb(243, 244, 241) r 4px 800 20px dis false
+-- join-5-pay 390 dark
+   sw 390/390 body rgb(14, 15, 20)
+   main 20.0,64.0 350.0x780.0
+   eyebrow "STEP 5 OF 5" 20.0,72.0 350.0x16.0 Anybody 700 13px/16px ls 1.17px rgb(169, 172, 182)
+   page-title "Your meet" 20.0,104.0 350.0x44.0 Anybody 800 40px/44px ls -0.4px rgb(241, 239, 232)
+   choice "One block · $59 / 12 weeks of training and the Winter meet." 20.0,176.0 350.0x70.0 shadow rgb(241, 239, 232) 0px 0px 0px 2.5px pad 12px 14px
+   choice "A year · $149 / Four blocks and four meets. Save $87." 20.0,254.0 350.0x70.0 shadow rgb(42, 45, 55) 0px 0px 0px 1px pad 12px 14px
+   btn "Pay with Stripe" 20.0,372.0 350.0x64.0 bg rgb(241, 239, 232) fg rgb(14, 15, 20) r 4px 800 20px dis false
+-- join-5-pay 1280 dark
+   sw 1280/1280 body rgb(14, 15, 20)
+   main 80.0,64.0 560.0x736.0
+   eyebrow "STEP 5 OF 5" 80.0,88.0 560.0x16.0 Anybody 700 13px/16px ls 1.17px rgb(169, 172, 182)
+   page-title "Your meet" 80.0,120.0 560.0x44.0 Anybody 800 40px/44px ls -0.4px rgb(241, 239, 232)
+   choice "One block · $59 / 12 weeks of training and the Winter meet." 80.0,192.0 560.0x70.0 shadow rgb(241, 239, 232) 0px 0px 0px 2.5px pad 12px 14px
+   choice "A year · $149 / Four blocks and four meets. Save $87." 80.0,270.0 560.0x70.0 shadow rgb(42, 45, 55) 0px 0px 0px 1px pad 12px 14px
+   btn "Pay with Stripe" 80.0,404.0 560.0x64.0 bg rgb(241, 239, 232) fg rgb(14, 15, 20) r 4px 800 20px dis false
+-- join-5-pay 1280 light
+   sw 1280/1280 body rgb(243, 244, 241)
+   main 80.0,64.0 560.0x736.0
+   eyebrow "STEP 5 OF 5" 80.0,88.0 560.0x16.0 Anybody 700 13px/16px ls 1.17px rgb(74, 78, 89)
+   page-title "Your meet" 80.0,120.0 560.0x44.0 Anybody 800 40px/44px ls -0.4px rgb(22, 24, 31)
+   choice "One block · $59 / 12 weeks of training and the Winter meet." 80.0,192.0 560.0x70.0 shadow rgb(22, 24, 31) 0px 0px 0px 2.5px pad 12px 14px
+   choice "A year · $149 / Four blocks and four meets. Save $87." 80.0,270.0 560.0x70.0 shadow rgb(211, 214, 209) 0px 0px 0px 1px pad 12px 14px
+   btn "Pay with Stripe" 80.0,404.0 560.0x64.0 bg rgb(22, 24, 31) fg rgb(243, 244, 241) r 4px 800 20px dis false
+== after Pay: https://first-meet-web-staging.onrender.com/join/pay?e=stripe
+-- join-5-pay-nostripe 360 light
+   sw 360/360 body rgb(243, 244, 241)
+   main 20.0,64.0 320.0x576.0
+   eyebrow "STEP 5 OF 5" 20.0,72.0 320.0x16.0 Anybody 700 13px/16px ls 1.17px rgb(74, 78, 89)
+   page-title "Your meet" 20.0,104.0 320.0x44.0 Anybody 800 40px/44px ls -0.4px rgb(22, 24, 31)
+   error "Stripe didn’t answer, and nothing was charged. Try again in " 15px/22px rgb(176, 30, 26)
+   choice "One block · $59 / 12 weeks of training and the Winter meet." 20.0,236.0 320.0x70.0 shadow rgb(22, 24, 31) 0px 0px 0px 2.5px pad 12px 14px
+   choice "A year · $149 / Four blocks and four meets. Save $87." 20.0,314.0 320.0x70.0 shadow rgb(211, 214, 209) 0px 0px 0px 1px pad 12px 14px
+   btn "Pay with Stripe" 20.0,432.0 320.0x64.0 bg rgb(22, 24, 31) fg rgb(243, 244, 241) r 4px 800 20px dis false
+-- join-5-pay-nostripe 390 light
+   sw 390/390 body rgb(243, 244, 241)
+   main 20.0,64.0 350.0x780.0
+   eyebrow "STEP 5 OF 5" 20.0,72.0 350.0x16.0 Anybody 700 13px/16px ls 1.17px rgb(74, 78, 89)
+   page-title "Your meet" 20.0,104.0 350.0x44.0 Anybody 800 40px/44px ls -0.4px rgb(22, 24, 31)
+   error "Stripe didn’t answer, and nothing was charged. Try again in " 15px/22px rgb(176, 30, 26)
+   choice "One block · $59 / 12 weeks of training and the Winter meet." 20.0,236.0 350.0x70.0 shadow rgb(22, 24, 31) 0px 0px 0px 2.5px pad 12px 14px
+   choice "A year · $149 / Four blocks and four meets. Save $87." 20.0,314.0 350.0x70.0 shadow rgb(211, 214, 209) 0px 0px 0px 1px pad 12px 14px
+   btn "Pay with Stripe" 20.0,432.0 350.0x64.0 bg rgb(22, 24, 31) fg rgb(243, 244, 241) r 4px 800 20px dis false
+-- join-5-pay-nostripe 390 dark
+   sw 390/390 body rgb(14, 15, 20)
+   main 20.0,64.0 350.0x780.0
+   eyebrow "STEP 5 OF 5" 20.0,72.0 350.0x16.0 Anybody 700 13px/16px ls 1.17px rgb(169, 172, 182)
+   page-title "Your meet" 20.0,104.0 350.0x44.0 Anybody 800 40px/44px ls -0.4px rgb(241, 239, 232)
+   error "Stripe didn’t answer, and nothing was charged. Try again in " 15px/22px rgb(255, 139, 126)
+   choice "One block · $59 / 12 weeks of training and the Winter meet." 20.0,236.0 350.0x70.0 shadow rgb(241, 239, 232) 0px 0px 0px 2.5px pad 12px 14px
+   choice "A year · $149 / Four blocks and four meets. Save $87." 20.0,314.0 350.0x70.0 shadow rgb(42, 45, 55) 0px 0px 0px 1px pad 12px 14px
+   btn "Pay with Stripe" 20.0,432.0 350.0x64.0 bg rgb(241, 239, 232) fg rgb(14, 15, 20) r 4px 800 20px dis false
+-- join-5-pay-nostripe 1280 dark
+   sw 1280/1280 body rgb(14, 15, 20)
+   main 80.0,64.0 560.0x736.0
+   eyebrow "STEP 5 OF 5" 80.0,88.0 560.0x16.0 Anybody 700 13px/16px ls 1.17px rgb(169, 172, 182)
+   page-title "Your meet" 80.0,120.0 560.0x44.0 Anybody 800 40px/44px ls -0.4px rgb(241, 239, 232)
+   error "Stripe didn’t answer, and nothing was charged. Try again in " 15px/22px rgb(255, 139, 126)
+   choice "One block · $59 / 12 weeks of training and the Winter meet." 80.0,230.0 560.0x70.0 shadow rgb(241, 239, 232) 0px 0px 0px 2.5px pad 12px 14px
+   choice "A year · $149 / Four blocks and four meets. Save $87." 80.0,308.0 560.0x70.0 shadow rgb(42, 45, 55) 0px 0px 0px 1px pad 12px 14px
+   btn "Pay with Stripe" 80.0,442.0 560.0x64.0 bg rgb(241, 239, 232) fg rgb(14, 15, 20) r 4px 800 20px dis false
+-- join-5-pay-nostripe 1280 light
+   sw 1280/1280 body rgb(243, 244, 241)
+   main 80.0,64.0 560.0x736.0
+   eyebrow "STEP 5 OF 5" 80.0,88.0 560.0x16.0 Anybody 700 13px/16px ls 1.17px rgb(74, 78, 89)
+   page-title "Your meet" 80.0,120.0 560.0x44.0 Anybody 800 40px/44px ls -0.4px rgb(22, 24, 31)
+   error "Stripe didn’t answer, and nothing was charged. Try again in " 15px/22px rgb(176, 30, 26)
+   choice "One block · $59 / 12 weeks of training and the Winter meet." 80.0,230.0 560.0x70.0 shadow rgb(22, 24, 31) 0px 0px 0px 2.5px pad 12px 14px
+   choice "A year · $149 / Four blocks and four meets. Save $87." 80.0,308.0 560.0x70.0 shadow rgb(211, 214, 209) 0px 0px 0px 1px pad 12px 14px
+   btn "Pay with Stripe" 80.0,442.0 560.0x64.0 bg rgb(22, 24, 31) fg rgb(243, 244, 241) r 4px 800 20px dis false

@@ -1,0 +1,370 @@
+== /signin 200 https://first-meet-web-staging.onrender.com/signin
+-- signin-rest 360 light
+   sw 360/360 body rgb(243, 244, 241)
+   main 20.0,64.0 320.0x576.0
+   page-title "Sign in" 20.0,72.0 320.0x44.0 Anybody 800 40px/44px ls -0.4px rgb(22, 24, 31)
+   input 20.0,168.0 320.0x56.0 bg rgb(255, 255, 255) shadow rgb(211, 214, 209) 0px 0px 0px 1px inset r 4px pad 16px 17px/25px "Atkinson Hyperlegible Next"
+   label "Email" 700 15px/20px rgb(22, 24, 31)
+   btn "Email me a link" 20.0,272.0 320.0x64.0 bg rgb(22, 24, 31) fg rgb(243, 244, 241) r 4px 800 20px dis false
+-- signin-rest 390 light
+   sw 390/390 body rgb(243, 244, 241)
+   main 20.0,64.0 350.0x780.0
+   page-title "Sign in" 20.0,72.0 350.0x44.0 Anybody 800 40px/44px ls -0.4px rgb(22, 24, 31)
+   input 20.0,168.0 350.0x56.0 bg rgb(255, 255, 255) shadow rgb(211, 214, 209) 0px 0px 0px 1px inset r 4px pad 16px 17px/25px "Atkinson Hyperlegible Next"
+   label "Email" 700 15px/20px rgb(22, 24, 31)
+   btn "Email me a link" 20.0,272.0 350.0x64.0 bg rgb(22, 24, 31) fg rgb(243, 244, 241) r 4px 800 20px dis false
+-- signin-rest 390 dark
+   sw 390/390 body rgb(14, 15, 20)
+   main 20.0,64.0 350.0x780.0
+   page-title "Sign in" 20.0,72.0 350.0x44.0 Anybody 800 40px/44px ls -0.4px rgb(241, 239, 232)
+   input 20.0,168.0 350.0x56.0 bg rgb(23, 25, 32) shadow rgb(42, 45, 55) 0px 0px 0px 1px inset r 4px pad 16px 17px/25px "Atkinson Hyperlegible Next"
+   label "Email" 700 15px/20px rgb(241, 239, 232)
+   btn "Email me a link" 20.0,272.0 350.0x64.0 bg rgb(241, 239, 232) fg rgb(14, 15, 20) r 4px 800 20px dis false
+-- signin-rest 1280 dark
+   sw 1280/1280 body rgb(14, 15, 20)
+   main 80.0,64.0 560.0x736.0
+   page-title "Sign in" 80.0,88.0 560.0x44.0 Anybody 800 40px/44px ls -0.4px rgb(241, 239, 232)
+   input 80.0,184.0 560.0x56.0 bg rgb(23, 25, 32) shadow rgb(42, 45, 55) 0px 0px 0px 1px inset r 4px pad 16px 17px/25px "Atkinson Hyperlegible Next"
+   label "Email" 700 15px/20px rgb(241, 239, 232)
+   btn "Email me a link" 80.0,304.0 560.0x64.0 bg rgb(241, 239, 232) fg rgb(14, 15, 20) r 4px 800 20px dis false
+-- signin-rest 1280 light
+   sw 1280/1280 body rgb(243, 244, 241)
+   main 80.0,64.0 560.0x736.0
+   page-title "Sign in" 80.0,88.0 560.0x44.0 Anybody 800 40px/44px ls -0.4px rgb(22, 24, 31)
+   input 80.0,184.0 560.0x56.0 bg rgb(255, 255, 255) shadow rgb(211, 214, 209) 0px 0px 0px 1px inset r 4px pad 16px 17px/25px "Atkinson Hyperlegible Next"
+   label "Email" 700 15px/20px rgb(22, 24, 31)
+   btn "Email me a link" 80.0,304.0 560.0x64.0 bg rgb(22, 24, 31) fg rgb(243, 244, 241) r 4px 800 20px dis false
+   btn bottom gap to viewport 508.0 (page h 844, vh 844)
+focus: f-email shadow rgb(22, 24, 31) 0px 0px 0px 2px inset outline 3px solid rgb(22, 24, 31) off 3px
+== /signin?e=email 200 https://first-meet-web-staging.onrender.com/signin?e=email
+-- signin-error 360 light
+   sw 360/360 body rgb(243, 244, 241)
+   main 20.0,64.0 320.0x576.0
+   page-title "Sign in" 20.0,72.0 320.0x44.0 Anybody 800 40px/44px ls -0.4px rgb(22, 24, 31)
+   input 20.0,168.0 320.0x56.0 bg rgb(255, 255, 255) shadow rgb(176, 30, 26) 0px 0px 0px 2px inset r 4px pad 16px 17px/25px "Atkinson Hyperlegible Next"
+   label "Email" 700 15px/20px rgb(22, 24, 31)
+   error "That email doesn’t look right. Check it and try again." 15px/22px rgb(176, 30, 26)
+   invalid ring rgb(176, 30, 26) 0px 0px 0px 2px inset
+   btn "Email me a link" 20.0,324.0 320.0x64.0 bg rgb(22, 24, 31) fg rgb(243, 244, 241) r 4px 800 20px dis false
+-- signin-error 390 light
+   sw 390/390 body rgb(243, 244, 241)
+   main 20.0,64.0 350.0x780.0
+   page-title "Sign in" 20.0,72.0 350.0x44.0 Anybody 800 40px/44px ls -0.4px rgb(22, 24, 31)
+   input 20.0,168.0 350.0x56.0 bg rgb(255, 255, 255) shadow rgb(176, 30, 26) 0px 0px 0px 2px inset r 4px pad 16px 17px/25px "Atkinson Hyperlegible Next"
+   label "Email" 700 15px/20px rgb(22, 24, 31)
+   error "That email doesn’t look right. Check it and try again." 15px/22px rgb(176, 30, 26)
+   invalid ring rgb(176, 30, 26) 0px 0px 0px 2px inset
+   btn "Email me a link" 20.0,302.0 350.0x64.0 bg rgb(22, 24, 31) fg rgb(243, 244, 241) r 4px 800 20px dis false
+-- signin-error 390 dark
+   sw 390/390 body rgb(14, 15, 20)
+   main 20.0,64.0 350.0x780.0
+   page-title "Sign in" 20.0,72.0 350.0x44.0 Anybody 800 40px/44px ls -0.4px rgb(241, 239, 232)
+   input 20.0,168.0 350.0x56.0 bg rgb(23, 25, 32) shadow rgb(255, 139, 126) 0px 0px 0px 2px inset r 4px pad 16px 17px/25px "Atkinson Hyperlegible Next"
+   label "Email" 700 15px/20px rgb(241, 239, 232)
+   error "That email doesn’t look right. Check it and try again." 15px/22px rgb(255, 139, 126)
+   invalid ring rgb(255, 139, 126) 0px 0px 0px 2px inset
+   btn "Email me a link" 20.0,302.0 350.0x64.0 bg rgb(241, 239, 232) fg rgb(14, 15, 20) r 4px 800 20px dis false
+-- signin-error 1280 dark
+   sw 1280/1280 body rgb(14, 15, 20)
+   main 80.0,64.0 560.0x736.0
+   page-title "Sign in" 80.0,88.0 560.0x44.0 Anybody 800 40px/44px ls -0.4px rgb(241, 239, 232)
+   input 80.0,184.0 560.0x56.0 bg rgb(23, 25, 32) shadow rgb(255, 139, 126) 0px 0px 0px 2px inset r 4px pad 16px 17px/25px "Atkinson Hyperlegible Next"
+   label "Email" 700 15px/20px rgb(241, 239, 232)
+   error "That email doesn’t look right. Check it and try again." 15px/22px rgb(255, 139, 126)
+   invalid ring rgb(255, 139, 126) 0px 0px 0px 2px inset
+   btn "Email me a link" 80.0,334.0 560.0x64.0 bg rgb(241, 239, 232) fg rgb(14, 15, 20) r 4px 800 20px dis false
+-- signin-error 1280 light
+   sw 1280/1280 body rgb(243, 244, 241)
+   main 80.0,64.0 560.0x736.0
+   page-title "Sign in" 80.0,88.0 560.0x44.0 Anybody 800 40px/44px ls -0.4px rgb(22, 24, 31)
+   input 80.0,184.0 560.0x56.0 bg rgb(255, 255, 255) shadow rgb(176, 30, 26) 0px 0px 0px 2px inset r 4px pad 16px 17px/25px "Atkinson Hyperlegible Next"
+   label "Email" 700 15px/20px rgb(22, 24, 31)
+   error "That email doesn’t look right. Check it and try again." 15px/22px rgb(176, 30, 26)
+   invalid ring rgb(176, 30, 26) 0px 0px 0px 2px inset
+   btn "Email me a link" 80.0,334.0 560.0x64.0 bg rgb(22, 24, 31) fg rgb(243, 244, 241) r 4px 800 20px dis false
+   btn bottom gap to viewport 478.0 (page h 844, vh 844)
+== /signin?expired=1 200 https://first-meet-web-staging.onrender.com/signin?expired=1
+-- signin-expired 360 light
+   sw 360/360 body rgb(243, 244, 241)
+   main 20.0,64.0 320.0x576.0
+   page-title "Sign in" 20.0,72.0 320.0x44.0 Anybody 800 40px/44px ls -0.4px rgb(22, 24, 31)
+   input 20.0,236.0 320.0x56.0 bg rgb(255, 255, 255) shadow rgb(211, 214, 209) 0px 0px 0px 1px inset r 4px pad 16px 17px/25px "Atkinson Hyperlegible Next"
+   label "Email" 700 15px/20px rgb(22, 24, 31)
+   btn "Email me a new one" 20.0,340.0 320.0x64.0 bg rgb(22, 24, 31) fg rgb(243, 244, 241) r 4px 800 20px dis false
+-- signin-expired 390 light
+   sw 390/390 body rgb(243, 244, 241)
+   main 20.0,64.0 350.0x780.0
+   page-title "Sign in" 20.0,72.0 350.0x44.0 Anybody 800 40px/44px ls -0.4px rgb(22, 24, 31)
+   input 20.0,236.0 350.0x56.0 bg rgb(255, 255, 255) shadow rgb(211, 214, 209) 0px 0px 0px 1px inset r 4px pad 16px 17px/25px "Atkinson Hyperlegible Next"
+   label "Email" 700 15px/20px rgb(22, 24, 31)
+   btn "Email me a new one" 20.0,340.0 350.0x64.0 bg rgb(22, 24, 31) fg rgb(243, 244, 241) r 4px 800 20px dis false
+-- signin-expired 390 dark
+   sw 390/390 body rgb(14, 15, 20)
+   main 20.0,64.0 350.0x780.0
+   page-title "Sign in" 20.0,72.0 350.0x44.0 Anybody 800 40px/44px ls -0.4px rgb(241, 239, 232)
+   input 20.0,236.0 350.0x56.0 bg rgb(23, 25, 32) shadow rgb(42, 45, 55) 0px 0px 0px 1px inset r 4px pad 16px 17px/25px "Atkinson Hyperlegible Next"
+   label "Email" 700 15px/20px rgb(241, 239, 232)
+   btn "Email me a new one" 20.0,340.0 350.0x64.0 bg rgb(241, 239, 232) fg rgb(14, 15, 20) r 4px 800 20px dis false
+-- signin-expired 1280 dark
+   sw 1280/1280 body rgb(14, 15, 20)
+   main 80.0,64.0 560.0x736.0
+   page-title "Sign in" 80.0,88.0 560.0x44.0 Anybody 800 40px/44px ls -0.4px rgb(241, 239, 232)
+   input 80.0,226.0 560.0x56.0 bg rgb(23, 25, 32) shadow rgb(42, 45, 55) 0px 0px 0px 1px inset r 4px pad 16px 17px/25px "Atkinson Hyperlegible Next"
+   label "Email" 700 15px/20px rgb(241, 239, 232)
+   btn "Email me a new one" 80.0,346.0 560.0x64.0 bg rgb(241, 239, 232) fg rgb(14, 15, 20) r 4px 800 20px dis false
+-- signin-expired 1280 light
+   sw 1280/1280 body rgb(243, 244, 241)
+   main 80.0,64.0 560.0x736.0
+   page-title "Sign in" 80.0,88.0 560.0x44.0 Anybody 800 40px/44px ls -0.4px rgb(22, 24, 31)
+   input 80.0,226.0 560.0x56.0 bg rgb(255, 255, 255) shadow rgb(211, 214, 209) 0px 0px 0px 1px inset r 4px pad 16px 17px/25px "Atkinson Hyperlegible Next"
+   label "Email" 700 15px/20px rgb(22, 24, 31)
+   btn "Email me a new one" 80.0,346.0 560.0x64.0 bg rgb(22, 24, 31) fg rgb(243, 244, 241) r 4px 800 20px dis false
+   body-l "That link has expired. Links work for 15 minutes, once." 18px/26px rgb(22, 24, 31)
+   btn bottom gap to viewport 440.0 (page h 844, vh 844)
+-- signin-sent-markup 360 light
+   sw 360/360 body rgb(243, 244, 241)
+   main 20.0,64.0 320.0x576.0
+   page-title "Sign in" 20.0,72.0 320.0x44.0 Anybody 800 40px/44px ls -0.4px rgb(22, 24, 31)
+   btn "Send it again" 20.0,560.0 320.0x56.0 bg rgba(0, 0, 0, 0) fg rgb(22, 24, 31) r 4px 800 19px dis false
+-- signin-sent-markup 390 light
+   sw 390/390 body rgb(243, 244, 241)
+   main 20.0,64.0 350.0x780.0
+   page-title "Sign in" 20.0,72.0 350.0x44.0 Anybody 800 40px/44px ls -0.4px rgb(22, 24, 31)
+   btn "Send it again" 20.0,764.0 350.0x56.0 bg rgba(0, 0, 0, 0) fg rgb(22, 24, 31) r 4px 800 19px dis false
+-- signin-sent-markup 390 dark
+   sw 390/390 body rgb(14, 15, 20)
+   main 20.0,64.0 350.0x780.0
+   page-title "Sign in" 20.0,72.0 350.0x44.0 Anybody 800 40px/44px ls -0.4px rgb(241, 239, 232)
+   btn "Send it again" 20.0,764.0 350.0x56.0 bg rgba(0, 0, 0, 0) fg rgb(241, 239, 232) r 4px 800 19px dis false
+-- signin-sent-markup 1280 dark
+   sw 1280/1280 body rgb(14, 15, 20)
+   main 80.0,64.0 560.0x736.0
+   page-title "Sign in" 80.0,88.0 560.0x44.0 Anybody 800 40px/44px ls -0.4px rgb(241, 239, 232)
+   btn "Send it again" 80.0,256.0 560.0x56.0 bg rgba(0, 0, 0, 0) fg rgb(241, 239, 232) r 4px 800 19px dis false
+-- signin-sent-markup 1280 light
+   sw 1280/1280 body rgb(243, 244, 241)
+   main 80.0,64.0 560.0x736.0
+   page-title "Sign in" 80.0,88.0 560.0x44.0 Anybody 800 40px/44px ls -0.4px rgb(22, 24, 31)
+   btn "Send it again" 80.0,256.0 560.0x56.0 bg rgba(0, 0, 0, 0) fg rgb(22, 24, 31) r 4px 800 19px dis false
+   body-l "Check your email. We sent a sign-in link to margaret.oconnel" 18px/26px rgb(22, 24, 31)
+   btn bottom gap to viewport 24.0 (page h 844, vh 844)
+== /signin/test 200 https://first-meet-web-staging.onrender.com/signin/test
+-- signin-test 360 light
+   sw 502/360 body rgb(243, 244, 241)
+   main 20.0,64.0 320.0x1128.0
+   SPILL FORM.stack 482>320 "Sign in as the test referee
+Sign in as t" | BUTTON.btn ghost 353>320 "Sign in as a test lifter in meet week" | BUTTON.btn ghost 389>320 "Sign in as a test lifter in meet week, H" | BUTTON.btn ghost 375>320 "Sign in as a demo lifter who has totaled" | BUTTON.btn ghost 351>320 "Set the test meet's flight hour now"
+   page-title "Test sign-in" 20.0,88.0 320.0x44.0 Anybody 800 40px/44px ls -0.4px rgb(22, 24, 31)
+   btn "Sign in as the test referee" 20.0,236.0 320.0x64.0 bg rgb(22, 24, 31) fg rgb(243, 244, 241) r 4px 800 20px dis false
+   btn "Sign in as the test admin" 20.0,312.0 320.0x56.0 bg rgba(0, 0, 0, 0) fg rgb(22, 24, 31) r 4px 800 19px dis false
+   small "Staging only. These accounts are made up, and production has no such p" 15px/22px rgb(74, 78, 89)
+-- signin-test 390 light
+   sw 517/390 body rgb(243, 244, 241)
+   main 20.0,64.0 350.0x1128.0
+   SPILL FORM.stack 497>350 "Sign in as the test referee
+Sign in as t" | BUTTON.btn ghost 368>350 "Sign in as a test lifter in meet week" | BUTTON.btn ghost 404>350 "Sign in as a test lifter in meet week, H" | BUTTON.btn ghost 390>350 "Sign in as a demo lifter who has totaled" | BUTTON.btn ghost 366>350 "Set the test meet's flight hour now"
+   page-title "Test sign-in" 20.0,88.0 350.0x44.0 Anybody 800 40px/44px ls -0.4px rgb(22, 24, 31)
+   btn "Sign in as the test referee" 20.0,236.0 350.0x64.0 bg rgb(22, 24, 31) fg rgb(243, 244, 241) r 4px 800 20px dis false
+   btn "Sign in as the test admin" 20.0,312.0 350.0x56.0 bg rgba(0, 0, 0, 0) fg rgb(22, 24, 31) r 4px 800 19px dis false
+   small "Staging only. These accounts are made up, and production has no such p" 15px/22px rgb(74, 78, 89)
+-- signin-test 390 dark
+   sw 517/390 body rgb(14, 15, 20)
+   main 20.0,64.0 350.0x1128.0
+   SPILL FORM.stack 497>350 "Sign in as the test referee
+Sign in as t" | BUTTON.btn ghost 368>350 "Sign in as a test lifter in meet week" | BUTTON.btn ghost 404>350 "Sign in as a test lifter in meet week, H" | BUTTON.btn ghost 390>350 "Sign in as a demo lifter who has totaled" | BUTTON.btn ghost 366>350 "Set the test meet's flight hour now"
+   page-title "Test sign-in" 20.0,88.0 350.0x44.0 Anybody 800 40px/44px ls -0.4px rgb(241, 239, 232)
+   btn "Sign in as the test referee" 20.0,236.0 350.0x64.0 bg rgb(241, 239, 232) fg rgb(14, 15, 20) r 4px 800 20px dis false
+   btn "Sign in as the test admin" 20.0,312.0 350.0x56.0 bg rgba(0, 0, 0, 0) fg rgb(241, 239, 232) r 4px 800 19px dis false
+   small "Staging only. These accounts are made up, and production has no such p" 15px/22px rgb(169, 172, 182)
+-- signin-test 1280 dark
+   sw 1280/1280 body rgb(14, 15, 20)
+   main 80.0,64.0 680.0x1122.0
+   page-title "Test sign-in" 80.0,104.0 680.0x44.0 Anybody 800 40px/44px ls -0.4px rgb(241, 239, 232)
+   btn "Sign in as the test referee" 80.0,230.0 680.0x64.0 bg rgb(241, 239, 232) fg rgb(14, 15, 20) r 4px 800 20px dis false
+   btn "Sign in as the test admin" 80.0,306.0 680.0x56.0 bg rgba(0, 0, 0, 0) fg rgb(241, 239, 232) r 4px 800 19px dis false
+   small "Staging only. These accounts are made up, and production has no such p" 15px/22px rgb(169, 172, 182)
+-- signin-test 1280 light
+   sw 1280/1280 body rgb(243, 244, 241)
+   main 80.0,64.0 680.0x1122.0
+   page-title "Test sign-in" 80.0,104.0 680.0x44.0 Anybody 800 40px/44px ls -0.4px rgb(22, 24, 31)
+   btn "Sign in as the test referee" 80.0,230.0 680.0x64.0 bg rgb(22, 24, 31) fg rgb(243, 244, 241) r 4px 800 20px dis false
+   btn "Sign in as the test admin" 80.0,306.0 680.0x56.0 bg rgba(0, 0, 0, 0) fg rgb(22, 24, 31) r 4px 800 19px dis false
+   small "Staging only. These accounts are made up, and production has no such p" 15px/22px rgb(74, 78, 89)
+   footer links: Privacy>/privacy, Rules>/rules
+   btn bottom gap to viewport 544.0 (page h 1391, vh 844)
+== /rules 200 https://first-meet-web-staging.onrender.com/rules
+-- rules 360 light
+   sw 360/360 body rgb(243, 244, 241)
+   main 20.0,64.0 320.0x3341.0
+   page-title "The rules" 20.0,88.0 320.0x44.0 Anybody 800 40px/44px ls -0.4px rgb(22, 24, 31)
+   eyebrow "YOUR ATTEMPTS" 20.0,164.0 320.0x16.0 Anybody 700 13px/16px ls 1.17px rgb(74, 78, 89)
+   eyebrow "THE LIGHTS" 20.0,420.0 320.0x16.0 Anybody 700 13px/16px ls 1.17px rgb(74, 78, 89)
+   eyebrow "NO SCALES" 20.0,909.0 320.0x16.0 Anybody 700 13px/16px ls 1.17px rgb(74, 78, 89)
+   eyebrow "YOUR VIDEO" 20.0,1015.0 320.0x16.0 Anybody 700 13px/16px ls 1.17px rgb(74, 78, 89)
+   eyebrow "YOUR SAFETY" 20.0,1271.0 320.0x16.0 Anybody 700 13px/16px ls 1.17px rgb(74, 78, 89)
+   eyebrow "PLACING" 20.0,1427.0 320.0x16.0 Anybody 700 13px/16px ls 1.17px rgb(74, 78, 89)
+   eyebrow "RED LIGHTS" 20.0,1608.0 320.0x16.0 Anybody 700 13px/16px ls 1.17px rgb(74, 78, 89)
+   eyebrow "DEPTH" 20.0,1632.0 320.0x16.0 Anybody 700 13px/16px ls 1.17px rgb(22, 24, 31)
+   eyebrow "LOCKOUT" 20.0,1743.0 320.0x16.0 Anybody 700 13px/16px ls 1.17px rgb(22, 24, 31)
+   eyebrow "PAUSE" 20.0,2037.0 320.0x16.0 Anybody 700 13px/16px ls 1.17px rgb(22, 24, 31)
+   eyebrow "FEET" 20.0,2148.0 320.0x16.0 Anybody 700 13px/16px ls 1.17px rgb(22, 24, 31)
+   eyebrow "HITCH" 20.0,2234.0 320.0x16.0 Anybody 700 13px/16px ls 1.17px rgb(22, 24, 31)
+   eyebrow "WEIGHT" 20.0,2320.0 320.0x16.0 Anybody 700 13px/16px ls 1.17px rgb(22, 24, 31)
+   eyebrow "FRAME" 20.0,2431.0 320.0x16.0 Anybody 700 13px/16px ls 1.17px rgb(22, 24, 31)
+   eyebrow "CLOSE CALLS" 20.0,2533.0 320.0x16.0 Anybody 700 13px/16px ls 1.17px rgb(74, 78, 89)
+   eyebrow "THE PROGRAM" 20.0,3144.0 320.0x16.0 Anybody 700 13px/16px ls 1.17px rgb(74, 78, 89)
+   btn "Join the next meet" 20.0,3341.0 320.0x64.0 bg rgb(22, 24, 31) fg rgb(243, 244, 241) r 4px 800 20px dis undefined
+   waiver 20.0,2764.0 320.0x348.0 bg rgb(255, 255, 255) shadow rgb(211, 214, 209) 0px 0px 0px 1px pad 20px
+-- rules 390 light
+   sw 390/390 body rgb(243, 244, 241)
+   main 20.0,64.0 350.0x3166.0
+   page-title "The rules" 20.0,88.0 350.0x44.0 Anybody 800 40px/44px ls -0.4px rgb(22, 24, 31)
+   eyebrow "YOUR ATTEMPTS" 20.0,164.0 350.0x16.0 Anybody 700 13px/16px ls 1.17px rgb(74, 78, 89)
+   eyebrow "THE LIGHTS" 20.0,395.0 350.0x16.0 Anybody 700 13px/16px ls 1.17px rgb(74, 78, 89)
+   eyebrow "NO SCALES" 20.0,859.0 350.0x16.0 Anybody 700 13px/16px ls 1.17px rgb(74, 78, 89)
+   eyebrow "YOUR VIDEO" 20.0,965.0 350.0x16.0 Anybody 700 13px/16px ls 1.17px rgb(74, 78, 89)
+   eyebrow "YOUR SAFETY" 20.0,1196.0 350.0x16.0 Anybody 700 13px/16px ls 1.17px rgb(74, 78, 89)
+   eyebrow "PLACING" 20.0,1352.0 350.0x16.0 Anybody 700 13px/16px ls 1.17px rgb(74, 78, 89)
+   eyebrow "RED LIGHTS" 20.0,1533.0 350.0x16.0 Anybody 700 13px/16px ls 1.17px rgb(74, 78, 89)
+   eyebrow "DEPTH" 20.0,1557.0 350.0x16.0 Anybody 700 13px/16px ls 1.17px rgb(22, 24, 31)
+   eyebrow "LOCKOUT" 20.0,1668.0 350.0x16.0 Anybody 700 13px/16px ls 1.17px rgb(22, 24, 31)
+   eyebrow "PAUSE" 20.0,1937.0 350.0x16.0 Anybody 700 13px/16px ls 1.17px rgb(22, 24, 31)
+   eyebrow "FEET" 20.0,2048.0 350.0x16.0 Anybody 700 13px/16px ls 1.17px rgb(22, 24, 31)
+   eyebrow "HITCH" 20.0,2134.0 350.0x16.0 Anybody 700 13px/16px ls 1.17px rgb(22, 24, 31)
+   eyebrow "WEIGHT" 20.0,2220.0 350.0x16.0 Anybody 700 13px/16px ls 1.17px rgb(22, 24, 31)
+   eyebrow "FRAME" 20.0,2331.0 350.0x16.0 Anybody 700 13px/16px ls 1.17px rgb(22, 24, 31)
+   eyebrow "CLOSE CALLS" 20.0,2433.0 350.0x16.0 Anybody 700 13px/16px ls 1.17px rgb(74, 78, 89)
+   eyebrow "THE PROGRAM" 20.0,2994.0 350.0x16.0 Anybody 700 13px/16px ls 1.17px rgb(74, 78, 89)
+   btn "Join the next meet" 20.0,3166.0 350.0x64.0 bg rgb(22, 24, 31) fg rgb(243, 244, 241) r 4px 800 20px dis undefined
+   waiver 20.0,2639.0 350.0x323.0 bg rgb(255, 255, 255) shadow rgb(211, 214, 209) 0px 0px 0px 1px pad 20px
+-- rules 390 dark
+   sw 390/390 body rgb(14, 15, 20)
+   main 20.0,64.0 350.0x3166.0
+   page-title "The rules" 20.0,88.0 350.0x44.0 Anybody 800 40px/44px ls -0.4px rgb(241, 239, 232)
+   eyebrow "YOUR ATTEMPTS" 20.0,164.0 350.0x16.0 Anybody 700 13px/16px ls 1.17px rgb(169, 172, 182)
+   eyebrow "THE LIGHTS" 20.0,395.0 350.0x16.0 Anybody 700 13px/16px ls 1.17px rgb(169, 172, 182)
+   eyebrow "NO SCALES" 20.0,859.0 350.0x16.0 Anybody 700 13px/16px ls 1.17px rgb(169, 172, 182)
+   eyebrow "YOUR VIDEO" 20.0,965.0 350.0x16.0 Anybody 700 13px/16px ls 1.17px rgb(169, 172, 182)
+   eyebrow "YOUR SAFETY" 20.0,1196.0 350.0x16.0 Anybody 700 13px/16px ls 1.17px rgb(169, 172, 182)
+   eyebrow "PLACING" 20.0,1352.0 350.0x16.0 Anybody 700 13px/16px ls 1.17px rgb(169, 172, 182)
+   eyebrow "RED LIGHTS" 20.0,1533.0 350.0x16.0 Anybody 700 13px/16px ls 1.17px rgb(169, 172, 182)
+   eyebrow "DEPTH" 20.0,1557.0 350.0x16.0 Anybody 700 13px/16px ls 1.17px rgb(241, 239, 232)
+   eyebrow "LOCKOUT" 20.0,1668.0 350.0x16.0 Anybody 700 13px/16px ls 1.17px rgb(241, 239, 232)
+   eyebrow "PAUSE" 20.0,1937.0 350.0x16.0 Anybody 700 13px/16px ls 1.17px rgb(241, 239, 232)
+   eyebrow "FEET" 20.0,2048.0 350.0x16.0 Anybody 700 13px/16px ls 1.17px rgb(241, 239, 232)
+   eyebrow "HITCH" 20.0,2134.0 350.0x16.0 Anybody 700 13px/16px ls 1.17px rgb(241, 239, 232)
+   eyebrow "WEIGHT" 20.0,2220.0 350.0x16.0 Anybody 700 13px/16px ls 1.17px rgb(241, 239, 232)
+   eyebrow "FRAME" 20.0,2331.0 350.0x16.0 Anybody 700 13px/16px ls 1.17px rgb(241, 239, 232)
+   eyebrow "CLOSE CALLS" 20.0,2433.0 350.0x16.0 Anybody 700 13px/16px ls 1.17px rgb(169, 172, 182)
+   eyebrow "THE PROGRAM" 20.0,2994.0 350.0x16.0 Anybody 700 13px/16px ls 1.17px rgb(169, 172, 182)
+   btn "Join the next meet" 20.0,3166.0 350.0x64.0 bg rgb(241, 239, 232) fg rgb(14, 15, 20) r 4px 800 20px dis undefined
+   waiver 20.0,2639.0 350.0x323.0 bg rgb(23, 25, 32) shadow rgb(42, 45, 55) 0px 0px 0px 1px pad 20px
+-- rules 1280 dark
+   sw 1280/1280 body rgb(14, 15, 20)
+   main 80.0,64.0 560.0x2507.0
+   page-title "The rules" 80.0,104.0 560.0x44.0 Anybody 800 40px/44px ls -0.4px rgb(241, 239, 232)
+   eyebrow "YOUR ATTEMPTS" 80.0,180.0 560.0x16.0 Anybody 700 13px/16px ls 1.17px rgb(169, 172, 182)
+   eyebrow "THE LIGHTS" 80.0,361.0 560.0x16.0 Anybody 700 13px/16px ls 1.17px rgb(169, 172, 182)
+   eyebrow "NO SCALES" 80.0,675.0 560.0x16.0 Anybody 700 13px/16px ls 1.17px rgb(169, 172, 182)
+   eyebrow "YOUR VIDEO" 80.0,781.0 560.0x16.0 Anybody 700 13px/16px ls 1.17px rgb(169, 172, 182)
+   eyebrow "YOUR SAFETY" 80.0,962.0 560.0x16.0 Anybody 700 13px/16px ls 1.17px rgb(169, 172, 182)
+   eyebrow "PLACING" 80.0,1093.0 560.0x16.0 Anybody 700 13px/16px ls 1.17px rgb(169, 172, 182)
+   eyebrow "RED LIGHTS" 80.0,1224.0 560.0x16.0 Anybody 700 13px/16px ls 1.17px rgb(169, 172, 182)
+   eyebrow "DEPTH" 80.0,1248.0 560.0x16.0 Anybody 700 13px/16px ls 1.17px rgb(241, 239, 232)
+   eyebrow "LOCKOUT" 80.0,1334.0 560.0x16.0 Anybody 700 13px/16px ls 1.17px rgb(241, 239, 232)
+   eyebrow "PAUSE" 80.0,1528.0 560.0x16.0 Anybody 700 13px/16px ls 1.17px rgb(241, 239, 232)
+   eyebrow "FEET" 80.0,1614.0 560.0x16.0 Anybody 700 13px/16px ls 1.17px rgb(241, 239, 232)
+   eyebrow "HITCH" 80.0,1700.0 560.0x16.0 Anybody 700 13px/16px ls 1.17px rgb(241, 239, 232)
+   eyebrow "WEIGHT" 80.0,1786.0 560.0x16.0 Anybody 700 13px/16px ls 1.17px rgb(241, 239, 232)
+   eyebrow "FRAME" 80.0,1872.0 560.0x16.0 Anybody 700 13px/16px ls 1.17px rgb(241, 239, 232)
+   eyebrow "CLOSE CALLS" 80.0,1949.0 560.0x16.0 Anybody 700 13px/16px ls 1.17px rgb(169, 172, 182)
+   eyebrow "THE PROGRAM" 80.0,2360.0 560.0x16.0 Anybody 700 13px/16px ls 1.17px rgb(169, 172, 182)
+   btn "Join the next meet" 80.0,2507.0 560.0x64.0 bg rgb(241, 239, 232) fg rgb(14, 15, 20) r 4px 800 20px dis undefined
+   waiver 80.0,2105.0 560.0x223.0 bg rgb(23, 25, 32) shadow rgb(42, 45, 55) 0px 0px 0px 1px pad 20px
+-- rules 1280 light
+   sw 1280/1280 body rgb(243, 244, 241)
+   main 80.0,64.0 560.0x2507.0
+   page-title "The rules" 80.0,104.0 560.0x44.0 Anybody 800 40px/44px ls -0.4px rgb(22, 24, 31)
+   eyebrow "YOUR ATTEMPTS" 80.0,180.0 560.0x16.0 Anybody 700 13px/16px ls 1.17px rgb(74, 78, 89)
+   eyebrow "THE LIGHTS" 80.0,361.0 560.0x16.0 Anybody 700 13px/16px ls 1.17px rgb(74, 78, 89)
+   eyebrow "NO SCALES" 80.0,675.0 560.0x16.0 Anybody 700 13px/16px ls 1.17px rgb(74, 78, 89)
+   eyebrow "YOUR VIDEO" 80.0,781.0 560.0x16.0 Anybody 700 13px/16px ls 1.17px rgb(74, 78, 89)
+   eyebrow "YOUR SAFETY" 80.0,962.0 560.0x16.0 Anybody 700 13px/16px ls 1.17px rgb(74, 78, 89)
+   eyebrow "PLACING" 80.0,1093.0 560.0x16.0 Anybody 700 13px/16px ls 1.17px rgb(74, 78, 89)
+   eyebrow "RED LIGHTS" 80.0,1224.0 560.0x16.0 Anybody 700 13px/16px ls 1.17px rgb(74, 78, 89)
+   eyebrow "DEPTH" 80.0,1248.0 560.0x16.0 Anybody 700 13px/16px ls 1.17px rgb(22, 24, 31)
+   eyebrow "LOCKOUT" 80.0,1334.0 560.0x16.0 Anybody 700 13px/16px ls 1.17px rgb(22, 24, 31)
+   eyebrow "PAUSE" 80.0,1528.0 560.0x16.0 Anybody 700 13px/16px ls 1.17px rgb(22, 24, 31)
+   eyebrow "FEET" 80.0,1614.0 560.0x16.0 Anybody 700 13px/16px ls 1.17px rgb(22, 24, 31)
+   eyebrow "HITCH" 80.0,1700.0 560.0x16.0 Anybody 700 13px/16px ls 1.17px rgb(22, 24, 31)
+   eyebrow "WEIGHT" 80.0,1786.0 560.0x16.0 Anybody 700 13px/16px ls 1.17px rgb(22, 24, 31)
+   eyebrow "FRAME" 80.0,1872.0 560.0x16.0 Anybody 700 13px/16px ls 1.17px rgb(22, 24, 31)
+   eyebrow "CLOSE CALLS" 80.0,1949.0 560.0x16.0 Anybody 700 13px/16px ls 1.17px rgb(74, 78, 89)
+   eyebrow "THE PROGRAM" 80.0,2360.0 560.0x16.0 Anybody 700 13px/16px ls 1.17px rgb(74, 78, 89)
+   btn "Join the next meet" 80.0,2507.0 560.0x64.0 bg rgb(22, 24, 31) fg rgb(243, 244, 241) r 4px 800 20px dis undefined
+   waiver 80.0,2105.0 560.0x223.0 bg rgb(255, 255, 255) shadow rgb(211, 214, 209) 0px 0px 0px 1px pad 20px
+   footer links: Privacy>/privacy, Rules>/rules
+   btn bottom gap to viewport -2386.0 (page h 3429, vh 844)
+== /privacy 200 https://first-meet-web-staging.onrender.com/privacy
+-- privacy 360 light
+   sw 360/360 body rgb(243, 244, 241)
+   main 20.0,64.0 320.0x1476.0
+   page-title "Privacy" 20.0,88.0 320.0x44.0 Anybody 800 40px/44px ls -0.4px rgb(22, 24, 31)
+   eyebrow "WHAT WE KEEP" 20.0,228.0 320.0x16.0 Anybody 700 13px/16px ls 1.17px rgb(74, 78, 89)
+   eyebrow "WHAT STAYS ON YOUR PHONE" 20.0,657.0 320.0x16.0 Anybody 700 13px/16px ls 1.17px rgb(74, 78, 89)
+   eyebrow "WHO SEES YOUR VIDEOS" 20.0,788.0 320.0x16.0 Anybody 700 13px/16px ls 1.17px rgb(74, 78, 89)
+   eyebrow "HOW LONG" 20.0,994.0 320.0x16.0 Anybody 700 13px/16px ls 1.17px rgb(74, 78, 89)
+   eyebrow "WHO HELPS US RUN IT" 20.0,1125.0 320.0x16.0 Anybody 700 13px/16px ls 1.17px rgb(74, 78, 89)
+   eyebrow "NO ADS, NO SELLING" 20.0,1281.0 320.0x16.0 Anybody 700 13px/16px ls 1.17px rgb(74, 78, 89)
+   eyebrow "YOUR CHOICE" 20.0,1362.0 320.0x16.0 Anybody 700 13px/16px ls 1.17px rgb(74, 78, 89)
+   small read-questions "Questions? Reply to any email from us." 15px/22px rgb(74, 78, 89)
+-- privacy 390 light
+   sw 390/390 body rgb(243, 244, 241)
+   main 20.0,64.0 350.0x1451.0
+   page-title "Privacy" 20.0,88.0 350.0x44.0 Anybody 800 40px/44px ls -0.4px rgb(22, 24, 31)
+   eyebrow "WHAT WE KEEP" 20.0,228.0 350.0x16.0 Anybody 700 13px/16px ls 1.17px rgb(74, 78, 89)
+   eyebrow "WHAT STAYS ON YOUR PHONE" 20.0,632.0 350.0x16.0 Anybody 700 13px/16px ls 1.17px rgb(74, 78, 89)
+   eyebrow "WHO SEES YOUR VIDEOS" 20.0,763.0 350.0x16.0 Anybody 700 13px/16px ls 1.17px rgb(74, 78, 89)
+   eyebrow "HOW LONG" 20.0,969.0 350.0x16.0 Anybody 700 13px/16px ls 1.17px rgb(74, 78, 89)
+   eyebrow "WHO HELPS US RUN IT" 20.0,1100.0 350.0x16.0 Anybody 700 13px/16px ls 1.17px rgb(74, 78, 89)
+   eyebrow "NO ADS, NO SELLING" 20.0,1256.0 350.0x16.0 Anybody 700 13px/16px ls 1.17px rgb(74, 78, 89)
+   eyebrow "YOUR CHOICE" 20.0,1337.0 350.0x16.0 Anybody 700 13px/16px ls 1.17px rgb(74, 78, 89)
+   small read-questions "Questions? Reply to any email from us." 15px/22px rgb(74, 78, 89)
+-- privacy 390 dark
+   sw 390/390 body rgb(14, 15, 20)
+   main 20.0,64.0 350.0x1451.0
+   page-title "Privacy" 20.0,88.0 350.0x44.0 Anybody 800 40px/44px ls -0.4px rgb(241, 239, 232)
+   eyebrow "WHAT WE KEEP" 20.0,228.0 350.0x16.0 Anybody 700 13px/16px ls 1.17px rgb(169, 172, 182)
+   eyebrow "WHAT STAYS ON YOUR PHONE" 20.0,632.0 350.0x16.0 Anybody 700 13px/16px ls 1.17px rgb(169, 172, 182)
+   eyebrow "WHO SEES YOUR VIDEOS" 20.0,763.0 350.0x16.0 Anybody 700 13px/16px ls 1.17px rgb(169, 172, 182)
+   eyebrow "HOW LONG" 20.0,969.0 350.0x16.0 Anybody 700 13px/16px ls 1.17px rgb(169, 172, 182)
+   eyebrow "WHO HELPS US RUN IT" 20.0,1100.0 350.0x16.0 Anybody 700 13px/16px ls 1.17px rgb(169, 172, 182)
+   eyebrow "NO ADS, NO SELLING" 20.0,1256.0 350.0x16.0 Anybody 700 13px/16px ls 1.17px rgb(169, 172, 182)
+   eyebrow "YOUR CHOICE" 20.0,1337.0 350.0x16.0 Anybody 700 13px/16px ls 1.17px rgb(169, 172, 182)
+   small read-questions "Questions? Reply to any email from us." 15px/22px rgb(169, 172, 182)
+-- privacy 1280 dark
+   sw 1280/1280 body rgb(14, 15, 20)
+   main 80.0,64.0 560.0x1166.0
+   page-title "Privacy" 80.0,104.0 560.0x44.0 Anybody 800 40px/44px ls -0.4px rgb(241, 239, 232)
+   eyebrow "WHAT WE KEEP" 80.0,218.0 560.0x16.0 Anybody 700 13px/16px ls 1.17px rgb(169, 172, 182)
+   eyebrow "WHAT STAYS ON YOUR PHONE" 80.0,497.0 560.0x16.0 Anybody 700 13px/16px ls 1.17px rgb(169, 172, 182)
+   eyebrow "WHO SEES YOUR VIDEOS" 80.0,603.0 560.0x16.0 Anybody 700 13px/16px ls 1.17px rgb(169, 172, 182)
+   eyebrow "HOW LONG" 80.0,759.0 560.0x16.0 Anybody 700 13px/16px ls 1.17px rgb(169, 172, 182)
+   eyebrow "WHO HELPS US RUN IT" 80.0,865.0 560.0x16.0 Anybody 700 13px/16px ls 1.17px rgb(169, 172, 182)
+   eyebrow "NO ADS, NO SELLING" 80.0,996.0 560.0x16.0 Anybody 700 13px/16px ls 1.17px rgb(169, 172, 182)
+   eyebrow "YOUR CHOICE" 80.0,1077.0 560.0x16.0 Anybody 700 13px/16px ls 1.17px rgb(169, 172, 182)
+   small read-questions "Questions? Reply to any email from us." 15px/22px rgb(169, 172, 182)
+-- privacy 1280 light
+   sw 1280/1280 body rgb(243, 244, 241)
+   main 80.0,64.0 560.0x1166.0
+   page-title "Privacy" 80.0,104.0 560.0x44.0 Anybody 800 40px/44px ls -0.4px rgb(22, 24, 31)
+   eyebrow "WHAT WE KEEP" 80.0,218.0 560.0x16.0 Anybody 700 13px/16px ls 1.17px rgb(74, 78, 89)
+   eyebrow "WHAT STAYS ON YOUR PHONE" 80.0,497.0 560.0x16.0 Anybody 700 13px/16px ls 1.17px rgb(74, 78, 89)
+   eyebrow "WHO SEES YOUR VIDEOS" 80.0,603.0 560.0x16.0 Anybody 700 13px/16px ls 1.17px rgb(74, 78, 89)
+   eyebrow "HOW LONG" 80.0,759.0 560.0x16.0 Anybody 700 13px/16px ls 1.17px rgb(74, 78, 89)
+   eyebrow "WHO HELPS US RUN IT" 80.0,865.0 560.0x16.0 Anybody 700 13px/16px ls 1.17px rgb(74, 78, 89)
+   eyebrow "NO ADS, NO SELLING" 80.0,996.0 560.0x16.0 Anybody 700 13px/16px ls 1.17px rgb(74, 78, 89)
+   eyebrow "YOUR CHOICE" 80.0,1077.0 560.0x16.0 Anybody 700 13px/16px ls 1.17px rgb(74, 78, 89)
+   small read-questions "Questions? Reply to any email from us." 15px/22px rgb(74, 78, 89)
+   footer links: Privacy>/privacy, Rules>/rules
+   body-l read-lead "First Meet is a prototype. Here is everything we keep, and w" 18px/26px rgb(22, 24, 31)

@@ -1,0 +1,13 @@
+url https://first-meet-web-staging.onrender.com/platform?welcome=1
+buttons ["Leave the demo","I'm ready","Use a sample lift instead","Test your spot first","Cheer","Cheer","Cheer","Go to the platform","Open my corner page"]
+clicked Go to the platform -> ["Leave the demo","I'm ready","Use a sample lift instead","Test your spot first","Cheer","Cheer","Cheer"]
+clicked I'm ready -> ["Leave the demo"]
+-- 844 dark: sw 844/844 stage 0.0,32.0 844.0x358.0 | stack 20.0,229.0 804.0x85.0 | spot 142.0,229.0 560.0x52.0 "Step back until we can see your feet." | weight 142.0,289.0 560.0x25.0 "Turn the plates toward the phone so it can see the weight." "Atkinson Hyperlegible Next" 400 17px/25px rgb(241, 239, 232) maxW 560px wrap balance align center | gap 8.0 | lines 1
+-- 844 light: sw 844/844 stage 0.0,32.0 844.0x358.0 | stack 20.0,185.0 804.0x85.0 | spot 142.0,185.0 560.0x52.0 "Step back until we can see your feet." | weight 142.0,245.0 560.0x25.0 "Turn the plates toward the phone so it can see the weight." "Atkinson Hyperlegible Next" 400 17px/25px rgb(241, 239, 232) maxW 560px wrap balance align center | gap 8.0 | lines 1
+frames:
+122 W- | S- | C- | 
+17423 W "Turn the plates toward" y718.0 h50 op0 | S y658.0 h52 "Step back until we can see you" | C- | gap 8.0
+19001 W "Turn the plates toward" y718.0 h50 op1 | S y658.0 h52 "Step back until we can see you" | C- | gap 8.0
+26033 W "Turn the plates toward" y289.0 h25 op1 | S y229.0 h52 "Step back until we can see you" | C- | gap 8.0
+39340 W "Turn the plates toward" y245.0 h25 op1 | S y185.0 h52 "Step back until we can see you" | C- | gap 8.0
+45181 W "Turn the plates toward" y674.0 h50 op1 | S y614.0 h52 "Step back until we can see you" | C- | gap 8.0

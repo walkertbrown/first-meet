@@ -1,0 +1,41 @@
+url https://first-meet-web-staging.onrender.com/platform?welcome=1
+buttons ["Leave the demo","I'm ready","Use a sample lift instead","Test your spot first","Cheer","Cheer","Cheer","Go to the platform","Open my corner page"]
+clicked Go to the platform -> ["Leave the demo","I'm ready","Use a sample lift instead","Test your spot first","Cheer","Cheer","Cheer"]
+clicked I'm ready -> ["Leave the demo"]
+-- 390 dark: sw 390/390 stage 0.0,32.0 390.0x812.0 | stack 20.0,718.0 350.0x50.0 | spot - "undefined" | weight 20.0,718.0 350.0x50.0 "Turn the plates toward the phone so it can see the weight." "Atkinson Hyperlegible Next" 400 17px/25px rgb(241, 239, 232) maxW 560px wrap balance align center | gap - | lines 2
+-- 390 light: sw 390/390 stage 0.0,32.0 390.0x779.0 | stack 20.0,685.0 350.0x50.0 | spot - "undefined" | weight 20.0,685.0 350.0x50.0 "Turn the plates toward the phone so it can see the weight." "Atkinson Hyperlegible Next" 400 17px/25px rgb(241, 239, 232) maxW 560px wrap balance align center | gap - | lines 2
+-- 360 light: sw 360/360 stage 0.0,32.0 360.0x454.0 | stack 20.0,360.0 320.0x50.0 | spot - "undefined" | weight 20.0,360.0 320.0x50.0 "Turn the plates toward the phone so it can see the weight." "Atkinson Hyperlegible Next" 400 17px/25px rgb(241, 239, 232) maxW 560px wrap balance align center | gap - | lines 2
+-- 360 dark: sw 360/360 stage 0.0,32.0 360.0x454.0 | stack 20.0,360.0 320.0x50.0 | spot - "undefined" | weight 20.0,360.0 320.0x50.0 "Turn the plates toward the phone so it can see the weight." "Atkinson Hyperlegible Next" 400 17px/25px rgb(241, 239, 232) maxW 560px wrap balance align center | gap - | lines 2
+-- 1280 dark: sw 1280/1280 stage 80.0,32.0 560.0x614.0 | stack 100.0,545.0 520.0x25.0 | spot - "undefined" | weight 100.0,545.0 520.0x25.0 "Turn the plates toward the phone so it can see the weight." "Atkinson Hyperlegible Next" 400 17px/25px rgb(241, 239, 232) maxW 560px wrap balance align center | gap - | lines 1
+-- 1280 light: sw 1280/1280 stage 80.0,32.0 560.0x614.0 | stack 100.0,545.0 520.0x25.0 | spot - "undefined" | weight 100.0,545.0 520.0x25.0 "Turn the plates toward the phone so it can see the weight." "Atkinson Hyperlegible Next" 400 17px/25px rgb(241, 239, 232) maxW 560px wrap balance align center | gap - | lines 1
+frames:
+128 W- | S- | C- | 
+17118 W "Turn the plates toward" y718.0 h50 op0 | S- | C- | 
+17854 W "Turn the plates toward" y718.0 h50 op0 | S- | C Good spot. | 
+18556 W "Turn the plates toward" y718.0 h50 op1 | S- | C Good spot. | 
+19888 W "Turn the plates toward" y718.0 h50 op1 | S- | C Bar is loaded. | 
+20658 W "Turn the plates toward" y718.0 h50 op1 out | S- | C SQUAT! | 
+21534 W "Turn the plates toward" y718.0 h50 op0 out | S- | C SQUAT! | 
+30075 W "Turn the plates toward" y718.0 h50 op0 out | S- | C RACK! | 
+30981 W "Turn the plates toward" y718.0 h50 op0 out | S- | C- | 
+30995 W "Turn the plates toward" y685.0 h50 op0 out | S- | C- | 
+31012 W "Turn the plates toward" y647.7 h50 op0 out | S- | C- | 
+31029 W "Turn the plates toward" y604.3 h50 op0 out | S- | C- | 
+31045 W "Turn the plates toward" y564.0 h50 op0 out | S- | C- | 
+31324 W "Turn the plates toward" y360.0 h50 op0 out | S- | C- | 
+33253 W "Turn the plates toward" y545.0 h25 op0 out | S- | C- | 
+35708 W "Turn the plates toward" y564.0 h50 op0 out | S- | C- | 
+38012 W "Turn the plates toward" y537.7 h50 op0 out | S- | C- | 
+38034 W "Turn the plates toward" y516.3 h50 op0 out | S- | C- | 
+38057 W "Turn the plates toward" y500.3 h50 op0 out | S- | C- | 
+38073 W "Turn the plates toward" y488.9 h50 op0 out | S- | C- | 
+38084 W "Turn the plates toward" y481.2 h50 op0 out | S- | C- | 
+38096 W "Turn the plates toward" y476.0 h50 op0 out | S- | C- | 
+38112 W "Turn the plates toward" y472.6 h50 op0 out | S- | C- | 
+38128 W "Turn the plates toward" y470.4 h50 op0 out | S- | C- | 
+38145 W "Turn the plates toward" y469.0 h50 op0 out | S- | C- | 
+38162 W "Turn the plates toward" y468.1 h50 op0 out | S- | C- | 
+38179 W "Turn the plates toward" y467.5 h50 op0 out | S- | C- | 
+38195 W "Turn the plates toward" y467.2 h50 op0 out | S- | C- | 
+38212 W "Turn the plates toward" y467.1 h50 op0 out | S- | C- | 
+38229 W "Turn the plates toward" y467.0 h50 op0 out | S- | C- | 

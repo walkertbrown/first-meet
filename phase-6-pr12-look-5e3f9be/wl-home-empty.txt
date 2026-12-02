@@ -1,0 +1,17 @@
+url https://first-meet-web-staging.onrender.com/platform?welcome=1
+buttons ["Leave the demo","I'm ready","Use a sample lift instead","Test your spot first","Cheer","Cheer","Cheer","Go to the platform","Open my corner page"]
+clicked Go to the platform -> ["Leave the demo","I'm ready","Use a sample lift instead","Test your spot first","Cheer","Cheer","Cheer"]
+clicked I'm ready -> ["Leave the demo"]
+-- 390 dark: sw 390/390 stage 0.0,32.0 390.0x812.0 | stack 20.0,658.0 350.0x110.0 | spot 20.0,658.0 350.0x52.0 "Step back until we can see your feet." | weight 20.0,718.0 350.0x50.0 "Turn your dumbbells or kettlebell toward the phone so it can see the weight." "Atkinson Hyperlegible Next" 400 17px/25px rgb(241, 239, 232) maxW 560px wrap balance align center | gap 8.0 | lines 2
+-- 390 light: sw 390/390 stage 0.0,32.0 390.0x812.0 | stack 20.0,658.0 350.0x110.0 | spot 20.0,658.0 350.0x52.0 "Step back until we can see your feet." | weight 20.0,718.0 350.0x50.0 "Turn your dumbbells or kettlebell toward the phone so it can see the weight." "Atkinson Hyperlegible Next" 400 17px/25px rgb(241, 239, 232) maxW 560px wrap balance align center | gap 8.0 | lines 2
+-- 360 light: sw 360/360 stage 0.0,32.0 360.0x608.0 | stack 20.0,454.0 320.0x110.0 | spot 20.0,454.0 320.0x52.0 "Step back until we can see your feet." | weight 20.0,514.0 320.0x50.0 "Turn your dumbbells or kettlebell toward the phone so it can see the weight." "Atkinson Hyperlegible Next" 400 17px/25px rgb(241, 239, 232) maxW 560px wrap balance align center | gap 8.0 | lines 2
+-- 360 dark: sw 360/360 stage 0.0,32.0 360.0x608.0 | stack 20.0,454.0 320.0x110.0 | spot 20.0,454.0 320.0x52.0 "Step back until we can see your feet." | weight 20.0,514.0 320.0x50.0 "Turn your dumbbells or kettlebell toward the phone so it can see the weight." "Atkinson Hyperlegible Next" 400 17px/25px rgb(241, 239, 232) maxW 560px wrap balance align center | gap 8.0 | lines 2
+-- 1280 dark: sw 1280/1280 stage 80.0,32.0 560.0x768.0 | stack 100.0,614.0 520.0x110.0 | spot 100.0,614.0 520.0x52.0 "Step back until we can see your feet." | weight 100.0,674.0 520.0x50.0 "Turn your dumbbells or kettlebell toward the phone so it can see the weight." "Atkinson Hyperlegible Next" 400 17px/25px rgb(241, 239, 232) maxW 560px wrap balance align center | gap 8.0 | lines 2
+-- 1280 light: sw 1280/1280 stage 80.0,32.0 560.0x768.0 | stack 100.0,614.0 520.0x110.0 | spot 100.0,614.0 520.0x52.0 "Step back until we can see your feet." | weight 100.0,674.0 520.0x50.0 "Turn your dumbbells or kettlebell toward the phone so it can see the weight." "Atkinson Hyperlegible Next" 400 17px/25px rgb(241, 239, 232) maxW 560px wrap balance align center | gap 8.0 | lines 2
+frames:
+123 W- | S- | C- | 
+15767 W "Turn your dumbbells or" y718.0 h50 op0 | S y658.0 h52 "Step back until we can see you" | C- | gap 8.0
+16956 W "Turn your dumbbells or" y718.0 h50 op1 | S y658.0 h52 "Step back until we can see you" | C- | gap 8.0
+36318 W "Turn your dumbbells or" y514.0 h50 op1 | S y454.0 h52 "Step back until we can see you" | C- | gap 8.0
+49273 W "Turn your dumbbells or" y674.0 h50 op1 | S y614.0 h52 "Step back until we can see you" | C- | gap 8.0
+61485 W "Turn your dumbbells or" y718.0 h50 op1 | S y658.0 h52 "Step back until we can see you" | C- | gap 8.0

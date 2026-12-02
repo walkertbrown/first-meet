@@ -1,0 +1,17 @@
+url https://first-meet-web-staging.onrender.com/platform?welcome=1
+buttons ["Leave the demo","I'm ready","Use a sample lift instead","Test your spot first","Cheer","Cheer","Cheer","Go to the platform","Open my corner page"]
+clicked Go to the platform -> ["Leave the demo","I'm ready","Use a sample lift instead","Test your spot first","Cheer","Cheer","Cheer"]
+clicked I'm ready -> ["Leave the demo"]
+-- 390 dark: sw 390/390 stage 0.0,32.0 390.0x812.0 | stack 20.0,658.0 350.0x110.0 | spot 20.0,658.0 350.0x52.0 "Step back until we can see your feet." | weight 20.0,718.0 350.0x50.0 "Turn the plates toward the phone so it can see the weight." "Atkinson Hyperlegible Next" 400 17px/25px rgb(241, 239, 232) maxW 560px wrap balance align center | gap 8.0 | lines 2
+-- 390 light: sw 390/390 stage 0.0,32.0 390.0x812.0 | stack 20.0,658.0 350.0x110.0 | spot 20.0,658.0 350.0x52.0 "Step back until we can see your feet." | weight 20.0,718.0 350.0x50.0 "Turn the plates toward the phone so it can see the weight." "Atkinson Hyperlegible Next" 400 17px/25px rgb(241, 239, 232) maxW 560px wrap balance align center | gap 8.0 | lines 2
+-- 360 light: sw 360/360 stage 0.0,32.0 360.0x608.0 | stack 20.0,454.0 320.0x110.0 | spot 20.0,454.0 320.0x52.0 "Step back until we can see your feet." | weight 20.0,514.0 320.0x50.0 "Turn the plates toward the phone so it can see the weight." "Atkinson Hyperlegible Next" 400 17px/25px rgb(241, 239, 232) maxW 560px wrap balance align center | gap 8.0 | lines 2
+-- 360 dark: sw 360/360 stage 0.0,32.0 360.0x608.0 | stack 20.0,454.0 320.0x110.0 | spot 20.0,454.0 320.0x52.0 "Step back until we can see your feet." | weight 20.0,514.0 320.0x50.0 "Turn the plates toward the phone so it can see the weight." "Atkinson Hyperlegible Next" 400 17px/25px rgb(241, 239, 232) maxW 560px wrap balance align center | gap 8.0 | lines 2
+-- 1280 dark: sw 1280/1280 stage 80.0,32.0 560.0x768.0 | stack 100.0,639.0 520.0x85.0 | spot 100.0,639.0 520.0x52.0 "Step back until we can see your feet." | weight 100.0,699.0 520.0x25.0 "Turn the plates toward the phone so it can see the weight." "Atkinson Hyperlegible Next" 400 17px/25px rgb(241, 239, 232) maxW 560px wrap balance align center | gap 8.0 | lines 1
+-- 1280 light: sw 1280/1280 stage 80.0,32.0 560.0x768.0 | stack 100.0,639.0 520.0x85.0 | spot 100.0,639.0 520.0x52.0 "Step back until we can see your feet." | weight 100.0,699.0 520.0x25.0 "Turn the plates toward the phone so it can see the weight." "Atkinson Hyperlegible Next" 400 17px/25px rgb(241, 239, 232) maxW 560px wrap balance align center | gap 8.0 | lines 1
+frames:
+162 W- | S- | C- | 
+17381 W "Turn the plates toward" y718.0 h50 op0 | S y658.0 h52 "Step back until we can see you" | C- | gap 8.0
+18576 W "Turn the plates toward" y718.0 h50 op1 | S y658.0 h52 "Step back until we can see you" | C- | gap 8.0
+36128 W "Turn the plates toward" y514.0 h50 op1 | S y454.0 h52 "Step back until we can see you" | C- | gap 8.0
+49004 W "Turn the plates toward" y699.0 h25 op1 | S y639.0 h52 "Step back until we can see you" | C- | gap 8.0
+63157 W "Turn the plates toward" y718.0 h50 op1 | S y658.0 h52 "Step back until we can see you" | C- | gap 8.0
