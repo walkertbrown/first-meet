@@ -1,14 +1,17 @@
 // Staging's test accounts (plan 3.1): /signin/test exists only when STAGING_TEST_SIGNIN is "on"
 // AND the service isn't production's (RENDER_SERVICE_NAME). Otherwise a 404, so the setting
 // copied to production by mistake still can't open it.
-import { and, eq } from 'drizzle-orm';
+import { and, eq, inArray } from 'drizzle-orm';
 import type { Db } from '@/db';
-import { attempts, flightHourVotes, flights, judgedSets, lifters, meets, sessions, type Division, type Lift } from '@/db/schema';
+import { attempts, flightHourVotes, flights, judgedSets, lifters, meets, opsSettings, reviews, sessions, spotChecks, type Division, type Lift } from '@/db/schema';
 import { LIFTS } from '@/lib/meet';
-import { DEMO_CAPS, DEMO_HOME_WEIGHTS } from '@/lib/demo';
+import { DEMO_CAPS, DEMO_HOME_WEIGHTS, demoMeet, demoOpener, newCornerToken } from '@/lib/demo';
 import { easternDay } from '@/lib/next-block';
 import { etWallToUtc } from '@/lib/meet-week-words';
 import { CLIP_GRACE_MS, runClipDeadline } from '@/lib/meet-window';
+import { keys } from '@/lib/r2';
+import { logEvent } from '@/lib/queue';
+import { clipAfterLights, REMAKE_FAULT_KEY } from '@/lib/card/clip-job';
 
 export const PRODUCTION_SERVICE = 'first-meet-web';
 
@@ -38,6 +41,21 @@ export const TEST_MEET_SLUG = 'test';
 export const TEST_FLIGHTMATES = [
   { name: 'Ada', slot: 0 }, { name: 'Bea', slot: 0 }, { name: 'Cleo', slot: 5 }, { name: 'Dot', slot: 5 },
 ] as const;
+
+/**
+ * The demo host desk's test (5.36): a new demo lifter, her nine lifts already judged good, so she is on
+ * /host/sample's Read list at once. Each sign-in makes a new one (the desk reads the newest first).
+ */
+export async function demoTotaledAccount(db: Db): Promise<{ id: string; next: string }> {
+  const meet = await demoMeet(db);
+  const [l] = await db.insert(lifters).values({ cardName: 'Test demo total', division: 'barbell', isDemo: true, meetId: meet.id, cornerToken: newCornerToken() }).returning({ id: lifters.id });
+  const at = new Date();
+  await db.insert(attempts).values(LIFTS.flatMap((lift: Lift) => [1, 2, 3].map(number => {
+    const o = demoOpener('barbell', lift);
+    return { lifterId: l.id, meetId: meet.id, lift, number, weight: o.weight + (number - 1) * 5, repsDeclared: o.reps, status: 'judged' as const, call: 'white' as const, lights: ['white', 'white', 'white'] as ('white' | 'red')[], judgedAt: at };
+  })));
+  return { id: l.id, next: '/platform/total' };
+}
 
 /** Makes the account if it doesn't exist (keeping its role as the plan has it), and returns its id. */
 export async function testAccount(db: Db, who: TestWho): Promise<{ id: string; next: string }> {
@@ -166,4 +184,138 @@ export async function testMeetExists(db: Db) {
   return !!m;
 }
 
+/** Phase 5's spot-check check on staging (item 104): the button's label. */
+export const SPOT_SCENE_LABEL = "Give the test meet five Barbell totals past its clip deadline";
+/** The scene's totals in kg: hers first, at 580, with squat 1 her only good squat; then Ada, Bea, Cleo, Dot. */
+export const SPOT_SCENE_TOTALS = { her: 580, mates: [540, 510, 480, 450] } as const;
 
+/**
+ * Sets the test meet past its clip deadline (closed 8 h ago, the deadline a minute ago, not final),
+ * clears its spot checks and every attempt in it, and gives the Barbell test lifter and her four
+ * flightmates nine judged lifts each, every clip the sample good lift in R2. Her squats 2 and 3 are
+ * red, so a spot red on her attempt 1 leaves her with no total and the 4th moves into the top 3.
+ * Needs "Sign in as a test lifter in meet week" first.
+ */
+export async function testSpotScene(db: Db, now = new Date()) {
+  const [m] = await db.select().from(meets).where(and(eq(meets.slug, TEST_MEET_SLUG), eq(meets.kind, 'test')));
+  if (!m) return false;
+  const emails = [MEET_WEEK_ACCOUNTS.meetweek.email, ...TEST_FLIGHTMATES.map(x => `test-flightmate-${x.name.toLowerCase()}@first-meet.invalid`)];
+  const found = await db.select({ id: lifters.id, email: lifters.email }).from(lifters).where(and(inArray(lifters.email, emails), eq(lifters.meetId, m.id)));
+  const ids = emails.map(e => found.find(f => f.email === e)?.id);
+  if (ids.some(id => !id)) return false;
+  await db.update(meets).set({
+    status: 'closed', opensAt: new Date(now.getTime() - 10 * H), closesAt: new Date(now.getTime() - 8 * H),
+    clipDeadlineAt: new Date(now.getTime() - 60_000), liveAt: new Date(now.getTime() - 6 * H),
+  }).where(eq(meets.id, m.id));
+  await db.delete(spotChecks).where(eq(spotChecks.meetId, m.id));
+  await db.delete(attempts).where(eq(attempts.meetId, m.id));
+  await db.update(lifters).set({ units: 'kg', ageGroup: 'Open', division: 'barbell' }).where(inArray(lifters.id, ids as string[]));
+  const at = new Date(now.getTime() - 9 * H);
+  const rows = (ids as string[]).flatMap((lifterId, i) => LIFTS.flatMap((lift: Lift) => [1, 2, 3].map(number => {
+    // hers: squat 200 then two reds at 210, bench 100–110, deadlift 250–270 (580); a mate's: (total / 3 − 30) + 10 a lift
+    const base = i === 0 ? { squat: 190, bench: 95, deadlift: 240 }[lift] : SPOT_SCENE_TOTALS.mates[i - 1] / 3 - 30;
+    const weight = i === 0 ? (lift === 'squat' ? (number === 1 ? 200 : 210) : base + number * (lift === 'bench' ? 5 : 10)) : base + number * 10;
+    const red = i === 0 && lift === 'squat' && number > 1;
+    return {
+      lifterId, meetId: m.id, lift, number, weight, status: 'judged' as const, call: red ? 'red' as const : 'white' as const,
+      lights: (red ? ['red', 'red', 'red'] : ['white', 'white', 'white']) as ('white' | 'red')[], reason: red ? 'depth' : null,
+      videoKey: keys.sample('good-lift-wabba.mp4'), judgedFrameMs: 3000, recordedAt: at, judgedAt: at,
+      commandTimes: (lift === 'squat' ? { loaded: 200, squat: 1500, rack: 6000 } : { loaded: 200, start: 1000, rack: 5000 }) as Record<string, number>,
+    };
+  })));
+  await db.insert(attempts).values(rows);
+  return true;
+}
+
+/** Item 119's staging run (behind ITEM_119=on): the button beside the platform's, and its refusal on /ops. */
+export const GOOD_PRESSES_LABEL = 'Give the test lifter good bench and deadlift attempts now';
+export const GOOD_PRESSES_REFUSED = 'Test bench and deadlift not written: the test lifter has no good squat yet.';
+/** Each lift's three attempts, as shares of her heaviest good squat. */
+export const GOOD_PRESSES_SHARES = [0.4, 0.45, 0.5] as const;
+
+/**
+ * "Give the test lifter good bench and deadlift attempts now" (item 119): the Barbell meet-week test lifter's
+ * bench and deadlift, three whites each, at about 40%, 45% and 50% of her heaviest good squat (to the plate:
+ * 2.5 kg or 5 lb), so a squat 1 on the stand-in camera gives her a total, and a card, and a clip. Her squats
+ * stay as they are. Written only in the shared test meet, so they show only on its board and /ops. Without a
+ * good squat it writes nothing and says so on /ops. They're marked as the referee bot's lights, so the test
+ * referee can change one, as the staging run does. Returns 'no-meet', 'no-squat' or 'ok'.
+ */
+export async function testGoodPresses(db: Db, now = new Date()): Promise<'no-meet' | 'no-squat' | 'ok'> {
+  const [m] = await db.select().from(meets).where(and(eq(meets.slug, TEST_MEET_SLUG), eq(meets.kind, 'test')));
+  if (!m) return 'no-meet';
+  const [l] = await db.select().from(lifters).where(and(eq(lifters.email, MEET_WEEK_ACCOUNTS.meetweek.email), eq(lifters.meetId, m.id)));
+  const mine = l ? await db.select().from(attempts).where(and(eq(attempts.lifterId, l.id), eq(attempts.meetId, m.id))) : [];
+  const squat = mine.filter(a => a.lift === 'squat' && a.status === 'judged' && a.call === 'white' && a.weight)
+    .sort((a, b) => Number(b.weight) - Number(a.weight))[0];
+  if (!l || !squat) {
+    await logEvent(db, 'error', { message: GOOD_PRESSES_REFUSED });
+    return 'no-squat';
+  }
+  const step = l.units === 'lb' ? 5 : 2.5;
+  const best = Number(squat.weight);
+  const weights = GOOD_PRESSES_SHARES.reduce<number[]>((w, share) => {
+    const v = Math.max(step, Math.round((best * share) / step) * step);
+    return [...w, w.length && v <= w[w.length - 1] ? w[w.length - 1] + step : v];
+  }, []);
+  await db.delete(attempts).where(and(eq(attempts.lifterId, l.id), eq(attempts.meetId, m.id), inArray(attempts.lift, ['bench', 'deadlift'])));
+  const rows = (['bench', 'deadlift'] as const).flatMap(lift => weights.map((weight, i) => ({
+    lifterId: l.id, meetId: m.id, lift, number: i + 1, weight, status: 'judged' as const, call: 'white' as const,
+    lights: ['white', 'white', 'white'] as ('white' | 'red')[], videoKey: squat.videoKey ?? keys.sample('good-lift-wabba.mp4'),
+    judgedFrameMs: 3000, recordedAt: now, judgedAt: now,
+    commandTimes: { loaded: 200, start: 1000, rack: 5000 } as Record<string, number>,
+    // as the referee bot's lights, so the test referee can turn one red ("change", item 88): the staging run's referee change
+    measures: { referee_bot: true } as Record<string, unknown>,
+  })));
+  const made = await db.insert(attempts).values(rows).returning({ id: attempts.id });
+  // the bot's review of each, as a decided lift has: so each is on the referee desk with "Change the lights" (5.33)
+  await db.insert(reviews).values(made.map(a => ({ attemptId: a.id, refereeId: null, lights: ['white', 'white', 'white'] as ('white' | 'red')[], kind: 'close_call' as const, byBot: true })));
+  // a fresh run: staging's re-make switch is off until it's pressed again
+  await db.delete(opsSettings).where(eq(opsSettings.key, REMAKE_FAULT_KEY));
+  // her total lands with these: her clip is queued as it is after any lights
+  await clipAfterLights(db, made[made.length - 1].id);
+  return 'ok';
+}
+
+/**
+ * Item 119's staging run, without the judge (piece 7's item 119 Done line, The Playner, Dec 1, 5:30 PM): the Barbell
+ * meet-week test lifter's squat 1 as one good squat, the bot's three white lights, at her saved squat opener (else
+ * 100 kg or 225 lb), its clip the sample good lift. Her other squats are cleared. No button: staging's test route
+ * only, `who=good-squat`, so the test of re-makes doesn't hang on one exact call from the judge. The judge's own
+ * calls are checked by the demo and spot-check tests. Returns 'no-meet', 'no-lifter' or 'ok'.
+ */
+export async function testGoodSquat(db: Db, now = new Date()): Promise<'no-meet' | 'no-lifter' | 'ok'> {
+  const [m] = await db.select().from(meets).where(and(eq(meets.slug, TEST_MEET_SLUG), eq(meets.kind, 'test')));
+  if (!m) return 'no-meet';
+  const [l] = await db.select().from(lifters).where(and(eq(lifters.email, MEET_WEEK_ACCOUNTS.meetweek.email), eq(lifters.meetId, m.id)));
+  if (!l) return 'no-lifter';
+  const squats = await db.select().from(attempts).where(and(eq(attempts.lifterId, l.id), eq(attempts.meetId, m.id), eq(attempts.lift, 'squat')));
+  const opener = squats.find(a => a.number === 1 && a.weight)?.weight;
+  const weight = opener ? Number(opener) : l.units === 'lb' ? 225 : 100;
+  await db.delete(attempts).where(and(eq(attempts.lifterId, l.id), eq(attempts.meetId, m.id), eq(attempts.lift, 'squat')));
+  const [a] = await db.insert(attempts).values({
+    lifterId: l.id, meetId: m.id, lift: 'squat', number: 1, weight, status: 'judged', call: 'white',
+    lights: ['white', 'white', 'white'], videoKey: keys.sample('good-lift-wabba.mp4'), judgedFrameMs: 3000, recordedAt: now, judgedAt: now,
+    commandTimes: { loaded: 200, start: 1000, rack: 5000 }, measures: { referee_bot: true },
+  }).returning({ id: attempts.id });
+  await db.insert(reviews).values({ attemptId: a.id, refereeId: null, lights: ['white', 'white', 'white'], kind: 'close_call', byBot: true });
+  return 'ok';
+}
+
+/** Item 119's staging run: the switch that fails her next re-make, both its tries, through the real failure path. */
+export const REMAKE_FAULT_LABEL = "Make the test lifter's next clip re-make fail";
+
+/**
+ * "Make the test lifter's next clip re-make fail": the Barbell meet-week test lifter's next clip made again (item
+ * 119) fails both tries, so she keeps the old clip and /ops shows "Old total on her clip · <name>". Her first
+ * clip and any other lifter's are made as usual. Used up when it has failed twice, or by her next good presses.
+ */
+export async function testRemakeFault(db: Db): Promise<boolean> {
+  const [m] = await db.select().from(meets).where(and(eq(meets.slug, TEST_MEET_SLUG), eq(meets.kind, 'test')));
+  if (!m) return false;
+  const [l] = await db.select({ id: lifters.id }).from(lifters).where(and(eq(lifters.email, MEET_WEEK_ACCOUNTS.meetweek.email), eq(lifters.meetId, m.id)));
+  if (!l) return false;
+  await db.insert(opsSettings).values({ key: REMAKE_FAULT_KEY, value: l.id })
+    .onConflictDoUpdate({ target: opsSettings.key, set: { value: l.id, updatedAt: new Date() } });
+  return true;
+}

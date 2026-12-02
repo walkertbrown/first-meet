@@ -7,15 +7,28 @@
 .card-frame.story { aspect-ratio: 9 / 16; }
 .card-frame.post { aspect-ratio: 4 / 5; }
 .card-frame.story img, .card-frame.story video { height: 100%; object-fit: contain; }
+/* Her card while it's drawn (look 5.15): the frame pulses until the image is there, then stops with no fade. */
+.card-frame.drawing { position: relative; background: transparent; }
+.card-frame.drawing::before { content: ''; position: absolute; inset: 0; background: var(--surface-2); animation: card-wait 1.6s var(--ease-in-out) infinite; }
+.card-frame.drawing img { position: relative; }
+.card-frame.drawing[data-drawn]::before { content: none; }
+@keyframes card-wait { 0%, 100% { opacity: 1; } 50% { opacity: .6; } }
+@media (prefers-reduced-motion: reduce) { .card-frame.drawing::before { animation: none !important; opacity: .8; } }
 .card-making { display: grid; place-items: center; padding: 24px; text-align: center; }
 .card-making p { color: #F1EFE8; margin: 0; }
-.card-page .caption.honest { color: var(--ink-3); margin: 12px auto 0; max-width: 360px; text-align: center; }
+/* Her card page's column is a flex column with a 16 px gap (try.css), so a margin here adds to 16: -4px reads as 12 px. */
+.card-page .caption.honest { color: var(--ink-3); margin: -4px auto 0; max-width: 360px; text-align: center; }
 .card-page .clip-line { margin: 12px auto 0; max-width: 360px; }
+/* item 119: in the Clip line's place, in --ink so it reads above the line under it; that line follows 8 px under */
+.card-page .clip-new { margin: -4px auto 0; max-width: 360px; }
+.card-page .clip-new + .clip-line { margin-top: -8px; }
+/* item 120: Small in --ink-2, 12 px under the honest line, while a card is slow to draw; no motion of its own */
+.card-page .card-wait { color: var(--ink-2); margin: -4px auto 0; max-width: 360px; text-align: center; }
 .card-print-frame { display: block; width: 100%; max-width: 360px; aspect-ratio: 8.5 / 11; margin: 0 auto; border: 0; border-radius: 4px; box-shadow: 0 0 0 1px var(--rule); background: #F3F4F1; position: relative; overflow: hidden; }
 .card-print-frame iframe { position: absolute; top: 0; left: 0; }
 .card-link-shown { word-break: break-all; }
 @media (min-width: 900px) {
-  .card-frame, .card-print-frame, .card-page .caption.honest, .card-page .clip-line { max-width: 420px; }
+  .card-frame, .card-print-frame, .card-page .caption.honest, .card-page .clip-line, .card-page .clip-new, .card-page .card-wait { max-width: 420px; }
 }
 
 /* ---------- The certificate: ink on chalk, at any printer ---------- */

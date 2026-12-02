@@ -134,9 +134,13 @@ export async function changeLights(db: Db, attemptId: string, refereeId: string,
   if ('error' in v) return { status: 400 as const, error: v.error };
   const { lights, call, reasons, reason, home, anyRed } = v;
   const saved = await db.transaction(async tx => {
+    // a spot red still showing is replaced: the referee's lights stand, and a later "Checked" leaves them
+    const was = sql`coalesce(${attempts.measures}, '{}'::jsonb)`;
+    const marked = sql`(case when (${was} -> 'spot_check') ? 'at' and not ((${was} -> 'spot_check') ? 'undone')
+      then jsonb_set(${was}, '{spot_check,replaced}', to_jsonb(${new Date().toISOString()}::text)) else ${was} end)`;
     const [u] = await tx.update(attempts).set({
       call, lights, reason, refereeId,
-      measures: sql`(coalesce(${attempts.measures}, '{}'::jsonb) - 'light_reasons' - 'red_rep' - 'referee_unavailable') || ${JSON.stringify({ referee_changed: true, ...(anyRed ? { light_reasons: reasons } : {}), ...(home && anyRed ? { red_rep: input.rep } : {}) })}::jsonb`,
+      measures: sql`(${marked} - 'light_reasons' - 'red_rep' - 'referee_unavailable') || ${JSON.stringify({ referee_changed: true, ...(anyRed ? { light_reasons: reasons } : {}), ...(home && anyRed ? { red_rep: input.rep } : {}) })}::jsonb`,
     }).where(and(eq(attempts.id, attemptId), eq(attempts.status, 'judged'))).returning();
     if (!u) return null;
     await tx.insert(reviews).values({ attemptId, refereeId, lights, reason: reason ?? attemptReason(lights, reasons), note: input.note?.slice(0, 500) ?? null, kind: 'close_call' });

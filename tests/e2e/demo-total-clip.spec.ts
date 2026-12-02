@@ -114,6 +114,58 @@ test(`the demo meet to a total on staging: her card's clip is ${expectFailed ? "
     await page.waitForTimeout(3000); // the count-up runs
     expect(pageErrors, 'the total page, no page error').toEqual([]);
 
+    // item 120 (on with ITEM_120=on; this browser's staging test cookie turns it on too): her Story held back, as if
+    // drawn slowly. Nothing under the honest line for 6 s, then "Your card is still being drawn. It's worth the
+    // wait." 12 px under it, Small in --ink-2. "Share" tapped then shows "Sharing" at the same width until the file
+    // is there, then saves it (headless Chromium can't share a file). The line goes when the image arrives.
+    await ctx.addCookies([{ name: 'fm-test-item-120', value: 'on', url: new URL(page.url()).origin }]);
+    {
+      const STORY = /\/api\/card\/[^/]+\.png\?f=story$/;
+      let release!: () => void;
+      const held = new Promise<void>(r => { release = r; });
+      await page.route(STORY, async route => { await held; await route.continue(); });
+      const t0 = Date.now();
+      await page.goto('/me/card', { waitUntil: 'domcontentloaded' });
+      const honest = page.locator('.card-page .caption.honest');
+      const wait = page.getByText("Your card is still being drawn. It's worth the wait.", { exact: true });
+      await expect(honest).toBeVisible({ timeout: 30_000 });
+      await expect(page.locator('.card-frame.story.drawing:not([data-drawn])')).toHaveCount(1);
+      await page.waitForTimeout(Math.max(0, 4500 - (Date.now() - t0)));
+      await expect(wait, 'no line before 6 s').toHaveCount(0);
+      await expect(wait).toBeVisible({ timeout: 10_000 });
+      expect(Date.now() - t0, 'the line waits 6 s').toBeGreaterThanOrEqual(6000);
+      const look = await wait.evaluate((el) => {
+        const probe = document.createElement('i');
+        probe.style.color = 'var(--ink-2)';
+        document.body.append(probe);
+        const ink2 = getComputedStyle(probe).color;
+        probe.remove();
+        const h = el.previousElementSibling!.getBoundingClientRect();
+        const s = getComputedStyle(el);
+        // look 9 (Dec 1): the honest line 12 px under the frame, and this line 12 px under the honest line
+        const frame = el.previousElementSibling!.previousElementSibling!.getBoundingClientRect();
+        return {
+          after: el.previousElementSibling!.className, gap: Math.round(el.getBoundingClientRect().top - h.bottom),
+          honestGap: Math.round(h.top - frame.bottom), color: s.color === ink2, size: s.fontSize, lh: s.lineHeight,
+        };
+      });
+      expect(look).toEqual({ after: 'caption honest', gap: 12, honestGap: 12, color: true, size: '15px', lh: '22px' });
+      const share = page.getByRole('button', { name: 'Share', exact: true });
+      const width = (await share.boundingBox())!.width;
+      await share.click();
+      const busy = page.locator('.try-actions button[aria-busy="true"]');
+      await expect(busy).toHaveAccessibleName('Sharing');
+      expect((await busy.boundingBox())!.width, 'Share keeps its width while sharing').toBeCloseTo(width, 0);
+      const saved = page.waitForEvent('download', { timeout: 60_000 });
+      release();
+      await saved;
+      await expect(page.locator('.card-frame.story.drawing[data-drawn]')).toHaveCount(1, { timeout: 60_000 });
+      await expect(wait, 'the line goes when the image arrives').toHaveCount(0);
+      await expect(share).toBeVisible();
+      await page.unroute(STORY);
+      step('item 120: the line at 6 s, "Sharing" until the file, gone with the image');
+    }
+
     // her card: the clip is being made, then made (or, with FAULT=clip, couldn't be)
     await page.goto('/me/card');
     await expect(page.getByRole('heading', { name: 'Your meet card', level: 1 })).toBeVisible({ timeout: 30_000 });
@@ -135,7 +187,35 @@ test(`the demo meet to a total on staging: her card's clip is ${expectFailed ? "
       const anon = await browser.newContext();
       try {
         const pub = await anon.newPage();
-        await pub.goto(`/card/${token}`);
+        // look 5.15: while her Story is still being drawn, its frame pulses (`--surface-2`, 1 → .6 → 1 over
+        // 1.6 s), holds at .8 with motion off, and stops with no fade once the image is there.
+        let release!: () => void;
+        const held = new Promise<void>(r => { release = r; });
+        await pub.route(/\/api\/card\/[^/]+\.png\?f=story$/, async route => { await held; await route.continue(); });
+        // its Story is held, so the page's load event waits on it: go on once the page is there
+        await pub.goto(`/card/${token}`, { waitUntil: 'domcontentloaded' });
+        const waiting = pub.locator('.card-frame.story.drawing:not([data-drawn])');
+        await expect(waiting).toHaveCount(1, { timeout: 30_000 });
+        const pulse = () => waiting.evaluate(el => {
+          const b = getComputedStyle(el, '::before');
+          const probe = document.createElement('i');
+          probe.style.color = 'var(--surface-2)';
+          document.body.append(probe);
+          const surface2 = getComputedStyle(probe).color;
+          probe.remove();
+          return { content: b.content, bg: b.backgroundColor, surface2, name: b.animationName, s: b.animationDuration, opacity: b.opacity };
+        });
+        const moving = await pulse();
+        expect(moving.content).not.toBe('none');
+        expect(moving.bg).toBe(moving.surface2);
+        expect({ name: moving.name, s: moving.s }).toEqual({ name: 'card-wait', s: '1.6s' });
+        await pub.emulateMedia({ reducedMotion: 'reduce' });
+        expect(await pulse()).toMatchObject({ name: 'none', opacity: '0.8' });
+        await pub.emulateMedia({ reducedMotion: 'no-preference' });
+        release();
+        await expect(pub.locator('.card-frame.story.drawing[data-drawn]')).toHaveCount(1, { timeout: 60_000 });
+        expect(await pub.locator('.card-frame.story').evaluate(el => getComputedStyle(el, '::before').content)).toBe('none');
+        await pub.unroute(/\/api\/card\/[^/]+\.png\?f=story$/);
         await expect(pub.getByRole('img', { name: /meet card$/ })).toBeVisible({ timeout: 30_000 });
         await expect(pub.getByRole('button', { name: 'Watch her lift' })).toHaveCount(0);
         expect((await pub.request.get(`/api/card/${token}.mp4`)).status(), 'the clip file is closed before she shares').not.toBe(200);

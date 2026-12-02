@@ -153,10 +153,26 @@ class OneBadClip(unittest.TestCase):
         os.environ.setdefault('JUDGE_CALLBACK_SECRET', 'x')
         old = self.main.APP_URL
         self.main.APP_URL = 'http://127.0.0.1:9'
+        import contextlib
+        import io
+        log = io.StringIO()
         try:
-            self.assertEqual(self._post('/api/internal/next', {}, timeout=2), (0, None))
+            with contextlib.redirect_stdout(log):
+                self.assertEqual(self._post('/api/internal/next', {}, timeout=2), (0, None))
         finally:
             self.main.APP_URL = old
+        # in the task's log, so a web service that doesn't answer shows
+        self.assertIn('post /api/internal/next: no answer', log.getvalue())
+
+    def test_a_frames_job_it_cannot_fetch_is_skipped_with_a_log_line(self):
+        import contextlib
+        import io
+        self.main.post = lambda path, payload, timeout=30: (self.sent.append((path, payload)), (0, None))[1]
+        log = io.StringIO()
+        with contextlib.redirect_stdout(log):
+            out = self.main.referee_frames_or_report('j1', run=lambda job: self.fail('no job, no frames'))
+        self.assertEqual(out, {'job_id': 'j1', 'skipped': 0})
+        self.assertIn('referee frames j1: skipped, the job fetch answered 0', log.getvalue())
 
 
 class EndCardStillDrawing(unittest.TestCase):

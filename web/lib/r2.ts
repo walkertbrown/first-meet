@@ -6,6 +6,8 @@ import { AwsClient } from 'aws4fetch';
 export const PART_BYTES = 5 * 1024 * 1024;
 export const GET_LINK_SECONDS = 600;
 const PUT_LINK_SECONDS = 3600;
+/** The waits before R2's second and third tries at a request that got a 5xx or no answer. */
+export const R2_RETRY_MS = [200, 800];
 
 type Env = { R2_ACCOUNT_ID?: string; R2_ACCESS_KEY_ID?: string; R2_SECRET_ACCESS_KEY?: string; R2_BUCKET?: string; R2_PREFIX?: string; R2_ENDPOINT?: string };
 
@@ -32,10 +34,24 @@ export class R2 {
   }
 
   private async call(method: string, key: string, init: { query?: Record<string, string>; body?: BodyInit; headers?: Record<string, string> } = {}) {
-    // Sign, then send the plain body ourselves: aws4fetch's own fetch wraps it in a Request, so
-    // Node streams it chunked with no Content-Length, and R2 refuses a PUT like that (411).
-    const signed = await this.aws.sign(this.url(key, init.query).toString(), { method, body: init.body, headers: init.headers });
-    return fetch(signed.url, { method, headers: signed.headers, body: init.body });
+    // R2 answers a 5xx now and then when it's busy (staging, Dec 1: one of five demo sample copies at once
+    // got "R2 copy 503", and the phone said "Your clip didn't send"). A request that's safe to send again
+    // (not POST, with no body or a body that can be read twice) gets two more tries, R2_RETRY_MS apart.
+    const again = method !== 'POST' && (init.body === undefined || typeof init.body === 'string' || init.body instanceof Uint8Array || init.body instanceof ArrayBuffer);
+    for (let i = 0; ; i++) {
+      // Sign, then send the plain body ourselves: aws4fetch's own fetch wraps it in a Request, so
+      // Node streams it chunked with no Content-Length, and R2 refuses a PUT like that (411).
+      const signed = await this.aws.sign(this.url(key, init.query).toString(), { method, body: init.body, headers: init.headers });
+      const last = !again || i >= R2_RETRY_MS.length;
+      try {
+        const res = await fetch(signed.url, { method, headers: signed.headers, body: init.body });
+        if (res.status < 500 || last) return res;
+        await res.body?.cancel();
+      } catch (e) {
+        if (last) throw e;
+      }
+      await new Promise(r => setTimeout(r, R2_RETRY_MS[i]));
+    }
   }
 
   private async presign(method: string, key: string, seconds: number, query: Record<string, string> = {}) {
@@ -155,6 +171,8 @@ export const keys = {
   clipPoster: (attempt: string) => `clips/${attempt}.jpg`,
   /** The referee bot's frames (3.4d step 1). */
   refereeFrame: (attempt: string, n: number) => `referee/${attempt}/${n}.jpg`,
+  /** A spot check's frames (3.4d step 8), by job: one lifter's nine clips. */
+  spotFrame: (job: string, n: number) => `referee/spot/${job}/${n}.jpg`,
   health: 'health/ok.txt',
 };
 

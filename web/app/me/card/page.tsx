@@ -1,4 +1,5 @@
 import type { Metadata } from 'next';
+import { cookies, headers } from 'next/headers';
 import { redirect } from 'next/navigation';
 import { eq } from 'drizzle-orm';
 import { db, hasDb } from '@/db';
@@ -7,6 +8,8 @@ import { DemoStrip } from '@/components/demo-strip';
 import { CardScreen } from '@/components/card-screen';
 import { cardFor, clipState, ensureCardToken } from '@/lib/card/card-data';
 import { queueOnRead } from '@/lib/card/clip-job';
+import { waitLineOn } from '@/lib/card/card-wait';
+import { newTotalLine } from '@/lib/card/clip-remake';
 import { currentViewer } from '@/lib/roles';
 import '../../try.css';
 import '../../platform.css';
@@ -29,6 +32,8 @@ export default async function MeCardPage() {
   const clip = card.clip;
   // a total that settled with no new lights (the platform closed, or the clip deadline) is queued now
   if (clip && await queueOnRead(db(), l.id, clip.attemptId, clip.status)) clip.status = 'queued';
+  // item 120: on with ITEM_120=on, or in a staging test's own browser by its cookie
+  const waitLine = waitLineOn(process.env, (await cookies()).toString(), (await headers()).get('host'));
   return (
     <>
       {l.isDemo && <DemoStrip />}
@@ -37,8 +42,9 @@ export default async function MeCardPage() {
           <CardScreen
             token={token}
             name={card.view.name}
-            clip={{ ...clipState(clip), shared: !!clip?.sharedAt }}
+            clip={{ ...clipState(clip), shared: !!clip?.sharedAt, newTotal: newTotalLine(clip ? { status: clip.status, cardHash: clip.cardHash ?? null, sentHash: clip.sentHash ?? null } : null), version: clip?.cardHash ?? null }}
             judgesOnly={l.clipVisibility === 'judges'}
+            waitLine={waitLine}
           />
         </main>
       </div>
