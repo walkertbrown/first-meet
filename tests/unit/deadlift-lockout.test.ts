@@ -49,12 +49,11 @@ describe('the licensed deadlift clips (item 122)', () => {
     expect(o.repCall).toBe('white');
   });
 
-  it('raj-200: the attempt is still a visibility close call, as the plan stands: his near ankle is under 0.5 on 68% of the window', () => {
-    // "Visibility: if any of the near shoulder, hip, knee or ankle is under 0.5 for more than 20% of
-    // the window, it is a close call" (3.4). Reported to The Playner, Dec 2.
+  it('raj-200: white. His near ankle is under 0.5 on 68% of the window, but a deadlift\'s window share leaves out the ankle', () => {
+    // CT-ITEM-122, The Playner, Dec 2 (B): the red rests on the hip angle alone; his top, where the knee is read, is seen
     const o = out('raj-200');
-    expect(o.lowVisShare).toBeGreaterThan(RULES.visibilityCloseCallShare);
-    expect(o.call).toBe('close visibility');
+    expect(o.lowVisShare).toBe(0);
+    expect(o.call).toBe('white');
   });
 
   it('the Wardens: Down! after 0.8 s still (his knee reads under 160), soft, and a close call, never red', () => {
@@ -76,11 +75,23 @@ describe('the licensed deadlift clips (item 122)', () => {
     expect(o.highestHip!).toBeLessThan(RULES.deadlift.redBelowHipDeg);
   });
 
-  it('warden-350-fail: a visibility close call, not red, as the plan stands: his near ankle is under 0.5 on his highest-hip frame', () => {
-    // Judged points for the deadlift are the near hip, knee and ankle (3.4, "Visibility on the judged
-    // frame"), and the ankle is also under 0.5 on most of the window. Reported to The Playner, Dec 2.
+  it('warden-350-fail: red no_lockout. His near shoulder, hip and knee are seen on his highest-hip frame (the ankle isn\'t, at 0.47)', () => {
+    // CT-ITEM-122, The Playner, Dec 2 (B). The pad is kept to about 2 s, as ruled: the window runs to the 12 s clock, so
+    // every unseen frame before the clock counts against the window share (next test).
     const o = out('warden-350-fail');
-    expect(o.repCall).toBe('close visibility');
+    expect(o.lowVisShare).toBeLessThanOrEqual(RULES.visibilityCloseCallShare);
+    expect(o.call).toBe('red no_lockout');
+    expect(o.topS).toBeCloseTo(3.93, 2);
+  });
+
+  it('warden-350-fail, out of frame 4 s before the clock: close visibility, not red (the 20% edge, NerdCider, Dec 2)', () => {
+    // The same failed pull, cut at 11.67 s instead: then 4 s of the 12 s window has no one in it, over 20%. Over about
+    // 2.4 s unseen before the clock, a failed pull is a close call. That's the plan as ruled; this pins the edge.
+    const base = ATTEMPTS.find(a => a.id === 'warden-350-fail')!;
+    const o = runAttempt({ ...base, id: 'warden-350-fail-4s', untilS: 11.67 });
+    expect(o.downWhy).toBe('clock');
+    expect(o.lowVisShare).toBeGreaterThan(RULES.visibilityCloseCallShare);
+    expect(o.repCall).toBe('red no_lockout');
     expect(o.call).toBe('close visibility');
   });
 });

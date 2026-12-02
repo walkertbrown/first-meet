@@ -31,7 +31,7 @@ export type AttemptResult = {
   judgedFrameMs: number | null;
   reps: RepResult[];
   side: Side;
-  /** The share of window frames where a near shoulder, hip, knee or ankle was under 0.5. */
+  /** The share of window frames where a near shoulder, hip, knee or ankle (not the ankle, for a deadlift) was under 0.5. */
   lowVisShare: number;
   /** True when no rep was seen at all (Try a lift: "We didn't see a squat."). */
   noRep: boolean;
@@ -41,12 +41,21 @@ export type Window = { start: number; end: number };
 
 const inWindow = (frames: Frame[], w: Window) => frames.filter(f => f.t >= w.start && f.t <= w.end);
 
-export function lowVisibilityShare(frames: Frame[], side: Side, rules: Rules = RULES): number {
+/** The points the window's visibility share counts (3.4, "Visibility"). A deadlift's red rests on the hip angle alone, so its
+ *  share leaves out the ankle (CT-ITEM-122, The Playner, Dec 2); a squat's depth uses the ankle, so it keeps it. */
+export const WINDOW_POINTS = {
+  squat: ['shoulder', 'hip', 'knee', 'ankle'],
+  deadlift: ['shoulder', 'hip', 'knee'],
+} as const satisfies Record<string, readonly (keyof SidePts)[]>;
+
+export function lowVisibilityShare(frames: Frame[], side: Side, rules: Rules = RULES,
+  points: readonly (keyof SidePts)[] = WINDOW_POINTS.squat): number {
   if (!frames.length) return 1;
   const s = SIDES[side];
+  const idx = points.map(k => s[k]);
   let low = 0;
   for (const f of frames) {
-    if (!f.p || [s.shoulder, s.hip, s.knee, s.ankle].some(i => f.p![i][2] < rules.visibilityMin)) low++;
+    if (!f.p || idx.some(i => f.p![i][2] < rules.visibilityMin)) low++;
   }
   return low / frames.length;
 }
@@ -57,7 +66,10 @@ export function lowVisibilityShare(frames: Frame[], side: Side, rules: Rules = R
  */
 export const JUDGED_POINTS = {
   squat: ['hip', 'knee', 'ankle'],
+  /** a deadlift white: her top, where the knee angle is read too */
   deadlift: ['hip', 'knee', 'ankle'],
+  /** a deadlift red `no_lockout`: her highest-hip frame, read from the hip angle alone (CT-ITEM-122) */
+  deadliftRed: ['shoulder', 'hip', 'knee'],
   press: ['shoulder', 'elbow', 'wrist'],
 } as const satisfies Record<string, readonly (keyof SidePts)[]>;
 
@@ -146,7 +158,7 @@ export function judgeDeadlift(all: Frame[], d: Dims, w: Window, rules: Rules = R
   const r = rules.deadlift;
   const frames = inWindow(all, w);
   const side = nearSide(frames);
-  const lowVisShare = lowVisibilityShare(frames, side, rules);
+  const lowVisShare = lowVisibilityShare(frames, side, rules, WINDOW_POINTS.deadlift);
   const span = inWindow(all, { start: w.start, end: w.end + r.topAfterDownMs });
   const reps: RepResult[] = [];
   const top = new StillTop(rules);
@@ -161,7 +173,7 @@ export function judgeDeadlift(all: Frame[], d: Dims, w: Window, rules: Rules = R
     let call: Call, judged = best;
     if (high.hip < r.redBelowHipDeg) {
       judged = high;
-      call = judgedFrameSeen(high.p, side, JUDGED_POINTS.deadlift, rules) ? { light: 'red', reason: 'no_lockout' } : VISIBILITY;
+      call = judgedFrameSeen(high.p, side, JUDGED_POINTS.deadliftRed, rules) ? { light: 'red', reason: 'no_lockout' } : VISIBILITY;
     } else if (!judgedFrameSeen(best.p, side, JUDGED_POINTS.deadlift, rules)) call = VISIBILITY;
     else if (hitch) call = { light: 'close', reason: 'hitch' };
     else if (best.hip >= r.straightDeg && best.knee >= r.straightDeg) call = { light: 'white' };
