@@ -1,0 +1,58 @@
+PR #9 look re-check, live on staging at aed27b4 (healthz commit aed27b4), 2026-12-02T07:30:39Z.
+No-meet rows: /live's own frame on staging with main given no-meet.tsx's class (live-column) and markup. try.css is loaded on /live (checked in the page's stylesheets).
+
+/live 200 https://first-meet-web-staging.onrender.com/live
+try.css on /live: true
+-- seeded 360 system-light
+   sw 360 body bg rgb(14, 15, 20) theme -
+   header 20.0,0.0 320.0x64.0 | footer 20.0,652.0 320.0x135.0 "A prototype built for Love Soo's audience for Hack the Audience 2026. /  / Privacy / Rules"
+   eyebrow "MEET NIGHT · WINTER 2027" 20.0,64.0 320.0x16.0 Anybody 700 13px/16px ls 1.17px rgb(169, 172, 182)
+   h1 "Soo is live in 2105:30:30" 20.0,96.0 320.0x88.0 800 40px/44px rgb(241, 239, 232) | eyebrow→h1 16.0
+   no btn
+-- seeded 390 system-light
+   sw 390 body bg rgb(14, 15, 20) theme -
+   header 20.0,0.0 350.0x64.0 | footer 20.0,652.0 350.0x135.0 "A prototype built for Love Soo's audience for Hack the Audience 2026. /  / Privacy / Rules"
+   eyebrow "MEET NIGHT · WINTER 2027" 20.0,64.0 350.0x16.0 Anybody 700 13px/16px ls 1.17px rgb(169, 172, 182)
+   h1 "Soo is live in 2105:30:30" 20.0,96.0 350.0x88.0 800 40px/44px rgb(241, 239, 232) | eyebrow→h1 16.0
+   no btn
+-- seeded 390 system-dark
+   sw 390 body bg rgb(14, 15, 20) theme -
+   header 20.0,0.0 350.0x64.0 | footer 20.0,652.0 350.0x135.0 "A prototype built for Love Soo's audience for Hack the Audience 2026. /  / Privacy / Rules"
+   eyebrow "MEET NIGHT · WINTER 2027" 20.0,64.0 350.0x16.0 Anybody 700 13px/16px ls 1.17px rgb(169, 172, 182)
+   h1 "Soo is live in 2105:30:29" 20.0,96.0 350.0x88.0 800 40px/44px rgb(241, 239, 232) | eyebrow→h1 16.0
+   no btn
+-- seeded 1280 system-light
+   sw 1280 body bg rgb(14, 15, 20) theme -
+   header 80.0,0.0 1120.0x64.0 | footer 80.0,427.0 1120.0x91.0 "A prototype built for Love Soo's audience for Hack the Audience 2026. /  / Privacy / Rules"
+   eyebrow "MEET NIGHT · WINTER 2027" 80.0,64.0 1120.0x16.0 Anybody 700 13px/16px ls 1.17px rgb(169, 172, 182)
+   h1 "Soo is live in 2105:30:29" 80.0,96.0 1120.0x44.0 800 40px/44px rgb(241, 239, 232) | eyebrow→h1 16.0
+   no btn
+-- no-meet 360 system-light
+   sw 360 body bg rgb(14, 15, 20) theme -
+   header 20.0,0.0 320.0x64.0 | footer 20.0,396.0 320.0x135.0 "A prototype built for Love Soo's audience for Hack the Audience 2026. /  / Privacy / Rules"
+   eyebrow "MEET NIGHT" 20.0,64.0 320.0x16.0 Anybody 700 13px/16px ls 1.17px rgb(169, 172, 182)
+   h1 "The next meet night isn't set yet." 20.0,96.0 320.0x132.0 800 40px/44px rgb(241, 239, 232) | eyebrow→h1 16.0
+   btn "Back to First Meet" 20.0,268.0 320.0x64.0 bg rgb(241, 239, 232) fg rgb(14, 15, 20) r 4px Anybody 800 20px | h1→btn 40.0 | btn→footer 64.0
+-- no-meet 390 system-light
+   sw 390 body bg rgb(14, 15, 20) theme -
+   header 20.0,0.0 350.0x64.0 | footer 20.0,396.0 350.0x135.0 "A prototype built for Love Soo's audience for Hack the Audience 2026. /  / Privacy / Rules"
+   eyebrow "MEET NIGHT" 20.0,64.0 350.0x16.0 Anybody 700 13px/16px ls 1.17px rgb(169, 172, 182)
+   h1 "The next meet night isn't set yet." 20.0,96.0 350.0x132.0 800 40px/44px rgb(241, 239, 232) | eyebrow→h1 16.0
+   btn "Back to First Meet" 20.0,268.0 350.0x64.0 bg rgb(241, 239, 232) fg rgb(14, 15, 20) r 4px Anybody 800 20px | h1→btn 40.0 | btn→footer 64.0
+-- no-meet 390 system-dark
+   sw 390 body bg rgb(14, 15, 20) theme -
+   header 20.0,0.0 350.0x64.0 | footer 20.0,396.0 350.0x135.0 "A prototype built for Love Soo's audience for Hack the Audience 2026. /  / Privacy / Rules"
+   eyebrow "MEET NIGHT" 20.0,64.0 350.0x16.0 Anybody 700 13px/16px ls 1.17px rgb(169, 172, 182)
+   h1 "The next meet night isn't set yet." 20.0,96.0 350.0x132.0 800 40px/44px rgb(241, 239, 232) | eyebrow→h1 16.0
+   btn "Back to First Meet" 20.0,268.0 350.0x64.0 bg rgb(241, 239, 232) fg rgb(14, 15, 20) r 4px Anybody 800 20px | h1→btn 40.0 | btn→footer 64.0
+-- no-meet 1280 system-light
+   sw 1280 body bg rgb(14, 15, 20) theme -
+   header 80.0,0.0 1120.0x64.0 | footer 80.0,368.0 1120.0x91.0 "A prototype built for Love Soo's audience for Hack the Audience 2026. /  / Privacy / Rules"
+   eyebrow "MEET NIGHT" 80.0,64.0 560.0x16.0 Anybody 700 13px/16px ls 1.17px rgb(169, 172, 182)
+   h1 "The next meet night isn't set yet." 80.0,96.0 560.0x88.0 800 40px/44px rgb(241, 239, 232) | eyebrow→h1 16.0
+   btn "Back to First Meet" 80.0,240.0 560.0x64.0 bg rgb(241, 239, 232) fg rgb(14, 15, 20) r 4px Anybody 800 20px | h1→btn 56.0 | btn→footer 64.0
+-- no-meet 390 focus: btn outline 3px solid rgb(255, 244, 216) offset 3px
+-- no-meet 390 with data-theme=light: body bg rgb(14, 15, 20)
+-- seeded 390 /live?theme=light: theme light body bg rgb(14, 15, 20) ink rgb(241, 239, 232) sw 390 eyebrow "MEET NIGHT · WINTER 2027" h1 "Soo is live in 2105:30:13"
+-- seeded 390 data-theme=light: theme light body bg rgb(14, 15, 20) ink rgb(241, 239, 232) sw 390 eyebrow "MEET NIGHT · WINTER 2027" h1 "Soo is live in 2105:30:12"
+-- /live/test 200: theme - body bg rgb(14, 15, 20) ink rgb(241, 239, 232) sw 390 eyebrow "MEET NIGHT · TEST MEET" h1 "Soo is live in 89:30:01"
