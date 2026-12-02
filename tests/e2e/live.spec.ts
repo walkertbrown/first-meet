@@ -25,7 +25,7 @@ test("signed out, /live counts down to Soo, not the no-meet page", async ({ page
   await page.goto('/live');
   await expect(page.getByText(/^MEET NIGHT · \S/)).toBeVisible();
   // 5.6: whole days more than 24 hours out ("88 days"), the ticking clock inside them
-  await expect(page.getByRole('heading', { level: 1 })).toHaveText(/^Soo is live in (\d+ days|\d{1,2}:\d{2}:\d{2})$/);
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText(/^Soo is live in (\d+\sdays|\d{1,2}:\d{2}:\d{2})$/);
   await expect(page.getByText("The next meet night isn’t set yet.")).toHaveCount(0);
 });
 
@@ -40,7 +40,7 @@ for (const [zone, mine] of [['America/Chicago', true], ['Europe/London', true], 
     test.skip(!/^Soo is live in /.test(await h1.innerText()), 'the meet is live or over');
     const body = page.locator('main > p.body-l.live-time > span').first();
     if (mine) await expect(body).toHaveText(/^\w+day(, \w+\s\d{1,2},)? at \d{1,2}(:\d{2})? [ap]m Eastern \((\d{1,2}(:\d{2})?\s[ap]m|midnight)(\s\w+day)?\syour\stime\)\.$/);
-    else await expect(body).toHaveText(/^\w+day(, \w+ \d{1,2},)? at \d{1,2}(:\d{2})? [ap]m Eastern · \d{1,2}(:\d{2})? [ap]m Pacific\.$/);
+    else await expect(body).toHaveText(/^\w+day(, \w+\s\d{1,2},)? at \d{1,2}(:\d{2})? [ap]m Eastern · \d{1,2}(:\d{2})? [ap]m Pacific\.$/);
     // no height jump: the line is as tall as its hidden "your time" twin, before and after the swap
     if (mine) {
       await page.setViewportSize({ width: 360, height: 800 });
