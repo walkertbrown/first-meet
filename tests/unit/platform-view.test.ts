@@ -1,7 +1,7 @@
 // The platform's own pieces (5.24–5.27): the 9-attempt row, the card's because line, the countdown.
 import { describe, expect, it } from 'vitest';
 import { becauseLine, nineRow } from '../../web/lib/platform-view';
-import { opensInText } from '../../web/components/opens-in';
+import { opensInText, opensLine } from '../../web/components/opens-in';
 
 const at = new Date('2026-11-03T15:00:00Z');
 
@@ -73,3 +73,23 @@ describe('the countdown before the platform opens (5.24)', () => {
     expect(opensInText(-5000)).toBe('0m');
   });
 });
+
+describe('opensLine: 5.24 before the window (NerdCider, adfc1b0: it read "at undefined")', () => {
+  const opens = new Date('2027-02-26T11:00:00Z'); // Friday, 6 am Eastern
+  const nb = (x: string) => x.replace(/_/g, ' ');
+  it.each([
+    ['America/New_York', 'Friday at 6 am Eastern.'],
+    ['Europe/London', nb('Friday at 6 am Eastern (Friday_at_11_am).')],
+    ['America/Chicago', nb('Friday at 6 am Eastern (Friday_at_5_am).')],
+    ['Pacific/Auckland', nb('Friday at 6 am Eastern (midnight_Friday_night).')],
+    ['Pacific/Pago_Pago', nb('Friday at 6 am Eastern (midnight_Thursday_night).')],
+    ['Asia/Kolkata', nb('Friday at 6 am Eastern (Friday_at_4:30_pm).')],
+  ])('%s', (zone, line) => {
+    expect(opensLine(opens, zone)).toBe(line);
+    expect(opensLine(opens, zone)).not.toMatch(/undefined/);
+  });
+  it('leaves the bracket out before it knows her zone', () => {
+    expect(opensLine(opens, null)).toBe('Friday at 6 am Eastern.');
+  });
+});
+

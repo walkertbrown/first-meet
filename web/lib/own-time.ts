@@ -41,11 +41,21 @@ export function yourTime(at: Date, zone: string): string {
 }
 
 /**
- * The widest brackets this line can get, kept as hidden room so the swap never moves the page. Her day is the
- * Eastern day or one either side, so the nights named are the meet's own days, not a fixed "Wednesday", whose
- * "midnight Wednesday night" would push a 320 px page sideways (LookieBot, Dec 2, 9:41 AM).
+ * The widest brackets this line can get, kept as hidden room so the swap never moves the page. The nights are the
+ * line's own Eastern day plus or minus one (5.6): a Friday line holds Thursday, Friday and Saturday night, never a
+ * fixed "Wednesday", which left an empty line under Friday's board line at 320 px (NerdCider and LookieBot, adfc1b0).
  */
 export function yourTimeRooms(at: Date): string[] {
   const day = (o: number) => new Date(at.getTime() + o * DAY).toLocaleDateString('en-US', { weekday: 'long', timeZone: EASTERN });
-  return [...[-2, -1, 0].map(o => nightBracket(`midnight ${day(o)} night`)), ...[-1, 1].map(o => keep(`(12:45 am ${day(o)} your time)`))];
+  return [...[-1, 0, 1].map(o => nightBracket(`midnight ${day(o)} night`)), ...[-1, 1].map(o => keep(`(12:45 am ${day(o)} your time)`))];
+}
+
+/**
+ * A midnight bracket with the punctuation after it, split out so the page can set it as one inline-block
+ * (max-width 100%): it drops to a line of its own whole when it fits there, and takes its one break before
+ * "your time)" only when it's wider than the line (look 8; LookieBot's check of adfc1b0). Null when there's none.
+ */
+export function splitNight(s: string): [string, string, string] | null {
+  const m = /\(midnight[^()]*\)[.,;:]?/.exec(s);
+  return m ? [s.slice(0, m.index), m[0], s.slice(m.index + m[0].length)] : null;
 }

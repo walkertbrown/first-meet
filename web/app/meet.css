@@ -199,3 +199,5 @@
 .live-time { display: grid; }
 .live-time > span { grid-area: 1 / 1; }
 .live-time-room { visibility: hidden; }
+/* a midnight bracket and its ".": drops down whole when it fits, breaks once only when wider than the line (look 8) */
+.live-night { display: inline-block; max-width: 100%; }

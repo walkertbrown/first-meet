@@ -1,6 +1,7 @@
 // Meet night, live (plan 5.6): the part of the night, its words, the countdown and the ticker's lamps.
 import { describe, expect, it } from 'vitest';
 import { boardEmpty, countdown, liveEnds, liveIn, livePhase, liveWhen, meetEyebrow, noStreamYet, tickerLamps, yourTime, yourTimeRooms } from '@/lib/live-page';
+import { splitNight } from '@/lib/own-time';
 
 /** An expected line with its no-break spaces written as `_` (look 8: these phrases never break across a line). */
 const nb = (s: string) => s.replace(/_/g, '\u00a0');
@@ -73,11 +74,17 @@ describe('the words', () => {
     expect(yourTime(liveAt, 'Asia/Kolkata')).toBe(nb('(6:30_am_Sunday_your_time)'));
     expect(yourTime(liveAt, 'America/Denver')).toBe(nb('(6_pm_your_time)'));
   });
-  it('the hidden room is sized from the meet’s own days, not a fixed Wednesday', () => {
+  it('the hidden room is sized from the line’s own day plus or minus one, not a fixed Wednesday (5.6)', () => {
     expect(yourTimeRooms(liveAt)).toEqual([
-      nb('(midnight_Thursday_night your_time)'), nb('(midnight_Friday_night your_time)'), nb('(midnight_Saturday_night your_time)'),
+      nb('(midnight_Friday_night your_time)'), nb('(midnight_Saturday_night your_time)'), nb('(midnight_Sunday_night your_time)'),
       nb('(12:45_am_Friday_your_time)'), nb('(12:45_am_Sunday_your_time)'),
     ]);
+    // Friday's board line: Thursday, Friday or Saturday night, never Wednesday (NerdCider's note on adfc1b0)
+    const opens = new Date('2027-02-26T11:00:00Z');
+    expect(yourTimeRooms(opens).slice(0, 3)).toEqual([
+      nb('(midnight_Thursday_night your_time)'), nb('(midnight_Friday_night your_time)'), nb('(midnight_Saturday_night your_time)'),
+    ]);
+    expect(yourTimeRooms(opens).join()).not.toMatch(/Wednesday/);
     // a made-up Thursday meet: its widest room, "midnight Wednesday night", keeps its one break (e2e: no sideways scroll at 320)
     expect(yourTimeRooms(THURSDAY_MEET)).toContain(nb('(midnight_Wednesday_night your_time)'));
   });
@@ -111,3 +118,12 @@ describe("the ticker’s lamps", () => {
     expect(tickerLamps({ call: 'red', status: 'judged', lights: null })).toEqual(['red', 'red', 'red']);
   });
 });
+
+describe('splitNight (look 8, LookieBot on adfc1b0)', () => {
+  it('splits out a midnight bracket with the "." after it, and nothing else', () => {
+    const line = `Saturday, February\u00a027, at 8 pm Eastern ${yourTime(new Date('2027-02-28T01:00:00Z'), 'Atlantic/Azores')}.`;
+    expect(splitNight(line)).toEqual(['Saturday, February\u00a027, at 8 pm Eastern ', nb('(midnight_Saturday_night your_time).'), '']);
+    expect(splitNight(`Today at 8 pm Eastern ${nb('(7_pm_your_time)')}.`)).toBeNull();
+  });
+});
+

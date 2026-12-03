@@ -1,7 +1,7 @@
 // Meet night, live (plan 5.6): anyone can open /live. It's Lights down, it names the meet night, and
 // the board has its Barbell / Home and age segments and "Find a lifter". Meet control is the host's.
 import { expect, test } from '@playwright/test';
-import { keep, yourTime, yourTimeRooms } from '../../web/lib/own-time';
+import { keep, splitNight, yourTime, yourTimeRooms } from '../../web/lib/own-time';
 
 test.skip(!process.env.E2E_BASE_URL, 'needs a site with a database (staging, or a dev server)');
 
@@ -56,21 +56,23 @@ for (const [zone, mine] of [['America/Chicago', true], ['Europe/London', true], 
 }
 
 // Look 8 (LookieBot's check of 094e84c; the Playner, Dec 2): "88 days", "February 27" and "(7 pm your time)" never
-// break across a line. Each phrase on the page is measured as a Range: one line box, at every phone width.
-const PHRASES = String.raw`\d+\s+days|\b(?:January|February|March|April|May|June|July|August|September|October|November|December)\s+\d{1,2}\b|\([^()]*\syour\stime\)`;
-for (const zone of ['America/Chicago', 'Europe/London', 'Pacific/Auckland']) {
-  test(`/live in ${zone}: "88 days", the date and "(… your time)" never break across a line, 320 to 390 px`, async ({ browser }) => {
+// break across a line. Each phrase on the page is measured as a Range: one line box, at every phone width. A
+// midnight bracket, with its ".", may take two only when it's wider than the line on its own (LookieBot, adfc1b0:
+// the Azores' meet line breaks at 320-322 px only, Auckland's board line never).
+const PHRASES = String.raw`\d+\s+days|\b(?:January|February|March|April|May|June|July|August|September|October|November|December)\s+\d{1,2}\b|\([^()]*\syour\stime\)[.,;:]?`;
+for (const zone of ['America/Chicago', 'Europe/London', 'Pacific/Auckland', 'Atlantic/Azores', 'Atlantic/Cape_Verde']) {
+  test(`/live in ${zone}: "88 days", the date and "(… your time)" never break across a line, 320 to 430 px`, async ({ browser }) => {
     const ctx = await browser.newContext({ timezoneId: zone, viewport: { width: 320, height: 800 } });
     const page = await ctx.newPage();
     await page.goto('/live');
     const h1 = page.getByRole('heading', { level: 1 });
     test.skip(!/^Soo is live in \d+\sdays$/.test(await h1.innerText()), 'the meet is less than a day out, live or over');
     await expect(page.locator('main > p.body-l.live-time > span').first()).toHaveText(/your\stime/);
-    for (const width of [320, 360, 375, 390]) {
+    for (const width of [320, 330, 340, 350, 360, 375, 390, 414, 429, 430]) {
       await page.setViewportSize({ width, height: 800 });
       const seen = await page.evaluate((src) => {
         const re = new RegExp(src, 'g');
-        const out: { text: string; lines: number }[] = [];
+        const out: { text: string; lines: number; wider?: boolean }[] = [];
         const walk = document.createTreeWalker(document.querySelector('main')!, NodeFilter.SHOW_TEXT);
         for (let n = walk.nextNode(); n; n = walk.nextNode()) {
           if (n.parentElement?.closest('.live-time-room')) continue;
@@ -78,14 +80,33 @@ for (const zone of ['America/Chicago', 'Europe/London', 'Pacific/Auckland']) {
             const r = document.createRange();
             r.setStart(n, m.index!); r.setEnd(n, m.index! + m[0].length);
             const tops = new Set([...r.getClientRects()].filter(b => b.width > 0).map(b => Math.round(b.top)));
-            out.push({ text: m[0], lines: tops.size });
+            const night = n.parentElement?.closest('.live-night');
+            let wider: boolean | undefined;
+            if (night) {
+              // the bracket's own width on one line, against the line it sits in
+              const line = night.closest('p')!, cs = getComputedStyle(line);
+              const room = line.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight);
+              const probe = night.cloneNode(true) as HTMLElement;
+              probe.style.cssText = 'position:absolute;visibility:hidden;white-space:nowrap;max-width:none';
+              night.parentElement!.appendChild(probe);
+              wider = probe.getBoundingClientRect().width > room + 0.5;
+              probe.remove();
+            }
+            out.push({ text: m[0], lines: tops.size, wider });
           }
         }
         return out;
       }, PHRASES);
       expect(seen.some(p => /days/.test(p.text)), `"days" at ${width}`).toBe(true);
       expect(seen.some(p => /your\stime/.test(p.text)), `"your time" at ${width}`).toBe(true);
-      expect(seen.filter(p => p.lines !== 1), `phrases broken across a line at ${width} px`).toEqual([]);
+      expect(seen.filter(p => p.lines !== 1 && !(p.wider && p.lines === 2)), `phrases broken across a line at ${width} px`).toEqual([]);
+      // the Playner's widths (5.6, Dec 2, 9:06 PM): the meet line's "(midnight Saturday night your time)." breaks once at
+      // 320 and not at 330 or 350 in the Azores and Cape Verde; Auckland's board line never breaks, 320 to 430
+      const nights = seen.filter(p => p.wider !== undefined);
+      if (zone.startsWith('Atlantic/') && [320, 330, 350].includes(width)) {
+        expect(nights.map(p => p.lines), `the meet line's midnight bracket at ${width} px`).toEqual([width === 320 ? 2 : 1]);
+      }
+      if (zone === 'Pacific/Auckland') expect(nights.map(p => p.lines), `the board line's midnight bracket at ${width} px`).toEqual([1]);
     }
     await ctx.close();
   });
@@ -145,12 +166,17 @@ test('/live, a made-up Thursday meet at 320 px: the midnight room breaks once an
   const rooms = yourTimeRooms(thursday).map(r => `Thursday at 8 pm Eastern ${r}.`);
   expect(rooms.some(r => r.includes(keep('midnight Wednesday night')))).toBe(true);
   const got = await body.first().evaluate((p, { text, rooms }) => {
+    // as LiveTime sets it: the midnight bracket and its "." in one inline-block
+    const fill = (el: HTMLElement, [before, night, after]: string[]) => {
+      const n = document.createElement('span'); n.className = 'live-night'; n.textContent = night;
+      el.replaceChildren(before, n, after);
+    };
     p.querySelectorAll('.live-time-room').forEach(e => e.remove());
-    (p.firstElementChild as HTMLElement).textContent = text;
-    for (const r of rooms) { const s = document.createElement('span'); s.className = 'live-time-room'; s.textContent = r; p.appendChild(s); }
+    fill(p.firstElementChild as HTMLElement, text);
+    for (const r of rooms) { const s = document.createElement('span'); s.className = 'live-time-room'; fill(s, r); p.appendChild(s); }
     const tallest = Math.max(...[...p.children].map(c => c.getBoundingClientRect().height));
     return { scroll: document.documentElement.scrollWidth, width: window.innerWidth, height: p.getBoundingClientRect().height, tallest };
-  }, { text, rooms });
+  }, { text: splitNight(text)!, rooms: rooms.map(r => splitNight(r) ?? [r, '', '']) });
   expect(got.scroll).toBeLessThanOrEqual(got.width);
   expect(got.height).toBe(got.tallest);
 });

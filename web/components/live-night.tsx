@@ -5,6 +5,7 @@ import { useRouter } from 'next/navigation';
 import { useEffect, useMemo, useState } from 'react';
 import { AGE_GROUPS, BOARD_EMPTY, boardRows, shownRows, type BoardLifter, type Division } from '@/lib/board';
 import { boardEmpty, liveIn, liveWhen, noStreamYet, yourTimeRooms } from '@/lib/live-page';
+import { splitNight } from '@/lib/own-time';
 import { Board } from './board';
 
 export const LIVE_POLL_MS = 10_000;
@@ -50,6 +51,12 @@ function useZone(): string | null {
   return zone;
 }
 
+/** A midnight bracket and the "." after it as one inline-block, so it breaks only when it's wider than the line. */
+function nightBlock(s: string) {
+  const parts = splitNight(s);
+  return parts ? <>{parts[0]}<span className="live-night">{parts[1]}</span>{parts[2]}</> : s;
+}
+
 /**
  * A /live time in her own zone (5.6): rendered first as "8 pm Eastern · 5 pm Pacific", then, outside Eastern and
  * Pacific, swapped in place for "8 pm Eastern (7 pm your time)".
@@ -65,8 +72,8 @@ export function LiveTime({ kind, at, now, className }: { kind: 'when' | 'stream'
     .replace(/ Eastern\.$/, ` Eastern ${r}.`));
   return (
     <p className={`${className} live-time`}>
-      <span>{text}</span>
-      {rooms.map(r => <span key={r} className="live-time-room" aria-hidden="true">{r}</span>)}
+      <span>{nightBlock(text)}</span>
+      {rooms.map(r => <span key={r} className="live-time-room" aria-hidden="true">{nightBlock(r)}</span>)}
     </p>
   );
 }
