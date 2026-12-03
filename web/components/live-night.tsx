@@ -1,24 +1,18 @@
 'use client';
 // Meet night, live (plan 5.6, 5.29): the countdown, the board with its filters and search, and the
-// poll that keeps the page live (anyone can watch, signed in or not, so it re-reads every 10 s).
+// poll that keeps the page live (anyone can watch, signed in or not; every 10 s near meet night, else every 5 minutes).
 import { useRouter } from 'next/navigation';
 import { useEffect, useMemo, useState } from 'react';
 import { AGE_GROUPS, BOARD_EMPTY, boardRows, shownRows, type BoardLifter, type Division } from '@/lib/board';
 import { boardEmpty, liveIn, liveWhen, noStreamYet, yourTimeRooms } from '@/lib/live-page';
+import { startCountdown, startLivePoll, type PollWindow } from '@/lib/live-poll';
 import { splitNight } from '@/lib/own-time';
 import { Board } from './board';
 
-export const LIVE_POLL_MS = 10_000;
-
-/** Re-reads the page every 10 s while it's on screen, and once when it comes back. */
-export function LivePoll({ ms = LIVE_POLL_MS }: { ms?: number }) {
+/** Re-reads the page every 10 s near meet night and every 5 minutes otherwise, only while it's on screen (live-poll.ts). */
+export function LivePoll({ from, until }: PollWindow) {
   const router = useRouter();
-  useEffect(() => {
-    const id = setInterval(() => { if (document.visibilityState === 'visible') router.refresh(); }, ms);
-    const back = () => { if (document.visibilityState === 'visible') router.refresh(); };
-    document.addEventListener('visibilitychange', back);
-    return () => { clearInterval(id); document.removeEventListener('visibilitychange', back); };
-  }, [router, ms]);
+  useEffect(() => startLivePoll({ from, until }, () => router.refresh()), [router, from, until]);
   return null;
 }
 
@@ -31,15 +25,7 @@ export function LiveCountdown({ at, now: serverNow }: { at: string; now: string 
   const router = useRouter();
   const target = useMemo(() => new Date(at).getTime(), [at]);
   const [now, setNow] = useState(() => new Date(serverNow).getTime());
-  useEffect(() => {
-    setNow(Date.now());
-    const id = setInterval(() => {
-      const n = Date.now();
-      setNow(n);
-      if (n >= target) { clearInterval(id); router.refresh(); }
-    }, 1000);
-    return () => clearInterval(id);
-  }, [target, router]);
+  useEffect(() => startCountdown(target, setNow, () => router.refresh()), [target, router]);
   const t = liveIn(target - now);
   return <h1 className="page-title">Soo is live in <span className={t.ticking ? 'num live-clock' : 'num'}>{t.text}</span></h1>;
 }

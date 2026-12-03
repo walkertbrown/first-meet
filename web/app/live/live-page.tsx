@@ -11,6 +11,7 @@ import { db } from '@/db';
 import { awards, boardRows, ordinal, placeOf, type BoardLifter } from '@/lib/board';
 import { meetLifters, type MeetRow } from '@/lib/host-data';
 import { latestLights, livePhase, meetEyebrow } from '@/lib/live-page';
+import { pollWindow } from '@/lib/live-poll';
 import { currentViewer } from '@/lib/roles';
 
 export async function LivePage({ meet }: { meet: MeetRow }) {
@@ -28,7 +29,7 @@ export async function LivePage({ meet }: { meet: MeetRow }) {
   return (
     <div className="wrap page live-page">
       <LightsDown always />
-      <LivePoll />
+      <LivePoll {...pollWindow(meet)} />
       {me && <SooReadouts />}
       <header className="topbar"><Wordmark /></header>
       <main>
