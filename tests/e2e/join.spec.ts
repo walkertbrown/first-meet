@@ -2,7 +2,7 @@
 // "Check your email", and, only with STRIPE_CHECKOUT_E2E (#stripe-test-card), paying with Stripe's test
 // card through to Welcome, then the same email again for item 1's refund line and its one MONEY row.
 // Addresses end in .invalid, so no email is ever sent to them.
-import { expect, test, type Page } from '@playwright/test';
+import { expect, test, type Page } from './fixtures';
 import { bottomGap } from './layout';
 
 test.skip(!process.env.E2E_BASE_URL, 'needs staging: the database and Stripe test mode');

@@ -5,7 +5,7 @@
 // here is the demo's squat 3. The bench takes the same path in enqueue, and tests/db/referee-bot.test.ts checks the
 // bench itself. The answer is set from /ops's own form, just before squat 3, so it goes to her close call and never to
 // one already waiting for the test referee.
-import { expect, test, type Browser, type Page } from '@playwright/test';
+import { expect, test, type Browser, type Page } from './fixtures';
 
 test.skip(!process.env.E2E_BASE_URL, 'needs staging: the database, R2, the judge and the test admin');
 

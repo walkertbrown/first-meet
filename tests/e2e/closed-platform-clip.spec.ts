@@ -4,7 +4,7 @@
 // best lift gets its clip: made, and played from /api/me/best-lift/clip.mp4.
 // The test meet has no sample lift and the stand-in camera has only squat footage, so the seven good
 // lifts of a total can't be lifted here; the total goes through the same queue (tests/db/clip.test.ts).
-import { expect, test, type Page } from '@playwright/test';
+import { expect, test, type Page } from './fixtures';
 import { fakeCamera } from './fake-camera';
 
 test.skip(!process.env.E2E_BASE_URL, 'needs staging: the database, R2, the judge and the test meet');

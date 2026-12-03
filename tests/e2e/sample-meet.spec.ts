@@ -1,7 +1,7 @@
 // The sample meet (plan 5.3, piece 22): linked from the landing page; every chapter can be jumped to
 // and shows its scene; Play runs the 90 s through to the end actions. Made-up lifters only: the data's
 // names are checked in tests/unit/sample-meet.test.ts.
-import { expect, test } from '@playwright/test';
+import { expect, test } from './fixtures';
 
 test('the landing page links to the sample meet', async ({ page }) => {
   await page.goto('/');

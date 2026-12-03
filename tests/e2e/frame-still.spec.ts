@@ -4,7 +4,7 @@
 // result. Then it moves once, in one 260 ms move (or at once with motion off), and never again on that screen. A close
 // call's "Close call" comes in with one move too, and holds while the referee looks.
 // The demo meet's squat samples come good, no lift, close call, so squat 1, 2 and 3 are the three lifts.
-import { expect, test, type Browser, type Page } from '@playwright/test';
+import { expect, test, type Browser, type Page } from './fixtures';
 import { writeFileSync, mkdirSync } from 'node:fs';
 import { join } from 'node:path';
 

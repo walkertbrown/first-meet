@@ -2,7 +2,7 @@
 // phase 6 check at 5e3f9be: /signin, an expired link and /join/pay had it right under the form). The sent state's
 // button is 24 px from the bottom; these match it. /join/pay is checked in join.spec.ts, where a join session exists.
 // On desktop the 560 px column keeps the button 16 px under the form.
-import { expect, test } from '@playwright/test';
+import { expect, test } from './fixtures';
 import { SIGNIN_WORDS } from '../../web/lib/join-words';
 import { bottomGap } from './layout';
 

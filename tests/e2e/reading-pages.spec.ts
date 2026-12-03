@@ -1,7 +1,7 @@
 // Phase 6 "Done when": /rules and /privacy show 5.37's and 5.38's words, every footer link to them answers 200 at
 // 360, 390 and 1280, and the waiver on /rules matches 5.11's (on /join/rules) word for word. Neither page needs the
 // database, so this runs on the built site too.
-import { expect, test } from '@playwright/test';
+import { expect, test } from './fixtures';
 import { RULES_WORDS } from '../../web/lib/join-words';
 import { PRIVACY_PAGE, RULES_PAGE } from '../../web/lib/reading-words';
 

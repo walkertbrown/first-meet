@@ -1,7 +1,7 @@
 // Plan 5.36 and 5.25 steps 8–9, end to end on staging: join the demo meet, lift the sample, and
 // the real judge's lights land on the platform. Only against a running site with its database,
 // storage and judge (E2E_BASE_URL); the built site alone has none of them.
-import { expect, test, type Page } from '@playwright/test';
+import { expect, test, type Page } from './fixtures';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { fakeCamera } from './fake-camera';

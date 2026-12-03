@@ -1,6 +1,6 @@
 // Meet night, live (plan 5.6): anyone can open /live. It's Lights down, it names the meet night, and
 // the board has its Barbell / Home and age segments and "Find a lifter". Meet control is the host's.
-import { expect, test } from '@playwright/test';
+import { expect, test } from './fixtures';
 import { keep, splitNight, yourTime, yourTimeRooms } from '../../web/lib/own-time';
 
 test.skip(!process.env.E2E_BASE_URL, 'needs a site with a database (staging, or a dev server)');

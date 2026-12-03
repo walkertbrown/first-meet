@@ -2,7 +2,7 @@
 // RESEND_API_KEY). It runs in CI's `mail-list` job, on the built app with its own database and no key, where
 // E2E_MAIL_LIST=1; that job fails unless this test passed, so it is never skipped quietly. Staging itself has a
 // Resend key now and sends, so it has no such list, and the staging run leaves this out.
-import { expect, test, type Page } from '@playwright/test';
+import { expect, test, type Page } from './fixtures';
 
 test.skip(process.env.E2E_MAIL_LIST !== '1', 'runs in the mail-list job: the built app with no RESEND_API_KEY');
 

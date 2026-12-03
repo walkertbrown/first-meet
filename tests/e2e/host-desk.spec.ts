@@ -2,7 +2,7 @@
 // Read list at once. "Read" puts her sheet on her phone within 5 s; her name crossing the roll call's
 // middle puts the banner on her phone within 5 s. With reduced motion the roll call pages instead, and
 // every name on a page counts as crossed.
-import { expect, test, type Browser, type Page } from '@playwright/test';
+import { expect, test, type Browser, type Page } from './fixtures';
 
 test.skip(!process.env.E2E_BASE_URL, 'needs a site with a database and the test sign-in (staging, or a dev server)');
 

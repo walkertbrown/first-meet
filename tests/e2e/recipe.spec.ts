@@ -1,5 +1,5 @@
 // Plan 5.1's recipe card and 5.20's week page, on the running site.
-import { expect, test } from '@playwright/test';
+import { expect, test } from './fixtures';
 
 test('the landing card opens week 1\'s recipe, with Soo’s video in a 9:16 frame', async ({ page }) => {
   await page.goto('/');

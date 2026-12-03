@@ -1,5 +1,5 @@
 // Plan 5.2, step 1: the words on Try a lift's first screen.
-import { expect, test } from '@playwright/test';
+import { expect, test } from './fixtures';
 
 test('Try a lift opens with its title, both ways in, and the lock line', async ({ page }) => {
   await page.goto('/try');

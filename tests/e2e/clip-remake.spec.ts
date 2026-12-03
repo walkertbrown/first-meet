@@ -6,7 +6,7 @@
 // Then "Make the board final" makes no run: a board made final with nothing changed makes none.
 // The runs are counted from /api/me/clip-runs, staging's read of her clip's runs.
 // About 25 minutes, so CI runs it in its own job after the other end-to-end tests ("@remake").
-import { expect, test, type Browser, type Page } from '@playwright/test';
+import { expect, test, type Browser, type Page } from './fixtures';
 
 test.skip(!process.env.E2E_BASE_URL, 'needs staging: the database, R2, the clip runs and the test meet');
 

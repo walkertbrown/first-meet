@@ -1,5 +1,5 @@
 // Plan piece 2, `commands`, on the real stage with the good sample lift.
-import { expect, test, type Page } from '@playwright/test';
+import { expect, test, type Page } from './fixtures';
 
 type Mark = { text: string; t: number };
 declare global { interface Window { __spoken: Mark[]; __shown: Mark[] } }

@@ -3,7 +3,7 @@
 // until "Squat!" shows, then squats, and stays on the last frame after, as a woman in
 // her spot would.
 import { readFileSync } from 'node:fs';
-import { expect, test, type Page } from '@playwright/test';
+import { expect, test, type Page } from './fixtures';
 import { fakeCamera } from './fake-camera';
 
 declare global { interface Window { __shared: { name: string; type: string; size: number }[] } }

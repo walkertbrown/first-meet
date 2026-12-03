@@ -3,7 +3,7 @@
 // cycle good lift, no lift, close call; the test referee saves each close call with three whites.
 // With FAULT=clip on the staging web service (item 102), CLIP_EXPECT=failed checks the other ending: "Your clip couldn't
 // be made." with "Try again", and after the second failure "We've told the team." with no button.
-import { expect, test, type Page } from '@playwright/test';
+import { expect, test, type Page } from './fixtures';
 
 test.skip(!process.env.E2E_BASE_URL, 'needs staging: the database, R2, the judge, the test referee and the clip run');
 

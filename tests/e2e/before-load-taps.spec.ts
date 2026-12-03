@@ -3,7 +3,7 @@
 // is (a link or a form), and works with no script at all. One that needs the page (the camera, the
 // clipboard, the platform's steps) keeps the tap and sends it once the page runs (web/lib/early-taps.ts):
 // those tests hold the page's scripts back, tap, then let them through.
-import { expect, test, type Locator, type Page } from '@playwright/test';
+import { expect, test, type Locator, type Page } from './fixtures';
 
 const staging = !!process.env.E2E_BASE_URL;
 

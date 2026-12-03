@@ -1,6 +1,6 @@
 // LookieBot's phase 1 look check (items 1–9) on a sample lift, at 390 × 844: what shows on
 // the stage and the panel, and when (look 4, 6, 7 and 9).
-import { expect, test, type Page } from '@playwright/test';
+import { expect, test, type Page } from './fixtures';
 
 type Mark = { what: string; t: number; media?: number; opacity?: string; name?: string; duration?: string; transform?: string; elapsed?: number; segs?: number };
 declare global { interface Window { __marks: Mark[] } }
