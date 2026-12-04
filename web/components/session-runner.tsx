@@ -195,8 +195,10 @@ function MoveScreen({ m: planned, n, of, p, logged, err, week, saveSet, saveFeel
   const lastWorkIdx = sets.map(s => s.kind).lastIndexOf(sets.some(s => s.kind === 'last') ? 'last' : 'work');
   const offerNow = offer && !offerShown && doneCount === lastWorkIdx;
 
-  async function tap(k: number, s: { kind: SetKind; reps: number | null; weight: number | null }) {
+  async function tap(k: number, s: { kind: SetKind; reps: number | null; weight: number | null }, done: boolean) {
     if (press.current.long) { press.current.long = false; return; }
+    // Q7 (ruled Dec 3, 11:20 PM): a done set opens "How many did you do?" on a tap, Enter or Space
+    if (done) { setPicker({ setNo: k + 1, max: s.reps ?? 20, kind: s.kind, weight: s.weight, target: s.reps }); return; }
     if (s.kind === 'last' || s.reps === null) { setPicker({ setNo: k + 1, max: 20, kind: s.kind, weight: s.weight, target: null }); return; }
     if (await saveSet({ movement: m.movement, setNo: k + 1, kind: s.kind, weight: s.weight, repsDone: s.reps, feel: null }, s.reps)) setRestFrom(Date.now());
   }
@@ -274,8 +276,8 @@ function MoveScreen({ m: planned, n, of, p, logged, err, week, saveSet, saveFeel
               <li key={k}>
                 <button
                   className="set-btn" data-done={done ? 'true' : 'false'} disabled={!reachable || (m.finder && k < finderRows.length)}
-                  onClick={() => tap(k, s)} onPointerDown={() => done && down(k, s)} onPointerUp={up} onPointerLeave={up} onContextMenu={e => e.preventDefault()}
-                  aria-label={done ? `${label}, done${done.repsDone !== s.reps && done.repsDone !== null ? `, ${done.repsDone} reps` : ''}. Press and hold to change.` : label}
+                  onClick={() => tap(k, s, !!done)} onPointerDown={() => done && down(k, s)} onPointerUp={up} onPointerLeave={up} onContextMenu={e => e.preventDefault()}
+                  aria-label={done ? `Set ${k + 1}: ${done.repsDone ?? s.reps ?? 0} reps, done. Change the reps.` : label}
                 >
                   <span className="set-box" aria-hidden="true">{done ? (done.repsDone ?? '✓') : k + 1}</span>
                   <span>{label}</span>

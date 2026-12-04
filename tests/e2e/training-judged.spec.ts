@@ -57,6 +57,16 @@ test('training: week 5 session A, then the judged squat set on the phone (5.17)'
   await page.getByRole('button', { name: 'Done' }).click();
   await expect(page.locator('.jset')).toHaveCount(0);
   await expect(page.locator('.set-btn[data-done="true"]').last()).toHaveAttribute('aria-label', /done/);
+
+  // Q7: a done set changes its reps by keyboard too: Enter opens "How many did you do?"
+  const first = page.locator('.set-btn[data-done="true"]').first();
+  await expect(first).toHaveAttribute('aria-label', /^Set 1: \d+ reps, done\. Change the reps\.$/);
+  await first.focus();
+  await page.keyboard.press('Enter');
+  const pick = page.getByRole('dialog', { name: 'How many did you do?' });
+  await expect(pick).toBeVisible();
+  await pick.getByRole('button', { name: '4', exact: true }).click();
+  await expect(first).toHaveAttribute('aria-label', 'Set 1: 4 reps, done. Change the reps.', { timeout: 15_000 });
 });
 
 test('training: "Done warming up" tapped before the page\'s script loads still moves on (NerdCider item 4)', async ({ page }) => {
