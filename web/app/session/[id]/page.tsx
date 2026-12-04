@@ -13,7 +13,7 @@ import '../../training.css';
 export const dynamic = 'force-dynamic';
 export const metadata: Metadata = { title: 'Session', robots: { index: false } };
 
-export default async function SessionPage({ params }: { params: Promise<{ id: string }> }) {
+export default async function SessionPage({ params, searchParams }: { params: Promise<{ id: string }>; searchParams: Promise<{ warm?: string }> }) {
   if (!hasDb()) redirect('/demo');
   const v = await currentViewer(db());
   if (!v) redirect('/signin');
@@ -42,7 +42,7 @@ export default async function SessionPage({ params }: { params: Promise<{ id: st
     <main className="app-main sess-main">
       <SessionRunner
         id={id} profile={p} week={plan.week} day={plan.day} judged={plan.judged} moves={moves} logged={logged}
-        filmDone={judgedAlready || row.skippedFilm} allWhiteYet={allWhiteYet} demo={t.lifter.isDemo} voicePack={process.env.VOICE_PACK || 'team'}
+        warmedUp={(await searchParams).warm === 'done'} filmDone={judgedAlready || row.skippedFilm} allWhiteYet={allWhiteYet} demo={t.lifter.isDemo} voicePack={process.env.VOICE_PACK || 'team'}
       />
     </main>
   );

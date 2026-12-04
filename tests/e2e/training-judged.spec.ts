@@ -30,7 +30,7 @@ test('training: week 5 session A, then the judged squat set on the phone (5.17)'
   await page.getByRole('button', { name: /^(Start session|Back to my session)$/ }).click();
   await expect(page).toHaveURL(/\/session\/[\w-]+$/);
   await expect(async () => {
-    const warm = page.getByRole('button', { name: 'Done warming up' });
+    const warm = page.getByRole('link', { name: 'Done warming up' });
     if (await warm.isVisible()) await warm.click({ timeout: 2000 });
     await expect(page.locator('.set-btn').first()).toBeVisible({ timeout: 2000 });
   }).toPass({ timeout: 30_000 });
@@ -49,10 +49,33 @@ test('training: week 5 session A, then the judged squat set on the phone (5.17)'
   const lamps = page.locator('.rep-lamps li');
   await expect(page.locator('.jset-line')).toHaveText(/^\d+ of \d+ reps? with white lights\.$/, { timeout: 4 * 60_000 });
   expect(await lamps.count()).toBeGreaterThan(0);
-  await expect(page.getByRole('button', { name: 'Keep this clip' })).toBeVisible();
+  // "Keep this clip": the upload link signs the clip's size (NerdCider item 2), and R2 takes it
+  await page.getByRole('button', { name: 'Keep this clip' }).click();
+  await expect(page.getByText('Clip kept.')).toBeVisible({ timeout: 60_000 });
 
   // "Done": back in the session, the set saved with the reps she did
   await page.getByRole('button', { name: 'Done' }).click();
   await expect(page.locator('.jset')).toHaveCount(0);
   await expect(page.locator('.set-btn[data-done="true"]').last()).toHaveAttribute('aria-label', /done/);
+});
+
+test('training: "Done warming up" tapped before the page\'s script loads still moves on (NerdCider item 4)', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto('/demo');
+  await page.getByLabel('Name on your card').fill('E2E warm-up');
+  await page.getByRole('button', { name: 'Try training' }).click();
+  await expect(page).toHaveURL(/\/today$/);
+  await page.getByRole('button', { name: /^(Start session|Back to my session)$/ }).click();
+  await expect(page).toHaveURL(/\/session\/[\w-]+$/);
+  const url = page.url();
+  // a fresh load with the page's scripts held back: only the server's HTML is there
+  let release!: () => void;
+  const held = new Promise<void>(r => { release = r; });
+  await page.route('**/_next/static/chunks/**', async route => { await held; await route.continue(); });
+  await page.goto(url, { waitUntil: 'commit' });
+  await page.getByRole('link', { name: 'Done warming up' }).click();
+  await expect(page).toHaveURL(/\?warm=done$/);
+  await expect(page.locator('.set-btn').first()).toBeVisible();
+  release();
+  await page.unroute('**/_next/static/chunks/**');
 });

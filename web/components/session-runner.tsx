@@ -25,12 +25,14 @@ type Step = { kind: 'warmup' } | { kind: 'move'; i: number } | { kind: 'hurt' } 
 export function SessionRunner(props: {
   id: string; profile: Profile; week: number; day: Day; judged: Lift | null; moves: RunnerMove[]; logged: Logged[];
   filmDone: boolean; allWhiteYet: Record<string, boolean>; demo: boolean; voicePack?: string;
+  /** `?warm=done`: "Done warming up" tapped before the page's script was there (NerdCider, phase 7, item 4) */
+  warmedUp?: boolean;
 }) {
   const { id, profile: p, moves } = props;
   const router = useRouter();
   const [logged, setLogged] = useState<Logged[]>(props.logged);
   const firstOpen = moves.findIndex(m => !doneWith(m, props.logged));
-  const [step, setStep] = useState<Step>(props.logged.length ? (firstOpen < 0 ? { kind: 'hurt' } : { kind: 'move', i: firstOpen }) : { kind: 'warmup' });
+  const [step, setStep] = useState<Step>(props.logged.length ? (firstOpen < 0 ? { kind: 'hurt' } : { kind: 'move', i: firstOpen }) : props.warmedUp ? { kind: 'move', i: 0 } : { kind: 'warmup' });
   const [err, setErr] = useState<string | null>(null);
   const [filmLift, setFilmLift] = useState<Lift | null>(props.filmDone ? null : props.judged);
   const [filming, setFilming] = useState(false);
@@ -64,7 +66,10 @@ export function SessionRunner(props: {
         <ol className="warm-list">
           {WARMUPS.map(k => <li key={k} className="body-l" data-warmup={k}>{MOVEMENTS[k] ? <WarmupDrawing k={k} /> : warmupText(k)}</li>)}
         </ol>
-        <div className="primary-zone sess-zone"><button className="btn" onClick={() => setStep({ kind: 'move', i: 0 })}>{W.warmDone}</button></div>
+        <div className="primary-zone sess-zone">
+          {/* a link, so a tap before the script loads still moves on: the server renders the first lift (item 4) */}
+          <a className="btn" href={`/session/${id}?warm=done`} onClick={e => { e.preventDefault(); setStep({ kind: 'move', i: 0 }); }}>{W.warmDone}</a>
+        </div>
       </div>
     );
   }
