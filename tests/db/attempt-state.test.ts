@@ -8,7 +8,7 @@ import { attemptState } from '../../web/lib/attempt-state';
 import { attemptUploaded, startAttemptUpload } from '../../web/lib/uploads';
 import { freshDb, MemStore, URL_ } from './setup';
 
-describe.skipIf(!URL_)('an attempt\'s state on the phone', () => {
+describe.skipIf(!URL_)('an attempt’s state on the phone', () => {
   let db: Db, drop: () => Promise<void>;
   const store = new MemStore();
   beforeAll(async () => { ({ db, drop } = await freshDb(4)); });

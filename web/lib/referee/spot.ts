@@ -58,7 +58,7 @@ export const spotTime = (m: MeetForSpot, now = new Date()) =>
  */
 export async function syncSpotChecks(db: Db, m: MeetForSpot, deps: {
   env?: Record<string, string | undefined>; now?: Date;
-  test?: () => Promise<boolean>; useTest?: () => Promise<void>; doubt?: (db: Db, jobId: string) => Promise<unknown>; hasKey?: boolean;
+  takeTest?: () => Promise<boolean>; doubt?: (db: Db, jobId: string) => Promise<unknown>; hasKey?: boolean;
 } = {}): Promise<string[]> {
   const env = deps.env ?? process.env;
   if (!spotTime(m, deps.now)) return [];
@@ -72,9 +72,10 @@ export async function syncSpotChecks(db: Db, m: MeetForSpot, deps: {
     const [row] = await db.insert(spotChecks).values({ meetId: m.id, lifterId }).onConflictDoNothing().returning({ id: spotChecks.id });
     if (!row) continue;
     made.push(lifterId);
-    const test = deps.test ? await deps.test() : false;
+    // takeTest uses the test answer up in the same statement that reads it, so the desk's page load and
+    // the worker's tick can't both send a lifter to the bot with one test answer (CI, Dec 3)
+    const test = deps.takeTest ? await deps.takeTest() : false;
     if (!botOn(env) && !test) continue;
-    if (test) await deps.useTest?.();
     const [job] = await db.insert(refereeJobs).values({ kind: 'spot_check', lifterId, testAnswers: test ? SPOT_TEST : null }).returning({ id: refereeJobs.id });
     await db.update(spotChecks).set({ jobId: job.id }).where(eq(spotChecks.id, row.id));
     await logEvent(db, 'referee_job', { job_id: job.id, kind: 'spot_check', lifter_id: lifterId, test: test ? SPOT_TEST : undefined });
@@ -372,7 +373,7 @@ export async function decideSpot(db: Db, lifterId: string, refereeId: string | n
 
 /** The Small line above the buttons on `/referee/spot` (5.33), from the bot's side. */
 export function botLine(o: { bot: SpotFinding | null; job: { status: string } | null; botOn: boolean }, labelOf: (attemptId: string) => string): string {
-  if (o.bot?.outcome === 'doubt') return "The referee bot couldn't check this one, so it counts as checked.";
+  if (o.bot?.outcome === 'doubt') return "The referee bot couldn’t check this one, so it counts as checked.";
   if (o.bot) {
     const p = o.bot.problems[0];
     if (!p) return 'Checked by the referee bot.';

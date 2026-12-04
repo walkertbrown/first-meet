@@ -23,7 +23,7 @@ class Store extends MemStore {
 
 type Call = 'white' | 'red';
 
-describe.skipIf(!URL_)('a bomb-out\'s best lift', () => {
+describe.skipIf(!URL_)('a bomb-out’s best lift', () => {
   let db: Db, drop: () => Promise<void>;
   const store = new Store();
   const secret = 'test-callback-secret';
@@ -92,12 +92,12 @@ describe.skipIf(!URL_)('a bomb-out\'s best lift', () => {
     expect(await bestLiftFor(db, await row(l.id), NOW)).toBeNull();
   });
 
-  it('a total has no best-lift block: that clip is the card\'s', async () => {
+  it('a total has no best-lift block: that clip is the card’s', async () => {
     const { l } = await lifter([W, W, W, W, W, W, W, W, W]);
     expect(await bestLiftFor(db, await row(l.id), NOW)).toBeNull();
   });
 
-  it('the clip run gets her best lift\'s end frame, signed, and a place for the poster', async () => {
+  it('the clip run gets her best lift’s end frame, signed, and a place for the poster', async () => {
     const { l, rows } = await lifter([W, W, W, R, R, R, W, W, R]);
     await queueCardClip(db, l.id, NOW);
     await db.insert(judgeWorkers).values({ workerId: 'b-1' });
@@ -112,14 +112,14 @@ describe.skipIf(!URL_)('a bomb-out\'s best lift', () => {
     expect(job!.card_path).not.toMatch(/\/api\/card\//);
   });
 
-  it('the block follows the clip: being made, ready; its words are the lift\'s', async () => {
+  it('the block follows the clip: being made, ready; its words are the lift’s', async () => {
     const { l, rows } = await lifter([W, W, W, R, R, R, W, W, R]);
     await queueCardClip(db, l.id, NOW);
     const id = rows[7].id;
     let b = await bestLiftFor(db, await row(l.id), NOW);
     expect(b).toMatchObject({ attemptId: id, ready: false, failed: null });
     expect(b!.view).toMatchObject({ liftLine: 'DEADLIFT · 2 OF 3', weight: '145', unitLine: 'LB' });
-    expect(b!.view.label).toBe("Diane R.'s best lift: deadlift, attempt 2, 145 lb, three white lights.");
+    expect(b!.view.label).toBe("Diane R.’s best lift: deadlift, attempt 2, 145 lb, three white lights.");
     expect(b!.lengthMs).toBeGreaterThan(6800);
     expect(b!.lengthMs).toBeLessThanOrEqual(15_000);
     await db.insert(judgeWorkers).values({ workerId: 'b-2' });
@@ -131,7 +131,7 @@ describe.skipIf(!URL_)('a bomb-out\'s best lift', () => {
     expect(await retryBestLift(db, await row(l.id))).toBe(false);
   });
 
-  it('couldn\'t be made: "Try again" once (item 102), then the last failure', async () => {
+  it('couldn’t be made: "Try again" once (item 102), then the last failure', async () => {
     const { l, rows } = await lifter([W, W, W, R, R, R, W, W, R]);
     await queueCardClip(db, l.id, NOW);
     const id = rows[7].id;

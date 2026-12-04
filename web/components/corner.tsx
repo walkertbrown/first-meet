@@ -8,12 +8,11 @@ import { useRouter } from 'next/navigation';
 import { X } from '@phosphor-icons/react';
 import { NineRow } from '@/components/platform';
 import type { CornerRow, CornerView } from '@/lib/corner-view';
-import { CHEERS, CHEER_KINDS, cheerEyebrow, cleanCornerName, type CheerKind } from '@/lib/cheer-words';
+import { CHEERS, CHEER_KINDS, cheerEyebrow, cleanCornerName, NAME_COOKIE, type CheerKind } from '@/lib/cheer-words';
 import { notJudgedLine } from '@/lib/stage/meet-words';
 import { LightsBanner } from '@/components/banner-layer';
 import { useRefereeWords } from '@/components/referee-bot';
 
-export const NAME_COOKIE = 'fm_corner_name';
 type Live = Exclude<CornerView, { kind: 'gone' } | { kind: 'before' } | { kind: 'closed' }>;
 
 export function saveCornerName(name: string) {
@@ -28,7 +27,7 @@ export function CornerNameForm({ saved }: { saved: string | null }) {
   return (
     <form className="corner-name-form" onSubmit={e => { e.preventDefault(); if (ok) { saveCornerName(ok); setDone(ok); } }}>
       <label className="field">
-        <span className="field-label">Your first name (so she knows who&apos;s cheering)</span>
+        <span className="field-label">Your first name (so she knows who’s cheering)</span>
         <input className="input" name="name" value={value} maxLength={30} autoComplete="given-name" onChange={e => setValue(e.target.value)} />
       </label>
       <button className="btn ghost" type="submit" disabled={!ok || ok === done}>Save</button>
@@ -216,7 +215,7 @@ export function CheerSheet({ lifter, row, name, onClose, onSend }: {
 
   return (
     <div className={leaving ? 'sheet-scrim leaving' : 'sheet-scrim'} onClick={e => { if (e.target === e.currentTarget) close(); }}>
-      <div className="bottom-sheet cheer-sheet" role="dialog" aria-modal="true" aria-label={step.kind === 'pick' ? `Cheer for ${lifter}` : 'Who\'s cheering?'} ref={ref}>
+      <div className="bottom-sheet cheer-sheet" role="dialog" aria-modal="true" aria-label={step.kind === 'pick' ? `Cheer for ${lifter}` : 'Who’s cheering?'} ref={ref}>
         <span className="grab" aria-hidden="true" />
         <div className="cheer-inner" ref={inner}>
           {step.kind === 'pick' ? (
@@ -228,7 +227,7 @@ export function CheerSheet({ lifter, row, name, onClose, onSend }: {
             </div>
           ) : (
             <form className="cheer-step fade-in" key="name" onSubmit={e => { e.preventDefault(); if (ok) { onSend(step.cheer, ok); close(); } }}>
-              <h2 className="sheet-title">Who&apos;s cheering?</h2>
+              <h2 className="sheet-title">Who’s cheering?</h2>
               <label className="field">
                 <span className="field-label">Your first name</span>
                 <input className="input" value={first} maxLength={30} autoComplete="given-name" onChange={e => setFirst(e.target.value)} />

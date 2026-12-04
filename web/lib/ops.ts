@@ -215,12 +215,7 @@ export async function opsNumbers(db: Db, budgets: Budgets, webCommit = process.e
   const [st] = await db.execute<{ n: number }>(sql`select count(distinct attempt_id) as n from events
     where kind = 'close_call' and at > now() - interval '7 days' and coalesce((detail->>'stuck')::int, 0) > 0`);
 
-  const [jc] = await db.execute<{ commit: string | null }>(sql`
-    select commit from (
-      select detail->>'commit' as commit, at from events where kind = 'judged' and detail->>'commit' is not null
-      union all
-      select commit, coalesce(ended_at, last_seen_at, started_at) as at from judge_workers where commit is not null
-    ) c order by at desc limit 1`);
+  const jc = await latestJudgeCommit(db);
 
   return {
     queue: { waiting: num(q?.waiting), oldestS: numOrNull(q?.oldest_s), closeCalls: num(cc?.real) },
@@ -263,9 +258,20 @@ export function errorText(kind: string, d: Record<string, unknown> | null): stri
     case 'run_start_failed': return `Run start failed${d?.status ? ` (${d.status})` : ''}${d?.error ? `: ${String(d.error).slice(0, 120)}` : ''}`;
     case 'worker_failed': return `Worker ${d?.worker_id ?? ''} ended without asking for work (${d?.status ?? 'unknown'})`.replace('  ', ' ');
     case 'requeued': return 'A lease ran out; the attempt went back in the queue';
-    case 'close_call': return `Close call, the judge couldn't run${d?.why ? `: ${d.why}` : ''}`;
+    case 'close_call': return `Close call, the judge couldn’t run${d?.why ? `: ${d.why}` : ''}`;
     default: return d?.message ? String(d.message).slice(0, 160) : kind;
   }
+}
+
+/** The commit in the judge Workflow's latest result (a judged attempt, or a judge worker's run): /ops and /healthz (2.1). */
+export async function latestJudgeCommit(db: Parameters<typeof opsNumbers>[0]): Promise<{ commit: string; at: string } | null> {
+  const [jc] = await db.execute<{ commit: string | null; at: string | Date | null }>(sql`
+    select commit, at from (
+      select detail->>'commit' as commit, at from events where kind = 'judged' and detail->>'commit' is not null
+      union all
+      select commit, coalesce(ended_at, last_seen_at, started_at) as at from judge_workers where commit is not null
+    ) c order by at desc limit 1`);
+  return jc?.commit ? { commit: jc.commit, at: new Date(jc.at ?? 0).toISOString() } : null;
 }
 
 /** "Judge and web are on different commits" (2.1), when both are known and differ. */

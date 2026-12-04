@@ -11,7 +11,7 @@ describe('/status', () => {
     expect(judgingWords('normal', 41, 1)).toBe('Lights are taking about 50 seconds');
     expect(judgingWords('normal', null, 1)).toBe('Lights are taking about a minute');
     expect(judgingWords('busy', 30, 6)).toBe('Busy: lights are taking about 6 minutes');
-    expect(judgingWords('paused', null, null)).toBe("Paused: your lifts are saved and will be judged when it's back");
+    expect(judgingWords('paused', null, null)).toBe("Paused: your lifts are saved and will be judged when it’s back");
   });
   it('the referee bot: waiting, and the minutes rounded up, at least 1', () => {
     expect(botWords(3, 61)).toBe('3 waiting · about 2 minutes');

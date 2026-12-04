@@ -8,12 +8,13 @@ import { RefereeBotProvider } from '@/components/referee-bot';
 import { SpotBanner } from '@/components/spot-banner';
 import { earlyTapScript } from '@/lib/early-taps';
 import { botOn } from '@/lib/referee/words';
+import { siteUrl } from '@/lib/site-url';
 
 export const metadata: Metadata = {
   title: { default: 'First Meet', template: '%s · First Meet' },
   description:
     'Your first powerlifting meet, from home. Train for 12 weeks, then lift on meet weekend with your phone as the referee. Hosted by Love Soo.',
-  metadataBase: new URL(process.env.APP_URL ?? 'https://first-meet-web.onrender.com'),
+  metadataBase: new URL(siteUrl() ?? 'https://first-meet-web.onrender.com'),
 };
 
 export const viewport: Viewport = {

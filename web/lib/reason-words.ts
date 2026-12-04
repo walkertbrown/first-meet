@@ -20,22 +20,22 @@ export function reasonSentence(code: ReasonCode, lift: string, division: string)
     case 'depth':
       return 'Almost. Your hips stopped just above your knees. Sit back a little further and take it again.';
     case 'no_lockout':
-      if (lift !== 'bench') return "You didn't finish standing tall. Next time, stand all the way up and hold still for the command.";
+      if (lift !== 'bench') return "You didn’t finish standing tall. Next time, stand all the way up and hold still for the command.";
       // 5.34: Home's press is the overhead press (choice A, #home-press)
       return division === 'home'
-        ? "Your arms didn't straighten enough overhead, or didn't stay still at the top. Next time, press until your elbows are straight and hold it for a moment."
-        : "Your arms didn't straighten all the way. Next time, press until your elbows lock and hold for the command.";
+        ? "Your arms didn’t straighten enough overhead, or didn’t stay still at the top. Next time, press until your elbows are straight and hold it for a moment."
+        : "Your arms didn’t straighten all the way. Next time, press until your elbows lock and hold for the command.";
     case 'no_pause':
       // the Barbell bench only: the overhead press has no "Press!"
-      return "You pressed before the 'Press!' call. Next time, let it rest on your chest, wait for the call, then press.";
+      return "You pressed before the ‘Press!’ call. Next time, let it rest on your chest, wait for the call, then press.";
     case 'moved_feet':
       return 'Your feet moved during the lift. Keep them planted from the command to the finish.';
     case 'downward':
       return 'The weight went down partway up. Next time, pull in one smooth line to standing.';
     case 'weight_not_shown':
-      return "We couldn't see the weight clearly. On your next attempt, turn the plates or dumbbells toward the phone before you start.";
+      return "We couldn’t see the weight clearly. On your next attempt, turn the plates or dumbbells toward the phone before you start.";
     case 'not_whole_lift':
-      return "We couldn't see the whole lift. Check your spot before your next attempt.";
+      return "We couldn’t see the whole lift. Check your spot before your next attempt.";
   }
 }
 
@@ -44,8 +44,8 @@ export function reasonSentence(code: ReasonCode, lift: string, division: string)
  * no "next attempt". Only these two reasons come from a spot check.
  */
 export function spotSentence(code: ReasonCode): string | null {
-  if (code === 'weight_not_shown') return "We couldn't see the weight clearly in this video, so it can't count. At your next meet, turn the plates or dumbbells toward the phone before you start.";
-  if (code === 'no_lockout') return "Your arms didn't straighten all the way in this video, so it can't count. At your next meet, press until your elbows lock and hold for the command.";
+  if (code === 'weight_not_shown') return "We couldn’t see the weight clearly in this video, so it can’t count. At your next meet, turn the plates or dumbbells toward the phone before you start.";
+  if (code === 'no_lockout') return "Your arms didn’t straighten all the way in this video, so it can’t count. At your next meet, press until your elbows lock and hold for the command.";
   return null;
 }
 

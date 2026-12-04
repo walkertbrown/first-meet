@@ -31,7 +31,7 @@ describe('look 4a: a phone on its side', () => {
     expect(css).toContain('.try-app.land .stage .lamp { width: 56px; height: 56px; }');
     expect(css).toContain('.try-app.land .waitline { top: 88px; }');
   });
-  it('the lamps never land on words (item 91): the HUD\'s words fade as they come in, the close stays', () => {
+  it('the lamps never land on words (item 91): the HUD’s words fade as they come in, the close stays', () => {
     expect(css).toContain('.try-app.land .stage:is(.judging, .lit, .norep) .hud > :not(.close) { opacity: 0; }');
   });
 });
@@ -49,7 +49,7 @@ describe('look 5.14c on the meet stage', () => {
     expect(svg).toContain('- 6 / k');
     expect(svg).not.toMatch(/red/i);
   });
-  it('the void: the stage dims to 38% with no lamps, and the sheet is the panel\'s column', () => {
+  it('the void: the stage dims to 38% with no lamps, and the sheet is the panel’s column', () => {
     expect(css).toMatch(/\.stage\.voided \.dim \{[^}]*opacity: \.38/);
     expect(css).toContain('.stage.voided .lamps { opacity: 0; }');
     expect(meet).toContain('void-sheet');

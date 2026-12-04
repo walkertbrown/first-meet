@@ -12,6 +12,8 @@ import { botOps } from '@/lib/referee/bot';
 import { statusMessage } from '@/lib/meet-control';
 import { failedRemakes, remakeOn } from '@/lib/card/clip-remake';
 import { botRows, notRunningLine, TEST_ANSWER_CHOICES } from '@/lib/referee/ops-words';
+import { refundFailures, refundRows } from '@/lib/join';
+import { refundRowWords } from '@/lib/ops-money';
 
 // /ops (plan 2.4, 5.39): how the judge is running. Admins only (an email in ADMIN_EMAILS).
 export const dynamic = 'force-dynamic';
@@ -37,6 +39,9 @@ export default async function Page() {
   // item 119: a clip made again for her changed end card failed twice; she keeps the old one
   const oldTotals = remakeOn() ? await failedRemakes(db()) : [];
   const clipsFailed = n.clipsFailed + oldTotals.length;
+  // 5.39 MONEY (approved Dec 1): each already-in refund, newest first; a refund Stripe refused counts under ERRORS
+  const refunds = await refundRows(db());
+  const refundsFailed = await refundFailures(db());
   return (
     <div className="wrap page desk">
       <AutoRefresh everyMs={10_000} />
@@ -90,10 +95,19 @@ export default async function Page() {
               <p className="small"><Link href="/referee/spot">Open spot checks</Link></p>
             </section>
           )}
+          <section className="ops-section" aria-labelledby="ops-money">
+            <h2 className="eyebrow" id="ops-money">MONEY</h2>
+            {refunds.length === 0 ? <p className="small">No refunds yet.</p> : (
+              <ol>
+                {refunds.map(r => <li key={r.refund_id} className="ops-row"><span>{refundRowWords(r)}</span></li>)}
+              </ol>
+            )}
+          </section>
           <section className="ops-section ops-errors" aria-labelledby="ops-ERRORS">
             <h2 className="eyebrow" id="ops-ERRORS">ERRORS</h2>
             {mailLine && <p className="ops-row"><span>{mailLine}</span></p>}
             {mailFailed > 0 && <p className="ops-row"><span>Emails that failed · <span className="num">{mailFailed}</span></span></p>}
+            {refundsFailed > 0 && <p className="ops-row"><span>Refunds that failed · <span className="num">{refundsFailed}</span></span></p>}
             {clipsFailed > 0 && <p className="ops-row"><span>Clips that failed · <span className="num">{clipsFailed}</span></span></p>}
             {oldTotals.map(c => (
               <form key={c.attemptId} method="post" action="/api/ops/clip-remake" className="ops-row">

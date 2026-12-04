@@ -151,7 +151,7 @@ describe.skipIf(!URL_)('the referee bot', () => {
     expect((await botOps(db, STAGING)).notRunning).toBe('no key');
   });
 
-  it('the frames job: the clip, the commands as spoken, 60 places to put frames, and the bench\'s times', async () => {
+  it('the frames job: the clip, the commands as spoken, 60 places to put frames, and the bench’s times', async () => {
     await setSetting(db, TEST_ANSWERS_KEY, 'red_white_white');
     const be = await closeCall('bench');
     const [id] = await enqueue(db, STAGING);
@@ -203,6 +203,21 @@ describe.skipIf(!URL_)('the referee bot', () => {
     expect(await attempt(sq)).toMatchObject({ status: 'judged', call: 'white' });
   });
 
+  it('the bar up close (3.4d step 11.3): a frame the worker marks up_close keeps the mark; anything but true is dropped', async () => {
+    await setSetting(db, TEST_ANSWERS_KEY, 'red_white_white');
+    const sq = await closeCall();
+    const [id] = await enqueue(db, STAGING);
+    await framesStarted(db, id);
+    for (const n of [0, 1, 2, 3]) store.objects.set(keys.refereeFrame(sq, n), 'jpeg');
+    const frames = [
+      { n: 0, t_ms: 1500 }, { n: 1, t_ms: 2000 },
+      { n: 2, t_ms: 2000, up_close: true }, { n: 3, t_ms: 2500, up_close: 'yes' as unknown as boolean },
+    ];
+    expect(await takeFrames(db, { job_id: id, ok: true, frames })).toMatchObject({ status: 200, ready: true });
+    const kept = (await job(id)).frames as { n: number; up_close?: boolean }[];
+    expect(kept.map(f => [f.n, f.up_close ?? null])).toEqual([[0, null], [1, null], [2, true], [3, null]]);
+  });
+
   it("the same report twice (the worker asks again after an edge 502 or 504): the second is a 409 and changes nothing", async () => {
     await setSetting(db, TEST_ANSWERS_KEY, 'red_white_white');
     const sq = await closeCall();
@@ -250,6 +265,23 @@ describe.skipIf(!URL_)('the referee bot', () => {
     expect(sq).not.toBe(sq2);
   });
 
+  it('two reports at once (3.4d step 7): the job row is locked, so one is taken and the other is a 409', async () => {
+    // several pairs, each sent together, so the two of a pair really overlap on the pool's connections
+    for (const ok of [true, false, true, false]) {
+      await setSetting(db, TEST_ANSWERS_KEY, 'red_white_white');
+      const sq = await closeCall();
+      const [id] = await enqueue(db, STAGING);
+      await framesStarted(db, id);
+      for (const n of [0, 1, 2]) store.objects.set(keys.refereeFrame(sq, n), 'jpeg');
+      const post = ok ? { job_id: id, ok, frames: [0, 1, 2].map(n => ({ n, t_ms: 1500 + n * 500 })) } : { job_id: id, ok, error: 'HTTPError: HTTP Error 503' };
+      const both = await Promise.all([takeFrames(db, post), takeFrames(db, post)]);
+      expect(both.map(r => r.status).sort()).toEqual([200, 409]);
+      const [{ n }] = await db.execute<{ n: number }>(sql`select count(*)::int as n from events where kind = 'referee_frames' and detail->>'job_id' = ${id}`);
+      expect(n).toBe(1);
+      expect(await job(id)).toMatchObject(ok ? { status: 'ready' } : { status: 'waiting_frames', framesTries: 1 });
+    }
+  });
+
   it('frames over the cap (3.4d step 1): never dropped quietly, an ERRORS line on /ops, and the job is doubt at once, three whites', async () => {
     await setSetting(db, TEST_ANSWERS_KEY, 'red_white_white');
     const sq = await closeCall();
@@ -278,7 +310,7 @@ describe.skipIf(!URL_)('the referee bot', () => {
     expect(await attempt(sq)).toMatchObject({ status: 'close_call' });
   });
 
-  it("the worker's own over_cap report is doubt at once too, an ERRORS line with the worker's count", async () => {
+  it("the worker’s own over_cap report is doubt at once too, an ERRORS line with the worker’s count", async () => {
     await setSetting(db, TEST_ANSWERS_KEY, 'red_white_white');
     const sq = await closeCall();
     const [id] = await enqueue(db, STAGING);
@@ -290,7 +322,7 @@ describe.skipIf(!URL_)('the referee bot', () => {
     expect(e.message).toBe('Referee bot frames: RuntimeError: over_cap: 177 frames, over the cap of 60');
   });
 
-  it("staging's over-the-cap switch: the test lifter's next frames job gets 4 links and a cut to the full cap, once", async () => {
+  it("staging’s over-the-cap switch: the test lifter’s next frames job gets 4 links and a cut to the full cap, once: kept across a retried fetch, used up when the report lands", async () => {
     await setSetting(db, TEST_ANSWERS_KEY, 'red_white_white');
     const sq = await closeCall();
     const [id] = await enqueue(db, STAGING);
@@ -299,9 +331,20 @@ describe.skipIf(!URL_)('the referee bot', () => {
     const j = await framesJob(db, store, id, {});
     expect(j).toMatchObject({ cut_to_cap: true });
     expect(j!.upload_urls).toHaveLength(OVER_CAP_TEST_LINKS);
-    // used up: the next run (there is none on this road) would be as usual
+    // an edge retry of the fetch keeps it: the same job asked again still gets the cut to the cap
+    const retried = await framesJob(db, store, id, {});
+    expect(retried).toMatchObject({ cut_to_cap: true });
+    expect(retried!.upload_urls).toHaveLength(OVER_CAP_TEST_LINKS);
+    // used up when the job's report lands: the next fetch is as usual
+    await framesStarted(db, id);
+    await takeFrames(db, { job_id: id, ok: false, error: 'RuntimeError: over_cap: 60 frames, over the cap of 4' });
     expect(await db.select().from(opsSettings).where(eq(opsSettings.key, OVER_CAP_TEST_KEY))).toEqual([]);
-    const again = await framesJob(db, store, id, {});
+    expect(await job(id)).toMatchObject({ status: 'doubt', doubtReason: 'no_frames' });
+    // her next close call's frames job is as usual
+    await setSetting(db, TEST_ANSWERS_KEY, 'red_white_white');
+    await closeCall();
+    const [id2] = await enqueue(db, STAGING);
+    const again = await framesJob(db, store, id2, {});
     expect(again).not.toHaveProperty('cut_to_cap');
     expect(again!.upload_urls).toHaveLength(FRAME_CAP);
   });
@@ -330,10 +373,10 @@ describe.skipIf(!URL_)('the referee bot', () => {
     await takeFrames(db, { job_id: id, ok: false, error: 'RuntimeError: the cut failed: test answer "Frames fail"' });
     expect(await job(id)).toMatchObject({ status: 'doubt', doubtReason: 'no_frames' });
     expect(await attempt(sq)).toMatchObject({ status: 'judged', call: 'white' });
-    expect(await notRunning(db, STAGING)).toBe("the frames couldn't be made");
+    expect(await notRunning(db, STAGING)).toBe("the frames couldn’t be made");
   });
 
-  it('"Red, white, white": three lamps, a 2–1 good lift, each lamp\'s note stored, shown on 5.33 not on her attempt', async () => {
+  it('"Red, white, white": three lamps, a 2–1 good lift, each lamp’s note stored, shown on 5.33 not on her attempt', async () => {
     await setSetting(db, TEST_ANSWERS_KEY, 'red_white_white');
     const sq = await closeCall();
     const [id] = await enqueue(db, STAGING);
@@ -368,7 +411,7 @@ describe.skipIf(!URL_)('the referee bot', () => {
     expect(await attempt(sq)).toMatchObject({ call: 'white', lights: ['white', 'white', 'white'] });
   });
 
-  it("the bot's lights on her ninth attempt land her total, and her clip is queued as a referee's would be (3.9 step 6)", async () => {
+  it("the bot’s lights on her ninth attempt land her total, and her clip is queued as a referee’s would be (3.9 step 6)", async () => {
     await setSetting(db, TEST_ANSWERS_KEY, 'red_white_white');
     const [m] = await db.insert(meets).values({
       slug: `bot-clip-${Date.now()}`, name: 'Winter 2027', kind: 'real', status: 'open',
@@ -460,7 +503,7 @@ describe.skipIf(!URL_)('the referee bot', () => {
     expect(await attempt(sq)).toMatchObject({ lights: ['red', 'white', 'white'] });
   });
 
-  it("/ops's cost this month adds every job's calls", async () => {
+  it("/ops’s cost this month adds every job’s calls", async () => {
     const before = await costThisMonth(db);
     await setSetting(db, TEST_ANSWERS_KEY, 'red_white_white');
     const sq = await closeCall();
@@ -472,7 +515,7 @@ describe.skipIf(!URL_)('the referee bot', () => {
     expect(after.jobs - before.jobs).toBe(1);
   });
 
-  it("/ops's numbers: the switch, what waits, the median from frames ready to lights, and the test answer set", async () => {
+  it("/ops’s numbers: the switch, what waits, the median from frames ready to lights, and the test answer set", async () => {
     await setSetting(db, TEST_ANSWERS_KEY, 'red_white_white');
     const sq = await closeCall();
     const [id] = await enqueue(db, STAGING);
@@ -549,7 +592,7 @@ describe.skipIf(!URL_)('the referee bot', () => {
     expect(ids).toContain(open);
   });
 
-  it("the bot's side: each lamp's light, a red's reason and the notes, and 6 frames at most around the judged one", async () => {
+  it("the bot’s side: each lamp’s light, a red’s reason and the notes, and 6 frames at most around the judged one", async () => {
     const sq = await botDecided();
     const b = await botSide(db, sq);
     expect(b).toMatchObject({ final: false, changed: false });
@@ -564,7 +607,7 @@ describe.skipIf(!URL_)('the referee bot', () => {
     expect(b!.frames.map(f => [f.tMs, f.judged, f.command])).toEqual([[1500, false, 'Squat!'], [2000, false, 'Squat!'], [2500, true, 'Squat!']]);
   });
 
-  it("the bot's side while it decides, and when it couldn't look: three whites, no notes", async () => {
+  it("the bot’s side while it decides, and when it couldn’t look: three whites, no notes", async () => {
     await setSetting(db, TEST_ANSWERS_KEY, 'no_key');
     const sq = await closeCall();
     expect((await botSide(db, sq))!.side).toEqual({ state: 'deciding' });
@@ -574,7 +617,7 @@ describe.skipIf(!URL_)('the referee bot', () => {
     expect((b!.side as { lamps: { note: string | null }[] }).lamps.map(l => l.note)).toEqual([null, null, null]);
   });
 
-  it('"Change the lights": saved with the referee\'s id, it stands, and the clip and her card follow', async () => {
+  it('"Change the lights": saved with the referee’s id, it stands, and the clip and her card follow', async () => {
     const sq = await botDecided();
     const ref = await referee();
     expect(await changeLights(db, sq, ref, { lights: ['red', 'red', 'white'], reasons: ['depth', null, null] })).toMatchObject({ status: 400 });
@@ -595,7 +638,7 @@ describe.skipIf(!URL_)('the referee bot', () => {
     expect((b.measures as Record<string, unknown>).light_reasons).toBeUndefined();
   });
 
-  it('"Change the lights" is never for a final board, a demo, or a close call the bot hasn\'t decided', async () => {
+  it('"Change the lights" is never for a final board, a demo, or a close call the bot hasn’t decided', async () => {
     const ref = await referee();
     const fin = await botDecided('final');
     expect(await changeLights(db, fin, ref, { lights: ['white', 'white', 'white'] })).toMatchObject({ status: 409 });

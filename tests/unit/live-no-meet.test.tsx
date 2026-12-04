@@ -14,7 +14,7 @@ describe('/live with no real meet (5.6)', () => {
     expect(html).toContain('<main class="live-column">');
     expect(html).toMatch(/<header class="topbar"><a [^>]*class="wordmark"/);
     expect(html).toContain('<span class="eyebrow">MEET NIGHT</span>');
-    expect(html).toContain('<h1 class="page-title">The next meet night isn&#x27;t set yet.</h1>');
+    expect(html).toContain('<h1 class="page-title">The next meet night isn’t set yet.</h1>');
     expect(html).toMatch(/<a class="btn" href="\/">Back to First Meet<\/a>/);
     expect(html).toContain('<footer class="footer">');
   });

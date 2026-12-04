@@ -51,7 +51,7 @@ for (const [id, e] of Object.entries(EYE)) {
 CASES.push({ id: 'KrDo', at: 57800 + 1 }); // NerdCider's 1:15 AM freeze: the frame at 57.80 s, which scores 0.674
 
 describe('a frozen picture after Press!, at its real score (item 117)', () => {
-  it('is on in the rules (Walker\'s yes, Nov 27)', () => expect(BAR_RULES.samePoint).toBe(true));
+  it('is on in the rules (Walker’s yes, Nov 27)', () => expect(BAR_RULES.samePoint).toBe(true));
   it('covers z838 and the clips scoring under 0.8 in the pause', () => {
     // every frame of the pause: hIuj 24, z838 17, xXFj 6 (NerdCider's count)
     const n = (id: string) => CASES.filter(c => c.id === id).length;
@@ -75,7 +75,7 @@ describe('a frozen picture after Press!, at its real score (item 117)', () => {
   });
 });
 
-describe("the server's replay of all 22 paths with item 117 on: it marks nothing", () => {
+describe("the server’s replay of all 22 paths with item 117 on: it marks nothing", () => {
   const ids = readdirSync(join(B, 'server')).map(f => f.replace(/\.json$/, ''));
   it('runs on all 22', () => expect(ids).toHaveLength(22));
   // A whole-clip replay reaches Press! on only some paths, and the rule runs only after it; so, for any cut the server

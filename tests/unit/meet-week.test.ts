@@ -23,7 +23,7 @@ describe('the eight hours (5.23)', () => {
     expect(slotOf(WINTER, null)).toBe(-1);
   });
 
-  it('in Eastern, the plan\'s own words', () => {
+  it('in Eastern, the plan’s own words', () => {
     expect(MEET_WEEK_SLOTS.map((_, i) => slotLabel(slotStart(WINTER, i), 'America/New_York'))).toEqual([
       'Fri 7–8 am ET', 'Fri 12–1 pm ET', 'Fri 6–7 pm ET', 'Fri 8–9 pm ET',
       'Sat 8–9 am ET', 'Sat 9–10 am ET', 'Sat 11 am–12 pm ET', 'Sat 2–3 pm ET',
@@ -31,7 +31,7 @@ describe('the eight hours (5.23)', () => {
     expect(slotLabel(slotStart(SPRING, 6), 'America/Toronto')).toBe('Sat 11 am–12 pm ET');
   });
 
-  it('elsewhere, her own time with Eastern in brackets, naming Eastern\'s day only when it differs', () => {
+  it('elsewhere, her own time with Eastern in brackets, naming Eastern’s day only when it differs', () => {
     expect(slotLabel(slotStart(WINTER, 0), 'America/Los_Angeles')).toBe('Fri 4–5 am (7–8 am ET)');
     expect(slotLabel(slotStart(WINTER, 6), 'America/Chicago')).toBe('Sat 10–11 am (11 am–12 pm ET)');
     expect(slotLabel(slotStart(WINTER, 3), 'Asia/Tokyo')).toBe('Sat 10–11 am (Fri 8–9 pm ET)');
@@ -41,7 +41,7 @@ describe('the eight hours (5.23)', () => {
 });
 
 describe('when (3.2, 5.23)', () => {
-  it('a real meet\'s hour is set 72 hours before the window: Tuesday 6 am Eastern; the column wins when set', () => {
+  it('a real meet’s hour is set 72 hours before the window: Tuesday 6 am Eastern; the column wins when set', () => {
     expect(hourSetAt({ opensAt: WINTER }).toISOString()).toBe('2027-02-23T11:00:00.000Z');
     const cut = new Date('2026-11-10T12:00:00Z');
     expect(hourSetAt({ opensAt: WINTER, flightHourCutoffAt: cut })).toBe(cut);
@@ -57,7 +57,7 @@ describe('when (3.2, 5.23)', () => {
   });
 });
 
-describe('the flight\'s hour (5.23)', () => {
+describe('the flight’s hour (5.23)', () => {
   it('the most ticks; a tie goes to the earliest slot; nobody ticked, no hour', () => {
     expect(flightWinner([2, 0, 0, 0, 0, 2, 0, 0])).toBe(0);
     expect(flightWinner([2, 0, 0, 0, 0, 3, 0, 0])).toBe(5);
@@ -74,7 +74,7 @@ describe('the flight\'s hour (5.23)', () => {
 });
 
 describe('the checklist (5.23)', () => {
-  it('Barbell: one per lift in meet order, in the attempt card\'s words, joined with "; "', () => {
+  it('Barbell: one per lift in meet order, in the attempt card’s words, joined with "; "', () => {
     expect(barbellChecklistLine([{ lift: 'squat', weight: 100 }, { lift: 'bench', weight: 65 }, { lift: 'deadlift', weight: 135 }], 'lb'))
       .toBe('Your bar and plates for your openers: squat 100 lb, 45 lb bar + a green 25 and a 2½ on each side; bench press 65 lb, 45 lb bar + a white 10 on each side; deadlift 135 lb, 45 lb bar + a blue 45 on each side');
   });

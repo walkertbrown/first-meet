@@ -10,15 +10,15 @@ import { BestLiftClip } from '@/components/best-lift-clip';
 const diane = { cardName: 'Diane R.', ageGroup: '50–59', division: 'barbell' as const, hometown: 'Asbury Park, NJ', units: 'lb' as const };
 const june = { cardName: 'June', ageGroup: null, division: 'home' as const, hometown: 'Tulsa, OK', units: 'kg' as const };
 
-describe('the end frame\'s words', () => {
-  it('a barbell lift: the HUD\'s lift line, the number, the unit, three white lights', () => {
+describe('the end frame’s words', () => {
+  it('a barbell lift: the HUD’s lift line, the number, the unit, three white lights', () => {
     const v = bestLiftView(diane, 'Winter 2027', { lift: 'deadlift', number: 2, weight: 155, repsDeclared: null });
     expect(v.meta).toBe('50–59 · Barbell · Asbury Park, NJ');
     expect(v.season).toBe('WINTER 2027');
     expect(v.liftLine).toBe('DEADLIFT · 2 OF 3');
     expect(v.weight).toBe('155');
     expect(v.unitLine).toBe('LB');
-    expect(v.label).toBe("Diane R.'s best lift: deadlift, attempt 2, 155 lb, three white lights.");
+    expect(v.label).toBe("Diane R.’s best lift: deadlift, attempt 2, 155 lb, three white lights.");
   });
 
   it('Home: the reps go with the unit', () => {
@@ -41,11 +41,11 @@ describe('the end frame\'s words', () => {
   });
 });
 
-describe('the end frame\'s signed link (no card link for a bomb-out)', () => {
+describe('the end frame’s signed link (no card link for a bomb-out)', () => {
   const id = '0b6f1c3e-8a2d-4f5e-9c7b-1a2b3c4d5e6f', secret = 'test-secret', now = 1_795_000_000;
   const parts = (p: string) => { const u = new URL(p, 'https://x'); return [u.searchParams.get('t'), u.searchParams.get('s')] as const; };
 
-  it('works for its attempt for the clip run\'s lease', () => {
+  it('works for its attempt for the clip run’s lease', () => {
     const p = endFramePath(id, secret, now);
     expect(p.startsWith(`/api/internal/end-frame/${id}.png?`)).toBe(true);
     const [t, s] = parts(p);
@@ -53,7 +53,7 @@ describe('the end frame\'s signed link (no card link for a bomb-out)', () => {
     expect(endFrameOk(id, t, s, secret, now + END_FRAME_S)).toBe(true);
   });
 
-  it('not once it\'s old, for another attempt, tampered with, or with no secret', () => {
+  it('not once it’s old, for another attempt, tampered with, or with no secret', () => {
     const [t, s] = parts(endFramePath(id, secret, now));
     expect(endFrameOk(id, t, s, secret, now + END_FRAME_S + 1)).toBe(false);
     expect(endFrameOk(id, t, s, secret, now - 120)).toBe(false);
@@ -67,7 +67,7 @@ describe('the end frame\'s signed link (no card link for a bomb-out)', () => {
 });
 
 describe('the end frame (Satori, 1080 × 1920)', () => {
-  it('the weight stays at its size when it fits, and steps down when it doesn\'t', () => {
+  it('the weight stays at its size when it fits, and steps down when it doesn’t', () => {
     expect(bestWeightSize('155')).toBe(118);
     const s = bestWeightSize('102.5');
     expect(s).toBeLessThanOrEqual(118);
@@ -85,7 +85,7 @@ describe('the end frame (Satori, 1080 × 1920)', () => {
 
 describe('"YOUR BEST LIFT" on the bomb-out page', () => {
   const html = (p: Partial<Parameters<typeof BestLiftClip>[0]>) => renderToStaticMarkup(
-    <BestLiftClip ready={false} failed={null} length="0:14" label="Diane R.'s best lift: deadlift, attempt 2, 155 lb, three white lights." {...p} />);
+    <BestLiftClip ready={false} failed={null} length="0:14" label="Diane R.’s best lift: deadlift, attempt 2, 155 lb, three white lights." {...p} />);
 
   it('being made: the words in the frame, no buttons, no spinner', () => {
     const h = html({});
@@ -107,9 +107,9 @@ describe('"YOUR BEST LIFT" on the bomb-out page', () => {
     expect(h).toContain('three white lights.');
   });
 
-  it('couldn\'t be made: the sheet title and "Try again" once, then "We\'ve told the team." with no button', () => {
+  it('couldn’t be made: the sheet title and "Try again" once, then "We’ve told the team." with no button', () => {
     const once = html({ failed: 'retry' });
-    expect(once).toContain("Your clip couldn&#x27;t be made.");
+    expect(once).toContain("Your clip couldn’t be made.");
     expect(once).toContain('You can try the clip again.');
     expect(once).toContain('>Try again<');
     expect(once).not.toContain('>Share<');

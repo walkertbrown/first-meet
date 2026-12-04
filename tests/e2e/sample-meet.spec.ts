@@ -1,7 +1,7 @@
 // The sample meet (plan 5.3, piece 22): linked from the landing page; every chapter can be jumped to
 // and shows its scene; Play runs the 90 s through to the end actions. Made-up lifters only: the data's
 // names are checked in tests/unit/sample-meet.test.ts.
-import { expect, test } from '@playwright/test';
+import { expect, test } from './fixtures';
 
 test('the landing page links to the sample meet', async ({ page }) => {
   await page.goto('/');
@@ -54,6 +54,6 @@ test('Play runs the 90 seconds through every chapter to the end actions', async 
   await expect(end.getByRole('link', { name: 'Try a lift' })).toHaveAttribute('href', '/try');
   await expect(end.getByRole('link', { name: 'Join the Winter meet' })).toHaveAttribute('href', '/join');
   await expect(end.getByRole('link', { name: 'Try the host desk' })).toHaveAttribute('href', '/host/sample');
-  await expect(end).toContainText("In a real meet, Soo's live plays here from YouTube.");
+  await expect(end).toContainText("In a real meet, Soo’s live plays here from YouTube.");
   await expect(page.locator('.board tbody tr').first()).toBeVisible();
 });

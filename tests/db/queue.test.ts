@@ -114,7 +114,7 @@ describe.skipIf(!URL_)('the judge queue', () => {
     };
     const evs = async (id: string, kind: string) => (await db.select().from(events).where(sql`${events.kind} = ${kind} and ${events.attemptId} = ${id}`)).map(e => e.detail as Record<string, unknown>);
 
-    it("the phone's own path (item 110): checked, guarded, saved as bar_key and measured; the server's track saved beside it", async () => {
+    it("the phone’s own path (item 110): checked, guarded, saved as bar_key and measured; the server’s track saved beside it", async () => {
       await db.delete(judgeQueue);
       const { attempts: [id] } = await seed(db, store, 1, 'bench');
       const r = await upload(id, { bar_path: sent(tr.pts), bar_cadence: 'frame', bar_frames: { fell_back: false, frames: 900, skipped: 12 } });
@@ -137,7 +137,7 @@ describe.skipIf(!URL_)('the judge queue', () => {
       expect(await evs(id, 'bar_cadence_unknown')).toEqual([]);
     });
 
-    it('no bar_path from the phone (an old app): bar_key is the server\'s track, for the frames only, and nothing is measured', async () => {
+    it('no bar_path from the phone (an old app): bar_key is the server’s track, for the frames only, and nothing is measured', async () => {
       await db.delete(judgeQueue);
       const { attempts: [id] } = await seed(db, store, 1, 'bench');
       expect(await upload(id, {})).toMatchObject({ status: 200 });
@@ -219,7 +219,7 @@ describe.skipIf(!URL_)('the judge queue', () => {
       expect(await takeBar(db, store, post!)).toMatchObject({ status: 404 });
     });
 
-    it("a track stuck at the bottom (item 108): marked lost before it's saved or measured, so the pause isn't measured", async () => {
+    it("a track stuck at the bottom (item 108): marked lost before it’s saved or measured, so the pause isn’t measured", async () => {
       await db.delete(judgeQueue);
       const { attempts: [id] } = await seed(db, store, 1, 'bench');
       // the tracker sticks from 0.6 s before Press! to 0.6 s after it, on the phone's path (sent on "refresh")
@@ -264,7 +264,7 @@ describe.skipIf(!URL_)('the judge queue', () => {
       expect(await db.select().from(judgeQueue).where(eq(judgeQueue.attemptId, id))).toHaveLength(0);
     });
 
-    it("a worker that ran poses on it anyway never gives it the camera's light", async () => {
+    it("a worker that ran poses on it anyway never gives it the camera’s light", async () => {
       await db.delete(judgeQueue);
       const { attempts: [id] } = await seed(db, store, 1, 'bench');
       await markUploaded(db, store, id, { loaded: 0, start: 1000, press: 3000, rack: 5000, plate_tap: tap } as unknown as Record<string, number>);
@@ -333,7 +333,7 @@ describe.skipIf(!URL_)('the judge queue', () => {
   // item 95: a sample's frame is its saved one. The judge still makes the call, but the stored frame (and so
   // the frame route and the marks) is samples.json's, with the server's points there. The good-lift sample's
   // saved 3800 ms is fed points whose own lowest frame is elsewhere, so the judge's pick and the saved frame differ.
-  it('a demo sample stores and sends its saved judged frame, and keeps the judge\'s own pick in measures', async () => {
+  it('a demo sample stores and sends its saved judged frame, and keeps the judge’s own pick in measures', async () => {
     const good = samples.clips.find(c => c.id === 'good-lift')!;
     const { attempts: [id] } = await seed(db, store, 1);
     await db.update(attempts).set({ isSampleClip: true }).where(eq(attempts.id, id));

@@ -178,7 +178,7 @@ export function StoryCard({ v }: { v: CardView }) {
   return (
     <div style={frame(1080, 1920)}>
       <Wordmark season={v.season} />
-      {/* the sample's 44 / 38 px around the lamps; a long plate line (the heaviest bar's words can wrap to two
+      {/* the sample’s 44 / 38 px around the lamps; a long plate line (the heaviest bar’s words can wrap to two
           or three lines) takes its room from here, so the footer never leaves the card */}
       <div style={{ display: 'flex', height: px(44), flexShrink: 1 }} />
       <div style={{ display: 'flex', justifyContent: 'center', flexShrink: 0 }}><Lamps size={px(68)} gap={px(18)} /></div>

@@ -16,7 +16,7 @@ export default function Page() {
       <main>
         <span className="eyebrow">SAMPLE MEET · MADE-UP LIFTERS</span>
         <h1 className="page-title">A meet night, start to finish</h1>
-        <p className="body sample-intro">This is what meet night looks like. The lifters and their lifts are made up. The host desk&apos;s read-outs are shown as text, with no voice.</p>
+        <p className="body sample-intro">This is what meet night looks like. The lifters and their lifts are made up. The host desk’s read-outs are shown as text, with no voice.</p>
         <SampleReplay />
       </main>
       <Footer />

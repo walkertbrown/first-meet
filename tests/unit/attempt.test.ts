@@ -72,7 +72,7 @@ describe('a Home attempt: every declared rep judged (3.8a)', () => {
   const v0 = judgeClip(raw.frames, raw, 'squat');
   const reps = v0.result!.reps;
   const ct = { ready: 0, squat: v0.windowStart!, rack: reps.at(-1)!.endMs! + 600 };
-  it('5 white reps declared 5: a good lift, each rep\'s light saved, the last rep\'s frame', () => {
+  it('5 white reps declared 5: a good lift, each rep’s light saved, the last rep’s frame', () => {
     expect(reps).toHaveLength(5);
     const v = judgeAttempt(raw.frames, raw, 'squat', ct, undefined, 5);
     expect(v.call).toEqual({ light: 'white' });

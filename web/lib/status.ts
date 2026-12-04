@@ -32,7 +32,7 @@ export async function storesUp(env: Record<string, string | undefined> = process
 export const tenUp = (s: number) => Math.max(10, Math.ceil(s / 10) * 10);
 
 export function judgingWords(state: Judging, medianS: number | null, minutes: number | null): string {
-  if (state === 'paused') return "Paused: your lifts are saved and will be judged when it's back";
+  if (state === 'paused') return "Paused: your lifts are saved and will be judged when it’s back";
   if (state === 'busy') return `Busy: lights are taking about ${minutes} minutes`;
   return medianS == null ? 'Lights are taking about a minute' : `Lights are taking about ${tenUp(medianS)} seconds`;
 }

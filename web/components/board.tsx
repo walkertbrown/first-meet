@@ -5,9 +5,8 @@
 // arrives slides in over 260 ms and its lamps light 330 ms apart.
 import { Fragment, useEffect, useRef, useState } from 'react';
 import type { Lift } from '@/db/schema';
-import type { BoardRow, Division, LampCall } from '@/lib/board';
+import { BOARD_EMPTY, type BoardRow, type Division, type LampCall } from '@/lib/board';
 
-export const BOARD_EMPTY = 'No totals yet. The platform opens Friday at 6 am Eastern.';
 const LIFTS: Lift[] = ['squat', 'bench', 'deadlift'];
 
 export const liftHeading = (lift: Lift, d: Division) => (lift === 'squat' ? 'Squat' : lift === 'bench' ? (d === 'home' ? 'Press' : 'Bench') : 'Deadlift');

@@ -60,7 +60,7 @@ for (const id of ['AMih', 'KrDo']) {
       if (asFilmed.press) noPressGoingDown(tr.pts, asFilmed.press.t);
     });
     for (const cadence of ['frame', 'refresh'] as const) {
-      it(`on "${cadence}", one frame under lostScore at the start of descent: Press! (late, lost) only once she's stopped`, () => {
+      it(`on "${cadence}", one frame under lostScore at the start of descent: Press! (late, lost) only once she’s stopped`, () => {
         const i = tr.pts.findIndex(p => p[0] >= descent);
         const pts = tr.pts.map((p, k) => (k === i ? ([p[0], p[1], p[2], 0.1] as BarPoint) : p));
         const r = call(tr, pts, cadence);

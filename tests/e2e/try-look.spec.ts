@@ -1,6 +1,6 @@
 // LookieBot's phase 1 look check (items 1–9) on a sample lift, at 390 × 844: what shows on
 // the stage and the panel, and when (look 4, 6, 7 and 9).
-import { expect, test, type Page } from '@playwright/test';
+import { expect, test, type Page } from './fixtures';
 
 type Mark = { what: string; t: number; media?: number; opacity?: string; name?: string; duration?: string; transform?: string; elapsed?: number; segs?: number };
 declare global { interface Window { __marks: Mark[] } }
@@ -69,7 +69,7 @@ test('the sample, motion on: segments, "Squat!" before the clip plays, REC, "Bre
   expect(size).toBeCloseTo(76.1, 0);
 
   // 7. The held breath's words.
-  await expect(page.locator('.breathe')).toContainText("Breathe.Your lights are on their way. You don't need to do anything.", { timeout: 4 * 60_000 });
+  await expect(page.locator('.breathe')).toContainText("Breathe.Your lights are on their way. You don’t need to do anything.", { timeout: 4 * 60_000 });
   // The result is in the page early at opacity 0; .on is when it comes in.
   await expect(page.locator('.result.on')).toContainText('Good lift', { timeout: 60_000 });
   const ms = await marks(page);

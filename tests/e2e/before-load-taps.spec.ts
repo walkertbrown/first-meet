@@ -3,7 +3,7 @@
 // is (a link or a form), and works with no script at all. One that needs the page (the camera, the
 // clipboard, the platform's steps) keeps the tap and sends it once the page runs (web/lib/early-taps.ts):
 // those tests hold the page's scripts back, tap, then let them through.
-import { expect, test, type Locator, type Page } from '@playwright/test';
+import { expect, test, type Locator, type Page } from './fixtures';
 
 const staging = !!process.env.E2E_BASE_URL;
 
@@ -95,7 +95,7 @@ test('"Copy my corner link" tapped before the page runs copies it, or shows it, 
   await ctx.close();
 });
 
-test('the demo welcome sheet\'s "Go to the platform", tapped before the page runs, closes it once it does (5.36)', async ({ page }) => {
+test('the demo welcome sheet’s "Go to the platform", tapped before the page runs, closes it once it does (5.36)', async ({ page }) => {
   test.skip(!staging, 'needs staging: the database');
   await page.goto('/demo');
   await page.getByRole('button', { name: 'Start the demo meet' }).click();

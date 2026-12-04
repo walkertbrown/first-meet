@@ -13,7 +13,7 @@ const screen = (o: Partial<Parameters<typeof CardScreen>[0]> = {}) => renderToSt
 
 describe('item 120: her card is still being drawn', () => {
   it('the words and the wait, as the plan has them', () => {
-    expect(CARD_WORDS.stillDrawing).toBe("Your card is still being drawn. It's worth the wait.");
+    expect(CARD_WORDS.stillDrawing).toBe("Your card is still being drawn. It’s worth the wait.");
     expect(CARD_WORDS.sharing).toBe('Sharing');
     expect(WAIT_LINE_MS).toBe(6000);
   });
@@ -58,7 +58,7 @@ describe('item 120: her card is still being drawn', () => {
     expect(css).not.toMatch(/card-wait[^}]*(animation|transition)/);
   });
 
-  it("the column's 16 px gap is what the -4 px margins count on: 12 px under the frame and the honest line, 8 px under item 119's line", () => {
+  it("the column’s 16 px gap is what the -4 px margins count on: 12 px under the frame and the honest line, 8 px under item 119's line", () => {
     // A flex column's gap adds to a margin, so the 12 px and 8 px of look 9 (Dec 1) are -4 px and -8 px here.
     expect(readFileSync('web/app/try.css', 'utf8')).toMatch(/\.try-col \{ flex: 1; display: flex; flex-direction: column; gap: 16px;/);
     const page = readFileSync('web/app/me/card/page.tsx', 'utf8');

@@ -1,6 +1,6 @@
 // A meet attempt, judged by the web service on the Workflow's pose points and the command
 // times the phone recorded (plan 2.3, step 3; 3.4 "The attempt window").
-import type { Dims, Frame } from './pose';
+import { measure, nearSide, type Dims, type Frame } from './pose';
 import { judgeDeadlift, judgeSquat, type AttemptResult, type Call } from './call';
 import { DeadliftCaller } from './commands';
 import { RULES, type Rules } from './rules';
@@ -68,6 +68,33 @@ export type AttemptVerdict = {
   result: AttemptResult | null;
 };
 
+const VISIBILITY_CLOSE: Call = { light: 'close', reason: 'visibility' };
+
+/**
+ * The judge's own deadlift window when its caller never saw her bent under 90° (the worker's poses missed her set-up),
+ * or opened only after "Down!" (plan 3.4, CT-ITEM-122, The Playner, Dec 2, 8:14 AM): from the first found frame after
+ * "Bar is loaded." with her hip under 140°, it opens once her hip rises 2% of her torso above its lowest place since,
+ * as the caller's does. Null when there's no such frame, or her hip never rises from it before "Down!".
+ */
+export function judgeWindowAt(frames: Frame[], d: Dims, soft: number, end: number, rules: Rules = RULES): number | null {
+  const r = rules.deadlift;
+  const fs = frames.filter(f => f.p && f.t >= soft && f.t < end);
+  if (!fs.length) return null;
+  const side = nearSide(fs);
+  let base: { y: number; torso: number; n: number } | null = null;
+  for (const f of fs) {
+    const m = measure(f.p!, d, side);
+    if (!base) {
+      if (m.hip_deg < r.judgeWindowBelowDeg) base = { y: m.hip.y, torso: m.torso, n: 1 };
+      continue;
+    }
+    if (base.y - m.hip.y > r.windowStartHipRiseTorso * (base.torso / base.n)) return f.t;
+    if (m.hip.y > base.y) base.y = m.hip.y;
+    base.torso += m.torso; base.n++;
+  }
+  return null;
+}
+
 const lightsOf = (c: Call): AttemptVerdict['lights'] => (c.light === 'close' ? null : [c.light, c.light, c.light]);
 
 /** `repsDeclared`: a Home attempt, reps at a weight (3.8a), where every declared rep is judged. */
@@ -81,6 +108,7 @@ export function judgeAttempt(frames: Frame[], d: Dims & { duration: number }, li
   const soft = ct.loaded ?? ct.ready;
   let result: AttemptResult;
   let window: { start: number; end: number };
+  let downSoft = false;
   if (lift === 'squat') {
     window = { start: ct.squat, end: ct.rack ?? durationMs };
     result = judgeSquat(frames, d, window, rules);
@@ -93,12 +121,19 @@ export function judgeAttempt(frames: Frame[], d: Dims & { duration: number }, li
       if (caller.windowAt !== null) break;
     }
     const end = ct.down ?? durationMs;
-    if (caller.windowAt === null || caller.windowAt >= end) {
-      result = { call: { light: 'red', reason: 'no_lockout' }, judgedFrameMs: null, reps: [], side: 'left', lowVisShare: 0, noRep: true };
+    // the phone's caller keeps its 90° rule; the judge, when it never saw her bent, opens from her first frame under 140°
+    const opened = caller.windowAt !== null && caller.windowAt < end ? caller.windowAt : judgeWindowAt(frames, d, soft, end, rules);
+    if (opened === null) {
+      // nothing it could open from: no judged frame, so close `visibility`, never red (3.4, The Playner, Dec 2, 8:14 AM)
+      const fs = frames.filter(f => f.t >= soft && f.t <= end);
+      result = { call: VISIBILITY_CLOSE, judgedFrameMs: null, reps: [], side: nearSide(fs.length ? fs : frames), lowVisShare: 0, noRep: true };
       window = { start: soft, end };
     } else {
-      window = { start: caller.windowAt, end };
-      result = judgeDeadlift(frames, d, window, rules);
+      window = { start: opened, end };
+      const dl = judgeDeadlift(frames, d, window, rules);
+      result = dl;
+      // 3.4: "Down!" came with her hip or knee under 160°, so the referees (and the bot) are told
+      if (dl.downSoft) downSoft = true;
     }
   } else {
     window = { start: ct.start, end: ct.rack ?? durationMs };
@@ -119,6 +154,7 @@ export function judgeAttempt(frames: Frame[], d: Dims & { duration: number }, li
   if (rep?.bottomKneeDeg !== undefined) measures.bottom_knee_deg = +rep.bottomKneeDeg.toFixed(1);
   if (rep?.lockoutHipDeg !== undefined) measures.lockout_hip_deg = +rep.lockoutHipDeg.toFixed(1);
   if (rep?.lockoutKneeDeg !== undefined) measures.lockout_knee_deg = +rep.lockoutKneeDeg.toFixed(1);
+  if (downSoft) measures.down_soft = true;
   const press = rep as (PressRep & OverheadRep) | undefined;
   if (press?.pressMs !== undefined) measures.press_ms = press.pressMs;
   if (press?.pauseMs !== undefined) measures.pause_ms = press.pauseMs;

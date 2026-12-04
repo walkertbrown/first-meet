@@ -194,3 +194,10 @@
 .status-label { font-weight: 600; }
 .status-value { grid-column: 2; color: var(--ink-2); }
 .status-age { color: var(--ink-2); }
+
+/* 5.6: a /live time swaps to her own zone in place. Its hidden twin holds the longest "your time" form, so the line keeps its height. */
+.live-time { display: grid; }
+.live-time > span { grid-area: 1 / 1; }
+.live-time-room { visibility: hidden; }
+/* a midnight bracket and its ".": drops down whole when it fits, breaks once only when wider than the line (look 8) */
+.live-night { display: inline-block; max-width: 100%; }

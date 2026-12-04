@@ -22,7 +22,7 @@ export async function generateMetadata({ params }: { params: Promise<{ token: st
   const card = await load(token);
   if (!card) return { title: 'Meet card', robots: { index: false } };
   const title = ogTitle(card.view);
-  const image = { url: `/api/card/${token}.png?f=post`, width: 1080, height: 1350, alt: `${card.view.name}'s meet card` };
+  const image = { url: `/api/card/${token}.png?f=post`, width: 1080, height: 1350, alt: `${card.view.name}’s meet card` };
   return {
     title: { absolute: title },
     description: publicBody(card.view.name),

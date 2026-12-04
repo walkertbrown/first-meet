@@ -24,15 +24,15 @@ describe('session cookie', () => {
 });
 
 describe('/signin/test guards', () => {
-  test('a 404 with the setting on and production\'s service name', () => {
+  test('a 404 with the setting on and production’s service name', () => {
     expect(testSigninOn({ STAGING_TEST_SIGNIN: 'on', RENDER_SERVICE_NAME: PRODUCTION_SERVICE }, 'first-meet-staging.onrender.com')).toBe(false);
   });
-  test('on for staging\'s service with the setting on, never without it', () => {
+  test('on for staging’s service with the setting on, never without it', () => {
     expect(testSigninOn({ STAGING_TEST_SIGNIN: 'on', RENDER_SERVICE_NAME: 'first-meet-web-staging' })).toBe(true);
     expect(testSigninOn({ RENDER_SERVICE_NAME: 'first-meet-web-staging' })).toBe(false);
     expect(testSigninOn({ STAGING_TEST_SIGNIN: 'yes', RENDER_SERVICE_NAME: 'first-meet-web-staging' })).toBe(false);
   });
-  test('with no service name, only staging\'s host or this computer', () => {
+  test('with no service name, only staging’s host or this computer', () => {
     const on = { STAGING_TEST_SIGNIN: 'on' };
     expect(testSigninOn(on, 'first-meet-web-staging.onrender.com')).toBe(true);
     expect(testSigninOn(on, 'localhost:3100')).toBe(true);
@@ -49,7 +49,7 @@ describe('/signin/test guards', () => {
 
 describe('admin comes only from ADMIN_EMAILS', () => {
   const env = { ADMIN_EMAILS: ' Test-Admin@first-meet.invalid , ops@example.com' };
-  test('case and spaces don\'t matter; anyone else isn\'t admin', () => {
+  test('case and spaces don’t matter; anyone else isn’t admin', () => {
     expect(adminEmails(env)).toEqual(['test-admin@first-meet.invalid', 'ops@example.com']);
     expect(isAdminEmail('test-admin@first-meet.invalid', env)).toBe(true);
     expect(isAdminEmail('test-lifter@first-meet.invalid', env)).toBe(false);

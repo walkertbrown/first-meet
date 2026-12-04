@@ -126,18 +126,18 @@ export function phoneKind(ua: string, motionAsks: boolean): PhoneKind {
 export const ORIENT_WORDS = {
   turn: { side: 'Turn your phone on its side for this one.', tall: 'Stand your phone up tall again for this one.' } as Record<Way, string>,
   lock: {
-    iphone: "If the screen doesn't turn, rotation lock is on. Swipe down from the top-right corner and tap the lock, then turn your phone again.",
-    android: "If the screen doesn't turn, auto-rotate is off. Swipe down from the top and tap Auto-rotate.",
+    iphone: "If the screen doesn’t turn, rotation lock is on. Swipe down from the top-right corner and tap the lock, then turn your phone again.",
+    android: "If the screen doesn’t turn, auto-rotate is off. Swipe down from the top and tap Auto-rotate.",
   },
   ask: {
-    title: "This one's filmed with your phone on its side.",
+    title: "This one’s filmed with your phone on its side.",
     body: 'Let us read which way your phone faces, so the screen turns with it.',
     allow: 'Allow motion & orientation',
     notNow: 'Not now',
   },
   turned: {
     title: 'Your phone turned during the lift',
-    body: "So the judges couldn't see it. This one doesn't count against you.",
+    body: "So the judges couldn’t see it. This one doesn’t count against you.",
     filmAgain: 'Film again',
   },
 } as const;

@@ -304,9 +304,9 @@ export function RefereeCall(p: RefereeCallProps) {
       const out = await res.json().catch(() => ({})) as { next?: string | null; error?: string };
       if (res.ok) { setDone({ kind, next: out.next ?? null }); return; }
       if (res.status === 409) { setDone({ kind: 'taken', next: null }); return; }
-      setError("That didn't save. Check the lights and try again.");
+      setError("That didn’t save. Check the lights and try again.");
     } catch {
-      setError("That didn't save. Check your connection and try again.");
+      setError("That didn’t save. Check your connection and try again.");
     } finally {
       setBusy(false);
     }
@@ -364,7 +364,7 @@ export function RefereeCall(p: RefereeCallProps) {
               onClick={togglePlay}
             />
           ) : (
-            <p className="ref-noclip small">The clip isn&apos;t available.</p>
+            <p className="ref-noclip small">The clip isn’t available.</p>
           )}
           {mark && p.track && <Marks m={mark} track={p.track} scale={scale} />}
           {showMarks && p.bar && !p.bar.scrub && <BarMarks bar={p.bar} scale={scale} />}
@@ -396,7 +396,7 @@ export function RefereeCall(p: RefereeCallProps) {
           <label className="ref-switch">
             <input type="checkbox" checked={showMarks} onChange={e => setShowMarks(e.target.checked)} disabled={!p.track && !p.bar} />
             <span aria-hidden="true" />
-            Show the judge&apos;s marks
+            Show the judge’s marks
           </label>
         </div>
 

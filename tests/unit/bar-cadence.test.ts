@@ -81,7 +81,7 @@ function attempt(o: Sim, has = true) {
 
 const always = () => true;
 
-describe('frameTimeOf: a camera frame\'s own time (3.2)', () => {
+describe('frameTimeOf: a camera frame’s own time (3.2)', () => {
   it('takes captureTime, else expectedDisplayTime, else when the callback ran', () => {
     expect(frameTimeOf({ captureTime: 10, expectedDisplayTime: 20 }, 30)).toBe(10);
     expect(frameTimeOf({ captureTime: 0, expectedDisplayTime: 20 }, 30)).toBe(20);
@@ -129,7 +129,7 @@ describe('CadencePick: the fallback, chosen by what happens (3.2)', () => {
   });
 });
 
-describe('the bench on the page\'s feed (item 114)', () => {
+describe('the bench on the page’s feed (item 114)', () => {
   it('on "frame", every camera frame is fed once, at its own time: "Start!", "Press!", "Rack!"', () => {
     const r = attempt({ callback: always });
     expect(r.pick.cadence).toBe('frame');
@@ -167,7 +167,7 @@ describe('the bench on the page\'s feed (item 114)', () => {
     expect(next.said).toEqual(['start', 'press', 'rack']);
   });
 
-  it('a single 1 s stop after frames have come doesn\'t switch, and item 112\'s void fires', () => {
+  it('a single 1 s stop after frames have come doesn’t switch, and item 112\'s void fires', () => {
     // off the hooks and held at arms' length, the camera stalls for 1 s before "Start!"
     const r = attempt({ callback: always, stalled: t => t >= 2300 && t < 3300 });
     expect(r.pick.cadence).toBe('frame');
@@ -191,7 +191,7 @@ describe('the bench on the page\'s feed (item 114)', () => {
 });
 
 describe('sentPath: the bar_path the page sends (item 110)', () => {
-  it('is on the clip\'s clock from "Bar is loaded.", strictly increasing, rounded, with lost as 0 or 1', () => {
+  it('is on the clip’s clock from "Bar is loaded.", strictly increasing, rounded, with lost as 0 or 1', () => {
     const p = sentPath([
       { t: 90, x: 0.1, y: 0.2, score: 0.9, lost: false },
       { t: 100.4, x: 0.123456, y: 0.654321, score: 0.98765, lost: false },
@@ -201,7 +201,7 @@ describe('sentPath: the bar_path the page sends (item 110)', () => {
     ], 100);
     expect(p).toEqual([[0, 0.1235, 0.6543, 0.99, 0], [34, 0.2, 0.3, 0.2, 1], [67, 0.3, 0.4, 0.95, 0]]);
   });
-  it('what the page sends from a real attempt on "frame" passes the server\'s checks', () => {
+  it('what the page sends from a real attempt on "frame" passes the server’s checks', () => {
     const r = attempt({ callback: always });
     const zero = r.evs.find(e => e.type === 'loaded')!.t;
     const p = sentPath(r.ml.bar!.path, zero);

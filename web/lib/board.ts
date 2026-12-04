@@ -136,3 +136,6 @@ export function awards(list: BoardLifter[], closed = true): Award[] {
   }
   return out;
 }
+
+/** The board before the platform opens (plan 5.6). */
+export const BOARD_EMPTY = 'No totals yet. The platform opens Friday at 6 am Eastern.';

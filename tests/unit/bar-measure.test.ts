@@ -35,7 +35,7 @@ const GOOD = knots([[0, 0.3], [2000, 0.3], [3500, 0.45], [4500, 0.45], [5500, 0.
 const CT = { loaded: 0, start: 2000, press: 4300, rack: 6200, plate_tap: TAP } as unknown as Record<string, number>;
 const ct = (o: Record<string, unknown>) => ({ loaded: 0, start: 2000, rack: 6200, plate_tap: TAP, ...o }) as unknown as Record<string, number>;
 
-describe("the bench's command_times extras", () => {
+describe("the bench’s command_times extras", () => {
   it('plate_tap and press_late_why are not times, and a broken one is a close call', () => {
     expect(checkCommandTimes(CT, 'bench', 8000)).toBeNull();
     expect(plateTap(CT)).toEqual(TAP);
@@ -48,7 +48,7 @@ describe("the bench's command_times extras", () => {
     // and the times are still checked
     expect(checkCommandTimes(ct({ press: 9000 }), 'bench', 8000)).toBe('outside_clip');
   });
-  it("plate_tap's t is the tap's ms in the recording: kept, checked inside the clip, and optional (item 110)", () => {
+  it("plate_tap’s t is the tap’s ms in the recording: kept, checked inside the clip, and optional (item 110)", () => {
     const at = (t: unknown) => ct({ press: 4300, plate_tap: { ...TAP, t } });
     expect(plateTap(at(1500))).toEqual({ ...TAP, t: 1500 });
     expect(plateTap(at(0))).toEqual({ ...TAP, t: 0 });
@@ -234,7 +234,7 @@ describe('the stuck-track guard (item 108)', () => {
     it('two off frames in a row end it: each half alone is under 0.8 s, so nothing is marked', () => {
       expect(stuckStretches(blip([0, 1]).p, CT)).toEqual([]);
     });
-    it("the off frame's own x and y never widen the box", () => {
+    it("the off frame’s own x and y never widen the box", () => {
       // the frame after the off one is 0.0015 from the stretch and 0.0485 from the off frame: it's in the stretch
       const { p } = blip([0]);
       const first = p.findIndex(q => q[0] >= A);
@@ -249,13 +249,13 @@ describe('the stuck-track guard (item 108)', () => {
         expect(stuckStretches(fed(blip([0, 1]).p, n), CT)).toEqual([]);
       }
     });
-    it("a bar 0.003 apart on every other frame isn't stuck: it moves every frame, so nothing is carried", () => {
+    it("a bar 0.003 apart on every other frame isn’t stuck: it moves every frame, so nothing is carried", () => {
       const flip = path(GOOD).map((q, i) => (q[0] >= 3000 && q[0] <= 4500 ? [q[0], 0.5 + (i % 2) * 0.003, 0.42, 0.9] : q)) as BarPoint[];
       expect(stuckStretches(flip, CT)).toEqual([]);
     });
     // 3.4b, "Only on a frozen track's motion" (The Playner, Nov 20, 10:13 AM): the carry holds only when the median
     // step between camera frames is under stuckCarryStep
-    describe("only on a frozen track's motion", () => {
+    describe("only on a frozen track’s motion", () => {
       const eps = 1e-6;
       /** a still bar at 15 fps over [A, A + 15 frames], each frame `step` from the last (alternating, so it stays in the box), one off frame mid-way */
       const jitter = (step: number) => {
@@ -269,7 +269,7 @@ describe('the stuck-track guard (item 108)', () => {
       it('a track that moves 0.0001 a frame (a frozen tracker) carries the off frame: one stretch', () => {
         expect(stuckStretches(jitter(0.0001), CT)).toHaveLength(1);
       });
-      it("a bar that moves 0.0007 a frame (KrDo's real still bar) doesn't: two halves under 0.8 s, nothing marked", () => {
+      it("a bar that moves 0.0007 a frame (KrDo’s real still bar) doesn’t: two halves under 0.8 s, nothing marked", () => {
         expect(stuckStretches(jitter(0.0007), CT)).toEqual([]);
       });
       it('fed 2-4 times at the live tick, the repeats of one camera frame count once', () => {
@@ -293,7 +293,7 @@ describe('the stuck-track guard (item 108)', () => {
         expect(s[0][0]).toBe(p[first][0]);
         expect(s[0][1]).toBe(p[first + 3 * N - 1][0]);
       });
-      it("tick repeats that aren't exact (nudged 1e-6) never carry a real bar's off frame (NerdCider, 10:15 AM)", () => {
+      it("tick repeats that aren’t exact (nudged 1e-6) never carry a real bar’s off frame (NerdCider, 10:15 AM)", () => {
         const nudged = (p: BarPoint[], n: number) => p.flatMap(q => Array.from({ length: n }, (_, k) => [q[0] + k * (STEP / n), q[1] + k * 1e-6, q[2], q[3]] as BarPoint));
         for (const n of [2, 3, 4]) expect(stuckStretches(nudged(jitter(0.0007), n), CT)).toEqual([]);
       });
@@ -313,7 +313,7 @@ describe('the stuck-track guard (item 108)', () => {
           }
         }
       });
-      it("with no step to measure, nothing is carried: an off frame as a stretch's second frame (VibeSearch, 10:25 AM)", () => {
+      it("with no step to measure, nothing is carried: an off frame as a stretch’s second frame (VibeSearch, 10:25 AM)", () => {
         // a real bar moving 0.0007 a frame: one frame, the off frame, then 10 frames still (0.67 s at 15 fps). Carried,
         // it would be 12 frames, 0.8 s, and stuck
         const fed = (p: BarPoint[], n: number) => p.flatMap(q => Array.from({ length: n }, (_, k) => [q[0] + k * (STEP / n), q[1], q[2], q[3]] as BarPoint));
@@ -443,7 +443,7 @@ describe('the stuck-track guard (item 108)', () => {
     expect(got).toHaveLength(want.length);
     got.forEach(([a, b], i) => { expect(Math.abs(a - want[i][0])).toBeLessThan(40); expect(Math.abs(b - want[i][1])).toBeLessThan(40); });
   };
-  it("the server's tracks: IA0P's reps 1 and 3, z838's long stick, and none on a real 1 s pause", () => {
+  it("the server’s tracks: IA0P’s reps 1 and 3, z838's long stick, and none on a real 1 s pause", () => {
     const ia = server('IA0PhDBzsz0');
     const st = stuckStretches(ia, ct({ start: 6800, rack: 18880 }));
     near(st, [[8600, 9867], [16533, 17667]]); // item 113: rep 3 runs 2 frames on, through one off frame

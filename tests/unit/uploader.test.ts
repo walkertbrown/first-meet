@@ -46,7 +46,7 @@ describe('the meet video uploader', () => {
     expect(s.uploaded!.command_times).toEqual(p.commandTimes);
   });
 
-  it('starts with the phone\'s recording time as recorded_at (3.4), or when it was saved if that is all it has', async () => {
+  it('starts with the phone’s recording time as recorded_at (3.4), or when it was saved if that is all it has', async () => {
     const s = fakeServer();
     await sendOnce({ ...pending(), savedAt: Date.UTC(2026, 10, 14, 23, 1), recordedAt: Date.UTC(2026, 10, 14, 22, 59, 30) }, s.net, () => {}, noSave);
     expect(s.started).toEqual({ type: 'video/webm;codecs=vp9', recorded_at: '2026-11-14T22:59:30.000Z' });
@@ -67,7 +67,7 @@ describe('the meet video uploader', () => {
     expect([...s.r2.keys()].sort()).toEqual([1, 2, 3]);
   });
 
-  it('a demo lifter over the day\'s limit stops it, nothing uploaded', async () => {
+  it('a demo lifter over the day’s limit stops it, nothing uploaded', async () => {
     const s = fakeServer({ limit: true });
     const err = await sendOnce(pending(), s.net, () => {}, noSave).catch(e => e);
     expect(err).toBeInstanceOf(Stop);
@@ -75,7 +75,7 @@ describe('the meet video uploader', () => {
     expect(s.r2.size).toBe(0);
   });
 
-  it('a clip past the size bound is refused before anything is sent (3.11 "Your clip didn\'t send")', async () => {
+  it('a clip past the size bound is refused before anything is sent (3.11 "Your clip didn’t send")', async () => {
     const s = fakeServer();
     const p = { ...pending(), blob: new Blob([new Uint8Array(MAX_CLIP_BYTES + 1)], { type: 'video/webm' }) };
     const err = await sendOnce(p, s.net, () => {}, noSave).catch(e => e);
@@ -84,7 +84,7 @@ describe('the meet video uploader', () => {
     expect(s.calls).toHaveLength(0);
   });
 
-  it('the phone\'s bound is the server\'s', async () => {
+  it('the phone’s bound is the server’s', async () => {
     const { MAX_CLIP_BYTES: server } = await import('../../web/lib/queue');
     expect(MAX_CLIP_BYTES).toBe(server);
   });

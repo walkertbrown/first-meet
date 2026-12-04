@@ -5,7 +5,7 @@ import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { eq, sql } from 'drizzle-orm';
 import type { Db } from '../../web/db';
 import { attempts, events, judgeQueue, judgeWorkers, lifters, meets } from '../../web/db/schema';
-import { benchRows, commitsDiffer, errorText, failedOf, feedRows, opsNumbers, opsSections, poseRunRows, uploadRows, type OpsNumbers } from '../../web/lib/ops';
+import { benchRows, commitsDiffer, errorText, failedOf, feedRows, latestJudgeCommit, opsNumbers, opsSections, poseRunRows, uploadRows, type OpsNumbers } from '../../web/lib/ops';
 import { freshDb, URL_ } from './setup';
 
 const BUDGETS = { runStartsPerMin: 10, cpuPerMin: 4, workersMax: 30 };
@@ -94,7 +94,7 @@ describe.skipIf(!URL_)('/ops numbers', () => {
   });
   afterAll(async () => drop?.());
 
-  it('QUEUE: the server\'s queue counts every run waiting for poses, the demo included; close calls are real meets only', () => {
+  it('QUEUE: the server’s queue counts every run waiting for poses, the demo included; close calls are real meets only', () => {
     expect(n.queue.waiting).toBe(3);
     expect(n.queue.oldestS).toBeGreaterThanOrEqual(1799);
     expect(n.queue.oldestS).toBeLessThan(1900);
@@ -131,7 +131,7 @@ describe.skipIf(!URL_)('/ops numbers', () => {
 
   it('errors: run starts, workers, leases and judge-unavailable close calls, newest first, never other close calls', () => {
     expect(n.errors.map(e => e.kind)).toEqual(['close_call', 'requeued', 'worker_failed', 'run_start_failed']);
-    expect(n.errors[0].text).toBe("Close call, the judge couldn't run: no worker");
+    expect(n.errors[0].text).toBe("Close call, the judge couldn’t run: no worker");
     expect(n.errors[3].text).toBe('Run start failed (429): Too many requests');
     expect(n.errors[1].attemptId).toBeTruthy();
   });
@@ -140,10 +140,16 @@ describe.skipIf(!URL_)('/ops numbers', () => {
     expect(n.stuckTracks).toBe(1);
   });
 
-  it('commits: the web one passed in and the judge\'s newest, both shortened', () => {
+  it('commits: the web one passed in and the judge’s newest, both shortened', () => {
     expect(n.commits.web).toBe('ccccccc');
     expect(['aaaaaaa', 'bbbbbbb']).toContain(n.commits.judge);
     expect(commitsDiffer(n.commits)).toBe(true);
+  });
+
+  it('latestJudgeCommit: the judge’s newest commit, with that result’s time, for /healthz (2.1)', async () => {
+    const j = await latestJudgeCommit(db);
+    expect(j?.commit.slice(0, 7)).toBe(n.commits.judge);
+    expect(Number.isNaN(Date.parse(j!.at))).toBe(false);
   });
 
   it('UPLOADS: failed or refused uploads in 24 h against all uploads, by device, from every real phone and never a sample', () => {
@@ -276,7 +282,7 @@ describe.skipIf(!URL_)('/ops bench, phone and referees', () => {
     });
   });
 
-  it('compares the bar\'s call with the referees\' on decided real meet bench attempts, and counts the bench going wrong over every real phone\'s filming', () => {
+  it('compares the bar’s call with the referees\' on decided real meet bench attempts, and counts the bench going wrong over every real phone’s filming', () => {
     // filmings: 5 real + demo + test uploaded, and 2 real + 1 demo no-Start! voids, and the list's 3 real + 2 demo;
     // never the sample's or the Home press set's
     const { noStartTwice, feed, ...counts } = n.bench;

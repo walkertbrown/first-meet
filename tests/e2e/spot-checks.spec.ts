@@ -7,7 +7,7 @@
 // lifter at 580 kg with squat 1 her only good squat, and Ada 540, Bea 510, Cleo 480, Dot 450. REFEREE_BOT is
 // off on staging, so only the test answer's job goes to the bot (its frames from the real worker), and the
 // others wait for a person.
-import { expect, test, type Browser, type Page } from '@playwright/test';
+import { expect, test, type Browser, type Page } from './fixtures';
 
 test.skip(!process.env.E2E_BASE_URL, 'needs staging: the database, R2, the frames worker and the test accounts');
 
@@ -19,7 +19,7 @@ const TOTAL_LINE = 'A spot check found a problem with your Squat 1, so your tota
 async function notEdgeCheck(p: Page) {
   await p.waitForLoadState('load');
   if (await p.getByText('Performing security verification', { exact: false }).count()) {
-    throw new Error("Render's edge bot check (Cloudflare) answered instead of the app; wait a while before running this again");
+    throw new Error("Render’s edge bot check (Cloudflare) answered instead of the app; wait a while before running this again");
   }
 }
 

@@ -13,16 +13,8 @@ import { keys } from '@/lib/r2';
 import { logEvent } from '@/lib/queue';
 import { clipAfterLights, REMAKE_FAULT_KEY } from '@/lib/card/clip-job';
 
-export const PRODUCTION_SERVICE = 'first-meet-web';
-
-export function testSigninOn(env: Record<string, string | undefined> = process.env, host?: string | null) {
-  if (env.STAGING_TEST_SIGNIN !== 'on') return false;
-  const service = env.RENDER_SERVICE_NAME;
-  if (service) return service !== PRODUCTION_SERVICE;
-  // No service name: go by the request's host, which must be staging's or this computer.
-  const h = (host ?? '').toLowerCase().split(':')[0];
-  return h.includes('staging') || h === 'localhost' || h === '127.0.0.1';
-}
+// staging's own rule lives in web/lib/staging.ts, which the mailer reads without this file's imports
+export { PRODUCTION_SERVICE, testSigninOn } from '@/lib/staging';
 
 export const TEST_ACCOUNTS = {
   referee: { email: 'test-referee@first-meet.invalid', cardName: 'Test referee', isReferee: true, next: '/referee' },
@@ -149,8 +141,8 @@ export async function setTestHourNow(db: Db, now = new Date()) {
 const H = 3_600_000;
 export type WindowButton = 'open-now' | 'close-now' | 'deadline-now';
 export const WINDOW_BUTTONS: Record<WindowButton, string> = {
-  'open-now': "Open the test meet's platform now",
-  'close-now': "Close the test meet's platform now",
+  'open-now': "Open the test meet’s platform now",
+  'close-now': "Close the test meet’s platform now",
   'deadline-now': 'Run the clip deadline now',
 };
 
@@ -303,7 +295,7 @@ export async function testGoodSquat(db: Db, now = new Date()): Promise<'no-meet'
 }
 
 /** Item 119's staging run: the switch that fails her next re-make, both its tries, through the real failure path. */
-export const REMAKE_FAULT_LABEL = "Make the test lifter's next clip re-make fail";
+export const REMAKE_FAULT_LABEL = "Make the test lifter’s next clip re-make fail";
 
 /**
  * "Make the test lifter's next clip re-make fail": the Barbell meet-week test lifter's next clip made again (item
@@ -322,7 +314,7 @@ export async function testRemakeFault(db: Db): Promise<boolean> {
 
 /** 3.4d step 1's staging check (Dec 2): the over-cap road, through the real worker. Read by `framesJob`. */
 export const OVER_CAP_TEST_KEY = 'test_referee_frames_over_cap';
-export const OVER_CAP_LABEL = "Make the test lifter's next referee frames go over the cap";
+export const OVER_CAP_LABEL = "Make the test lifter’s next referee frames go over the cap";
 
 /**
  * "Make the test lifter's next referee frames go over the cap": the next referee frames job for a meet-week test

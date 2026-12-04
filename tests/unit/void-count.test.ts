@@ -26,13 +26,13 @@ describe('voids in a row (item 112)', () => {
     expect(localStorage.getItem('fm-voids-a')).toBe('2');
   });
 
-  it("follows the server's count when it answers", () => {
+  it("follows the server’s count when it answers", () => {
     bumpVoids('a');
     syncVoids('a', 3);
     expect(bumpVoids('a')).toBe(4);
   });
 
-  it("the sheet takes the server's count if it came in time, else the phone's; the second sheet from the second on", () => {
+  it("the sheet takes the server’s count if it came in time, else the phone’s; the second sheet from the second on", () => {
     expect(voidsInRow(null, 2)).toBe(2);
     expect(voidsInRow(1, 2)).toBe(1);
     expect(voidsInRow(3, 1)).toBe(3);

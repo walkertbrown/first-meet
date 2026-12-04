@@ -36,7 +36,7 @@ export type MeetEvent =
    * "RACK!" or "DOWN!"; `noRep`: she never lifted, so nothing is sent. `void`: the bench had no
    * "Start!" out of the rack (3.4b), so nothing is sent and she films it again.
    */
-  | { type: 'end'; t: number; key: 'rack' | 'down'; noRep: boolean; void?: boolean; voidWhy?: VoidWhy; /** item 116: the bench's `rack_why` */ rackWhy?: RackWhy };
+  | { type: 'end'; t: number; key: 'rack' | 'down'; noRep: boolean; void?: boolean; voidWhy?: VoidWhy; /** item 116: the bench’s `rack_why` */ rackWhy?: RackWhy };
 
 export type MeetPhase = 'spot' | 'good-spot' | 'tap' | 'loaded' | 'lifting' | 'done';
 

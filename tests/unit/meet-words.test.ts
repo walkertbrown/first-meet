@@ -7,7 +7,7 @@ import { isFor } from '../../web/lib/live';
 const a = (o: Partial<Parameters<typeof meetResult>[0]>) => ({ call: null, lights: null, reason: null, red_rep: null, reps_declared: null, ...o });
 
 describe('meet words', () => {
-  it('white, red with the meet\'s depth sentence, close call', () => {
+  it('white, red with the meet’s depth sentence, close call', () => {
     expect(meetResult(a({ call: 'white' }))).toMatchObject({ title: 'Good lift', body: 'Your hips went below your knees and you stood tall. A referee would pass that.', lamps: ['white', 'white', 'white'] });
     const red = meetResult(a({ call: 'red', reason: 'depth' }))!;
     expect(red.reason).toEqual({ eyebrow: 'DEPTH', text: 'Almost. Your hips stopped just above your knees. Sit back a little further and take it again.' });
@@ -16,18 +16,18 @@ describe('meet words', () => {
     expect(meetResult(a({}))).toBeNull();
   });
 
-  it('a referee\'s 2–1, both ways', () => {
+  it('a referee’s 2–1, both ways', () => {
     expect(meetResult(a({ call: 'white', lights: ['white', 'red', 'white'] }))!.small).toBe('Two white lights and one red. Two whites is a good lift.');
     expect(meetResult(a({ call: 'red', reason: 'no_lockout', lights: ['red', 'white', 'red'] }))).toMatchObject({ small: 'One white light and two red.', lamps: ['red', 'white', 'red'] });
   });
 
   it('Home: the set as declared, and the red rep named', () => {
     expect(meetResult(a({ call: 'white', reps_declared: 10 }))!.body).toBe('All 10 reps counted. A referee would pass that.');
-    expect(meetResult(a({ call: 'white', reps_declared: 8, lift: 'bench' }))!.body).toBe("Your arms pressed up overhead, nearly straight, and you held them there. That's a good lift at First Meet.");
+    expect(meetResult(a({ call: 'white', reps_declared: 8, lift: 'bench' }))!.body).toBe("Your arms pressed up overhead, nearly straight, and you held them there. That’s a good lift at First Meet.");
     expect(meetResult(a({ call: 'red', reason: 'depth', reps_declared: 10, red_rep: 6 }))!.reason!.eyebrow).toBe('REP 6 · DEPTH');
   });
 
-  it('a Barbell bench goes to a referee (3.4b): "To a referee", unlit lamps, the plan\'s sentence', () => {
+  it('a Barbell bench goes to a referee (3.4b): "To a referee", unlit lamps, the plan’s sentence', () => {
     expect(meetResult(a({ call: 'close', reason: 'bench_referee', lift: 'bench' }))).toEqual({
       title: 'To a referee',
       bench: true,
@@ -38,26 +38,26 @@ describe('meet words', () => {
     expect(meetResult(a({ call: 'close', reason: 'depth', lift: 'bench' }))!.title).toBe('Close call');
   });
 
-  it('the bench\'s tap, lost bar and void sheet use the plan\'s words (3.4b)', () => {
+  it('the bench’s tap, lost bar and void sheet use the plan’s words (3.4b)', () => {
     expect(MEET_WORDS.bench).toMatchObject({
       tap: 'Tap the end of the bar on your screen.',
       tapSmall: 'So the phone can follow the bar.',
       lost: 'We lost the bar.',
       lostSmall: 'Tap the end of the bar again.',
       voidTitle: 'We lost the bar',
-      voidBody: "So we couldn't give you the start. This one doesn't count against you.",
+      voidBody: "So we couldn’t give you the start. This one doesn’t count against you.",
       filmAgain: 'Film again',
     });
   });
 
-  it("item 112: the void sheet follows its cause, the first in a row and the second, with the plan's words", () => {
+  it("item 112: the void sheet follows its cause, the first in a row and the second, with the plan’s words", () => {
     const words = (w: keyof typeof VOID_SHEETS, k: 'first' | 'second') => { const x = VOID_SHEETS[w][k]; return [x.title, x.body, x.button, x.again]; };
-    expect(words('no_start_5s', 'first')).toEqual(["We didn't get the start", 'The bar has to be still for "Start!". This one doesn\'t count against you.', 'Film again', 'tap']);
-    expect(words('no_start_5s', 'second')).toEqual(["We didn't get the start again", 'Lift the bar out and hold it still with your arms straight. Don\'t lower it until you hear "Start!". It can take a second. This one doesn\'t count against you either.', 'Film again', 'tap']);
-    expect(words('stuck', 'first')).toEqual(['We lost the bar', "So we couldn't give you the start. This one doesn't count against you.", 'Film again', 'tap']);
-    expect(words('stuck', 'second')).toEqual(['We lost the bar again', 'Your phone may be too far away to follow the bar. Move it as close as you can, with your head and feet still on the screen. This one doesn\'t count against you either.', 'Find my spot again', 'spot']);
+    expect(words('no_start_5s', 'first')).toEqual(["We didn’t get the start", 'The bar has to be still for “Start!”. This one doesn’t count against you.', 'Film again', 'tap']);
+    expect(words('no_start_5s', 'second')).toEqual(["We didn’t get the start again", 'Lift the bar out and hold it still with your arms straight. Don’t lower it until you hear “Start!”. It can take a second. This one doesn’t count against you either.', 'Film again', 'tap']);
+    expect(words('stuck', 'first')).toEqual(['We lost the bar', "So we couldn’t give you the start. This one doesn’t count against you.", 'Film again', 'tap']);
+    expect(words('stuck', 'second')).toEqual(['We lost the bar again', 'Your phone may be too far away to follow the bar. Move it as close as you can, with your head and feet still on the screen. This one doesn’t count against you either.', 'Find my spot again', 'spot']);
     expect(words('low_score', 'first')).toEqual(words('stuck', 'first'));
-    expect(words('low_score', 'second')).toEqual(['We lost the bar again', "We couldn't keep sight of the end of the bar. Check it's in good light and nothing is in front of it, then tap it again. This one doesn't count against you either.", 'Film again', 'tap']);
+    expect(words('low_score', 'second')).toEqual(['We lost the bar again', "We couldn’t keep sight of the end of the bar. Check it’s in good light and nothing is in front of it, then tap it again. This one doesn’t count against you either.", 'Film again', 'tap']);
     // the voice: nothing after "Rack!" when the phone never lost the bar
     expect(voidSaysLost('no_start_5s')).toBe(false);
     expect(voidSaysLost('stuck')).toBe(true);
@@ -114,8 +114,8 @@ describe('the attempt card pieces', () => {
     const { hudLine, sampleRepsLine, loadingLine } = await import('../../web/lib/stage/meet-words');
     expect(hudLine('Demo lifter', null, 'barbell')).toBe('Demo lifter · Barbell');
     expect(hudLine('June', '60–64', 'home')).toBe('June · 60–64 · Home');
-    expect(sampleRepsLine(1)).toBe("This sample is one rep, so it's judged as one.");
-    expect(sampleRepsLine(3)).toBe("This sample is 3 reps, so it's judged as 3.");
+    expect(sampleRepsLine(1)).toBe("This sample is one rep, so it’s judged as one.");
+    expect(sampleRepsLine(3)).toBe("This sample is 3 reps, so it’s judged as 3.");
     expect(loadingLine('home', 25)).toBe('One 25 lb dumbbell');
   });
 });
@@ -130,12 +130,12 @@ describe('Weight XL and the refused sheet', () => {
   });
   it('the refused sheet says the attempt is still hers (3.11)', async () => {
     const { REFUSED_WORDS } = await import('../../web/lib/stage/meet-words');
-    expect(REFUSED_WORDS).toEqual({ title: "Your clip didn't send", body: "Nothing was judged, so this attempt is still yours. Lift it again when you're ready." });
+    expect(REFUSED_WORDS).toEqual({ title: "Your clip didn’t send", body: "Nothing was judged, so this attempt is still yours. Lift it again when you’re ready." });
   });
-  it('a no-rep names her lift, and the commands are the plan\'s words', () => {
-    expect(noRepLine('squat', 'barbell')).toBe("We didn't see a squat. Try again when you're ready.");
-    expect(noRepLine('bench', 'home')).toBe("We didn't see an overhead press. Try again when you're ready.");
-    expect(noRepLine('squat', 'home')).toBe("We didn't see a goblet squat. Try again when you're ready.");
+  it('a no-rep names her lift, and the commands are the plan’s words', () => {
+    expect(noRepLine('squat', 'barbell')).toBe("We didn’t see a squat. Try again when you’re ready.");
+    expect(noRepLine('bench', 'home')).toBe("We didn’t see an overhead press. Try again when you’re ready.");
+    expect(noRepLine('squat', 'home')).toBe("We didn’t see a goblet squat. Try again when you’re ready.");
     expect(Object.values(COMMAND_TEXT)).toEqual(['SQUAT!', 'START!', 'PRESS!', 'RACK!', 'DOWN!']);
   });
 });

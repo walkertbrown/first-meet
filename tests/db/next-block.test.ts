@@ -33,7 +33,7 @@ describe.skipIf(!URL_)('the next block', () => {
     await db.update(meets).set({ blockStartsOn: '2027-03-01' }).where(eq(meets.slug, 'spring-2027'));
   });
 
-  it("reads the next block that hasn't started, Eastern: Winter's before Dec 7, Spring's after, then soon", async () => {
+  it("reads the next block that hasn’t started, Eastern: Winter’s before Dec 7, Spring’s after, then soon", async () => {
     expect(await nextBlockStarts(db, new Date('2026-11-09T12:00:00Z'))).toBe('Monday, December 7');
     expect(await nextBlockStarts(db, new Date('2026-12-07T04:00:00Z'))).toBe('Monday, December 7'); // 11 pm Dec 6 Eastern
     expect(await nextBlockStarts(db, new Date('2027-02-28T12:00:00Z'))).toBe('Monday, March 1');
@@ -48,7 +48,7 @@ describe.skipIf(!URL_)('the next block', () => {
 
 // plan 3.2 (approved Dec 1, after NerdCider's note on 2f1db34): the deploy's migrate step writes the real
 // meets, so production's /live shows Soo's countdown before anyone signs in.
-describe.skipIf(!URL_)("the deploy's seed of the real meets", () => {
+describe.skipIf(!URL_)("the deploy’s seed of the real meets", () => {
   const cols = (r: typeof meets.$inferSelect) => [r.slug, r.name, r.kind, r.status, r.opensAt?.toISOString(), r.closesAt?.toISOString(),
     r.liveAt?.toISOString(), r.blockStartsOn, r.flightHourCutoffAt?.toISOString(), r.clipDeadlineAt?.toISOString()];
 
@@ -70,7 +70,7 @@ describe.skipIf(!URL_)("the deploy's seed of the real meets", () => {
     } finally { await a.drop(); await b.drop(); }
   });
 
-  it("fills a date an existing row lacks and never moves one that's set", async () => {
+  it("fills a date an existing row lacks and never moves one that’s set", async () => {
     const a = await freshDb(2);
     try {
       await a.db.insert(meets).values({ slug: 'winter-2027', name: 'Winter 2027', kind: 'real' });

@@ -21,7 +21,7 @@ const edit = (f: (p: Pt[]) => void) => { const p = standing(); f(p); return p; }
 const FEET = 'Step back until we can see your feet.';
 const HEAD = 'Step back until we can see your head.';
 const TURN = 'Turn so your side faces the phone.';
-const LIGHT = "Move into the light. We can't see your knees.";
+const LIGHT = "Move into the light. We can’t see your knees.";
 
 const feetOut = (p: Pt[]) => { p[L.leftAnkle][1] = 0.99; p[L.leftHeel][1] = 0.995; };
 const headOut = (p: Pt[]) => { for (const i of [L.nose, L.leftEar, L.rightEar]) p[i][1] = 0.01; };
@@ -162,7 +162,7 @@ describe('front-on, for the Home overhead press (3.4c, 5.34)', () => {
     const s = checkSpot(editFront(p => { for (const i of [L.nose, L.leftEar, L.rightEar]) p[i][1] = 0.12; for (const i of [L.leftShoulder, L.rightShoulder, L.leftWrist, L.rightWrist]) p[i][1] = 0.18; for (const i of [L.leftElbow, L.rightElbow]) p[i][1] = 0.28; }), D, RULES, 'front');
     expect(s.room).toBe(false);
     expect(s.parts.head).toBe(false);
-    expect(s.line).toBe("Step back so there's room above your head for your arms.");
+    expect(s.line).toBe("Step back so there’s room above your head for your arms.");
   });
 
   it('feet out comes first, as side-on', () => {

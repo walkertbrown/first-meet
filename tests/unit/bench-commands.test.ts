@@ -69,7 +69,7 @@ describe('bench commands test, every rep (item 109; reps 2 and on are two reps o
     expect(over15).toBe(0);
   });
   for (const live of [undefined, 'tick', 'three'] as const) {
-    it(`the product's rules${live ? ` at the live cadence (${live})` : ''}: no Press! before the stop, 90% within 1 s, none past 1.5 s but press_late, lines 1-4`, () => {
+    it(`the product’s rules${live ? ` at the live cadence (${live})` : ''}: no Press! before the stop, 90% within 1 s, none past 1.5 s but press_late, lines 1-4`, () => {
       const { lines, sc, early, within1, over15 } = pressLines(RULES, live);
       expect(early).toEqual([]);
       expect(within1).toBeGreaterThanOrEqual(0.9 * sc.length);
@@ -79,7 +79,7 @@ describe('bench commands test, every rep (item 109; reps 2 and on are two reps o
     });
     // NerdCider's gap (Nov 20, 9:01 AM): the set's bench cuts start mid-lift, so only the whole phone path, from the
     // tap, shows a real pause the stuck rule blanks. None of 0.5 s or more (by eye) may read "not measured" for it.
-    it(`the product's rules${live ? ` at the live cadence (${live})` : ''}: no real pause of 0.5 s or more blanked by the stuck rule`, () => {
+    it(`the product’s rules${live ? ` at the live cadence (${live})` : ''}: no real pause of 0.5 s or more blanked by the stuck rule`, () => {
       const blanked = pressLines(RULES, live).sc.filter(r => r.pauseEnd - r.stop >= 0.5 && r.pauseStuck).map(r => `${r.id.slice(0, 4)}-r${r.rep}`);
       expect(blanked).toEqual([]);
     });
@@ -90,7 +90,7 @@ describe('bench commands test, every rep (item 109; reps 2 and on are two reps o
   // rule counted only near the tap, item 111.)
   const grid = score(RULES, undefined, { allReps: true }).rows;
   for (const live of ['tick', 'three'] as const) {
-    it(`at the live cadence (${live}), no command in the clip moves by more than two of the clip's own frames`, () => {
+    it(`at the live cadence (${live}), no command in the clip moves by more than two of the clip’s own frames`, () => {
       const m = cadenceMoves(grid, score(RULES, undefined, { allReps: true, live }).rows);
       const over = m.filter(x => x.counted && x.frames! > 2).map(x => `${x.id} ${x.cmd} ${x.moved} s (${x.frames} frames)`);
       expect(over).toEqual([]);

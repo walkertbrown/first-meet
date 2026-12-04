@@ -55,11 +55,11 @@ describe('card PNGs, drawn off the server thread', () => {
     expect(drawPng(<StoryCard v={{ ...v, name: 'Drawn Twice' }} />, FORMATS.story)).not.toBe(a);
   }, 90_000);
 
-  it("the tree is plain: components called, fragments flattened, nothing a thread can't take", () => {
+  it("the tree is plain: components called, fragments flattened, nothing a thread can’t take", () => {
     const Name = ({ n }: { n: string }) => <><span>{n}</span>{false}{null}</>;
     expect(plainTree(<div style={{ display: 'flex' }}><Name n="Rosa" />{3}</div>)).toEqual(
       { type: 'div', props: { style: { display: 'flex' }, children: [[{ type: 'span', props: { children: 'Rosa' } }, null, null], 3] } });
-    expect(() => plainTree({} as never)).toThrow("a card can't draw");
+    expect(() => plainTree({} as never)).toThrow("a card can’t draw");
     expect(JSON.parse(JSON.stringify(plainTree(<StoryCard v={june} />)))).toEqual(plainTree(<StoryCard v={june} />));
   });
 });
@@ -109,7 +109,7 @@ describe('the drawing line', () => {
     expect(await drawPng(post('Hung Card'), FORMATS.post)).toBeInstanceOf(Buffer);
   }, 300_000);
 
-  it("a clip run's end card behind a long line: told to ask again, never a failure, and drawn before the line", async () => {
+  it("a clip run’s end card behind a long line: told to ask again, never a failure, and drawn before the line", async () => {
     const line = Array.from({ length: 4 }, (_, i) => drawPng(post(`Long Line ${i}`), FORMATS.post));
     const done = new Set<number>();
     line.forEach((p, i) => p.then(() => done.add(i)));

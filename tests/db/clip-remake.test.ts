@@ -246,7 +246,7 @@ describe.skipIf(!URL_)('item 119: her clip made again when her end card changes'
     expect(await line(clip)).toBe(false);
   });
 
-  describe("staging's \"Give the test lifter good bench and deadlift attempts now\"", () => {
+  describe("staging’s \"Give the test lifter good bench and deadlift attempts now\"", () => {
     async function testLifter() {
       let [meet] = await db.select().from(meets).where(eq(meets.slug, TEST_MEET_SLUG));
       meet ??= (await db.insert(meets).values({ slug: TEST_MEET_SLUG, name: 'Test meet', kind: 'test', status: 'open' }).returning())[0];
@@ -255,7 +255,7 @@ describe.skipIf(!URL_)('item 119: her clip made again when her end card changes'
       return { meet, l };
     }
 
-    it("staging's good squat (who=good-squat): her squat 1 as the bot's three whites at her opener, then the good presses work", async () => {
+    it("staging’s good squat (who=good-squat): her squat 1 as the bot’s three whites at her opener, then the good presses work", async () => {
       const { meet, l } = await testLifter();
       await db.delete(attempts).where(eq(attempts.lifterId, l.id));
       // her saved openers: squat 1 declared at 120
@@ -320,7 +320,7 @@ describe.skipIf(!URL_)('item 119: her clip made again when her end card changes'
       expect((await att(clip!)).clipStatus).toBe('ready');
     });
 
-    it('"Make the test lifter\'s next clip re-make fail": her re-make fails both tries through the run\'s fault, then it\'s used up', async () => {
+    it('"Make the test lifter’s next clip re-make fail": her re-make fails both tries through the run’s fault, then it’s used up', async () => {
       const { meet, l } = await testLifter();
       await db.delete(attempts).where(eq(attempts.lifterId, l.id));
       await db.update(meets).set({ closesAt: new Date(Date.now() + 3_600_000) }).where(eq(meets.id, meet.id));
@@ -367,7 +367,7 @@ describe.skipIf(!URL_)('item 119: her clip made again when her end card changes'
       expect((await failedRemakes(db)).map(r => r.lifterId)).not.toContain(l.id);
     });
 
-    it("the switch fails no other lifter's re-make, and nothing with item 119 off", async () => {
+    it("the switch fails no other lifter’s re-make, and nothing with item 119 off", async () => {
       const { l } = await testLifter();
       expect(await testRemakeFault(db)).toBe(true);
       const x = await made();

@@ -30,8 +30,8 @@ describe('demo sample lifts', () => {
 describe('the HUD line under "SAMPLE LIFT" on a Home attempt (5.36)', () => {
   test('one rep, and more', async () => {
     const { sampleRepsLine } = await import('../../web/lib/demo');
-    expect(sampleRepsLine(1)).toBe("This sample is one rep, so it's judged as one.");
-    expect(sampleRepsLine(3)).toBe("This sample is 3 reps, so it's judged as 3.");
+    expect(sampleRepsLine(1)).toBe("This sample is one rep, so it’s judged as one.");
+    expect(sampleRepsLine(3)).toBe("This sample is 3 reps, so it’s judged as 3.");
   });
   test('every clip says how many reps it has', () => {
     for (const c of samples.clips) expect(c.meet.reps).toBeGreaterThanOrEqual(1);

@@ -6,7 +6,7 @@ export function RecipeBody({ r }: { r: Recipe }) {
   const watch = `https://www.youtube.com/watch?v=${id}`;
   return (
     <article className="recipe">
-      <p className="eyebrow">This week&apos;s recipe · Week {r.week}</p>
+      <p className="eyebrow">This week’s recipe · Week {r.week}</p>
       <h1 className="sheet-title recipe-title">
         {r.dish} <span className="hangul" lang="ko">{r.hangul}</span>
       </h1>
@@ -31,8 +31,8 @@ export function RecipeBody({ r }: { r: Recipe }) {
       <h2>Ingredients</h2>
       <ul>{r.ingredients.map(i => <li key={i}>{i}</li>)}</ul>
       <p><span className="strong">Vegetarian?</span> {r.vegetarian}</p>
-      <h2>How it&apos;s worked out</h2>
-      <p className="small">Ingredients are from Soo&apos;s video. Protein is worked out by the First Meet team from USDA FoodData Central, and is approximate.</p>
+      <h2>How it’s worked out</h2>
+      <p className="small">Ingredients are from Soo’s video. Protein is worked out by the First Meet team from USDA FoodData Central, and is approximate.</p>
       <p><a className="link" href={watch}>Watch on YouTube</a></p>
     </article>
   );

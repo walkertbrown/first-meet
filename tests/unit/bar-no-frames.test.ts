@@ -236,7 +236,7 @@ describe('lost after a normal "Press!" (item 116, 3.4b)', () => {
     expect(r.rack!.rackWhy).toBe('lost');
     expect(Math.min(...r.c.frozeFrom.filter(f => f > 2000))).toBeLessThan(r.press!.t);
   });
-  it('the guard is on in shared/rules.json, counting from Press! (Walker\'s yes, 1:03 AM)', () => expect(BAR_RULES.guardAfterPress).toBe('from'));
+  it('the guard is on in shared/rules.json, counting from Press! (Walker’s yes, 1:03 AM)', () => expect(BAR_RULES.guardAfterPress).toBe('from'));
   it('guard off and item 117 off: the same stall mid-press is never marked lost', () => {
     const r = bench({ freeze: pa => (pa === null ? null : pa + 1000), upMs: 3000, until: 25000, rules: { guardAfterPress: false, samePoint: false } });
     expect(r.rack?.rackWhy).not.toBe('lost');

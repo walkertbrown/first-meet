@@ -41,3 +41,10 @@ export async function missingSamples(head: (key: string) => Promise<unknown>, wa
   const have = await Promise.all(want.map(k => head(k)));
   return want.filter((_, i) => !have[i]);
 }
+
+/** `parts.judge_commit` and `parts.judge_commit_at` (2.1, NerdCider and The Playner, Dec 2): the commit in the judge
+ *  Workflow's latest result, short, and that result's time, so a deploy can be checked from outside without signing in.
+ *  A time from before the merge means nothing has been judged since, not an old judge. Information only: never `ok`. */
+export function withJudgeCommit(h: Health, judge: { commit: string; at: string } | null): Health {
+  return { ...h, parts: { ...h.parts, judge_commit: judge ? judge.commit.slice(0, 7) : 'none yet', judge_commit_at: judge ? judge.at : 'none yet' } };
+}

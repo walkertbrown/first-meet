@@ -93,7 +93,7 @@ describe.skipIf(!PY)('the server follows the plate the way the phone does', () =
     console.log('synthetic', JSON.stringify(r));
   });
 
-  it("a real clip's 15 fps grey frames, made by plate.py", () => {
+  it("a real clip’s 15 fps grey frames, made by plate.py", () => {
     const dir = mkdtempSync(join(tmpdir(), 'plate-clip-'));
     execFileSync(PY!, [CLI, 'grey', join(__dirname, '../clips/deadlift-demo.webm'), dir]);
     const meta = JSON.parse(readFileSync(join(dir, 'grey.json'), 'utf8'));

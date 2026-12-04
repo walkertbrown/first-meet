@@ -45,16 +45,25 @@ describe('a meet attempt on the phone', () => {
 
   it('deadlift: no start command, "Down!" at the lockout', () => {
     const p = poses('deadlift-demo');
-    const { said, ct } = run(p.frames, p, 'deadlift');
+    const { said, ct } = run(inSetup(p), p, 'deadlift');
     expect(said).toEqual(['down']);
     expect(ct.down).toBeGreaterThan(0);
     expect(ok(ct, 'deadlift')).toBeNull();
   });
 
+  // The demo clip opens with her already at the bar, and "Weights ready." comes 1.5 s after "Good spot.", by
+  // which time her first pull has begun. The window opens only once she's seen bent after the soft command
+  // (3.4, item 122), so she's held in her set-up (her 0.47 s frame, hip 79°) until the command has been said.
+  const inSetup = (p: { frames: Frame[] }) => {
+    const bent = p.frames.find(f => f.t >= 467)!;
+    const hold = Array.from({ length: 30 }, (_, i) => ({ ...bent, t: i * 67 }));
+    return [...hold, ...p.frames.filter(f => f.t >= 467).map(f => ({ ...f, t: f.t - 467 + 30 * 67 }))];
+  };
+
   it('Home deadlift: "Down!" after each rep, the last one ends it', () => {
     const p = poses('deadlift-demo');
     // the demo clip has two pulls in it: her two reps
-    const { evs, said, ct } = run(p.frames, p, 'deadlift', 2);
+    const { evs, said, ct } = run(inSetup(p), p, 'deadlift', 2);
     expect(evs.filter(e => e.type === 'rep').map(e => [(e as { k: number }).k, (e as { down: boolean }).down])).toEqual([[1, true], [2, false]]);
     expect(said).toEqual(['down', 'down']);
     expect(ct.down).toBe(ct.rep_2);
@@ -63,7 +72,7 @@ describe('a meet attempt on the phone', () => {
 
   it('Home deadlift: she stops short of her reps, "Down!" once she has stood still for a while', () => {
     const p = poses('deadlift-demo');
-    const frames = p.frames;
+    const frames = inSetup(p);
     const last = frames[frames.length - 1];
     const rest = Array.from({ length: Math.ceil((RULES.deadlift.homeNoRepMs + 1000) / 33) }, (_, i) => ({ ...last, t: last.t + 33 * (i + 1) }));
     const { evs, ct } = run([...frames, ...rest], p, 'deadlift', 3);
@@ -75,7 +84,7 @@ describe('a meet attempt on the phone', () => {
   // the stage waits this long after "Good spot." for the soft command: she stands there first
   const LEAD = RULES.tryALift.goodSpotToStandTallMs + 200;
 
-  it('Barbell bench (3.4b): "Tap the end of the bar", her tap, "Bar is loaded.", then the bar\'s "Start!", "Press!", "Rack!"', () => {
+  it('Barbell bench (3.4b): "Tap the end of the bar", her tap, "Bar is loaded.", then the bar’s "Start!", "Press!", "Rack!"', () => {
     const m = new MeetLift(DIMS, 'bench', { skipFrameCheck: true });
     expect(m.byBar).toBe(true);
     // the spot, then "Good spot." held, then the tap is asked for; poses stop counting there
@@ -156,7 +165,7 @@ describe('a meet attempt on the phone', () => {
     expect(ok(ct, 'bench')).toBeNull();
   });
 
-  it('the words on screen match each lift\'s commands (5.25 step 5)', () => {
+  it('the words on screen match each lift’s commands (5.25 step 5)', () => {
     expect(liftCommands('squat', 'barbell')).toEqual({ calls: ['SQUAT!'], end: 'RACK!' });
     expect(liftCommands('bench', 'barbell')).toEqual({ calls: ['START!', 'PRESS!'], end: 'RACK!' });
     expect(liftCommands('bench', 'home')).toEqual({ calls: ['START!'], end: 'RACK!' });

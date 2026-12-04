@@ -3,7 +3,7 @@
 // cycle good lift, no lift, close call; the test referee saves each close call with three whites.
 // With FAULT=clip on the staging web service (item 102), CLIP_EXPECT=failed checks the other ending: "Your clip couldn't
 // be made." with "Try again", and after the second failure "We've told the team." with no button.
-import { expect, test, type Page } from '@playwright/test';
+import { expect, test, type Page } from './fixtures';
 
 test.skip(!process.env.E2E_BASE_URL, 'needs staging: the database, R2, the judge, the test referee and the clip run');
 
@@ -17,7 +17,7 @@ async function notEdgeCheck(p: Page) {
   // a refresh the edge refuses turns into a full page load, so let any load finish first
   await p.waitForLoadState('load');
   const check = p.getByText('Performing security verification', { exact: false });
-  if (await check.count()) throw new Error("Render's edge bot check (Cloudflare) answered instead of the app; wait a while before running this again");
+  if (await check.count()) throw new Error("Render’s edge bot check (Cloudflare) answered instead of the app; wait a while before running this again");
 }
 
 async function joinDemo(page: Page) {
@@ -46,7 +46,7 @@ async function liftOne(page: Page): Promise<string> {
   await expect(title).toBeVisible({ timeout: 5 * 60_000 });
   const t = (await title.textContent())!.trim();
   if (t !== 'Close call') return t;
-  const href = await page.getByRole('link', { name: "See the referee's side of this close call" }).getAttribute('href');
+  const href = await page.getByRole('link', { name: "See the referee’s side of this close call" }).getAttribute('href');
   // her own session: the demo's close call is hers to see
   const ref = await page.context().newPage();
   try {
@@ -57,7 +57,7 @@ async function liftOne(page: Page): Promise<string> {
     // wait for the save's answer: closing the tab first cancels the request when staging is slow (CI on bee6c4a)
     const saved = ref.waitForResponse(r => r.request().method() === 'POST' && /\/api\/referee\//.test(r.url()), { timeout: 60_000 });
     await ref.getByRole('button', { name: 'Save the lights' }).click();
-    expect((await saved).ok(), 'the referee\'s save').toBe(true);
+    expect((await saved).ok(), 'the referee’s save').toBe(true);
   } finally { await ref.close(); }
   await expect(page.locator('.result.on h2', { hasText: 'Good lift' })).toBeVisible({ timeout: 60_000 });
   return 'Good lift';
@@ -71,7 +71,7 @@ async function declareNext(page: Page, lift: string, next: number) {
   await expect(page.getByRole('article', { name: new RegExp(`^${lift}, Attempt ${next} of 3`, 'i') })).toBeVisible({ timeout: 30_000 });
 }
 
-test(`the demo meet to a total on staging: her card's clip is ${expectFailed ? "couldn't be made (FAULT=clip)" : 'made'}, and the certificate prints on one sheet`, async ({ browser }) => {
+test(`the demo meet to a total on staging: her card’s clip is ${expectFailed ? "couldn’t be made (FAULT=clip)" : 'made'}, and the certificate prints on one sheet`, async ({ browser }) => {
   test.setTimeout(45 * 60_000);
   const ctx = await browser.newContext();
   const page = await ctx.newPage();
@@ -127,7 +127,7 @@ test(`the demo meet to a total on staging: her card's clip is ${expectFailed ? "
       const t0 = Date.now();
       await page.goto('/me/card', { waitUntil: 'domcontentloaded' });
       const honest = page.locator('.card-page .caption.honest');
-      const wait = page.getByText("Your card is still being drawn. It's worth the wait.", { exact: true });
+      const wait = page.getByText("Your card is still being drawn. It’s worth the wait.", { exact: true });
       await expect(honest).toBeVisible({ timeout: 30_000 });
       await expect(page.locator('.card-frame.story.drawing:not([data-drawn])')).toHaveCount(1);
       await page.waitForTimeout(Math.max(0, 4500 - (Date.now() - t0)));
@@ -184,7 +184,7 @@ test(`the demo meet to a total on staging: her card's clip is ${expectFailed ? "
       // item 99: the demo's clips are "Only the judges", so her clip isn't on her card link until she shares it
       // item 119: its src carries ?v=<the card's content hash> (card/page.tsx's clip.version), so a clip made again is fetched anew
       const src = (await frame.locator('video').getAttribute('src')) ?? '';
-      expect(src, 'her clip is the card link\'s .mp4').toMatch(/^\/api\/card\/[^/.?]+\.mp4(\?v=[\w-]+)?$/);
+      expect(src, 'her clip is the card link’s .mp4').toMatch(/^\/api\/card\/[^/.?]+\.mp4(\?v=[\w-]+)?$/);
       const token = src.match(/^\/api\/card\/([^/.?]+)\.mp4/)![1];
       await expect(page.getByText('Your clip is only for you until you share it. Sharing it makes this clip, and only this clip, public.', { exact: true })).toBeVisible();
       const anon = await browser.newContext();
@@ -231,7 +231,7 @@ test(`the demo meet to a total on staging: her card's clip is ${expectFailed ? "
         // 429 or 403) is the edge, not the app; any other failure is ours.
         const res = await shareSave;
         if (!res.ok() && /cloudflare/i.test(res.headers()['server'] ?? '') && [403, 429].includes(res.status())) {
-          throw new Error(`Render's edge bot check (Cloudflare ${res.status()}) refused her share save; wait a while before running this again`);
+          throw new Error(`Render’s edge bot check (Cloudflare ${res.status()}) refused her share save; wait a while before running this again`);
         }
         expect(res.status(), 'her share save').toBe(200);
         await expect(page.getByText('Your clip is on your card link now. Anyone with the link can watch it.', { exact: true })).toBeVisible();
@@ -260,7 +260,7 @@ test(`the demo meet to a total on staging: her card's clip is ${expectFailed ? "
         };
         const before = await failedCount();
         step(`ops before: ${before}`);
-        await expect(frame.getByRole('heading', { name: "Your clip couldn't be made." })).toBeVisible({ timeout: 15 * 60_000 });
+        await expect(frame.getByRole('heading', { name: "Your clip couldn’t be made." })).toBeVisible({ timeout: 15 * 60_000 });
         await expect(frame.getByText('Your card is ready to share. You can try the clip again.', { exact: true })).toBeVisible();
         step('first failure on her card');
         await ops.waitForTimeout(12_000); // one more of /ops's own refreshes
@@ -269,13 +269,13 @@ test(`the demo meet to a total on staging: her card's clip is ${expectFailed ? "
         await frame.getByRole('button', { name: 'Try again' }).click();
         step('Try again pressed');
         await expect(frame.getByText(CARD_MAKING, { exact: true })).toBeVisible();
-        await expect(frame.getByText("We've told the team.", { exact: true })).toBeVisible({ timeout: 15 * 60_000 });
+        await expect(frame.getByText("We’ve told the team.", { exact: true })).toBeVisible({ timeout: 15 * 60_000 });
         await expect(frame.getByRole('button', { name: 'Try again' })).toHaveCount(0);
         step('final failure on her card');
         // it stays after a reload: it's what was saved
         await page.reload();
         await page.getByRole('radio', { name: 'Clip' }).check();
-        await expect(frame.getByText("We've told the team.", { exact: true })).toBeVisible({ timeout: 30_000 });
+        await expect(frame.getByText("We’ve told the team.", { exact: true })).toBeVisible({ timeout: 30_000 });
         await expect(frame.getByRole('button', { name: 'Try again' })).toHaveCount(0);
         step('reloaded: still final');
         await expect.poll(failedCount, { message: '/ops "Clips that failed" counts hers', timeout: 60_000, intervals: [5000] }).toBe(before + 1);

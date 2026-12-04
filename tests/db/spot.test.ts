@@ -8,12 +8,13 @@ import { attempts, lifters, meets, opsSettings, refereeJobs, reviews, spotChecks
 import { LIFTS } from '../../web/lib/meet';
 import { keys } from '../../web/lib/r2';
 import { boardFinalReady } from '../../web/lib/meet-window';
-import { framesJob, framesStarted, lease, runJob, setSetting, spotTick, sweep, takeFrames, TEST_ANSWERS_KEY, type FrameStore } from '../../web/lib/referee/bot';
+import { framesJob, framesStarted, lease, runJob, setSetting, spotTick, sweep, takeFrames, takeTestAnswer, TEST_ANSWERS_KEY, type FrameStore } from '../../web/lib/referee/bot';
 import { changeLights } from '../../web/lib/referee';
 import { decideSpot, landSpot, notSameLifter, spotChecksDone, topThree } from '../../web/lib/referee/spot';
 import { meetLifters } from '../../web/lib/host-data';
 import { resultsLines, spotChangedLine } from '../../web/lib/referee/spot';
 import { spotDesk } from '../../web/lib/referee/spot-desk';
+import { PRODUCTION_SERVICE } from '../../web/lib/test-signin';
 import { freshDb, MemStore, URL_ } from './setup';
 
 class FramesStore extends MemStore implements FrameStore {
@@ -131,6 +132,30 @@ describe.skipIf(!URL_)('spot checks', () => {
     expect(await decideSpot(db, bea.id, null, { outcome: 'problem', problems: [{ kind: 'weight_not_visible', attemptId: a.id }] })).toBe('final');
   });
 
+  it("one test answer sends one lifter to the bot, even when the desk's page and the worker's tick run at once (CI, Dec 3)", async () => {
+    await db.delete(opsSettings);
+    const m = await meet('test-answer-race');
+    const ls = [await lifter(m.id, 'Rae', 140), await lifter(m.id, 'Sol', 130), await lifter(m.id, 'Tam', 120)];
+    await setSetting(db, TEST_ANSWERS_KEY, 'spot_weight_1');
+    await Promise.all(Array.from({ length: 6 }, () => spotTick(db, STAGING)));
+    const rows = await Promise.all(ls.map(l => spot(l.id)));
+    expect(rows.every(Boolean)).toBe(true);
+    expect(rows.filter(r => r.jobId)).toHaveLength(1);
+    expect((await db.select().from(opsSettings)).find(s => s.key === TEST_ANSWERS_KEY)?.value ?? null).toBeNull();
+  });
+
+  it('taking the test answer: of ten callers at once, one gets it; a different answer is left alone; never on production', async () => {
+    await db.delete(opsSettings);
+    await setSetting(db, TEST_ANSWERS_KEY, 'spot_weight_1');
+    const got = await Promise.all(Array.from({ length: 10 }, () => takeTestAnswer(db, 'spot_weight_1', STAGING)));
+    expect(got.filter(Boolean)).toHaveLength(1);
+    await setSetting(db, TEST_ANSWERS_KEY, 'errors_30m');
+    expect(await takeTestAnswer(db, 'spot_weight_1', STAGING)).toBe(false);
+    expect(await takeTestAnswer(db, 'errors_30m', { ...STAGING, RENDER_SERVICE_NAME: PRODUCTION_SERVICE })).toBe(false);
+    expect((await db.select().from(opsSettings)).find(s => s.key === TEST_ANSWERS_KEY)?.value).toBe('errors_30m');
+    await db.delete(opsSettings);
+  });
+
   it("phase 5's done: her red bombs her out, the 4th moves in and gets a check, she stays on the desk, and Checked puts her back", async () => {
     await db.delete(opsSettings);
     const m = await meet('moves-in');
@@ -166,7 +191,7 @@ describe.skipIf(!URL_)('spot checks', () => {
     expect(await spotChecksDone(db, m.id)).toEqual({ done: true, waiting: 0 });
   });
 
-  it("the bot's finding and its reds land together: while the red waits, nothing of the finding shows (staging, Dec 1)", async () => {
+  it("the bot’s finding and its reds land together: while the red waits, nothing of the finding shows (staging, Dec 1)", async () => {
     // Staging's run at 2a1327f caught /referee/spot with the bot's line and squat 1's red, but her place still "1st · 580 kg".
     await db.delete(opsSettings);
     const m = await meet('lands-together');
@@ -213,7 +238,7 @@ describe.skipIf(!URL_)('spot checks', () => {
     return row.jobId!;
   }
 
-  it("NerdCider's 5: the job is done only with its finding; if the finding can't land, the job is tried again, never lost", async () => {
+  it("NerdCider’s 5: the job is done only with its finding; if the finding can’t land, the job is tried again, never lost", async () => {
     await db.delete(opsSettings);
     const m = await meet('never-lost');
     const ru = await lifter(m.id, 'Ru', 100);
@@ -247,7 +272,7 @@ describe.skipIf(!URL_)('spot checks', () => {
     expect(await runJob(db, jobId, 'spot-a', { store, client: null, env: STAGING })).toBe('gone');
   });
 
-  it("NerdCider's 6: \"Checked\" undoes only the spot red; a referee's later change of the lights stands", async () => {
+  it("NerdCider’s 6: \"Checked\" undoes only the spot red; a referee’s later change of the lights stands", async () => {
     await db.delete(opsSettings);
     const m = await meet('referee-stands');
     const su = await lifter(m.id, 'Su', 100);
@@ -304,7 +329,7 @@ describe.skipIf(!URL_)('spot checks', () => {
     expect(await spotChecksDone(db, m.id)).toEqual({ done: true, waiting: 0 });
   });
 
-  it("a person's Problem reds the attempt; an attempt already red stays red; 'not the same lifter' shows on /ops only", async () => {
+  it("a person’s Problem reds the attempt; an attempt already red stays red; 'not the same lifter' shows on /ops only", async () => {
     const m = await meet('person');
     const di = await lifter(m.id, 'Di', 100);
     await spotTick(db, STAGING);

@@ -1,7 +1,7 @@
 // Plan 5.1's recipe card and 5.20's week page, on the running site.
-import { expect, test } from '@playwright/test';
+import { expect, test } from './fixtures';
 
-test('the landing card opens week 1\'s recipe, with Soo\'s video in a 9:16 frame', async ({ page }) => {
+test('the landing card opens week 1\'s recipe, with Soo’s video in a 9:16 frame', async ({ page }) => {
   await page.goto('/');
   const card = page.locator('.recipe-card');
   await expect(card.getByText('Kimchi jjigae')).toBeVisible();
@@ -10,7 +10,7 @@ test('the landing card opens week 1\'s recipe, with Soo\'s video in a 9:16 frame
   await card.getByRole('link', { name: 'Open recipe' }).click();
 
   await expect(page).toHaveURL(/\/recipes\/1$/);
-  await expect(page.getByText('This week\'s recipe · Week 1', { exact: false })).toBeVisible();
+  await expect(page.getByText('This week’s recipe · Week 1', { exact: false })).toBeVisible();
   await expect(page.getByRole('heading', { level: 1 })).toContainText('Kimchi jjigae');
   await expect(page.getByText('Love Soo on YouTube · Kimchi Jjigae with only 5 ingredients!')).toBeVisible();
   await expect(page.getByText('protein a serving · serves 2')).toBeVisible();
@@ -36,7 +36,7 @@ test('a week with no recipe is a 404', async ({ page }) => {
 });
 
 for (const scheme of ['light', 'dark'] as const) {
-  test(`the obangsaek band's white and black are fixed colours (${scheme})`, async ({ page }) => {
+  test(`the obangsaek band’s white and black are fixed colours (${scheme})`, async ({ page }) => {
     await page.emulateMedia({ colorScheme: scheme });
     await page.goto('/recipes/1');
     const seg = (n: number) => page.locator(`.recipe-band i:nth-child(${n})`).evaluate(e => {
@@ -57,7 +57,7 @@ for (const scheme of ['light', 'dark'] as const) {
 }
 
 for (const width of [390, 360]) {
-  test(`the landing card's Hangul never breaks inside the word (${width} px)`, async ({ page }) => {
+  test(`the landing card’s Hangul never breaks inside the word (${width} px)`, async ({ page }) => {
     await page.setViewportSize({ width, height: 844 });
     await page.goto('/');
     const h = page.locator('.recipe-card .hangul');
@@ -68,7 +68,7 @@ for (const width of [390, 360]) {
   });
 }
 
-test('the recipe page\'s eyebrow and Small line keep their sizes inside the page (13/16, 15/22)', async ({ page }) => {
+test('the recipe page’s eyebrow and Small line keep their sizes inside the page (13/16, 15/22)', async ({ page }) => {
   await page.goto('/recipes/1');
   const eyebrow = page.locator('.recipe .eyebrow');
   await expect(eyebrow).toHaveCSS('font-size', '13px');
@@ -79,12 +79,13 @@ test('the recipe page\'s eyebrow and Small line keep their sizes inside the page
   await expect(page.getByRole('listitem').first()).toHaveCSS('font-size', '17px');
 });
 
-for (const path of ['/does-not-exist', '/recipes/2', '/privacy']) {
-  test(`a page that doesn't exist is 3.11's "Not here", in the site's frame (${path})`, async ({ page }) => {
+// /privacy was here until phase 6 made it a page (5.38); /rules/nope is a path under a page that exists
+for (const path of ['/does-not-exist', '/recipes/2', '/rules/nope']) {
+  test(`a page that doesn’t exist is 3.11's "Not here", in the site’s frame (${path})`, async ({ page }) => {
     const res = await page.goto(path);
     expect(res?.status()).toBe(404);
     await expect(page.getByRole('heading', { level: 1, name: 'Not here' })).toBeVisible();
-    await expect(page.getByText("This page doesn't exist, or it moved.")).toBeVisible();
+    await expect(page.getByText("This page doesn’t exist, or it moved.")).toBeVisible();
     await expect(page.getByRole('link', { name: 'First Meet, home' })).toBeVisible();
     await expect(page.locator('footer')).toBeVisible();
     await page.getByRole('link', { name: 'Go to First Meet' }).click();

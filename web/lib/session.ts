@@ -35,6 +35,22 @@ export function decodeSession(value: string | undefined | null, now = Date.now()
   } catch { return null; }
 }
 
+/** Any small JSON value, signed the same way: "<payload>.<hmac>". Used by the join cookie (5.8–5.12). */
+export function signValue(v: unknown, key?: string) {
+  const payload = Buffer.from(JSON.stringify(v)).toString('base64url');
+  return `${payload}.${mac(payload, key)}`;
+}
+
+export function readSigned<T>(value: string | undefined | null, key?: string): T | null {
+  if (!value) return null;
+  const [payload, sig] = value.split('.');
+  if (!payload || !sig) return null;
+  const want = Buffer.from(mac(payload, key));
+  const got = Buffer.from(sig);
+  if (want.length !== got.length || !timingSafeEqual(want, got)) return null;
+  try { return JSON.parse(Buffer.from(payload, 'base64url').toString()) as T; } catch { return null; }
+}
+
 export function cookieHeader(value: string, maxAge: number) {
   const secure = process.env.NODE_ENV === 'production' ? '; Secure' : '';
   return `${COOKIE}=${value}; Path=/; HttpOnly; SameSite=Lax; Max-Age=${maxAge}${secure}`;

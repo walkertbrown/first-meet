@@ -8,10 +8,10 @@ export type SpotLine =
   | 'Step back until we can see your feet.'
   | 'Step back until we can see your head.'
   | 'Turn so your side faces the phone.'
-  | "Move into the light. We can't see your knees."
+  | "Move into the light. We can’t see your knees."
   // the Home overhead press, filmed front-on (3.4c, 5.34)
   | 'Turn to face the phone.'
-  | "Step back so there's room above your head for your arms.";
+  | "Step back so there’s room above your head for your arms.";
 
 /**
  * Which way she stands to the phone: side-on for every lift but the Home overhead press, which is
@@ -62,16 +62,16 @@ export function checkSpot(p: Pt[] | null, d: Dims, rules: Rules = RULES, view: S
     const parts = { head: headSeen && room, hips, knees, feet };
     if (!feet) line = 'Step back until we can see your feet.';
     else if (!headSeen) line = 'Step back until we can see your head.';
-    else if (!room) line = "Step back so there's room above your head for your arms.";
+    else if (!room) line = "Step back so there’s room above your head for your arms.";
     else if (!facing) line = 'Turn to face the phone.';
-    else if (!hips || !knees) line = "Move into the light. We can't see your knees.";
+    else if (!hips || !knees) line = "Move into the light. We can’t see your knees.";
     return { parts, sideOn, facing, room, ok: line === null, line };
   }
   const parts = { head: headSeen, hips, knees, feet };
   if (!feet) line = 'Step back until we can see your feet.';
   else if (!headSeen) line = 'Step back until we can see your head.';
   else if (!sideOn) line = 'Turn so your side faces the phone.';
-  else if (!hips || !knees) line = "Move into the light. We can't see your knees.";
+  else if (!hips || !knees) line = "Move into the light. We can’t see your knees.";
   return { parts, sideOn, facing, room: true, ok: line === null, line };
 }
 

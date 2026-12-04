@@ -52,7 +52,7 @@ export function BotBoard({ attemptId, side, play = false, looking }: {
     timers.current = [0, 1, 2].map(k => window.setTimeout(() => {
       setLit(k + 1);
       thock(lamps[k].light === 'red');
-      if (k === 2) setSaid(`The referee bot's lights: ${lamps.map(l => l.light).join(', ')}.`);
+      if (k === 2) setSaid(`The referee bot’s lights: ${lamps.map(l => l.light).join(', ')}.`);
     }, k * STEP_MS));
     return () => { timers.current.forEach(t => window.clearTimeout(t)); };
     // `side` changes from deciding to decided once; its lamps don't change after

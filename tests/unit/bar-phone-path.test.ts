@@ -67,7 +67,7 @@ describe('the stuck guard on "frame" (item 114, "Skipped frames")', () => {
     cam.push([t, still ? 0.5 : 0.3 + k * 0.004, still ? 0.42 : 0.3 + k * 0.004, 0.6]);
   }
   const still = cam.filter(p => p[0] >= 3000 && p[0] <= 4000);
-  it('a stretch is its last time less its first plus the median gap, so skipped frames don\'t shorten it', () => {
+  it('a stretch is its last time less its first plus the median gap, so skipped frames don’t shorten it', () => {
     expect(still.length).toBeLessThan(BAR_RULES.stuckMs / 33.3);
     const s = stuckStretches(cam, CT, BAR_RULES, 'frame');
     expect(s).toHaveLength(1);
@@ -80,7 +80,7 @@ describe('the stuck guard on "frame" (item 114, "Skipped frames")', () => {
   });
 });
 
-describe("framesPath: the server's track stands in where the phone's is lost, for the frames only (3.4d step 1)", () => {
+describe("framesPath: the server’s track stands in where the phone’s is lost, for the frames only (3.4d step 1)", () => {
   const phone: BarPoint[] = [[0, 0.5, 0.3, 0.9], [100, 0.5, 0.31, 0.9], [200, 0.5, 0.32, 0.1], [900, 0.5, 0.4, 0.9], [1000, 0.5, 0.41, 0.9]];
   const server: BarPoint[] = [[67, 0.6, 0.3, 0.8], [400, 0.6, 0.35, 0.8], [600, 0.6, 0.38, 0], [1067, 0.6, 0.42, 0.8], [1200, 0.6, 0.43, 0.8]];
   it('fills a stretch of 500 ms or more with no phone point that counts, and after the last; keeps every phone point that counts', () => {
@@ -96,19 +96,19 @@ describe("framesPath: the server's track stands in where the phone's is lost, fo
     const tight: BarPoint[] = [[0, 0.5, 0.3, 0.9], [400, 0.5, 0.3, 0.9], [1200, 0.5, 0.3, 0.9]];
     expect(framesPath(tight, server).map(p => p[0])).toEqual([0, 400, 600, 1067, 1200]);
   });
-  it('with no server track the phone path is as it was; a phone path with nothing that counts takes the server\'s', () => {
+  it('with no server track the phone path is as it was; a phone path with nothing that counts takes the server’s', () => {
     expect(framesPath(phone, null)).toBe(phone);
     expect(framesPath(phone.map(([t, x, y]) => [t, x, y, 0.1]) as BarPoint[], server).filter(p => p[3] >= 0.5).map(p => p[0])).toEqual([67, 400, 1067, 1200]);
   });
 });
 
-describe("the referee's page with no usable phone path (5.33, look 5.14c)", () => {
+describe("the referee’s page with no usable phone path (5.33, look 5.14c)", () => {
   const none = { bar_path: 'none', pause_lost: false, press_while_sinking: true };
   it('says why, reads "Pause: not measured. No bar path from the phone.", and has no "Press! while sinking" line', () => {
     const lines = measuredLines('bench_referee', none, { commandTimes: CT });
     expect(lines).toContain(BENCH_LINES.noPath);
     expect(lines).toContain('Pause: not measured. No bar path from the phone.');
-    expect(BENCH_LINES.noPath).toBe("We didn't get the phone's bar path, so the pause wasn't measured. Judge the pause by eye, from the clip.");
+    expect(BENCH_LINES.noPath).toBe("We didn’t get the phone’s bar path, so the pause wasn’t measured. Judge the pause by eye, from the clip.");
     expect(lines).not.toContain(BENCH_LINES.sinking);
     expect(lines).not.toContain(BENCH_LINES.pauseLost);
     expect(lines).not.toContain(BENCH_LINES.lostNear);
@@ -122,7 +122,7 @@ describe("the referee's page with no usable phone path (5.33, look 5.14c)", () =
     expect(lines).toContain('Pause: the bar was still 1.2 s before Press!');
     expect(lines).not.toContain(BENCH_LINES.noPath);
   });
-  it("draws no path from the server's track: the three commands go on the scrub bar, a press_late Press! at its time", () => {
+  it("draws no path from the server’s track: the three commands go on the scrub bar, a press_late Press! at its time", () => {
     const bar = { w: 640, h: 360, source: 'server' as const, path: [[0, 0.5, 0.3, 0.9], [3000, 0.5, 0.4, 0.9]] as BarPoint[] };
     expect(barTrackOf(bar, CT, null)).toEqual({ w: 640, h: 360, segs: [], ticks: [], scrub: [
       { cmd: 'start', label: 'START!', ms: 2000 }, { cmd: 'press', label: 'PRESS!', ms: 4300 }, { cmd: 'rack', label: 'RACK!', ms: 6200 },
@@ -132,7 +132,7 @@ describe("the referee's page with no usable phone path (5.33, look 5.14c)", () =
     const late = { loaded: 0, start: 2000, press_late: 5100, rack: 7000 };
     expect(scrubTicks(late).map(t => [t.label, t.ms])).toEqual([['START!', 2000], ['PRESS!', 5100], ['RACK!', 7000]]);
   });
-  it("the phone's path is still drawn as before", () => {
+  it("the phone’s path is still drawn as before", () => {
     const bar = { w: 640, h: 360, source: 'phone' as const, path: Array.from({ length: 100 }, (_, i) => [i * 70, 0.5, 0.3 + (i % 5) * 0.01, 0.9]) as BarPoint[] };
     const t = barTrackOf(bar, CT, { bar_path: 'phone' });
     expect(t?.scrub).toBeUndefined();
@@ -140,9 +140,9 @@ describe("the referee's page with no usable phone path (5.33, look 5.14c)", () =
   });
 });
 
-describe("the scrub bar's labels (look 5.14c)", () => {
+describe("the scrub bar’s labels (look 5.14c)", () => {
   it('centred on their ticks', () => expect(placeLabels(800, [100, 400, 700], [50, 50, 40])).toEqual([75, 375, 680]));
-  it('never past the bar\'s ends: at an end, aligned to it', () => expect(placeLabels(800, [5, 795], [50, 40])).toEqual([0, 760]));
+  it('never past the bar’s ends: at an end, aligned to it', () => expect(placeLabels(800, [5, 795], [50, 40])).toEqual([0, 760]));
   it('at least 8 px apart: the later one moves right, its tick where it is', () => {
     expect(placeLabels(800, [100, 120, 130], [50, 50, 40])).toEqual([75, 133, 191]);
   });

@@ -16,7 +16,7 @@ describe('item 119 on her Clip segment', () => {
     expect(CARD_WORDS.newTotal).toBe('Your clip ends on your new total now. Share or save it again to send the new one.');
   });
 
-  it('shows in the Clip line\'s place, above the visibility line and the buttons, only when she sent the old clip', () => {
+  it('shows in the Clip line’s place, above the visibility line and the buttons, only when she sent the old clip', () => {
     const html = screen({ clip: { ready: true, failed: null, shared: true, newTotal: true, version: 'h2' } });
     const line = html.indexOf(`<p class="body clip-new">${CARD_WORDS.newTotal}</p>`);
     expect(line).toBeGreaterThan(html.indexOf('caption honest'));
@@ -33,7 +33,7 @@ describe('item 119 on her Clip segment', () => {
     expect(link).not.toContain('clip-line');
   });
 
-  it('the clip loads at its card\'s version', () => {
+  it('the clip loads at its card’s version', () => {
     expect(screen({ clip: { ready: true, failed: null, shared: true, version: 'abc_D-1' } })).toContain('src="/api/card/AbCdEfGhIjKlMnOp.mp4?v=abc_D-1"');
     expect(screen()).toContain('src="/api/card/AbCdEfGhIjKlMnOp.mp4"');
   });

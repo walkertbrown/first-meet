@@ -5,7 +5,7 @@
 import { execFileSync } from 'node:child_process';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { expect, test } from '@playwright/test';
+import { expect, test } from './fixtures';
 
 const css = readFileSync(join(__dirname, '../../web/app/fonts.css'), 'utf8') + ['globals.css', 'platform.css']
   .map(f => readFileSync(join(__dirname, '../../web/app', f), 'utf8').replace(/@import[^;]+;/g, '')).join('\n');

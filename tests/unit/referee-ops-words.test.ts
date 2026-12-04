@@ -8,7 +8,7 @@ const base: BotOpsView = {
   cost: { usd: 0, jobs: 0 }, spendLimitUsd: 100, testAnswersAllowed: false, testAnswers: null,
 };
 
-describe("/ops's referee bot", () => {
+describe("/ops’s referee bot", () => {
   it('the red line names the reason, and is absent when nothing is wrong', () => {
     expect(notRunningLine({ notRunning: 'spend limit reached' })).toBe('Referee bot not running: spend limit reached');
     expect(notRunningLine({ notRunning: null })).toBeNull();
@@ -20,7 +20,7 @@ describe("/ops's referee bot", () => {
     expect(rows.some(r => r.over)).toBe(false);
   });
 
-  it('the month\'s cost against the $100 spend limit, red once it is reached', () => {
+  it('the month’s cost against the $100 spend limit, red once it is reached', () => {
     expect(botRows({ ...base, cost: { usd: 12.345, jobs: 60 } }).find(r => r.label === 'Spent this month')).toEqual({ label: 'Spent this month', value: '$12.35 of $100.00', over: false });
     expect(botRows({ ...base, cost: { usd: 100, jobs: 500 } }).find(r => r.label === 'Spent this month')?.over).toBe(true);
   });

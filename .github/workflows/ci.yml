@@ -86,6 +86,62 @@ jobs:
       - run: npx vitest run -c tests/worker/vitest.config.ts --silent=false
         env:
           WORKER_PYTHON: python
+  mail-list:
+    # CT-ITEM-121 (plan 3.1): staging's "Emails it would have sent", checked on the built app run here with no
+    # RESEND_API_KEY, so it keeps being checked once staging sends real email. The step fails unless the test passed
+    # (on 9c0dca2 it was skipped, and the job still went green).
+    # The screenshots (the admin's list, and a lifter's page without it) are kept on every run.
+    name: Emails it would have sent (Chromium, local)
+    needs: check
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    services:
+      postgres:
+        image: postgres:17
+        env:
+          POSTGRES_USER: fm
+          POSTGRES_PASSWORD: fm
+          POSTGRES_DB: first_meet_mail
+        ports: ['5432:5432']
+        options: >-
+          --health-cmd "pg_isready -U fm" --health-interval 2s --health-timeout 5s --health-retries 20
+    env:
+      DATABASE_URL: postgres://fm:fm@127.0.0.1:5432/first_meet_mail
+      DB_SCHEMA: staging
+      STAGING_TEST_SIGNIN: 'on'
+      RENDER_SERVICE_NAME: first-meet-web-ci
+      ADMIN_EMAILS: test-admin@first-meet.invalid
+      SESSION_SECRET: ci-only-not-a-secret-mail-list
+      NEXT_PUBLIC_COMMIT: ${{ github.event.pull_request.head.sha || github.sha }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - name: Install Chromium
+        run: npx playwright install --with-deps chromium || (sleep 45 && npx playwright install --with-deps chromium) || npx playwright install chromium
+      - run: node scripts/migrate.mjs
+      - run: npm run build
+      - name: The list, with no RESEND_API_KEY
+        env:
+          E2E_MAIL_LIST: '1'
+        run: |
+          set -o pipefail
+          npm run test:e2e -- --grep @mail-list 2>&1 | tee mail-list.out
+          grep -qE '^\s*1 passed' mail-list.out || { echo "the mail-list test didn't pass (skipped?)"; exit 1; }
+      - name: Keep the screenshots
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: mail-list-screenshots
+          path: test-results/
+          retention-days: 14
+          if-no-files-found: warn
+
   e2e:
     # On a pull request: CI moves `staging` to the PR's commit, waits until Render reports that
     # commit live on staging, then runs the end-to-end tests against the staging link (plan 2.1).
@@ -128,6 +184,8 @@ jobs:
         run: npm run test:e2e -- --grep-invert @remake
         env:
           E2E_BASE_URL: ${{ env.STAGING_URL }}
+          # '1' once staging's STRIPE_SECRET_KEY is a test key (tests/e2e/join.spec.ts)
+          E2E_STRIPE_TEST: ${{ vars.STAGING_STRIPE_TEST }}
       - name: End-to-end tests on the built site
         if: github.event_name != 'pull_request'
         timeout-minutes: 40

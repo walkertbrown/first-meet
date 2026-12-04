@@ -56,6 +56,7 @@
 .try-stagecol .credit { left: calc(12px + var(--sa-l)); bottom: calc(12px + var(--sa-b)); right: 12px; font-size: 14px; line-height: 18px; }
 .try-stagecol .stage:has(.credit) .spotparts { bottom: 44px; }
 .try-stagecol .stage:has(.credit) .spotline { bottom: 100px; }
+.try-stagecol .stage:has(.credit) .spotstack { bottom: 100px; }
 .try-stagecol .stage:has(.credit) .rec { bottom: 44px; }
 
 /* The panel (look 4): chalk, 20 px in, at most 400 px; it folds away while she lifts. */

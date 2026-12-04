@@ -74,6 +74,12 @@ export const lifters = pgTable('lifters', {
   isReferee: boolean('is_referee').notNull().default(false),
   isHost: boolean('is_host').notNull().default(false),
   isDemo: boolean('is_demo').notNull().default(false),
+  /** Joining (5.8–5.12): the email and meet she gave, held on the unpaid row. `email` stays null until the
+   *  payment activates her, so an unpaid row is never an account (5.13, approved Dec 1). */
+  joinEmail: text('join_email'),
+  joinMeetId: uuid('join_meet_id').references(() => meets.id),
+  /** When her payment (or a free entry) made her an account: the order flights fill in. */
+  joinedAt: at('joined_at'),
   createdAt: createdAt(),
   deletedAt: at('deleted_at'),
 }, t => [index('lifters_demo_created').on(t.isDemo, t.createdAt)]);
@@ -277,7 +283,8 @@ export const opsSettings = pgTable('ops_settings', {
   updatedAt: at('updated_at').notNull().defaultNow(),
 });
 
-export type RefereeFrame = { n: number; t_ms: number; key: string; attempt_id?: string; sha256?: string; note?: string };
+/** `up_close`: "the bar up close" (3.4d step 11.3), one picture for the bot only, never shown to people. */
+export type RefereeFrame = { n: number; t_ms: number; key: string; attempt_id?: string; sha256?: string; note?: string; up_close?: true };
 export type RefereeCall = {
   lamp: 'warm' | 'left' | 'head' | 'right' | 'spot'; try: number; model: string | null; stop: string | null;
   input: number; cache_write: number; cache_read: number; output: number; cost_usd: number; ms: number; error?: string;
@@ -316,7 +323,9 @@ export type EmailKind = 'signin' | 'read' | 'rollcall' | 'replay';
  */
 export const emails = pgTable('emails', {
   id: id(),
-  lifterId: uuid('lifter_id').notNull().references(() => lifters.id, { onDelete: 'cascade' }),
+  /** Null only for 5.13's "no account" email, which goes to `to_email`. */
+  lifterId: uuid('lifter_id').references(() => lifters.id, { onDelete: 'cascade' }),
+  toEmail: text('to_email'),
   kind: text('kind').$type<EmailKind>().notNull(),
   readoutId: uuid('readout_id').references(() => readouts.id, { onDelete: 'cascade' }),
   subject: text('subject').notNull(),
@@ -372,6 +381,21 @@ export const awards = pgTable('awards', {
   lifterId: uuid('lifter_id').notNull().references(() => lifters.id, { onDelete: 'cascade' }),
   kind: text('kind').notNull(),
 }, t => [primaryKey({ columns: [t.meetId, t.lifterId, t.kind] })]);
+
+/** Each paid Stripe Checkout Session, activated once (piece 15): the webhook and /welcome both land here,
+ *  and a replay changes nothing. */
+export const checkouts = pgTable('checkouts', {
+  sessionId: text('session_id').primaryKey(),
+  pendingId: uuid('pending_id').notNull(),
+  lifterId: uuid('lifter_id').references(() => lifters.id, { onDelete: 'set null' }),
+  plan: text('plan').$type<'block' | 'season'>().notNull(),
+  meetId: uuid('meet_id').references(() => meets.id),
+  paymentIntent: text('payment_intent'),
+  /** She was already in (5.13): this payment is refunded. */
+  alreadyIn: boolean('already_in').notNull().default(false),
+  refundedAt: at('refunded_at'),
+  createdAt: createdAt(),
+});
 
 export const emailTokens = pgTable('email_tokens', {
   tokenHash: text('token_hash').primaryKey(),

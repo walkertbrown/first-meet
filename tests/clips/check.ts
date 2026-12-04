@@ -13,6 +13,7 @@ export type Expect = {
   /** Seconds [from, to] the line is read on, when not the whole clip. */
   lineFrom?: [number, number];
   lineNote?: string;
+  skippedNote?: string;
   /** The calls with the frame check as written. */
   reps?: string[];
   /** The calls with the frame check skipped. */

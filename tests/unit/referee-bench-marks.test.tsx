@@ -22,7 +22,7 @@ const props = (b: BarTrack | null): RefereeCallProps => ({
   track: null, bar: b, judgedFrameMs: null, repLights: null, repsDeclared: null, measured: ['Pause: the bar was still 0.6 s before Press!'],
 });
 
-describe('the referee\'s bench marks', () => {
+describe('the referee’s bench marks', () => {
   it('draws each stretch the bar was seen as a dashed line, with three labelled ticks, in --stage-ink', () => {
     const html = renderToStaticMarkup(<RefereeCall {...props(bar(false))} />);
     expect(html.match(/<polyline/g)).toHaveLength(2);
@@ -40,7 +40,7 @@ describe('the referee\'s bench marks', () => {
     expect(html).toMatch(/<g data-cmd="press" data-wide="true"><line[^>]*stroke-width="4"/);
     expect(html).toMatch(/<g data-cmd="start"><line[^>]*stroke-width="2"/);
   });
-  it('"Show the judge\'s marks" works with the bar alone; without it, it\'s off', () => {
+  it('"Show the judge’s marks" works with the bar alone; without it, it’s off', () => {
     expect(renderToStaticMarkup(<RefereeCall {...props(bar(false))} />)).not.toMatch(/type="checkbox"[^>]*disabled/);
     expect(renderToStaticMarkup(<RefereeCall {...props(null)} />)).toMatch(/type="checkbox"[^>]*disabled/);
   });

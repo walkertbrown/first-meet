@@ -31,30 +31,30 @@ describe('You totaled (5.28)', () => {
 
   it('item 75: a demo lifter is told about a real meet night; the Primary is "See my meet card" (phase 4)', () => {
     expect(totalWords(true)).toEqual({
-      body: "That's your first total. On a real meet night, every woman who totaled is on the host's screen.",
+      body: "That’s your first total. On a real meet night, every woman who totaled is on the host’s screen.",
       primary: { label: 'See my meet card', href: '/me/card' },
       ghost: { label: 'Watch a meet night', href: '/sample' },
     });
     const real = totalWords(false);
-    expect(real.body).toBe("That's your first total. Soo is live at 8 pm Eastern tonight. Every woman who totaled is on her screen. Watch for your name.");
+    expect(real.body).toBe("That’s your first total. Soo is live at 8 pm Eastern tonight. Every woman who totaled is on her screen. Watch for your name.");
     expect(real.primary).toEqual({ label: 'See my meet card', href: '/me/card' });
     expect(real.ghost).toEqual({ label: 'Watch meet night', href: '/live' });
   });
 
   it('bombed out: the lift she missed, the free meet, "See my lifts"', () => {
     const b = bombedWords('bench', 'home', false);
-    expect(b.body).toBe("Bombed out happens to champions. You didn't get a good overhead press this time, so there's no total, but every lift still counts in your training log.");
-    expect(b.free).toBe("Your next meet is free. We've added it to your account.");
+    expect(b.body).toBe("Bombed out happens to champions. You didn’t get a good overhead press this time, so there’s no total, but every lift still counts in your training log.");
+    expect(b.free).toBe("Your next meet is free. We’ve added it to your account.");
     expect(b.primary).toEqual({ label: 'See my lifts', href: '/platform' });
     expect(bombedWords('bench', 'home', true).primary).toEqual({ label: 'See my lifts', href: '/platform' });
     expect(bombedWords('squat', 'barbell', true).ghost.href).toBe('/sample');
     expect(bombedWords('squat', 'barbell', false).ghost.href).toBe('/live');
     // item 77: a demo lifter reads what a real meet would do; a real lifter's line doesn't change
     expect(bombedWords('squat', 'barbell', true).free).toBe('In a real meet, your next meet would be free.');
-    expect(bombedWords('squat', 'barbell', false).free).toBe("Your next meet is free. We've added it to your account.");
+    expect(bombedWords('squat', 'barbell', false).free).toBe("Your next meet is free. We’ve added it to your account.");
   });
 
   it('waiting on a referee names the attempt', () => {
-    expect(waitingBody({ lift: 'deadlift', number: 3 }, 'barbell')).toBe("A referee is still looking at Deadlift 3. Your total lands as soon as they're done. Usually within 15 minutes.");
+    expect(waitingBody({ lift: 'deadlift', number: 3 }, 'barbell')).toBe("A referee is still looking at Deadlift 3. Your total lands as soon as they’re done. Usually within 15 minutes.");
   });
 });

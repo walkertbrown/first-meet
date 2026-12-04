@@ -4,7 +4,7 @@
 // result. Then it moves once, in one 260 ms move (or at once with motion off), and never again on that screen. A close
 // call's "Close call" comes in with one move too, and holds while the referee looks.
 // The demo meet's squat samples come good, no lift, close call, so squat 1, 2 and 3 are the three lifts.
-import { expect, test, type Browser, type Page } from '@playwright/test';
+import { expect, test, type Browser, type Page } from './fixtures';
 import { writeFileSync, mkdirSync } from 'node:fs';
 import { join } from 'node:path';
 
@@ -140,7 +140,7 @@ function lights(r: Row[], from: number, motion: 'on' | 'off', what: string) {
 
 /** The referee's lights on the close call: three whites, from the demo referee's page, unless the bot gave them. */
 async function refereeWhites(browser: Page) {
-  const link = browser.getByRole('link', { name: "See the referee's side of this close call" });
+  const link = browser.getByRole('link', { name: "See the referee’s side of this close call" });
   if (!(await link.isVisible())) return;
   const href = await link.getAttribute('href');
   const ref = await browser.context().newPage();
@@ -151,7 +151,7 @@ async function refereeWhites(browser: Page) {
   // wait for the save's answer: closing the tab first cancels the request when staging is slow (CI on bee6c4a)
   const saved = ref.waitForResponse(r => r.request().method() === 'POST' && /\/api\/referee\//.test(r.url()), { timeout: 60_000 });
   await ref.getByRole('button', { name: 'Save the lights' }).click();
-  expect((await saved).ok(), 'the referee\'s save').toBe(true);
+  expect((await saved).ok(), 'the referee’s save').toBe(true);
   await ref.close();
 }
 
@@ -178,7 +178,7 @@ async function run(browser: Browser, width: number, motion: 'on' | 'off') {
     const r = await rows(page);
     dump(r, `${width}-motion-${motion}-squat-${next - 1}`);
     const got = r.at(-1)!.title;
-    expect(got, `${name}: squat ${next - 1} is the sample's ${title}`).toBe(title);
+    expect(got, `${name}: squat ${next - 1} is the sample’s ${title}`).toBe(title);
     out.push(...lights(r, 0, motion, `${name} ${title}`));
     await declareNext(page, next);
   }
@@ -192,7 +192,7 @@ async function run(browser: Browser, width: number, motion: 'on' | 'off') {
   }).toPass({ timeout: 30_000 });
   await expect(page.locator('.result.on h2', { hasText: LIGHTS })).toBeVisible({ timeout: 5 * 60_000 });
   let r = await rows(page);
-  expect(r.at(-1)!.title, `${name}: squat 3 is the sample's close call`).toBe('Close call');
+  expect(r.at(-1)!.title, `${name}: squat 3 is the sample’s close call`).toBe('Close call');
   // the close call's frame and marks, then a few quiet seconds of the referee looking
   await expect(page.locator('svg.marks:not(.bench-path) circle').first()).toBeAttached({ timeout: 30_000 });
   await page.waitForTimeout(3000);
@@ -204,7 +204,7 @@ async function run(browser: Browser, width: number, motion: 'on' | 'off') {
   const close = r.findIndex(x => x.on && x.title === 'Close call');
   const lamp = r.findIndex((x, i) => i > close && x.lit >= 1);
   out.push(oneMove(r, close, lamp, motion, `${name} Close call in, and the referee looking`));
-  out.push(...lights(r, close, motion, `${name} the referee's lights`));
+  out.push(...lights(r, close, motion, `${name} the referee’s lights`));
   await ctx.close();
   return { name, out };
 }

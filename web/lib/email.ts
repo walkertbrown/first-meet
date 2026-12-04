@@ -14,6 +14,11 @@
 import { sql } from 'drizzle-orm';
 import type { Db } from '@/db';
 import { emails, events, type EmailKind } from '@/db/schema';
+import { wouldHaveSentOn } from '@/lib/would-have-sent';
+
+/** A sign-in link's token taken out of a stored body once the email has gone: `email_tokens` keeps only its hash (3.2),
+ *  so the database never holds a working link. Staging keeps it while it can't send, for "Emails it would have sent". */
+export const scrubLinks = (body: string) => body.replace(/(\/signin\/link\?t=)[A-Za-z0-9_-]+/g, '$1sent');
 
 export const SENDER = 'First Meet <meet@mail.bananafest-destiny.com>';
 export const KIND_ORDER: EmailKind[] = ['signin', 'read', 'rollcall', 'replay'];
@@ -67,8 +72,9 @@ async function limitHit(db: Db, now: Date) {
 }
 
 /** Queues one email. `sendAfter` lets a read-out's wait for her phone to say it showed it. */
-export async function queueEmail(db: Db, e: { lifterId: string; kind: EmailKind; subject: string; body: string; readoutId?: string | null; sendAfter?: Date }) {
-  const [row] = await db.insert(emails).values({ ...e, readoutId: e.readoutId ?? null, sendAfter: e.sendAfter ?? new Date() }).returning({ id: emails.id });
+/** One email in the queue: to a lifter, or (5.13's "no account" email only) to an address with no account. */
+export async function queueEmail(db: Db, e: ({ lifterId: string; toEmail?: undefined } | { lifterId?: undefined; toEmail: string }) & { kind: EmailKind; subject: string; body: string; readoutId?: string | null; sendAfter?: Date }) {
+  const [row] = await db.insert(emails).values({ ...e, lifterId: e.lifterId ?? null, toEmail: e.toEmail ?? null, readoutId: e.readoutId ?? null, sendAfter: e.sendAfter ?? new Date() }).returning({ id: emails.id });
   return row.id;
 }
 
@@ -121,8 +127,8 @@ export async function sendDue(db: Db, send: Sender | null, now = new Date(), env
     const stop = await db.transaction(async tx => {
       const [{ sent }] = await tx.execute<{ sent: number }>(sql`select count(*)::int as sent from emails where status = 'sent' and sent_at >= ${day.toISOString()}`);
       const [row] = await tx.execute<{ id: string; kind: EmailKind; subject: string; body: string; email: string | null; tries: number }>(sql`
-        select e.id, e.kind, e.subject, e.body, l.email, e.tries
-        from emails e join lifters l on l.id = e.lifter_id
+        select e.id, e.kind, e.subject, e.body, coalesce(e.to_email, l.email) as email, e.tries
+        from emails e left join lifters l on l.id = e.lifter_id
         where e.status = 'waiting' and e.send_after <= ${now.toISOString()}
           and (e.retry_at is null or e.retry_at <= ${now.toISOString()})
         order by array_position(${sql.raw(`array[${KIND_ORDER.map(k => `'${k}'`).join(',')}]`)}::text[], e.kind), e.send_after, e.created_at
@@ -135,7 +141,7 @@ export async function sendDue(db: Db, send: Sender | null, now = new Date(), env
       }
       if (!send) {
         console.log(JSON.stringify({ msg: 'email not sent: no RESEND_API_KEY', kind: row.kind, subject: row.subject, email_id: row.id }));
-        await tx.update(emails).set({ status: 'no_key' }).where(sql`id = ${row.id}`);
+        await tx.update(emails).set({ status: 'no_key', ...(wouldHaveSentOn(env) ? {} : { body: scrubLinks(row.body) }) }).where(sql`id = ${row.id}`);
         out.noKey++;
         return false;
       }
@@ -143,7 +149,7 @@ export async function sendDue(db: Db, send: Sender | null, now = new Date(), env
       await pace(env, pacing);
       const r = await send({ to: row.email, subject: row.subject, text: row.body });
       if (r.ok) {
-        await tx.update(emails).set({ status: 'sent', sentAt: now, providerId: r.id || null }).where(sql`id = ${row.id}`);
+        await tx.update(emails).set({ status: 'sent', sentAt: now, providerId: r.id || null, body: scrubLinks(row.body) }).where(sql`id = ${row.id}`);
         out.sent++;
         return false;
       }
@@ -156,7 +162,7 @@ export async function sendDue(db: Db, send: Sender | null, now = new Date(), env
         out.retrying++;
         return true;
       }
-      await tx.update(emails).set({ status: 'failed', error: r.error, tries: row.tries + (r.retry ? 1 : 0), retryAt: null }).where(sql`id = ${row.id}`);
+      await tx.update(emails).set({ status: 'failed', error: r.error, tries: row.tries + (r.retry ? 1 : 0), retryAt: null, body: scrubLinks(row.body) }).where(sql`id = ${row.id}`);
       console.log(JSON.stringify({ msg: 'email failed', kind: row.kind, email_id: row.id, error: r.error }));
       out.failed++;
       return false;

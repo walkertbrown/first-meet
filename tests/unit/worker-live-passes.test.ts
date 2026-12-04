@@ -7,7 +7,7 @@ import { describe, expect, it } from 'vitest';
 
 const read = (p: string) => readFileSync(join(__dirname, '../..', p), 'utf8');
 
-describe('the worker test runs the live server\'s two passes', () => {
+describe('the worker test runs the live server’s two passes', () => {
   it('the live worker and the CLI share them', () => {
     const main = read('worker/main.py'), cli = read('worker/cli.py');
     expect(main).toContain('f1 = poses.first_pass(path, info.duration)');

@@ -13,16 +13,16 @@ export const revalidate = 3600;
 
 const QUESTIONS: [string, string][] = [
   [
-    "I've never lifted. Is this for me?",
+    "I’ve never lifted. Is this for me?",
     'Yes. First Meet is built for women who have never lifted or competed. Week 1 starts with the empty bar or your lightest dumbbell, and every weight after that moves by how it felt.',
   ],
   [
-    "I don't have a gym.",
+    "I don’t have a gym.",
     'Choose the Home division. You need a pair of dumbbells or a kettlebell, a floor and a phone. Each attempt is a set of reps at your weight, and your score is the weight times the reps. Get stronger and it goes up, with no new equipment.',
   ],
   [
     'Is it safe?',
-    "We never ask you to lift your maximum. Your meet attempts can only be weights you've already lifted in training. Every session asks if anything hurt and makes the next one lighter if it did. Before you start, we'll ask a few health questions. If you have a health condition, check with your doctor first.",
+    "We never ask you to lift your maximum. Your meet attempts can only be weights you’ve already lifted in training. Every session asks if anything hurt and makes the next one lighter if it did. Before you start, we’ll ask a few health questions. If you have a health condition, check with your doctor first.",
   ],
   [
     'Who sees my videos?',
@@ -31,15 +31,15 @@ const QUESTIONS: [string, string][] = [
   ],
   [
     'Do I have to weigh in?',
-    "No. There are no scales at First Meet. You're placed by your total within your division and age group.",
+    "No. There are no scales at First Meet. You’re placed by your total within your division and age group.",
   ],
   [
-    "What if I'm busy on meet weekend?",
+    "What if I’m busy on meet weekend?",
     'The platform is open from Friday 6 am to Saturday 6 pm Eastern. Lift your nine attempts whenever suits you, in one go.',
   ],
   [
     'Is Love Soo involved?',
-    "First Meet is a prototype made for Love Soo's audience for a hackathon. If she hosts, she'll host meet night live on her YouTube.",
+    "First Meet is a prototype made for Love Soo’s audience for a hackathon. If she hosts, she’ll host meet night live on her YouTube.",
   ],
 ];
 
@@ -78,7 +78,7 @@ export default function Landing() {
         </section>
 
         {recipe && (
-          <section className="block" aria-label="This week's recipe">
+          <section className="block" aria-label="This week’s recipe">
             <RecipeCard r={recipe} />
           </section>
         )}
@@ -113,7 +113,7 @@ export default function Landing() {
               <LiftIcon name="deadlift" size={32} />
               <div>
                 <p className="strong">Soo reads the totals.</p>
-                <p className="body">Saturday night, every woman who made a total is on Soo&apos;s live.</p>
+                <p className="body">Saturday night, every woman who made a total is on Soo’s live.</p>
               </div>
             </li>
           </ol>

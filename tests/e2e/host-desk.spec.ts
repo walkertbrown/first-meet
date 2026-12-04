@@ -2,7 +2,7 @@
 // Read list at once. "Read" puts her sheet on her phone within 5 s; her name crossing the roll call's
 // middle puts the banner on her phone within 5 s. With reduced motion the roll call pages instead, and
 // every name on a page counts as crossed.
-import { expect, test, type Browser, type Page } from '@playwright/test';
+import { expect, test, type Browser, type Page } from './fixtures';
 
 test.skip(!process.env.E2E_BASE_URL, 'needs a site with a database and the test sign-in (staging, or a dev server)');
 
@@ -28,7 +28,7 @@ async function demoPhone(browser: Browser): Promise<Page> {
     });
     expect(m.gap, `arrow after "desk" at ${width}`).toBeGreaterThanOrEqual(1.5);
     expect(m.gap, `arrow after "desk" at ${width}`).toBeLessThanOrEqual(2.5);
-    expect(m.mid, `arrow centred on the last word's line at ${width}`).toBeLessThanOrEqual(1);
+    expect(m.mid, `arrow centred on the last word’s line at ${width}`).toBeLessThanOrEqual(1);
   }
   await phone.setViewportSize({ width: 390, height: 844 });
   return phone;

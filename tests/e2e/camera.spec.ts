@@ -3,7 +3,7 @@
 // until "Squat!" shows, then squats, and stays on the last frame after, as a woman in
 // her spot would.
 import { readFileSync } from 'node:fs';
-import { expect, test, type Page } from '@playwright/test';
+import { expect, test, type Page } from './fixtures';
 import { fakeCamera } from './fake-camera';
 
 declare global { interface Window { __shared: { name: string; type: string; size: number }[] } }
@@ -26,7 +26,7 @@ async function videoSize(page: Page, bytes: Buffer, type: string) {
   }, { b64: bytes.toString('base64'), type });
 }
 
-test('her camera: a good lift, and "Save my clip" downloads a 9:16 video where sharing files isn\'t supported', async ({ page }) => {
+test('her camera: a good lift, and "Save my clip" downloads a 9:16 video where sharing files isn’t supported', async ({ page }) => {
   await fakeCamera(page);
   await liftWithCamera(page);
   const save = page.getByRole('button', { name: 'Save my clip' });

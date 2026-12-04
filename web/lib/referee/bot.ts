@@ -41,7 +41,7 @@ export const TEST_ANSWERS_KEY = 'referee_test_answers';
 /**
  * Staging's "Make the test lifter's next referee frames go over the cap" (3.4d step 1, Dec 2): the meet-week test
  * lifters' ids, comma-separated. Her next frames job hands the worker only OVER_CAP_TEST_LINKS upload links and has it
- * cut to the full cap, so the real worker goes over on the real path. Used up by that job. Only /signin/test writes it
+ * cut to the full cap, so the real worker goes over on the real path. Used up when that job's report lands. Only /signin/test writes it
  * (`OVER_CAP_TEST_KEY`).
  */
 export const OVER_CAP_TEST_LINKS = 4;
@@ -70,6 +70,13 @@ export async function pendingTestAnswers(db: Db, env: Record<string, string | un
   if (!testAnswersAllowed(env)) return null;
   const v = await getSetting(db, TEST_ANSWERS_KEY);
   return (TEST_ANSWERS as readonly string[]).includes(v ?? '') ? (v as TestAnswers) : null;
+}
+
+/** Uses up the pending test answer if it is `want`, in one statement: true for the one caller that got it. */
+export async function takeTestAnswer(db: Db, want: TestAnswers, env: Record<string, string | undefined> = process.env): Promise<boolean> {
+  if (!testAnswersAllowed(env)) return false;
+  const gone = await db.delete(opsSettings).where(and(eq(opsSettings.key, TEST_ANSWERS_KEY), eq(opsSettings.value, want))).returning({ key: opsSettings.key });
+  return gone.length > 0;
 }
 
 const fast = (test: string | null) => (test === 'errors_30m' ? FAST_CLOCK : 1);
@@ -140,21 +147,32 @@ export function commandList(ct: Record<string, number> | null): [number, string]
 
 /** A saved path point as the worker reads it for the frames: [t ms, y (fraction of the frame, down), confidence]. */
 export type PathPoint = [number, number, number];
-export type BenchBlock = { start_ms: number; press_ms: number | null; rack_ms: number | null; path?: PathPoint[] };
+/** The server's bar track for "the bar up close" (3.4d step 11.3): [t ms, x, y, confidence] with its x, and its stuck stretches. */
+export type TrackBlock = { path: BarPoint[]; stuck: [number, number][] };
+export type BenchBlock = { start_ms: number; press_ms: number | null; rack_ms: number | null; path?: PathPoint[]; track?: TrackBlock };
 
 /**
  * The bench's frames (step 1): "Start!", "Press!" (on time, or late: `press_late`) and "Rack!" in ms, or null with no
  * Start!. Only number-valued keys count: `press_late_why` ("lost", "still") is a word, not a time. With no Press! (the
  * bar never stopped), `press_ms` is null. `path` is the saved bar path (`attempts.barKey`), on every bench that has
  * one: the worker finds the touch and lockout from it first (worker/bench_path.py), the wrists only standing in.
+ * `track` is the server's bar track (`attempts.barServerKey`) with the bar's x and its stuck stretches: the worker cuts
+ * "the bar up close" around it (3.4d step 11.3, Dec 2). With no track, there's no up-close picture.
  */
-export function benchBlock(ct: Record<string, unknown> | null, bar?: { path: BarPoint[] } | null): BenchBlock | null {
+export function benchBlock(ct: Record<string, unknown> | null, bar?: { path: BarPoint[] } | null,
+  track?: { path: BarPoint[]; stuck?: [number, number][] } | null): BenchBlock | null {
   const num = (v: unknown) => (typeof v === 'number' && Number.isFinite(v) ? v : undefined);
   const start = num(ct?.start);
   if (start === undefined) return null;
   const press = num(ct?.press) ?? num(ct?.press_late) ?? null;
   const out: BenchBlock = { start_ms: start, press_ms: press, rack_ms: num(ct?.rack) ?? null };
   if (bar?.path?.length) out.path = bar.path.map(([t, , y, score]) => [Math.round(t), +y.toFixed(4), +score.toFixed(3)]);
+  if (track?.path?.length) {
+    out.track = {
+      path: track.path.map(([t, x, y, score]) => [Math.round(t), +x.toFixed(4), +y.toFixed(4), +score.toFixed(3)]),
+      stuck: (track.stuck ?? []).map(([a, b]) => [Math.round(a), Math.round(b)]),
+    };
+  }
   return out;
 }
 
@@ -201,12 +219,13 @@ export async function framesJob(db: Db, store: FrameStore, jobId: string, env: R
   const moments: { ms: number; flagged: boolean }[] = [];
   let bar: { path: BarPoint[] } | null = null;
   if (benchByBar(a) && a.barKey) bar = await store.getJson<{ path: BarPoint[] }>(a.barKey).catch(() => null);
-  // item 110: the server's track stands in where the phone's path is lost, for the frames only
-  if (bar?.path && a.barServerKey && a.barServerKey !== a.barKey) {
-    const server = await store.getJson<{ path: BarPoint[] }>(a.barServerKey).catch(() => null);
-    bar = { path: framesPath(bar.path, server?.path) };
-  }
-  const bench = benchByBar(a) ? benchBlock(ct, bar) : null;
+  // the server's own track: "the bar up close" is cut around it (3.4d step 11.3), and it stands in where the phone's
+  // path is lost, for the frames only (item 110)
+  const server = !benchByBar(a) || !a.barServerKey ? null : a.barServerKey === a.barKey
+    ? (bar as { path: BarPoint[]; stuck?: [number, number][] } | null)
+    : await store.getJson<{ path: BarPoint[]; stuck?: [number, number][] }>(a.barServerKey).catch(() => null);
+  if (bar?.path && server && a.barServerKey !== a.barKey) bar = { path: framesPath(bar.path, server.path) };
+  const bench = benchByBar(a) ? benchBlock(ct, bar, server) : null;
   if (!benchByBar(a) && a.posesKey) {
     const poses = await store.getJson<{ w: number; h: number; duration: number; frames: Frame[] }>(a.posesKey).catch(() => null);
     if (poses) {
@@ -218,10 +237,10 @@ export async function framesJob(db: Db, store: FrameStore, jobId: string, env: R
     }
   }
   if (a.judgedFrameMs !== null) moments.push({ ms: a.judgedFrameMs, flagged: true });
-  // staging's over-the-cap switch, used up here (the over-cap road has no retry)
-  const [over] = await db.delete(opsSettings)
-    .where(and(eq(opsSettings.key, OVER_CAP_TEST_KEY), sql`${a.lifterId}::text = any(string_to_array(${opsSettings.value}, ','))`))
-    .returning({ key: opsSettings.key });
+  // staging's over-the-cap switch: read here, used up when this job's report lands (`takeFrames`), so an edge retry
+  // of this fetch still finds it (NerdCider, Dec 2)
+  const [over] = await db.select({ key: opsSettings.key }).from(opsSettings)
+    .where(and(eq(opsSettings.key, OVER_CAP_TEST_KEY), sql`${a.lifterId}::text = any(string_to_array(${opsSettings.value}, ','))`));
   const upload_urls = await Promise.all(Array.from({ length: over ? OVER_CAP_TEST_LINKS : FRAME_CAP }, (_, n) => store.signedPut(keys.refereeFrame(a.id, n))));
   return {
     job_id: jobId, attempt_id: a.id, video_url: await store.signedGet(a.videoKey!),
@@ -245,58 +264,75 @@ async function spotFramesJob(db: Db, store: FrameStore, j: JobRow, env: Record<s
   return { job_id: j.id, clips, upload_urls, ...(env.FAULT === 'referee' ? { fault: true as const } : {}) };
 }
 
-export type FramesPost = { job_id: string; ok: boolean; frames?: { n: number; t_ms: number; sha256?: string; attempt_id?: string }[]; error?: string; bench_way?: 'path' | 'partway' | 'wrists' | 'window' | null; secs?: number; commit?: string | null };
+export type FramesPost = { job_id: string; ok: boolean; frames?: { n: number; t_ms: number; sha256?: string; attempt_id?: string; up_close?: boolean }[]; error?: string; bench_way?: 'path' | 'partway' | 'wrists' | 'window' | null; secs?: number; commit?: string | null };
 
 /** The words a frames run over the cap fails with, from the worker or found here (3.4d step 1). */
 export const OVER_CAP = 'over_cap';
 
 /** POST /api/internal/referee-frames: the frames are ready, or the run failed (a retry, then `no_frames`; over the cap: at once). */
 export async function takeFrames(db: Db, p: FramesPost) {
-  const [row] = await db.select({ j: refereeJobs }).from(refereeJobs).where(eq(refereeJobs.id, p.job_id));
-  const spot = row?.j.kind === 'spot_check';
-  if (!row || !(row.j.attemptId || (spot && row.j.lifterId))) return { status: 404 as const };
-  if (row.j.status !== 'waiting_frames') return { status: 409 as const };
   // a report is taken once (3.4d step 7, Dec 2): the worker asks again after an edge 502 or 504 that may have come
-  // after the app saved it, so a second report for this run of the frames job is a 409 and changes nothing
-  const [had] = await db.execute<{ one: number }>(sql`select 1 as one from events where kind = 'referee_frames'
-    and detail->>'job_id' = ${p.job_id}
-    and at >= coalesce((select frames_started_at from referee_jobs where id = ${p.job_id}), 'epoch') limit 1`);
-  if (had) return { status: 409 as const };
-  const cap = spot ? SPOT_FRAME_CAP : FRAME_CAP;
-  // 3.4d step 1 (Dec 2): more frames than the cap fails loudly, never by quietly dropping the ones past it. It goes to
-  // ERRORS on /ops and the job is `doubt` at once (three whites, her total lands): the same cut would only fail again.
-  const posted = p.ok ? (p.frames ?? []) : [];
-  const overCap = posted.length > cap || posted.some(f => !(Number.isInteger(f.n) && f.n >= 0 && f.n < cap))
-    || (!p.ok && (p.error ?? '').includes(OVER_CAP));
-  if (overCap) {
-    const why = p.ok ? `${OVER_CAP}: ${posted.length} frames, over the cap of ${cap}` : (p.error ?? OVER_CAP).slice(0, 300);
-    await logEvent(db, 'error', { message: `Referee bot frames: ${why}`, job_id: p.job_id }, row.j.attemptId ?? undefined);
-    await logEvent(db, 'referee_frames', { job_id: p.job_id, ok: false, frames: 0, secs: p.secs ?? null, error: why, commit: p.commit ?? null, spot: spot || undefined }, row.j.attemptId ?? undefined);
-    await db.update(refereeJobs).set({ lastError: why }).where(eq(refereeJobs.id, p.job_id));
+  // after the app saved it. The check and the write are one step: the job's row is locked, so of two reports that
+  // arrive together the second waits, then finds the first one's `referee_frames` event and is a 409 that changes nothing
+  const took = await db.transaction(async tx => {
+    const t = tx as unknown as Db;
+    const [j] = await t.select().from(refereeJobs).where(eq(refereeJobs.id, p.job_id)).for('update');
+    const spot = j?.kind === 'spot_check';
+    if (!j || !(j.attemptId || (spot && j.lifterId))) return { status: 404 as const };
+    if (j.status !== 'waiting_frames') return { status: 409 as const };
+    const [had] = await t.execute<{ one: number }>(sql`select 1 as one from events where kind = 'referee_frames'
+      and detail->>'job_id' = ${p.job_id}
+      and at >= coalesce((select frames_started_at from referee_jobs where id = ${p.job_id}), 'epoch') limit 1`);
+    if (had) return { status: 409 as const };
+    // the report is taken: staging's over-the-cap switch for this lifter is used up now, not on the job fetch
+    if (j.attemptId) await t.delete(opsSettings).where(and(eq(opsSettings.key, OVER_CAP_TEST_KEY),
+      sql`(select lifter_id from attempts where id = ${j.attemptId})::text = any(string_to_array(${opsSettings.value}, ','))`));
+    const cap = spot ? SPOT_FRAME_CAP : FRAME_CAP;
+    // 3.4d step 1 (Dec 2): more frames than the cap fails loudly, never by quietly dropping the ones past it. It goes to
+    // ERRORS on /ops and the job is `doubt` at once (three whites, her total lands): the same cut would only fail again.
+    const posted = p.ok ? (p.frames ?? []) : [];
+    const overCap = posted.length > cap || posted.some(f => !(Number.isInteger(f.n) && f.n >= 0 && f.n < cap))
+      || (!p.ok && (p.error ?? '').includes(OVER_CAP));
+    if (overCap) {
+      const why = p.ok ? `${OVER_CAP}: ${posted.length} frames, over the cap of ${cap}` : (p.error ?? OVER_CAP).slice(0, 300);
+      await logEvent(t, 'referee_frames', { job_id: p.job_id, ok: false, frames: 0, secs: p.secs ?? null, error: why, commit: p.commit ?? null, spot: spot || undefined }, j.attemptId ?? undefined);
+      return { status: 200 as const, j, overCap: why };
+    }
+    const frames: RefereeFrame[] = p.ok ? (p.frames ?? []).filter(f => Number.isInteger(f.n) && f.n >= 0 && f.n < cap && Number.isFinite(f.t_ms))
+      .map(f => ({
+        n: f.n, t_ms: Math.round(f.t_ms), key: spot ? keys.spotFrame(j.id, f.n) : keys.refereeFrame(j.attemptId!, f.n),
+        ...(spot && f.attempt_id ? { attempt_id: String(f.attempt_id).slice(0, 36) } : {}),
+        ...(!spot && f.up_close === true ? { up_close: true as const } : {}),
+        ...(f.sha256 ? { sha256: String(f.sha256).slice(0, 64) } : {}),
+      })) : [];
+    await logEvent(t, 'referee_frames', { job_id: p.job_id, ok: p.ok && frames.length > 0, frames: frames.length, secs: p.secs ?? null, bench_way: p.bench_way ?? null, error: p.error?.slice(0, 300), commit: p.commit ?? null, spot: spot || undefined }, j.attemptId ?? undefined);
+    if (p.ok && frames.length) {
+      await t.update(refereeJobs).set({ status: 'ready', frames, framesReadyAt: sql`now()` }).where(eq(refereeJobs.id, p.job_id));
+      return { status: 200 as const, ready: true as const };
+    }
+    return { status: 200 as const, j };
+  });
+  if (took.status !== 200 || 'ready' in took) return took;
+  const { j } = took;
+  if ('overCap' in took && took.overCap) {
+    await logEvent(db, 'error', { message: `Referee bot frames: ${took.overCap}`, job_id: p.job_id }, j.attemptId ?? undefined);
+    await db.update(refereeJobs).set({ lastError: took.overCap }).where(eq(refereeJobs.id, p.job_id));
     await doubt(db, p.job_id, 'no_frames');
     return { status: 200 as const, ready: false };
   }
-  const frames: RefereeFrame[] = p.ok ? (p.frames ?? []).filter(f => Number.isInteger(f.n) && f.n >= 0 && f.n < cap && Number.isFinite(f.t_ms))
-    .map(f => ({
-      n: f.n, t_ms: Math.round(f.t_ms), key: spot ? keys.spotFrame(row.j.id, f.n) : keys.refereeFrame(row.j.attemptId!, f.n),
-      ...(spot && f.attempt_id ? { attempt_id: String(f.attempt_id).slice(0, 36) } : {}),
-      ...(f.sha256 ? { sha256: String(f.sha256).slice(0, 64) } : {}),
-    })) : [];
-  await logEvent(db, 'referee_frames', { job_id: p.job_id, ok: p.ok && frames.length > 0, frames: frames.length, secs: p.secs ?? null, bench_way: p.bench_way ?? null, error: p.error?.slice(0, 300), commit: p.commit ?? null, spot: spot || undefined }, row.j.attemptId ?? undefined);
-  if (p.ok && frames.length) {
-    await db.update(refereeJobs).set({ status: 'ready', frames, framesReadyAt: sql`now()` })
-      .where(and(eq(refereeJobs.id, p.job_id), eq(refereeJobs.status, 'waiting_frames')));
-    return { status: 200 as const, ready: true };
-  }
   await db.update(refereeJobs).set({ lastError: (p.error ?? 'no frames').slice(0, 300) }).where(eq(refereeJobs.id, p.job_id));
-  if (row.j.framesTries >= FRAMES_TRIES) await doubt(db, p.job_id, 'no_frames');
+  if (j.framesTries >= FRAMES_TRIES) await doubt(db, p.job_id, 'no_frames');
   return { status: 200 as const, ready: false };
 }
+
+/** The sentence of 5.33's by-eye pause lines the bot isn't sent (3.4d step 11, Run 1 again's miss, item 2). */
+export const BOT_DROPS = ' In between, give her the benefit of the doubt.';
 
 /** What it's told about this attempt (step 2): never her name. */
 export function attemptWords(o: {
   lift: string; division: string; ageGroup: string | null; weight: number; units: string; repsDeclared: number | null;
   reason: string | null; measures: Record<string, unknown> | null; commandTimes: Record<string, unknown> | null; bench: boolean; frames: number;
+  upClose?: boolean;
 }) {
   const lines = [
     `Lift: ${liftName(o.lift, o.division)}, ${divisionName(o.division)} division${o.ageGroup ? `, age group ${o.ageGroup}` : ''}.`,
@@ -305,9 +341,11 @@ export function attemptWords(o: {
     `Why it was sent: ${WHY[o.reason ?? ''] ?? WHY.judge_unavailable}.`,
     `The red-light reasons for this lift: ${refereeReasons(o.lift, o.division).join(', ')}.`,
   ];
-  const measured = measuredLines(o.reason, o.measures, o.bench ? { commandTimes: o.commandTimes } : null);
+  // 3.4d step 11, Run 1 again's miss, item 2: the bot gets 5.33's lines without their last sentence, which stays for people
+  const measured = measuredLines(o.reason, o.measures, o.bench ? { commandTimes: o.commandTimes } : null)
+    .map(l => l.replace(BOT_DROPS, ''));
   if (measured.length) lines.push('What the judge measured:', ...measured.map(l => `- ${l}`));
-  lines.push(`${o.frames} frames follow, in time order.`);
+  lines.push(`${o.frames} frames follow, in time order.${o.upClose ? ' Then the bar up close.' : ''}`);
   return lines.join('\n');
 }
 
@@ -320,16 +358,26 @@ export function promptMd() {
   return promptText;
 }
 
-/** The cached prefix (step 3): the words, the frames, and `cache_control` on the last block. */
+/** The words before "the bar up close" (3.4d step 11.3), for the bot only. */
+export const UP_CLOSE_WORDS = 'The bar up close:';
+
+/**
+ * The cached prefix (step 3): the words, the frames, and `cache_control` on the last block. "The bar up close"
+ * (`up_close`) comes after the frames, with its own words before it.
+ */
 export async function buildPrefix(store: Pick<FrameStore, 'get'>, words: string, frames: RefereeFrame[], o: { system?: string; ask?: string } = {}): Promise<Prefix> {
-  const images = await Promise.all(frames.map(async f => {
+  const read = async (f: RefereeFrame) => {
     const res = await store.get(f.key);
     if (!res) throw new Error(`frame ${f.n} missing`);
     return Buffer.from(await res.arrayBuffer()).toString('base64');
-  }));
+  };
+  const image = (data: string) => ({ type: 'image' as const, source: { type: 'base64' as const, media_type: 'image/jpeg' as const, data } });
+  const images = await Promise.all(frames.filter(f => !f.up_close).map(read));
+  const up = frames.find(f => f.up_close);
   const content: Prefix['content'] = [
     { type: 'text', text: words },
-    ...images.map(data => ({ type: 'image' as const, source: { type: 'base64' as const, media_type: 'image/jpeg' as const, data } })),
+    ...images.map(image),
+    ...(up ? [{ type: 'text' as const, text: UP_CLOSE_WORDS }, image(await read(up))] : []),
     { type: 'text', text: o.ask ?? 'Give your light.', cache_control: { type: 'ephemeral' } },
   ];
   return { system: o.system ?? promptMd(), content };
@@ -451,7 +499,7 @@ export async function runJob(db: Db, jobId: string, workerId: string, deps: JobD
     prefix = await buildPrefix(deps.store, attemptWords({
       lift: a.lift, division: row.division, ageGroup: row.ageGroup, weight: a.weight, units: row.units, repsDeclared: a.repsDeclared,
       reason: a.reason, measures: a.measures as Record<string, unknown> | null, commandTimes: a.commandTimes as Record<string, unknown> | null,
-      bench: benchByBar(a), frames: frames.length,
+      bench: benchByBar(a), frames: frames.filter(f => !f.up_close).length, upClose: frames.some(f => f.up_close),
     }), frames);
   } catch (e) {
     return failTry(db, j, workerId, `frames: ${(e as Error).message}`.slice(0, 300), [], now);
@@ -543,7 +591,7 @@ async function finish(db: Db, j: JobRow, workerId: string, lamps: LampResult[], 
 }
 
 export const NOT_RUNNING_WORDS: Record<DoubtReason, string> = {
-  no_key: 'no key', spend_limit: 'spend limit reached', api_failing: 'the API is failing', too_slow: 'too slow', no_frames: "the frames couldn't be made",
+  no_key: 'no key', spend_limit: 'spend limit reached', api_failing: 'the API is failing', too_slow: 'too slow', no_frames: "the frames couldn’t be made",
 };
 /** A doubt this recent still says why on /ops (and to the uptime check). */
 export const NOT_RUNNING_WINDOW_MIN = 30;
@@ -621,8 +669,7 @@ export async function spotTick(db: Db, env: Record<string, string | undefined> =
     made.push(...await syncSpotChecks(db, m, {
       env,
       hasKey: hasKey(env),
-      test: async () => (await pendingTestAnswers(db, env)) === SPOT_TEST,
-      useTest: () => setSetting(db, TEST_ANSWERS_KEY, null),
+      takeTest: () => takeTestAnswer(db, SPOT_TEST, env),
       doubt: (d, id) => doubt(d, id, 'no_key'),
     }));
   }

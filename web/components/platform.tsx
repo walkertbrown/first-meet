@@ -11,6 +11,7 @@ import { CheerBanner, useBanners } from '@/components/cheer-banner';
 import { DemoFlightStrip } from '@/components/flight-strip';
 import { apiFetch } from '@/lib/stage/server-clock';
 import { notJudgedLabel } from '@/lib/stage/meet-words';
+import { keep, midnight } from '@/lib/own-time';
 import type { CardAttempt, RowCell } from '@/lib/platform-view';
 import type { DeclareSheet } from '@/lib/meet-flow';
 import { LightsBanner } from '@/components/banner-layer';
@@ -97,12 +98,12 @@ export function Platform({ meetName, closesAt, row, current, because, notJudged,
     setError('');
     const r = await apiFetch('/api/meet/declare').catch(() => null);
     const s = r?.ok ? await r.json() as DeclareSheet : null;
-    if (!s) { setError("We couldn't reach First Meet. Try again in a moment."); return; }
+    if (!s) { setError("We couldn’t reach First Meet. Try again in a moment."); return; }
     if (s.kind === 'none') { if (s.why === 'done') router.push('/platform/total'); else router.refresh(); return; }
     if (s.kind === 'opener') {
       // an opener is on her card without a sheet ("Next: Bench press")
       const p = await apiFetch('/api/meet/declare', { method: 'POST', headers: { 'content-type': 'application/json' }, body: '{}' }).catch(() => null);
-      if (!p?.ok) { setError("We couldn't reach First Meet. Try again in a moment."); return; }
+      if (!p?.ok) { setError("We couldn’t reach First Meet. Try again in a moment."); return; }
       router.refresh();
       return;
     }
@@ -118,7 +119,7 @@ export function Platform({ meetName, closesAt, row, current, because, notJudged,
     }).catch(() => null);
     setDeclaring(false);
     const body = r ? await r.json().catch(() => null) as { attempt?: Declared } | null : null;
-    if (!r?.ok || !body?.attempt) { setError("That didn't go through. Try again in a moment."); return; }
+    if (!r?.ok || !body?.attempt) { setError("That didn’t go through. Try again in a moment."); return; }
     setDeclared(body.attempt);
   };
 
@@ -204,8 +205,8 @@ function untilLine(iso: string, here: boolean) {
   const d = new Date(iso);
   const et = d.toLocaleString('en-US', { weekday: 'long', hour: 'numeric', minute: '2-digit', timeZone: 'America/New_York' }).replace(':00', '').replace(' AM', ' am').replace(' PM', ' pm');
   if (!here) return `Until ${et} Eastern`;
-  const local = d.toLocaleString('en-US', { weekday: 'long', hour: 'numeric', minute: '2-digit' }).replace(':00', '').replace(' AM', ' am').replace(' PM', ' pm');
-  return `Until ${et} Eastern${local !== et ? ` (${local})` : ''}`;
+  const local = d.toLocaleString('en-US', { weekday: 'long', hour: 'numeric', minute: '2-digit' }).replace(/[\u202f\u00a0]/g, ' ').replace(':00', '').replace(' AM', ' am').replace(' PM', ' pm');
+  return `Until ${et} Eastern${local !== et ? ` ${keep(`(${midnight(local, d)})`)}` : ''}`;
 }
 
 /** The demo's welcome sheet (5.36, look 5.10): her corner page opens in a new tab; "Go to the platform" closes it. */

@@ -5,6 +5,9 @@ import type { Db } from '@/db';
 import { attempts, lifters, meets } from '@/db/schema';
 import type { LampCall } from '@/lib/board';
 import type { TickerItem } from '@/components/ticker';
+import { clock, DAY, EASTERN, keep, PACIFIC, yourTime, yourTimeRooms } from '@/lib/own-time';
+
+export { keep, yourTime, yourTimeRooms };
 
 type LiveTimes = Pick<typeof meets.$inferSelect, 'liveAt' | 'streamStartedAt' | 'liveMinutes'>;
 export type LivePhase = 'before' | 'live' | 'after';
@@ -21,27 +24,59 @@ export function livePhase(m: LiveTimes, now = new Date()): LivePhase {
   return now < liveEnds(m)! ? 'live' : 'after';
 }
 
-const clock = (d: Date, zone: string) => {
-  const s = d.toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit', timeZone: zone }).toLowerCase();
-  return s.replace(':00 ', ' ');
-};
 
-/** "Saturday at 8 pm Eastern · 5 pm Pacific." */
-export function liveWhen(liveAt: Date): string {
-  const day = liveAt.toLocaleDateString('en-US', { weekday: 'long', timeZone: 'America/New_York' });
-  return `${day} at ${clock(liveAt, 'America/New_York')} Eastern · ${clock(liveAt, 'America/Los_Angeles')} Pacific.`;
+/**
+ * "8 pm Eastern · 5 pm Pacific", or, when her device's zone (`zone`, from `Intl`) reads neither Eastern's nor
+ * Pacific's hour at that moment, "8 pm Eastern (7 pm your time)" (5.6, as /platform's 5.24; VibeSearch, Dec 2, 1:34 AM;
+ * approved 1:40 AM). `zone` null (the server, before the page knows hers) is the Eastern · Pacific form.
+ */
+export function eastern(at: Date, zone: string | null, pacific: (e: string, p: string) => string = (e, p) => `${e} Eastern · ${p} Pacific`): string {
+  const e = clock(at, EASTERN), p = clock(at, PACIFIC);
+  if (!zone) return pacific(e, p);
+  let mine: string;
+  try { mine = clock(at, zone); } catch { return pacific(e, p); }
+  if (mine === e || mine === p) return pacific(e, p);
+  return `${e} Eastern ${yourTime(at, zone)}`;
+}
+
+/** The day in Eastern: "Saturday", or, more than 6 days out, "Saturday, February 27," with the date (5.6). */
+function easternDay(at: Date, now: Date): string {
+  const opts: Intl.DateTimeFormatOptions = at.getTime() - now.getTime() > 6 * DAY
+    ? { weekday: 'long', month: 'long', day: 'numeric', timeZone: EASTERN } : { weekday: 'long', timeZone: EASTERN };
+  const d = at.toLocaleDateString('en-US', opts);
+  return opts.month ? `${d.replace(/ (\d+)$/, '\u00a0$1')},` : d;
+}
+
+/** "Saturday at 8 pm Eastern · 5 pm Pacific."; more than 6 days out "Saturday, February 27, at 8 pm Eastern · 5 pm Pacific." */
+export function liveWhen(liveAt: Date, now = new Date(), zone: string | null = null): string {
+  return `${easternDay(liveAt, now)} at ${eastern(liveAt, zone)}.`;
 }
 
 /** The stream box with no video ID yet: "Soo's live starts at 8 pm Eastern (5 pm Pacific)." */
-export const noStreamYet = (liveAt: Date | null) => liveAt
-  ? `Soo's live starts at ${clock(liveAt, 'America/New_York')} Eastern (${clock(liveAt, 'America/Los_Angeles')} Pacific).`
-  : "Soo's live starts at 8 pm Eastern (5 pm Pacific).";
+export const noStreamYet = (liveAt: Date | null, zone: string | null = null) => liveAt
+  ? `Soo’s live starts at ${eastern(liveAt, zone, (e, p) => `${e} Eastern ${keep(`(${p} Pacific)`)}`)}.`
+  : `Soo’s live starts at 8 pm Eastern ${keep('(5 pm Pacific)')}.`;
+
+/**
+ * The empty board before the platform opens: "No totals yet. The platform opens Friday at 6 am Eastern.", dated more than
+ * 6 days before `opens_at`, and "(5 am your time)" outside Eastern and Pacific (5.6). Once it's open, "No totals yet."
+ */
+export function boardEmpty(opensAt: Date | null, now = new Date(), zone: string | null = null): string {
+  if (!opensAt) return 'No totals yet. The platform opens Friday at 6 am Eastern.';
+  if (opensAt <= now) return 'No totals yet.';
+  return `No totals yet. The platform opens ${easternDay(opensAt, now)} at ${eastern(opensAt, zone, e => `${e} Eastern`)}.`;
+}
 
 /** The countdown: "h:mm:ss", never below 0:00:00. */
 export function countdown(ms: number): string {
   const s = Math.max(0, Math.floor(ms / 1000));
   const h = Math.floor(s / 3600), m = Math.floor((s % 3600) / 60), x = s % 60;
   return `${h}:${String(m).padStart(2, '0')}:${String(x).padStart(2, '0')}`;
+}
+
+/** The page title's time: "88 days" more than 24 hours out (whole days, rounded up; never "1 day"), else the countdown. */
+export function liveIn(ms: number): { text: string; ticking: boolean } {
+  return ms > DAY ? { text: keep(`${Math.ceil(ms / DAY)} days`), ticking: false } : { text: countdown(ms), ticking: true };
 }
 
 /** "WINTER 2027" from the meet's name. */

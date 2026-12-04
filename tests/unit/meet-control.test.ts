@@ -26,11 +26,11 @@ describe('Eastern times in the form', () => {
   });
 });
 
-describe("the form's actions", () => {
+describe("the form’s actions", () => {
   const form = (o: Record<string, string>) => (k: string) => o[k] ?? null;
   it('says what is wrong', () => {
     expect(parseControl(form({ do: 'times', opens_at: '2027-02-26T06:00', closes_at: '2027-02-26T05:00' }))).toEqual({ error: 'The platform has to close after it opens.' });
-    expect(parseControl(form({ do: 'stream', video_id: 'nope' }))).toEqual({ error: "That isn't a YouTube video ID or link." });
+    expect(parseControl(form({ do: 'stream', video_id: 'nope' }))).toEqual({ error: "That isn’t a YouTube video ID or link." });
     expect(parseControl(form({ do: 'live_minutes', minutes: '5' }))).toEqual({ error: 'Live length is 10 to 300 minutes.' });
     expect(parseControl(form({ do: 'launch' }))).toEqual({ error: 'Unknown action.' });
   });

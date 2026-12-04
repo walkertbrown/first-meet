@@ -27,7 +27,7 @@ describe('phase 3 look fixes', () => {
     expect(meet).toContain('await awaitLights(alive, attempt.id, sent, snap, async () => {}, snapAt');
     expect(meet).toContain("const colour = phase === 'close' ? 'var(--stage-ink-2)' : (litCall ? litCall === 'white' : result?.title === 'Good lift') ? 'var(--lamp-white)' : 'var(--lamp-red)';");
   });
-  it('LookieBot A (13 Nov): a sample\'s judged frame is asked for as its replay starts, so its marks come with the last frame', () => {
+  it('LookieBot A (13 Nov): a sample’s judged frame is asked for as its replay starts, so its marks come with the last frame', () => {
     const run = meet.slice(meet.indexOf('const runSample = useCallback('), meet.indexOf('const runResume = useCallback('));
     expect(run).toContain('const replay = async () => {\n      void frame();');
     // asked for once; a failed answer is dropped so the next ask tries again
@@ -55,16 +55,16 @@ describe('phase 3 look fixes', () => {
     expect(spill).toBeLessThan(on);
     expect(lights).not.toContain('setResult(res); setResultOn(false);');
   });
-  it('LookieBot 2: the demo sample\'s first frame is dimmed while she gets ready', () => {
+  it('LookieBot 2: the demo sample’s first frame is dimmed while she gets ready', () => {
     expect(meet).toContain("isSample && (phase === 'spot' || phase === 'good-spot' || phase === 'loaded') ? 'held' : ''");
     expect(meet).toContain('{isSample && <div className="held-dim" />}');
     expect(tryCss).toContain('.footage .held-dim { transition: none; }');
   });
   it('LookieBot 3: every tap on the sideways bench camera view reaches the plate', () => {
-    expect(platform).toContain('.meet-app .hud, .meet-app .stage .lamps, .meet-app .waitline, .meet-app .spotparts, .meet-app .spotline { pointer-events: none; }');
+    expect(platform).toContain('.meet-app .hud, .meet-app .stage .lamps, .meet-app .waitline, .meet-app .spotparts, .meet-app .spotline, .meet-app .spotstack { pointer-events: none; }');
     expect(platform).toContain('.meet-app .hud button { pointer-events: auto; }');
   });
-  it('LookieBot 4: every corner page state keeps the live page\'s top', () => {
+  it('LookieBot 4: every corner page state keeps the live page’s top', () => {
     const pages = corner.match(/<div className="try-page[^"]*">/g) ?? [];
     expect(pages.length).toBe(4);
     for (const p of pages) expect(p).toBe('<div className="try-page meet-page">');

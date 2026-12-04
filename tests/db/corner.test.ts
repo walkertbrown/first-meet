@@ -39,7 +39,7 @@ describe.skipIf(!URL_)('the corner page', () => {
   }
   const sign = async (key: string) => `https://r2.test/${key}`;
 
-  it('an unknown token is no page; a deleted account\'s page has closed', async () => {
+  it('an unknown token is no page; a deleted account’s page has closed', async () => {
     expect(await cornerView(db, 'no-such-token-here', NOW)).toBeNull();
     const { l, token } = await lifter();
     await db.update(lifters).set({ deletedAt: NOW }).where(eq(lifters.id, l.id));
@@ -60,7 +60,7 @@ describe.skipIf(!URL_)('the corner page', () => {
     expect(v?.kind === 'live' && plain(v.notStarted ?? '')).toContain('The platform is open until Saturday 6 pm Eastern.');
   });
 
-  it('live: sent attempts newest first, lights once judged, a referee\'s look, and nothing she hasn\'t sent', async () => {
+  it('live: sent attempts newest first, lights once judged, a referee’s look, and nothing she hasn’t sent', async () => {
     const { l, token } = await lifter();
     await lift(l, 0, 'white');
     await lift(l, 1, 'red');
@@ -86,7 +86,7 @@ describe.skipIf(!URL_)('the corner page', () => {
     const none = await lifter();
     await lift(none.l, 0, null, 'declared');
     const v = await cornerView(db, none.token, after, sign);
-    expect(v).toEqual({ kind: 'closed', meetName: 'Winter 2027', name: 'Dana', title: 'Dana\'s meet has closed.' });
+    expect(v).toEqual({ kind: 'closed', meetName: 'Winter 2027', name: 'Dana', title: 'Dana’s meet has closed.' });
     // a clip still sending holds it: not closed yet
     const sending = await lifter();
     await lift(sending.l, 0, null, 'uploading');
@@ -128,7 +128,7 @@ describe.skipIf(!URL_)('the corner page', () => {
     } finally { stop(); }
   });
 
-  it('no cheer on an attempt that isn\'t hers, isn\'t sent, or a page that has closed', async () => {
+  it('no cheer on an attempt that isn’t hers, isn’t sent, or a page that has closed', async () => {
     const one = await lifter(), two = await lifter();
     const hers = await lift(one.l, 0, 'white');
     const notSent = await lift(one.l, 1, null, 'declared');
@@ -164,7 +164,7 @@ describe.skipIf(!URL_)('the corner page', () => {
     expect(await markSeen(db, mate.id, [all[2].id])).toBe(0);
   });
 
-  it('a flight cheer: only a flightmate\'s sent attempt, never her own, once; the demo flight keeps nothing', async () => {
+  it('a flight cheer: only a flightmate’s sent attempt, never her own, once; the demo flight keeps nothing', async () => {
     const { l, m } = await lifter();
     const [f] = await db.insert(flights).values({ meetId: m.id, division: 'barbell', number: 2 }).returning();
     const [g] = await db.insert(flights).values({ meetId: m.id, division: 'barbell', number: 3 }).returning();
