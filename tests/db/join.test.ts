@@ -120,15 +120,17 @@ describe.skipIf(!URL_)('joining', () => {
     expect(api.refunds).toEqual([]);
 
     // the same email again, now with the meet: refunded, the line on Welcome, one MONEY row even if both paths refund
+    // a minute later, so her latest checkout is this one (both are stamped with the time they're made)
     const p2 = await pending('dana@first-meet.invalid');
     const cs = session('cs_dana2', p2);
-    await Promise.all([completeCheckout(db, api, cs, ORIGIN, NOW), completeCheckout(db, api, cs, ORIGIN, NOW)]);
-    await completeCheckout(db, api, cs, ORIGIN, NOW);
+    const LATER = new Date(NOW.getTime() + 60_000);
+    await Promise.all([completeCheckout(db, api, cs, ORIGIN, LATER), completeCheckout(db, api, cs, ORIGIN, LATER)]);
+    await completeCheckout(db, api, cs, ORIGIN, LATER);
     const [after] = await db.select().from(lifters).where(eq(lifters.id, old.id));
     expect(after.paidMeetIds).toEqual([winter]);
     expect(await db.select().from(lifters).where(eq(lifters.id, p2))).toHaveLength(0);
-    expect((await welcomeData(db, old.id, NOW))!.alreadyIn).toBe(true);
-    expect((await welcomeData(db, old.id, new Date(NOW.getTime() + 2 * 86_400_000)))!.alreadyIn).toBe(false);
+    expect((await welcomeData(db, old.id, LATER))!.alreadyIn).toBe(true);
+    expect((await welcomeData(db, old.id, new Date(LATER.getTime() + 2 * 86_400_000)))!.alreadyIn).toBe(false);
     const rows = (await refundRows(db)).filter(r => r.refund_id === 're_cs_dana2');
     expect(rows).toHaveLength(1);
     expect(rows[0].card_name).toBe('Dana R.');
