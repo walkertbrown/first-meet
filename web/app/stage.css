@@ -103,7 +103,10 @@
 /* Home's rep counter (look 5.14b): "3 / 8", ticking up on each counted rep. */
 .meet-reps { white-space: nowrap; font-weight: 900; font-stretch: 118%; font-size: 44px; line-height: 44px; color: var(--stage-ink); animation: rep-tick 220ms var(--ease-lamp); }
 @keyframes rep-tick { from { transform: scale(1.18); } to { transform: none; } }
-/* CT-ITEM-124 (plan 5.36, look 5.14b): under 360 px the rep counter steps down to the HUD weight's 24/26, so "REP 12"
-   stays on one line, 16 px or more clear of DEADLIFT (the Playner, Dec 4, after measuring 34/34). */
-/* scoped to the HUD: stage.css lands in more than one CSS chunk, and a later copy of the 44 px rule would win */
-@media (max-width: 359.98px) { .meet-hud-right .meet-reps { font-size: 24px; line-height: 26px; } }
+/* CT-ITEM-124 (plan 5.36, look 5.14b, LookieBot Dec 4): on training's stage the rep counter stays 44/44 on one
+   line and hangs 12 px under the weight, right-aligned to it, so it takes no width from the top row and is at
+   least 16 px from the lift label at every width. The meet's "6 / 8" stays where it is. */
+/* min-height is the weight line's 26 px: a bodyweight lift has no weight, and the counter must hang at the same place */
+.jset .meet-hud-right { position: relative; min-height: 26px; }
+/* the rep tick grows from the top right, so the gap above it holds mid-tick */
+.jset .meet-reps { position: absolute; top: calc(100% + 12px); right: 0; transform-origin: top right; }

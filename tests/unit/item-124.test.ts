@@ -14,7 +14,10 @@ describe('CT-ITEM-124', () => {
     expect(css).toMatch(/@media \(max-width: 359\.98px\) \{\s*\.demo-strip-short \{ display: inline; \}\s*\.demo-strip-long \{ position: absolute;[^}]*clip-path: inset\(50%\)/);
   });
 
-  it('under 360 px the stage rep counter steps down, scoped so a later chunk of stage.css cannot undo it', () => {
-    expect(src('web/app/stage.css')).toMatch(/@media \(max-width: 359\.98px\) \{ \.meet-hud-right \.meet-reps \{ font-size: 24px; line-height: 26px; \} \}/);
+  it('on training\'s stage the rep counter stays 44/44 and hangs 12 px under the weight (look 5.14b)', () => {
+    const css = src('web/app/stage.css');
+    expect(css).toContain('.jset .meet-hud-right { position: relative; min-height: 26px; }');
+    expect(css).toContain('.jset .meet-reps { position: absolute; top: calc(100% + 12px); right: 0; transform-origin: top right; }');
+    expect(css).not.toMatch(/\.meet-reps \{ font-size: (24|34)px/);
   });
 });
