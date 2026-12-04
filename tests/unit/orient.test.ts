@@ -194,10 +194,11 @@ describe('on the meet stage', () => {
     expect(meet).toContain('let turnUp = preUp,');
   });
   it('F-E: a reloaded close call opens settled and pulsing, with no sending or looking wait', () => {
-    expect(meet).toContain("if (st?.call === 'close') {");
+    // with the referee bot on; under B (bot off) a close call is let through, so a reload waits as usual
+    expect(meet).toContain("if (st?.call === 'close' && bot) {");
     expect(meet).toContain('await awaitLights(alive, attempt.id, sent, snap, async () => {}, snapAt, null, true);');
-    expect(meet).toContain('const t45 = bench || closeNow ? undefined');
-    expect(meet).toContain('const t90 = bench || closeNow ? undefined');
+    expect(meet).toContain('const t45 = viaRef || closeNow ? undefined');
+    expect(meet).toContain('const t90 = viaRef || closeNow ? undefined');
     expect(meet).toContain('let pulsing = closeNow;');
   });
   it('look 4a: the segments and the set-up line wait for the drawing, then fade in over 200 ms', () => {

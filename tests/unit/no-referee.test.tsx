@@ -1,0 +1,91 @@
+// B (plan 3.4d step 11 item 9, "A missed, so B is in force"; CT-ITEM-123; look 5.14f): the referee bot
+// stays off, every close call and bench counts with three whites and "No referee checked this one,
+// so it counts.", and no line says a referee or the referee bot judges.
+import { readFileSync } from 'node:fs';
+import { join } from 'node:path';
+import { renderToStaticMarkup } from 'react-dom/server';
+import { describe, expect, it } from 'vitest';
+import { CloseCall } from '@/components/sample-replay';
+import { NO_REFEREE_SMALL, refereeWords } from '@/lib/referee/words';
+import { botLine, resultsLine, NO_REFEREE_FINDING } from '@/lib/referee/spot';
+import { meetResult } from '@/lib/stage/meet-words';
+import { CLOSE_LANDS_AT } from '@/lib/sample-meet';
+import { NO_REFEREE_OPS } from '@/lib/ops';
+
+const src = (f: string) => readFileSync(join(__dirname, '../../web', f), 'utf8');
+const meet = src('components/meet-attempt.tsx');
+const stageCss = src('app/stage.css');
+const a = (o: Partial<Parameters<typeof meetResult>[0]>) => ({ call: null, lights: null, reason: null, red_rep: null, reps_declared: null, ...o });
+
+describe('the result (5.25 under B)', () => {
+  it('a let-through lift is a good lift with three whites and the plan’s Small', () => {
+    expect(NO_REFEREE_SMALL).toBe('No referee checked this one, so it counts.');
+    for (const lift of ['squat', 'bench', 'deadlift']) {
+      expect(meetResult(a({ call: 'white', lights: ['white', 'white', 'white'], reason: 'no_referee', lift })))
+        .toMatchObject({ title: 'Good lift', small: NO_REFEREE_SMALL, noReferee: true, lamps: ['white', 'white', 'white'] });
+    }
+  });
+  it('an ordinary good lift has no such line', () => {
+    expect(meetResult(a({ call: 'white', lights: ['white', 'white', 'white'], lift: 'squat' }))!.noReferee).toBeUndefined();
+  });
+});
+
+describe('the stage (look 5.14f)', () => {
+  it('with the bot off a bench is sent as any lift, with no referee step, pulse or demo link', () => {
+    expect(meet).toContain('const viaRef = bench && bot;');
+    expect(meet).toContain("setWaitLine(viaRef ? rw.benchSending : MEET_WORDS.sending);");
+    expect(meet).toContain("if (s?.call === 'close' && !pulsing && !bench && bot) {");
+    expect(meet).toContain("phase === 'close' && demoReferee && bot && <Link");
+  });
+  it('the Small sits under the lamps, not in the panel; the live region says it once', () => {
+    expect(meet).toContain('{noRefLine && <p className={`norefline${settledOpen ? \' now\' : \'\'}`} aria-hidden="true">{NO_REFEREE_SMALL}</p>}');
+    expect(meet).toContain('{result.small && !result.noReferee && <p className="small">{result.small}</p>}');
+    expect(meet).toContain('{result.noReferee && <p className="sr">{`White, white, white. ${NO_REFEREE_SMALL}`}</p>}');
+    expect(meet).toContain('if (res.noReferee) setNoRefLine(true);');
+  });
+  it('fades in over 200 ms, 300 ms after the third lamp, at most 560 px and balanced; motion off, at once', () => {
+    expect(stageCss).toMatch(/\.norefline \{[^}]*max-width: 560px;[^}]*text-wrap: balance;[^}]*color: var\(--stage-ink-2\);[^}]*animation: wl-in 200ms var\(--ease-out\) 300ms backwards;/);
+    expect(stageCss).toContain('@media (prefers-reduced-motion: reduce) { .norefline { animation: none; } }');
+  });
+  it('her clip keeps the judge’s marks grey, not lamp white', () => {
+    expect(meet).toContain("const colour = phase === 'close' || noRefLine ? 'var(--stage-ink-2)'");
+  });
+});
+
+describe('the sample meet’s close call (5.4)', () => {
+  it('pulses with "Too close to call", then three whites and the no-referee line', () => {
+    const before = renderToStaticMarkup(<CloseCall t={CLOSE_LANDS_AT - 1} />);
+    expect(before).toContain('Too close to call');
+    expect(before).toContain('lamp pulse');
+    expect(before).not.toContain('referee bot');
+    const after = renderToStaticMarkup(<CloseCall t={CLOSE_LANDS_AT + 2} />);
+    expect(after).toContain(NO_REFEREE_SMALL);
+    expect(after).not.toContain('Too close to call');
+    expect((after.match(/lamp white/g) ?? []).length).toBe(3);
+  });
+  it('crossfades over 400 ms from the third lamp', () => {
+    const mid = renderToStaticMarkup(<CloseCall t={CLOSE_LANDS_AT + 0.66 + 0.2} />);
+    expect(mid).toContain('Too close to call');
+    expect(mid).toContain(NO_REFEREE_SMALL);
+  });
+});
+
+describe('the other screens', () => {
+  it('the landing FAQ and Try a lift (5.1, 5.2)', () => {
+    const w = refereeWords(false);
+    expect(w.faqVideos).toBe('In Try a lift and training, nobody: your phone judges you and nothing is uploaded. Your meet attempts are seen by the judge, a computer, and, if you choose, your corner. You can delete every video any time.');
+    expect(w.tryClose).toBe('That one was right on the line. In a meet, it would count: a close call gets the benefit of the doubt. Try once more and sit a little deeper.');
+  });
+  it('/referee’s spot page and results (5.31)', () => {
+    expect(botLine({ bot: NO_REFEREE_FINDING, job: null, botOn: false }, () => 'Squat 1')).toBe('Counted as checked. No referee looked at it.');
+    expect(resultsLine({ bot: NO_REFEREE_FINDING, person: null })).toBeNull();
+    // no "Checked by" line at all with the bot off, even after a person's check
+    expect(resultsLine({ bot: null, person: { outcome: 'checked', problems: [] } }, false)).toBeNull();
+    expect(resultsLine({ bot: { outcome: 'checked', problems: [] }, person: null }, false)).toBeNull();
+  });
+  it('/ops: the line in the close-call queue row’s place', () => {
+    expect(NO_REFEREE_OPS).toBe('Referee bot: off. Every close call and bench counts.');
+    expect(src('lib/ops.ts')).toContain("bot ? { label: 'Close calls waiting', value: String(n.queue.closeCalls) } : { label: NO_REFEREE_OPS, value: '', line: true },");
+    expect(src('app/ops/page.tsx')).toContain('opsSections(n, budgets, bot.on)');
+  });
+});

@@ -136,6 +136,9 @@
 .scene-side .lamps { display: flex; gap: 16px; margin: 12px 0 4px; }
 .scene-reason { min-height: 16px; color: var(--stage-ink); }
 .scene-note { min-height: 50px; max-width: 280px; color: var(--stage-ink); }
+/* B's close call: the two lines sit in one place while they crossfade */
+.scene-note.crossfade { display: grid; }
+.scene-note.crossfade > span { grid-area: 1 / 1; }
 .scene-card { position: absolute; inset: 0; display: grid; place-items: center; padding: 16px; }
 .scene-card img { height: 100%; width: auto; max-width: 100%; min-height: 0; object-fit: contain; border-radius: 8px; animation: fade-in 300ms var(--ease-out) both; }
 .scene-end { display: flex; flex-direction: column; align-items: center; gap: 16px; padding: 24px; text-align: center; width: 100%; max-width: 420px; }

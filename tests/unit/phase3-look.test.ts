@@ -25,7 +25,7 @@ describe('phase 3 look fixes', () => {
     expect(meet).toContain('setReplaying(true); setFrozen(false); setMarks(null); setBenchPath(null);');
     expect(meet).toContain("setPhase('replay'); setReplaying(true); setFrozen(false); setMarks(null);");
     expect(meet).toContain('await awaitLights(alive, attempt.id, sent, snap, async () => {}, snapAt');
-    expect(meet).toContain("const colour = phase === 'close' ? 'var(--stage-ink-2)' : (litCall ? litCall === 'white' : result?.title === 'Good lift') ? 'var(--lamp-white)' : 'var(--lamp-red)';");
+    expect(meet).toContain("const colour = phase === 'close' || noRefLine ? 'var(--stage-ink-2)' : (litCall ? litCall === 'white' : result?.title === 'Good lift') ? 'var(--lamp-white)' : 'var(--lamp-red)';");
   });
   it('LookieBot A (13 Nov): a sample’s judged frame is asked for as its replay starts, so its marks come with the last frame', () => {
     const run = meet.slice(meet.indexOf('const runSample = useCallback('), meet.indexOf('const runResume = useCallback('));

@@ -10,7 +10,8 @@ import { closeCallView } from '@/lib/referee-view';
 import { BotBoard } from '@/components/bot-board';
 import { botSide } from '@/lib/referee/bot-view';
 import { botOn } from '@/lib/referee/words';
-import type { Light } from '@/db/schema';
+import { meets, type Light } from '@/db/schema';
+import { eq } from 'drizzle-orm';
 
 // One close call (plan 5.33, look 5.13). Referees only; the lifter's name is never shown.
 export const dynamic = 'force-dynamic';
@@ -29,8 +30,12 @@ export default async function Page({ params }: { params: Promise<{ id: string }>
   // From item 88 (5.33): the bot's lamps and notes above the toggles. Once it decided, the
   // toggles start at the lights, "Change the lights", and read only after the board is final.
   const bot = botOn() ? await botSide(db(), a.id) : null;
-  const decided = bot?.side?.state === 'decided';
   const m = (a.measures ?? {}) as Record<string, unknown>;
+  // B (3.4d step 11 item 9): a close call let through with three whites. A person can still change
+  // its lights before the board is final, as the bot's; nobody has to.
+  const letThrough = !bot && a.status === 'judged' && m.no_referee === true;
+  const final = letThrough ? (await db().select({ status: meets.status }).from(meets).where(eq(meets.id, a.meetId)))[0]?.status === 'final' : false;
+  const decided = bot?.side?.state === 'decided' || letThrough;
 
   if (!decided && (a.status !== 'close_call' || askedByMe)) {
     const next = await nextCloseCall(db(), v.id);
@@ -73,7 +78,7 @@ export default async function Page({ params }: { params: Promise<{ id: string }>
           lights: (a.lights ?? ['white', 'white', 'white']) as Light[],
           reasons: Array.isArray(m.light_reasons) ? (m.light_reasons as (string | null)[]) : [null, null, null],
           rep: typeof m.red_rep === 'number' ? m.red_rep : null,
-          readOnly: bot!.final,
+          readOnly: bot ? bot.final : final,
         } : undefined}
       />
     </Desk>

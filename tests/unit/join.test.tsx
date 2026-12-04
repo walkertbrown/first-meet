@@ -152,7 +152,10 @@ describe('ready to lift (5.10)', () => {
 describe('the rules (5.11) and where she belongs', () => {
   it('five sections, the waiver, and the box', () => {
     expect(RULES_WORDS.sections.map(s => s[0])).toEqual(['YOUR ATTEMPTS', 'THE LIGHTS', 'NO SCALES', 'YOUR VIDEO', 'YOUR SAFETY']);
-    expect(RULES_WORDS.sections[1][1]).toContain('the same lifter in every video.');
+    // B (3.4d step 11 item 9): the judge is a computer, a close call and every bench count, no referee bot
+    expect(RULES_WORDS.sections[1][1]).toBe('Your phone calls the commands. A judge watches your video and gives three lights. Two or more white lights is a good lift. The judge is a computer. When it can’t be sure, you get the benefit of the doubt: a close call counts, and so does every bench press, since a phone can’t judge a bench well enough yet. Keep your plates or dumbbells where the phone can see them.');
+    expect(RULES_WORDS.sections[3][1]).toBe('Training videos stay on your phone unless you keep one. Meet videos are seen by the judge, a computer, and by your corner if you share it. They’re deleted 90 days after the meet unless you keep your clip.');
+    expect(RULES_WORDS.sections.map(s => s[1]).join(' ')).not.toMatch(/referee bot|Anthropic/);
     const h = renderToStaticMarkup(<AgreeNext name="agree" label={RULES_WORDS.agree} />);
     expect(h).toContain('name="agree"');
   });

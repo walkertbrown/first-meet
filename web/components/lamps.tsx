@@ -9,10 +9,10 @@ export function lampsLabel(states: LampState[], bot = false): string {
 }
 
 /** Three referee lamps (look 2). Size is the lamp's diameter; the gap scales with it (68 → 24). */
-export function Lamps({ states, size = 68, className = 'lamps', settled = false, bot = false }: { states: LampState[]; size?: number; className?: string; settled?: boolean; bot?: boolean }) {
+export function Lamps({ states, size = 68, className = 'lamps', settled = false, bot = false, label }: { states: LampState[]; size?: number; className?: string; settled?: boolean; bot?: boolean; label?: string }) {
   const gap = Math.round((size * 24) / 68);
   return (
-    <div className={className} role="img" aria-label={lampsLabel(states, bot)} style={size === 68 ? undefined : { gap }}>
+    <div className={className} role="img" aria-label={label ?? lampsLabel(states, bot)} style={size === 68 ? undefined : { gap }}>
       {states.map((s, i) => (
         <div
           key={i}

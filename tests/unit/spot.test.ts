@@ -74,9 +74,9 @@ describe('spot checks', () => {
     expect(botLine({ bot: { outcome: 'doubt', problems: [] }, job: null, botOn: true }, label)).toMatch(/counts as checked/);
     expect(botLine({ bot: null, job: { status: 'ready' }, botOn: true }, label)).toBe('The referee bot is checking.');
     expect(botLine({ bot: null, job: null, botOn: false }, label)).toBe('Waiting for a referee.');
-    expect(resultsLine({ bot: { outcome: 'checked', problems: [] }, person: null })).toBe('Checked by the referee bot');
-    expect(resultsLine({ bot: { outcome: 'doubt', problems: [] }, person: null })).toBeNull();
-    expect(resultsLine({ bot: null, person: { outcome: 'checked', problems: [] } })).toBe('Checked by a referee');
+    expect(resultsLine({ bot: { outcome: 'checked', problems: [] }, person: null }, true)).toBe('Checked by the referee bot');
+    expect(resultsLine({ bot: { outcome: 'doubt', problems: [] }, person: null }, true)).toBeNull();
+    expect(resultsLine({ bot: null, person: { outcome: 'checked', problems: [] } }, true)).toBe('Checked by a referee');
     expect(resultsLine(null)).toBeNull();
     expect(totalLine('Squat', 1)).toBe('A spot check found a problem with your Squat 1, so your total changed.');
   });

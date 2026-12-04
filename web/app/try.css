@@ -217,6 +217,7 @@
 .try-app.land .stage .lamps { top: calc(16px + var(--sa-t)); gap: 20px; }
 .try-app.land .stage .lamp { width: 56px; height: 56px; }
 .try-app.land .waitline { top: 88px; }
+.try-app.land .norefline { top: 88px; }
 .try-app.land .hud { padding-left: calc(20px + var(--sa-l)); padding-right: calc(20px + var(--sa-r)); }
 .try-app.land .spotparts { left: calc(20px + var(--sa-l)); right: calc(20px + var(--sa-r)); }
 /* The lamps never land on words (look 5.14a, plan item 91). With the panel open the landscape stage is about 500 px

@@ -78,10 +78,12 @@ describe('the replay (piece 22)', () => {
     expect(FEATURED.map(f => [f.lift, f.call])).toEqual([['squat', 'white'], ['bench', 'white'], ['squat', 'red']]);
     expect(FEATURED[2].reason).toBe('depth');
   });
-  it('has a close call that lands 2 whites and 1 red, 6 s later', () => {
+  it('has a close call that lands three whites with no referee, 6 s later (5.4, B)', () => {
     expect(CLOSE_LANDS_AT - CLOSE_AT).toBe(6);
-    expect(CLOSE_CALL.lights.filter(l => l === 'white')).toHaveLength(2);
+    expect(CLOSE_CALL.lights).toEqual(['white', 'white', 'white']);
     expect(CLOSE_CALL.call).toBe('white');
+    // every close call in the sample meet is let through
+    expect(SAMPLE_LIGHTS.filter(x => x.close).every(x => x.lights.every(l => l === 'white'))).toBe(true);
   });
   it('rolls everyone who totaled, oldest age group first', () => {
     const r = rollCall(SAMPLE_LIFTERS);

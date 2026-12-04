@@ -1,12 +1,12 @@
 // Phase 5 "Done when" (item 104), on staging: in a test meet past its clip deadline, each group's top 3 gets a
 // spot check; with "Spot check: weight not visible on attempt 1", her attempt 1 turns red, her total and her
 // page's line change, the 4th moves into the top 3 and gets one, and "Make the board final" stays off until
-// every check is done; "Checked" by the test referee undoes the red. Then the board is made final, and
-// /results shows "Checked by a referee" under the top 3.
+// the bot's check is done; "Checked" by the test referee undoes the red. Then the board is made final, and
+// /results shows no "Checked by" line (B, 5.31).
 // The scene is staging's "Give the test meet five Barbell totals past its clip deadline": the meet-week test
 // lifter at 580 kg with squat 1 her only good squat, and Ada 540, Bea 510, Cleo 480, Dot 450. REFEREE_BOT is
-// off on staging, so only the test answer's job goes to the bot (its frames from the real worker), and the
-// others wait for a person.
+// off on staging, so only the test answer's job goes to the bot (its frames from the real worker). B (3.4d
+// step 11 item 9, CT-ITEM-123): the others are counted as checked when they're made, and nobody has to look.
 import { expect, test, type Browser, type Page } from './fixtures';
 
 test.skip(!process.env.E2E_BASE_URL, 'needs staging: the database, R2, the frames worker and the test accounts');
@@ -15,6 +15,7 @@ const step = (s: string) => console.log(`${new Date().toISOString().slice(11, 19
 const SCENE = 'Give the test meet five Barbell totals past its clip deadline';
 const BOT_RED = 'Referee bot: weight not visible on Squat 1.';
 const TOTAL_LINE = 'A spot check found a problem with your Squat 1, so your total changed.';
+const NO_REF_ROW = 'Counted as checked. No referee looked at it.';
 
 async function notEdgeCheck(p: Page) {
   await p.waitForLoadState('load');
@@ -60,11 +61,12 @@ test('spot checks: the bot reds her squat 1, the 4th moves in, the board waits, 
   await notEdgeCheck(her);
   await expect(her.getByText(TOTAL_LINE)).toHaveCount(0);
 
-  // the top 3 each get a check: hers goes to the bot, the other two wait for a person
+  // the top 3 each get a check: hers goes to the bot, the other two are counted as checked (B)
   await desk.goto('/referee/spot');
   await expect(desk.locator('article.spot-lifter')).toHaveCount(3, { timeout: 60_000 });
   await expect(row(desk, '1st · 580 kg')).toBeVisible();
-  await expect(row(desk, '2nd · 540 kg').getByText('Waiting for a referee.')).toBeVisible();
+  await expect(row(desk, '2nd · 540 kg').getByText(NO_REF_ROW)).toBeVisible();
+  await expect(desk.getByText('Waiting for a referee.')).toHaveCount(0);
   await expect(desk.getByText('Ada Test')).toHaveCount(0);
 
   // the bot's answer lands: frames from the worker, then the faked answer
@@ -79,7 +81,7 @@ test('spot checks: the bot reds her squat 1, the 4th moves in, the board waits, 
   await expect(held.getByText(BOT_RED)).toBeVisible();
   await expect(held.getByRole('img', { name: 'Red light' })).toHaveCount(3); // squat 1 (spot), squats 2 and 3 (depth)
   await expect(row(desk, '3rd · 480 kg')).toBeVisible();
-  await expect(row(desk, '3rd · 480 kg').getByText('Waiting for a referee.')).toBeVisible();
+  await expect(row(desk, '3rd · 480 kg').getByText(NO_REF_ROW)).toBeVisible();
   await expect(desk.locator('article.spot-lifter')).toHaveCount(4);
 
   // her page's line
@@ -87,9 +89,9 @@ test('spot checks: the bot reds her squat 1, the 4th moves in, the board waits, 
   await expect(her.getByText(TOTAL_LINE)).toBeVisible();
   step('her line shown');
 
-  // the board waits while the 4th's check (and Ada's, Bea's) wait
+  // B: every check is done once the bot's lands, so the board no longer waits; nobody has to check
   await admin.goto('/host/control');
-  await expect(finalButton(admin)).toBeDisabled();
+  await expect(finalButton(admin)).toBeEnabled();
 
   // the test referee's "Checked" puts her back: 1st at 580 kg, and her line goes
   // staging's one small web instance answers the save and then the desk's refresh (its spot tick and 36 clip
@@ -102,13 +104,6 @@ test('spot checks: the bot reds her squat 1, the 4th moves in, the board waits, 
   await expect(her.getByText(TOTAL_LINE)).toHaveCount(0);
   step('Checked undid the red');
 
-  await admin.goto('/host/control');
-  await expect(finalButton(admin)).toBeDisabled();
-  for (const place of ['2nd · 540 kg', '3rd · 510 kg']) {
-    const r = row(desk, place);
-    await r.getByRole('button', { name: 'Checked', exact: true }).click();
-    await expect(r.getByRole('button', { name: 'Checked', exact: true })).toHaveAttribute('aria-pressed', 'true', { timeout: 60_000 });
-  }
   // the count is the server's, so it comes with the desk's refresh after the last save: a minute on staging
   await expect(desk.getByText('0 to check · 3 checked')).toBeVisible({ timeout: 60_000 });
 
@@ -120,12 +115,13 @@ test('spot checks: the bot reds her squat 1, the 4th moves in, the board waits, 
   await expect(admin.getByText('The board is final. Results and awards are public.')).toBeVisible({ timeout: 15_000 });
   step('board final');
 
-  // 5.31: the results, with the referee's line under each of the top 3, and her row card
+  // 5.31: the results and her row card; under B, no "Checked by" line, a person's Checked included
   await her.goto('/results/test');
   await notEdgeCheck(her);
   await expect(her.getByRole('heading', { name: 'Test meet · final results' })).toBeVisible();
   await expect(her.getByText('1st of 5 in Barbell · Open')).toBeVisible();
-  await expect(her.getByText('Checked by a referee')).toHaveCount(3);
+  await expect(her.getByText('Checked by a referee')).toHaveCount(0);
+  await expect(her.getByText('Checked by the referee bot')).toHaveCount(0);
   await desk.goto('/referee/spot');
   await expect(row(desk, '1st · 580 kg').getByRole('button', { name: 'Checked', exact: true })).toBeDisabled();
 

@@ -1,6 +1,7 @@
 // The public status page (plan 5.7): three rows, each a mini lamp lit white for normal and unlit for
 // a problem (never red), and the incident card from meet control's status message.
 import { sql } from 'drizzle-orm';
+import { botOn } from '@/lib/referee/words';
 import { db, hasDb, type Db } from '@/db';
 import { checkHealth, type PartCheck } from '@/lib/health';
 import { hasR2, keys, r2 } from '@/lib/r2';
@@ -48,7 +49,7 @@ export type PlatformStatus = { rows: StatusRow[]; incident: { title: string; sen
 /** With the database down only the first row can be said, and it says trouble. */
 export const DB_DOWN: PlatformStatus = { rows: [{ label: 'Lifting and recording', value: 'Having trouble', ok: false }], incident: null };
 
-export async function platformStatus(db: Db, up: { db: boolean; r2: boolean } = { db: true, r2: true }): Promise<PlatformStatus> {
+export async function platformStatus(db: Db, up: { db: boolean; r2: boolean } = { db: true, r2: true }, bot = botOn()): Promise<PlatformStatus> {
   if (!up.db) return DB_DOWN;
   const [[n], judging, incident] = await Promise.all([
     db.execute<{ tried: number; failed: number; lights_s: number | null; waiting: number; bot_s: number | null }>(sql`
@@ -72,7 +73,8 @@ export async function platformStatus(db: Db, up: { db: boolean; r2: boolean } = 
     rows: [
       { label: 'Lifting and recording', value: trouble ? 'Having trouble' : 'Normal', ok: !trouble },
       { label: 'Judging', value: judgingWords(judging.state, lightsS, judging.minutes), ok: judging.state === 'normal' },
-      { label: 'Referee bot', value: botWords(Number(n?.waiting ?? 0), n?.bot_s == null ? null : Number(n.bot_s)), ok: true },
+      // B (3.4d step 11 item 9): with the bot off nothing waits, so the row goes
+      ...(bot ? [{ label: 'Referee bot', value: botWords(Number(n?.waiting ?? 0), n?.bot_s == null ? null : Number(n.bot_s)), ok: true }] : []),
     ],
     incident,
   };

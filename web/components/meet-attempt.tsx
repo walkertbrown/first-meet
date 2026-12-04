@@ -28,7 +28,7 @@ import { Recording, readyToSeek, seekTo, sleep, within } from '@/lib/stage/recor
 import { heldFrameMs } from '@/lib/stage/held-frame';
 import { STAGE_WORDS } from '@/lib/stage/try-words';
 import { useRefereeBot } from '@/components/referee-bot';
-import { refereeWords } from '@/lib/referee/words';
+import { NO_REFEREE_SMALL, refereeWords } from '@/lib/referee/words';
 import {
   COMMAND_TEXT, MEET_WORDS, REFUSED_WORDS, hudLine, liftCaps, liftCommands, loadingLine, meetResult, nextButton, noRepLine, sampleRepsLine,
   setupLine, spotLineShown, standInLine, VOID_SHEETS, voidSaysLost, weightDigits, weightLineGoes, WINDOW_WORDS, type MeetResult,
@@ -180,6 +180,8 @@ export function MeetAttempt({ attempt, lifter, because, voicePack, onNext, nextL
   // the lights' call while they light: the marks take its colour with the first lamp, before the
   // verdict's words are swapped in (LookieBot C, 13 Nov)
   const [litCall, setLitCall] = useState<'white' | 'red' | null>(null);
+  // B (look 5.14f): "No referee checked this one, so it counts." under the lamps, and the judge's marks kept grey
+  const [noRefLine, setNoRefLine] = useState(false);
   const [frozen, setFrozen] = useState(false);
   const [marks, setMarks] = useState<LiftMarks | null>(null);
   /** The lift the judge ran: a squat sample can stand in for another lift (5.36). */
@@ -282,7 +284,7 @@ export function MeetAttempt({ attempt, lifter, because, voicePack, onNext, nextL
 
   const resetStage = () => {
     setPhase('loading'); setSlow(false); setParts(NO_PARTS); setLine(null); setWeightLine('off'); setCommand(null); setRecOn(false); setReps(0);
-    setLamps(['off', 'off', 'off']); setWaitLine(''); setBusy(false); setSlowUpload(false); setSpill(''); setResult(null); setResultOn(false); setLitCall(null);
+    setLamps(['off', 'off', 'off']); setWaitLine(''); setBusy(false); setSlowUpload(false); setSpill(''); setResult(null); setResultOn(false); setLitCall(null); setNoRefLine(false);
     setFrozen(false); setMarks(null); setReplaying(false); setSample(null); setError(''); setShownLift(attempt.lift);
     setResumedSample(false); setSettledOpen(false);
     setTapWords(null); setBarMark(null); setBenchPath(null); tapRef.current = null;
@@ -308,18 +310,21 @@ export function MeetAttempt({ attempt, lifter, because, voicePack, onNext, nextL
    */
   const awaitLights = useCallback(async (alive: () => boolean, attemptId: string, sent: Promise<boolean>, snap: SideSnap | null, replay: (keepPhase?: boolean) => Promise<void>, snapAt?: (ms: number) => Promise<SideSnap | null>, path?: BenchPath | null, closeNow = false) => {
     const t0 = performance.now();
+    // B (3.4d step 11 item 9, look 5.14f): with the bot off a bench is sent and lit as any lift, with
+    // no referee step; it comes back three whites
+    const viaRef = bench && bot;
     // F-E: a reload of a close call already open, settled (closeNow): no "Sending", no looking wait, no
     // 45 s or 90 s lines; it waits, pulsing, for the referee's lights
     let lookingAt = closeNow ? -Infinity : t0;
     if (!closeNow) {
     // every Barbell bench goes to a referee (3.4b, look 5.14c): "Sending to the referee (bot)", with no panel
-    setPhase('held'); setCommand(null); setWaitLine(bench ? rw.benchSending : MEET_WORDS.sending);
+    setPhase('held'); setCommand(null); setWaitLine(viaRef ? rw.benchSending : MEET_WORDS.sending);
     const ok = await sent;
     if (!ok || !alive()) return;
     await sleep(Math.max(0, SENDING_MIN_MS - (performance.now() - t0)));
     if (!alive()) return;
     lookingAt = performance.now();
-    if (bench) {
+    if (viaRef) {
       // once it's sent: the close call's pulse and line, and "To a referee" in the panel, with no
       // thock, spill or total drop (nothing was judged). Then her clip: the last 2 s, and the
       // "Press!" frame held with the bar's path.
@@ -346,7 +351,7 @@ export function MeetAttempt({ attempt, lifter, because, voicePack, onNext, nextL
     es?.addEventListener('attempt', () => void check());
     const poll = setInterval(() => void check(), POLL_MS);
     // the bench's line is the referee's from the upload on: no 45 s or 90 s lines (look 5.14c)
-    const t45 = bench || closeNow ? undefined : setTimeout(() => alive() && setWaitLine(MEET_WORDS.still45), Math.max(0, 45_000 - (performance.now() - t0)));
+    const t45 = viaRef || closeNow ? undefined : setTimeout(() => alive() && setWaitLine(MEET_WORDS.still45), Math.max(0, 45_000 - (performance.now() - t0)));
     // from 90 s, the estimate (3.9 step 8) is asked again every 30 s, and once she has waited
     // past what it said, it goes up a minute: it never says "about 1 minute" for 3
     let shown = 0, dueAt = 0, every: ReturnType<typeof setInterval> | undefined;
@@ -361,7 +366,7 @@ export function MeetAttempt({ attempt, lifter, because, voicePack, onNext, nextL
       if (n !== shown) { shown = n; dueAt = performance.now() + n * 60_000; }
       setWaitLine(MEET_WORDS.busy90(shown)); setBusy(true);
     };
-    const t90 = bench || closeNow ? undefined : setTimeout(() => { void estimate(); every = setInterval(() => void estimate(), BUSY_REFRESH_MS); },
+    const t90 = viaRef || closeNow ? undefined : setTimeout(() => { void estimate(); every = setInterval(() => void estimate(), BUSY_REFRESH_MS); },
       Math.max(0, 90_000 - (performance.now() - t0)));
     const stop = () => { es?.close(); clearInterval(poll); clearTimeout(t45); clearTimeout(t90); clearInterval(every); };
     const next = () => new Promise<void>(res => { wake = res; });
@@ -372,7 +377,8 @@ export function MeetAttempt({ attempt, lifter, because, voicePack, onNext, nextL
       for (;;) {
         if (!alive()) return;
         const s = state as State | null;
-        if (s?.call === 'close' && !pulsing && !bench) {
+        // B: a close call waits only for the sweep (seconds), with the usual lines and no pulse
+        if (s?.call === 'close' && !pulsing && !bench && bot) {
           pulsing = true;
           await sleep(Math.max(0, RULES.tryALift.judgeLookingMinMs - (performance.now() - lookingAt)));
           if (!alive()) return;
@@ -406,7 +412,7 @@ export function MeetAttempt({ attempt, lifter, because, voicePack, onNext, nextL
       // "Close call" (when it was up) fades out with the first lamp; the verdict is swapped in only after
       // the last lamp, while the panel is invisible, so it never reads before the lights give it
       // (LookieBot C, 13 Nov; look step 10, plan 5.27)
-      setResultOn(false); setLitCall(s.call === 'white' ? 'white' : 'red'); setWaitLine(''); setBusy(false);
+      setResultOn(false); setLitCall(s.call === 'white' ? 'white' : 'red'); setWaitLine(''); setBusy(false); setNoRefLine(false);
       // the lights: left, head, right, 330 ms apart, then the spill, then the result 420 ms later
       setPhase('lit');
       for (let k = 0; k < 3; k++) {
@@ -417,6 +423,8 @@ export function MeetAttempt({ attempt, lifter, because, voicePack, onNext, nextL
       }
       setResult(res);
       setSpill(s.call === 'white' ? 'white' : 'red');
+      // B: the line under the lamps, 300 ms after the third lamp settles (with it, motion off: the CSS)
+      if (res.noReferee) setNoRefLine(true);
       await wait(420);
       if (!alive()) return;
       setResultOn(true);
@@ -1046,7 +1054,7 @@ export function MeetAttempt({ attempt, lifter, because, voicePack, onNext, nextL
     if (st?.call === 'white' || st?.call === 'red') {
       const shown = st.shown_lift ?? attempt.lift;
       const res = meetResult({ ...st, lift: attempt.lift }, bot)!;
-      setShownLift(shown); setSettledOpen(true);
+      setShownLift(shown); setSettledOpen(true); setNoRefLine(!!res.noReferee);
       setResult(res); setLamps(res.lamps); setSpill(st.call === 'white' ? 'white' : 'red');
       setResultOn(true); setWaitLine(''); setBusy(false); setPhase('hold');
       const judged = await snapAt().catch(() => null) ?? await held().catch(() => null);
@@ -1055,8 +1063,9 @@ export function MeetAttempt({ attempt, lifter, because, voicePack, onNext, nextL
       if (judged?.p.length) setMarks(liftMarks(shown, judged.p, { w: judged.canvas.width, h: judged.canvas.height }, judged.side));
       return;
     }
-    // F-E: a close call opens settled, pulsing, with "To a referee" in the panel at once, not the judging wait
-    if (st?.call === 'close') {
+    // F-E: a close call opens settled, pulsing, with "To a referee" in the panel at once, not the judging wait.
+    // B: with the bot off it waits only for the sweep, so it opens on the usual wait and lands three whites
+    if (st?.call === 'close' && bot) {
       setShownLift(st.shown_lift ?? attempt.lift); setSettledOpen(true);
       setLamps(['pulse', 'pulse', 'pulse']); setCommand(null);
       setWaitLine(rw.looking);
@@ -1307,7 +1316,7 @@ export function MeetAttempt({ attempt, lifter, because, voicePack, onNext, nextL
     isSample && (phase === 'spot' || phase === 'good-spot' || phase === 'loaded') ? 'held' : '',
   ].filter(Boolean).join(' ');
   const k = dims ? box.width / dims.w : 1;
-  const colour = phase === 'close' ? 'var(--stage-ink-2)' : (litCall ? litCall === 'white' : result?.title === 'Good lift') ? 'var(--lamp-white)' : 'var(--lamp-red)';
+  const colour = phase === 'close' || noRefLine ? 'var(--stage-ink-2)' : (litCall ? litCall === 'white' : result?.title === 'Good lift') ? 'var(--lamp-white)' : 'var(--lamp-red)';
   const recLabel = `REC ${Math.floor(recSec / 60)}:${String(recSec % 60).padStart(2, '0')}`;
   const waiting = phase === 'held' || phase === 'offline';
   const judged = phase === 'lit' || phase === 'replay' || phase === 'hold';
@@ -1378,6 +1387,7 @@ export function MeetAttempt({ attempt, lifter, because, voicePack, onNext, nextL
           </div>
           <Lamps states={lamps} settled={settledOpen} bot={bot} />
           <WaitLine text={waitLine} lineRef={waitLineRef} />
+          {noRefLine && <p className={`norefline${settledOpen ? ' now' : ''}`} aria-hidden="true">{NO_REFEREE_SMALL}</p>}
           <div className="command" aria-live="assertive">
             {command && <span key={command.text} className={`c ${command.kind === 'soft' ? 'soft hold' : 'on'}`}>{command.text}</span>}
           </div>
@@ -1480,7 +1490,8 @@ export function MeetAttempt({ attempt, lifter, because, voicePack, onNext, nextL
               {result && (phase === 'close' || judged) && (
                 <div className={`result${resultOn ? ' on' : ''}${result.reason ? ' no' : ''}`}>
                   <h2>{result.title}</h2>
-                  {result.small && <p className="small">{result.small}</p>}
+                  {result.small && !result.noReferee && <p className="small">{result.small}</p>}
+                  {result.noReferee && <p className="sr">{`White, white, white. ${NO_REFEREE_SMALL}`}</p>}
                   {result.reason && <div className="why"><b>{result.reason.eyebrow}</b><span>{result.reason.text}</span></div>}
                   {result.body && <p className="main">{result.body}</p>}
                   {standIn && result.title === 'Good lift' && <p className="small stand-in">{standIn}</p>}
@@ -1495,7 +1506,7 @@ export function MeetAttempt({ attempt, lifter, because, voicePack, onNext, nextL
                 <hr className="rule" />
                 <div className="try-actions">
                   {onNext && <button className={nextGhost ? 'btn ghost' : 'btn'} type="button" onClick={onNext}>{nextLabel}</button>}
-                  {phase === 'close' && demoReferee && <Link className="link" href={`/referee/demo/${attempt.id}`}>{result?.bench ? rw.benchRefereeLink : rw.refereeLink}</Link>}
+                  {phase === 'close' && demoReferee && bot && <Link className="link" href={`/referee/demo/${attempt.id}`}>{result?.bench ? rw.benchRefereeLink : rw.refereeLink}</Link>}
                 </div>
               </div>
             )}

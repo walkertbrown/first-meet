@@ -10,7 +10,8 @@ describe('/rules (5.37)', () => {
   it('has the plan’s own words', () => {
     expect(RULES_PAGE.title).toBe('The rules');
     expect(RULES_PAGE.placing).toEqual(['PLACING', 'Barbell lifters are placed by total, Home lifters by score (weight × good reps, added up). Each division is placed within its age groups. A tie goes to whoever made her last counted lift first.']);
-    expect(RULES_PAGE.closeCalls[1]).toBe("When the judge can’t be sure, our referee bot decides: a second computer that studies your video frame by frame and gives its own three lights, usually within a few minutes. It judges every bench press too. If it can’t be sure, you get the benefit of the doubt.");
+    // B (3.4d step 11 item 9, CT-ITEM-123)
+    expect(RULES_PAGE.closeCalls[1]).toBe('When the judge can’t be sure, you get the benefit of the doubt: the lift counts. Every bench press counts too, since a phone can’t judge a bench well enough yet.');
     expect(RULES_PAGE.program[1]).toBe("The First Meet team wrote the 12-week program to be gentle on purpose. It hasn’t been reviewed by a coach. If anything hurts, stop, and tell the app in your session.");
     expect(RULES_PAGE.join).toBe('Join the next meet');
   });
@@ -34,6 +35,8 @@ describe('/privacy (5.38)', () => {
     expect(PRIVACY_PAGE.lead).toBe('First Meet is a prototype. Here is everything we keep, and why.');
     expect(PRIVACY_PAGE.keep).toHaveLength(5);
     expect(PRIVACY_PAGE.sections.map(s => s[0])).toEqual(['WHAT STAYS ON YOUR PHONE', 'WHO SEES YOUR VIDEOS', 'HOW LONG', 'WHO HELPS US RUN IT', 'NO ADS, NO SELLING', 'YOUR CHOICE']);
+    expect(PRIVACY_PAGE.sections[1][1]).toBe('The judge, which is a computer. Your corner and anyone with your card link, only if you choose so in Me.');
+    expect(JSON.stringify(PRIVACY_PAGE)).not.toMatch(/Anthropic|referee bot/);
     expect(PRIVACY_PAGE.sections[2][1]).toBe('Meet videos are deleted 90 days after the meet unless you keep your clip. Demo meet lifters are deleted after 7 days.');
     expect(PRIVACY_PAGE.questions).toBe('Questions? Reply to any email from us.');
   });

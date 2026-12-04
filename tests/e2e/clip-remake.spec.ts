@@ -71,8 +71,8 @@ async function plays(page: Page, src: string) {
 /**
  * The test referee turns two lights on her bench <n> red, so it's no lift and her total changes: "Change the
  * lights" (item 88), through the route its button calls, with the referee's own session. Staging runs with the
- * referee bot off, so /referee shows the person's close-call queue and never lists her good presses (NerdCider,
- * c2629f8); her bench ids come from /api/me/clip-runs.
+ * referee bot off, so under B (3.4d step 11 item 9) her benches got three whites, reason no_referee, which a
+ * referee can still change; /referee never lists them, so her bench ids come from /api/me/clip-runs.
  */
 async function benchNoLift(desk: Page, her: Page, n: 2 | 3) {
   const id = (await runs(her)).bench[String(n)];
@@ -222,8 +222,8 @@ test('@remake item 119 on staging: one re-make a minute after a referee’s chan
   await notEdgeCheck(ops);
   await expect(ops.getByText('Test meet (test meet)')).toBeVisible();
   const final = ops.getByRole('button', { name: 'Make the board final', exact: true }).first();
-  // the spot checks (3.4d step 8, item 104): staging runs with REFEREE_BOT off, so the list waits for a person on
-  // /referee/spot, the test referee here (f4ae80c's run waited on one forever). "Checked" on each still open; the
+  // the spot checks (3.4d step 8, item 104): staging runs with REFEREE_BOT off, so under B each is counted as
+  // checked when it's made; "Checked" on any still open (none, unless a test answer sent one to the bot). The
   // list is made on the minute's tick after the clip deadline, and its count comes with the desk's refresh.
   await expect(async () => {
     await desk.goto('/referee/spot');

@@ -268,7 +268,8 @@ export const refereeJobs = pgTable('referee_jobs', {
 /** A spot check's problem (3.4d step 8, 5.33): an attempt whose weight didn't show, a Home press with bent arms, or not the same lifter. */
 export type SpotProblem = { kind: 'weight_not_visible' | 'arms_bent'; attemptId: string } | { kind: 'not_same_lifter' };
 /** What a spot check found. `checked`: nothing (a not-sure answer too). `doubt`: the bot couldn't look (counts as checked). */
-export type SpotFinding = { outcome: 'checked' | 'problem' | 'doubt'; problems: SpotProblem[] };
+/** `no_referee`: B (3.4d step 11 item 9), saved as checked when it's made, with nobody looking. */
+export type SpotFinding = { outcome: 'checked' | 'problem' | 'doubt' | 'no_referee'; problems: SpotProblem[] };
 
 /**
  * One lifter's spot check (3.4d step 8, 5.33, item 104): made once she's in a top 3 after the clip

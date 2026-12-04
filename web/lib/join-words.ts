@@ -43,9 +43,10 @@ export const RULES_WORDS = {
   title: 'How First Meet works',
   sections: [
     ['YOUR ATTEMPTS', 'You lift three attempts each of squat, bench (or overhead press) and deadlift. Your opener is a weight you’ve already lifted in training. Each next attempt can only go up a little, and never above your best judged training lift. In Home, an attempt is a number of reps at your meet weight, and every rep is judged.'],
-    ['THE LIGHTS', 'Your phone calls the commands. A judge watches your video and gives three lights. Two or more white lights is a good lift. When it’s too close to call, our referee bot decides: a second computer that studies your video frame by frame. It judges every bench press too. If it can’t be sure, you get the benefit of the doubt. Keep your plates or dumbbells where the phone can see them. Before results are final, the top 3 in each group are checked: the weight shows, and it’s the same lifter in every video.'],
+    // B (3.4d step 11 item 9): no referee, so a close call and every bench count
+    ['THE LIGHTS', 'Your phone calls the commands. A judge watches your video and gives three lights. Two or more white lights is a good lift. The judge is a computer. When it can’t be sure, you get the benefit of the doubt: a close call counts, and so does every bench press, since a phone can’t judge a bench well enough yet. Keep your plates or dumbbells where the phone can see them.'],
     ['NO SCALES', 'There’s no weigh-in. You’re placed by your total within your division and age group.'],
-    ['YOUR VIDEO', 'Training videos stay on your phone unless you keep one. Meet videos are seen by the judge and the referee bot, and by your corner if you share it. For the referee bot, still frames go to Anthropic, whose AI it uses; Anthropic doesn’t train on them. They’re deleted 90 days after the meet unless you keep your clip.'],
+    ['YOUR VIDEO', 'Training videos stay on your phone unless you keep one. Meet videos are seen by the judge, a computer, and by your corner if you share it. They’re deleted 90 days after the meet unless you keep your clip.'],
     ['YOUR SAFETY', 'Lift only what the plan gives you. Stop if something hurts and tell the app. Clear the space around you, and if you can, have someone at home while you lift.'],
   ] as [string, string][],
   /** #home-press A: Home lifters also read this, under THE LIGHTS. */

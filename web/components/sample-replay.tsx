@@ -15,6 +15,7 @@ import { LiftFigure } from './lift-figure';
 import { DeskStage, DeskTop, ReadoutCard, RollBand } from './host-desk';
 import { boardRows, shownRows, type Division } from '@/lib/board';
 import { REASON_EYEBROW, type ReasonCode } from '@/lib/reason-words';
+import { NO_REFEREE_SMALL } from '@/lib/referee/words';
 import {
   CHAPTERS, CLOSE_AT, CLOSE_CALL, CLOSE_LANDS_AT, FEATURED, FEATURED_AT, REPLAY_S, SAMPLE_CARD,
   chapterAt, liftersAt, rollCall, sampleLifter, tickerAt, totalsAt, SAMPLE_LIFTERS, type SampleLight,
@@ -51,19 +52,29 @@ function Featured({ t }: { t: number }) {
   );
 }
 
-function CloseCall({ t }: { t: number }) {
+/** The 400 ms crossfade from "Too close to call" once the third white lands (look 5.14f). */
+const NOTE_FADE = 0.4;
+
+/**
+ * 5.4's close call, with no referee (3.4d step 11 item 9, B): it pulses with "Too close to call", then
+ * three whites land 6 s later and the line crossfades to "No referee checked this one, so it counts."
+ * Motion off: no pulse (the global rule), and the words hold the full 6 s.
+ */
+export function CloseCall({ t }: { t: number }) {
   const x = CLOSE_CALL;
-  const landed = t >= CLOSE_LANDS_AT + 2 * LAMP_GAP;
-  const whites = x.lights.filter(l => l === 'white').length;
+  const landedAt = CLOSE_LANDS_AT + 2 * LAMP_GAP;
+  const p = Math.min(1, Math.max(0, (t - landedAt) / NOTE_FADE));
+  const pulsing = t < CLOSE_LANDS_AT;
   return (
     <div className="scene-attempt">
       <LiftFigure lift={x.lift} />
       <div className="scene-side">
         <span className="hud-label">{liftLabel(x)}</span>
         <p className="scene-who">{`${x.name} · ${x.weight} lb`}</p>
-        <Lamps states={lampsAt(t, CLOSE_LANDS_AT, x.lights, true)} size={44} bot />
-        <p className="body scene-note" aria-live="polite">
-          {t < CLOSE_LANDS_AT ? 'The referee bot is looking at this one' : landed ? `${whites} white lights and ${3 - whites} red: good lift.` : ' '}
+        <Lamps states={lampsAt(t, CLOSE_LANDS_AT, x.lights, true)} size={44} label={pulsing ? 'Referee lights: too close to call' : undefined} />
+        <p className="body scene-note crossfade" aria-live="polite">
+          {p < 1 && <span style={{ opacity: 1 - p }} aria-hidden={p > 0}>Too close to call</span>}
+          {p > 0 && <span style={{ opacity: p }}>{NO_REFEREE_SMALL}</span>}
         </p>
       </div>
     </div>

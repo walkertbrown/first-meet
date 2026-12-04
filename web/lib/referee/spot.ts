@@ -24,6 +24,9 @@ import { divisionName, liftName, weightText } from '@/lib/referee-view';
 import { liftWord } from '@/lib/stage/meet-words';
 import { CALL_TIMEOUT_MS, FALLBACK_BETA, MAX_TOKENS, MODEL, NOTE_MAX, costOf, isSpendLimit, type Prefix } from './lamps';
 
+/** B's spot check (3.4d step 11 item 9): counted as checked, nobody looked. */
+export const NO_REFEREE_FINDING: SpotFinding = { outcome: 'no_referee', problems: [] };
+
 /** Staging's test answer for the next spot-check job (3.4d step 7, item 104). */
 export const SPOT_TEST = 'spot_weight_1';
 /** Two frames a clip, nine clips. */
@@ -67,6 +70,13 @@ export async function syncSpotChecks(db: Db, m: MeetForSpot, deps: {
   if (!top.length) return [];
   const had = new Set((await db.select({ id: spotChecks.lifterId }).from(spotChecks).where(eq(spotChecks.meetId, m.id))).map(r => r.id));
   const made: string[] = [];
+  if (!botOn(env)) {
+    // B: a spot check made before B, still waiting for a person, is saved as checked too
+    const left = await db.update(spotChecks).set({ bot: NO_REFEREE_FINDING, decidedAt: new Date() })
+      .where(and(eq(spotChecks.meetId, m.id), sql`${spotChecks.bot} is null`, sql`${spotChecks.person} is null`, sql`${spotChecks.jobId} is null`))
+      .returning({ lifterId: spotChecks.lifterId });
+    if (left.length) await db.update(attempts).set({ spotChecked: true }).where(inArray(attempts.lifterId, left.map(r => r.lifterId)));
+  }
   for (const lifterId of top) {
     if (had.has(lifterId)) continue;
     const [row] = await db.insert(spotChecks).values({ meetId: m.id, lifterId }).onConflictDoNothing().returning({ id: spotChecks.id });
@@ -75,7 +85,13 @@ export async function syncSpotChecks(db: Db, m: MeetForSpot, deps: {
     // takeTest uses the test answer up in the same statement that reads it, so the desk's page load and
     // the worker's tick can't both send a lifter to the bot with one test answer (CI, Dec 3)
     const test = deps.takeTest ? await deps.takeTest() : false;
-    if (!botOn(env) && !test) continue;
+    if (!botOn(env) && !test) {
+      // B (3.4d step 11 item 9): no referee looks, so it's saved as checked now
+      await db.update(spotChecks).set({ bot: NO_REFEREE_FINDING, decidedAt: new Date() }).where(eq(spotChecks.id, row.id));
+      await db.update(attempts).set({ spotChecked: true }).where(eq(attempts.lifterId, lifterId));
+      await logEvent(db, 'spot_check_bot', { lifter_id: lifterId, outcome: 'no_referee', problems: [] });
+      continue;
+    }
     const [job] = await db.insert(refereeJobs).values({ kind: 'spot_check', lifterId, testAnswers: test ? SPOT_TEST : null }).returning({ id: refereeJobs.id });
     await db.update(spotChecks).set({ jobId: job.id }).where(eq(spotChecks.id, row.id));
     await logEvent(db, 'referee_job', { job_id: job.id, kind: 'spot_check', lifter_id: lifterId, test: test ? SPOT_TEST : undefined });
@@ -373,6 +389,7 @@ export async function decideSpot(db: Db, lifterId: string, refereeId: string | n
 
 /** The Small line above the buttons on `/referee/spot` (5.33), from the bot's side. */
 export function botLine(o: { bot: SpotFinding | null; job: { status: string } | null; botOn: boolean }, labelOf: (attemptId: string) => string): string {
+  if (o.bot?.outcome === 'no_referee') return 'Counted as checked. No referee looked at it.';
   if (o.bot?.outcome === 'doubt') return "The referee bot couldn’t check this one, so it counts as checked.";
   if (o.bot) {
     const p = o.bot.problems[0];
@@ -385,9 +402,12 @@ export function botLine(o: { bot: SpotFinding | null; job: { status: string } | 
   return o.botOn ? 'The referee bot is checking.' : 'Waiting for a referee.';
 }
 
-/** 5.31's line for a spot-checked lifter: none for a doubt nobody checked. */
-export function resultsLine(s: { bot: SpotFinding | null; person: SpotFinding | null } | null | undefined): string | null {
-  if (!s) return null;
+/**
+ * 5.31's line for a spot-checked lifter: none for a doubt nobody checked. Under B (bot off) there is no
+ * "Checked by" line at all, even when a person checked (3.4d step 11 item 9, 5.31).
+ */
+export function resultsLine(s: { bot: SpotFinding | null; person: SpotFinding | null } | null | undefined, bot = botOn()): string | null {
+  if (!bot || !s || s.bot?.outcome === 'no_referee') return null;
   if (s.person) return 'Checked by a referee';
   if (s.bot && s.bot.outcome !== 'doubt') return 'Checked by the referee bot';
   return null;
