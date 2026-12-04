@@ -38,9 +38,9 @@ describe('the stage (look 5.14f)', () => {
     expect(meet).toContain("phase === 'close' && demoReferee && bot && <Link");
   });
   it('the Small sits under the lamps, not in the panel; the live region says it once', () => {
-    expect(meet).toContain('{noRefLine && <p className={`norefline${settledOpen ? \' now\' : \'\'}`} aria-hidden="true">{NO_REFEREE_SMALL}</p>}');
+    expect(meet).toContain('{noRefLine && !shortStage && <p className={`norefline${settledOpen ? \' now\' : \'\'}`} aria-hidden="true">{NO_REFEREE_SMALL}</p>}');
     expect(meet).toContain('{result.small && !result.noReferee && <p className="small">{result.small}</p>}');
-    expect(meet).toContain('{result.noReferee && <p className="sr">{`White, white, white. ${NO_REFEREE_SMALL}`}</p>}');
+    expect(meet).toContain(': <p className="sr">{`White, white, white. ${NO_REFEREE_SMALL}`}</p>)}');
     expect(meet).toContain('if (res.noReferee) setNoRefLine(true);');
   });
   it('fades in over 200 ms, 300 ms after the third lamp, at most 560 px and balanced; motion off, at once', () => {
@@ -53,6 +53,13 @@ describe('the stage (look 5.14f)', () => {
     const platformCss = readFileSync(join(process.cwd(), 'web/app/platform.css'), 'utf8');
     expect(platformCss).toContain('.meet-app .norefline { top: 218px; pointer-events: none; }');
     expect(readFileSync(join(process.cwd(), 'web/app/try.css'), 'utf8')).toContain('.try-app.land .norefline { top: 84px; }');
+  });
+  it('on a portrait stage under 320 px tall the stage shows the lamps alone, and the panel shows the sentence (plan 3.4d)', () => {
+    expect(meet).toContain('const shortStage = !land && stageSize.h > 0 && stageSize.h < 320;');
+    expect(meet).toContain('? <><p className="sr">White, white, white.</p><p className="noref-panel">{NO_REFEREE_SMALL}</p></>');
+    const tryCss = readFileSync(join(process.cwd(), 'web/app/try.css'), 'utf8');
+    expect(tryCss).toContain('.result p.noref-panel { margin-top: 8px; font-size: 15px; line-height: 22px; color: var(--stage-ink-2); transition: opacity 200ms 300ms var(--ease-out); }');
+    expect(tryCss).toContain('@media (prefers-reduced-motion: reduce) { .result p.noref-panel { transition: none; } }');
   });
   it('her clip keeps the judge’s marks grey, not lamp white', () => {
     expect(meet).toContain("const colour = phase === 'close' || noRefLine ? 'var(--stage-ink-2)'");

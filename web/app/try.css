@@ -87,6 +87,10 @@
 /* Look 9 step 9: the result (260 ms), the sentence 80 ms behind it, then everything under the
    sentence together, 120 ms after the sentence starts, over 260 ms. */
 .result p + .why { transition-delay: 200ms; }
+/* B, short stage (plan 3.4d): the no-referee sentence in the panel, 8 px under "Good lift", Small 15/22 in --stage-ink-2,
+   no plate; it fades as the stage line does, 200 ms from 300 ms after the third lamp (motion off and settled: just there) */
+.result p.noref-panel { margin-top: 8px; font-size: 15px; line-height: 22px; color: var(--stage-ink-2); transition: opacity 200ms 300ms var(--ease-out); }
+@media (prefers-reduced-motion: reduce) { .result p.noref-panel { transition: none; } }
 .after { display: flex; flex-direction: column; gap: 16px; animation: after-in 260ms 200ms var(--ease-out) both; }
 @keyframes after-in { from { opacity: 0; } to { opacity: 1; } }
 .result .why { margin-top: 12px; border-radius: 4px; background: var(--surface); box-shadow: 0 0 0 1px var(--rule), inset 5px 0 0 var(--lamp-red); padding: 12px 14px 12px 20px; }

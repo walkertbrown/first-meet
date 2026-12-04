@@ -286,14 +286,18 @@ async function liftOneSample(page: Page) {
   }).toPass({ timeout: 30_000 });
   await expect(page.getByRole('heading', { name: LIGHTS })).toBeVisible({ timeout: 5 * 60_000 });
 }
-// The no-referee line on its dark plate (CT-ITEM-123, look's honest light, LookieBot Dec 4): over a white frame and
-// over the dark stage, at 320 (two lines, one plate), 390 and 844, the words are --stage-ink on the plate at their old
-// place (the plate's top 4 px higher, its padding 4 px), no shadow, the plate 4 px or more clear of the lamps.
+// The no-referee line on its dark plate (CT-ITEM-123): the words are --stage-ink at their old place (the plate's top
+// 4 px higher, its padding 4 px), no shadow, two lines at 320 and one plate.
+// Plan 3.4d and look's honest light (LookieBot, Dec 4): the no-referee line on a dark plate on the stage, whole, 12 px
+// or more under the lamps and 8 px or more above the clip's credit (or the stage's bottom), over the dark stage and over
+// a white sheet; on a portrait stage under 320 px tall (the demo at 320x568) the stage shows the lamps alone, and the
+// panel shows the sentence under "Good lift", Small 15/22 in --stage-ink-2 with no plate.
+const ON_STAGE: [number, number][] = [[320, 640], [360, 640], [390, 844], [844, 390], [1280, 800]];
 async function checkNoRefPlate(page: Page, info: import('@playwright/test').TestInfo) {
   const size = page.viewportSize()!;
   for (const white of [false, true]) {
-    for (const w of [320, 390, 844]) {
-      await page.setViewportSize({ width: w, height: w > 600 ? 390 : 844 });
+    for (const [w, h] of ON_STAGE) {
+      await page.setViewportSize({ width: w, height: h });
       await page.waitForTimeout(300);
       const r = await page.evaluate(wh => {
         const stage = document.querySelector('.stage') as HTMLElement;
@@ -308,34 +312,80 @@ async function checkNoRefPlate(page: Page, info: import('@playwright/test').Test
         const cs = getComputedStyle(p);
         const rg = document.createRange(); rg.selectNodeContents(p);
         const lines = new Set(Array.from(rg.getClientRects()).map(x => Math.round(x.top))).size;
-        const plate = p.getBoundingClientRect();
+        const plate = p.getBoundingClientRect(), sb = stage.getBoundingClientRect();
         const lamps = Array.from(stage.querySelectorAll('.lamps .lamp')).map(l => l.getBoundingClientRect());
-        const clear = Math.min(...lamps.map(l => Math.max(plate.top - l.bottom, l.top - plate.bottom, plate.left - l.right, l.left - plate.right)));
+        const underLamps = Math.min(...lamps.map(l => plate.top - l.bottom));
+        const credit = stage.querySelector('.credit') as HTMLElement | null;
+        const floor = credit && credit.checkVisibility() ? credit.getBoundingClientRect().top : sb.bottom;
         const ink = getComputedStyle(stage).getPropertyValue('--stage-ink').trim();
         const probe = document.createElement('span'); probe.style.color = ink; stage.append(probe);
         const inkRgb = getComputedStyle(probe).color; probe.remove();
-        return { bg: cs.backgroundColor, color: cs.color, inkRgb, shadow: cs.textShadow, padding: cs.padding, radius: cs.borderRadius,
-          fontSize: cs.fontSize, lines, top: cs.top, plateInStage: plate.left >= stage.getBoundingClientRect().left && plate.right <= stage.getBoundingClientRect().right,
-          narrowerThanStage: plate.width < stage.clientWidth, clear: Math.floor(clear) };
+        return { stageH: Math.round(sb.height), bg: cs.backgroundColor, color: cs.color, inkRgb, shadow: cs.textShadow, padding: cs.padding, radius: cs.borderRadius,
+          fontSize: cs.fontSize, lines, top: cs.top, plateInStage: plate.left >= sb.left && plate.right <= sb.right,
+          narrowerThanStage: plate.width < stage.clientWidth, underLamps: Math.floor(underLamps), aboveFloor: Math.floor(floor - plate.bottom),
+          panelLine: document.querySelectorAll('.result .noref-panel').length };
       }, white);
-      await page.screenshot({ path: info.outputPath(`noref-plate-${white ? 'white' : 'dark'}-${w}.png`) });
-      console.log('noref plate', white ? 'white' : 'dark', w, JSON.stringify(r));
-      const at = `${white ? 'over white' : 'over the stage'} at ${w}`;
+      await page.screenshot({ path: info.outputPath(`noref-plate-${white ? 'white' : 'dark'}-${w}x${h}.png`) });
+      console.log('noref plate', white ? 'white' : 'dark', `${w}x${h}`, JSON.stringify(r));
+      const at = `${white ? 'over white' : 'over the stage'} at ${w}x${h}`;
       expect(r.bg, at).toBe('rgba(10, 11, 14, 0.66)');
       expect(r.color, at).toBe(r.inkRgb);
       expect(r.shadow, at).toBe('none');
       expect(r.padding, at).toBe('4px 12px');
       expect(r.radius, at).toBe('4px');
       expect(r.fontSize, at).toBe('15px');
-      if (w !== 390) expect(r.lines, at).toBe(w === 320 ? 2 : 1);
+      if (w === 320) expect(r.lines, at).toBe(2);
+      if (w > 600) expect(r.lines, at).toBe(1);
       // the platform's 222 (on its side 88) before the plate, less the plate's 4 px padding
-      expect(r.top, at).toBe(w > 600 ? '84px' : '218px');
+      if (w < 1000) expect(r.top, at).toBe(w > 600 ? '84px' : '218px');
       expect(r.plateInStage, at).toBe(true);
       expect(r.narrowerThanStage, at).toBe(true);
-      expect(r.clear, at).toBeGreaterThanOrEqual(4);
+      expect(r.underLamps, at).toBeGreaterThanOrEqual(12);
+      expect(r.aboveFloor, at).toBeGreaterThanOrEqual(8);
+      expect(r.panelLine, at).toBe(0);
     }
   }
   await page.evaluate(() => document.querySelector('[data-test="white"]')?.remove());
+
+  // a short stage: the lamps alone on the stage, the sentence in the panel 8 px under "Good lift", whole
+  await page.setViewportSize({ width: 320, height: 568 });
+  await page.waitForTimeout(300);
+  const s = await page.evaluate(() => {
+    const stage = document.querySelector('.stage') as HTMLElement;
+    const sb = stage.getBoundingClientRect();
+    const h2 = document.querySelector('.result h2') as HTMLElement;
+    const p = document.querySelector('.result .noref-panel') as HTMLElement | null;
+    if (!p) return { stageH: Math.round(sb.height), panelLine: false };
+    const cs = getComputedStyle(p);
+    const rg = document.createRange(); rg.selectNodeContents(p);
+    const rects = Array.from(rg.getClientRects());
+    const panel = (p.closest('.panel') ?? p.parentElement!) as HTMLElement;
+    const pb = panel.getBoundingClientRect(), tb = p.getBoundingClientRect();
+    const sr = Array.from(document.querySelectorAll('.result .sr')).map(e => e.textContent);
+    const ink2 = getComputedStyle(stage).getPropertyValue('--stage-ink-2').trim();
+    const probe = document.createElement('span'); probe.style.color = ink2; stage.append(probe);
+    const ink2Rgb = getComputedStyle(probe).color; probe.remove();
+    return {
+      stageH: Math.round(sb.height), panelLine: true, stageLine: stage.querySelectorAll('.norefline').length,
+      text: p.textContent, gap: Math.round(tb.top - h2.getBoundingClientRect().bottom), fontSize: cs.fontSize, lineHeight: cs.lineHeight,
+      color: cs.color, ink2Rgb, bg: cs.backgroundColor, opacity: cs.opacity, whole: rects.length > 0 && tb.left >= pb.left && tb.right <= pb.right && tb.bottom <= innerHeight,
+      sr, creditShown: !!stage.querySelector('.credit')?.checkVisibility(),
+    };
+  });
+  await page.screenshot({ path: info.outputPath('noref-short-320x568.png') });
+  console.log('noref short 320x568', JSON.stringify(s));
+  expect(s.stageH).toBeLessThan(320);
+  expect(s.panelLine).toBe(true);
+  expect(s.stageLine).toBe(0);
+  expect(s.text).toBe('No referee checked this one, so it counts.');
+  expect(s.gap).toBe(8);
+  expect(s.fontSize).toBe('15px');
+  expect(s.lineHeight).toBe('22px');
+  expect(s.color).toBe(s.ink2Rgb);
+  expect(s.bg).toBe('rgba(0, 0, 0, 0)');
+  expect(s.opacity).toBe('1');
+  expect(s.whole).toBe(true);
+  expect(s.sr).toEqual(['White, white, white.']);
   await page.setViewportSize(size);
 }
 

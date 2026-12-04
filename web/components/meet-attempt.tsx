@@ -224,6 +224,9 @@ export function MeetAttempt({ attempt, lifter, because, voicePack, onNext, nextL
   const wantTurn = view === 'stage' && orient.touch && !orient.screenSide && sideways ? screenTurn(orient.quarter!) : 0;
   const drawn = useDrawnTurn(wantTurn, view === 'stage' && (phase === 'loaded' || phase === 'lifting' || phase === 'held'));
   const land = landScreen || drawn !== 0;
+  // B, short stage (look's honest light, LookieBot Dec 4; plan 3.4d): a portrait stage under 320 px tall can't hold the
+  // no-referee line whole above the clip's credit, so the stage shows the lamps alone and the panel shows the sentence
+  const shortStage = !land && stageSize.h > 0 && stageSize.h < 320;
   // look 4a (item 93): the turning phone fades out over 200 ms; the segments and the set-up line wait for it
   // F-G: also while the pose model loads ('loading'), from the camera's first frame
   const turnUp = useLinger(turnShown && (phase === 'loading' || phase === 'spot' || phase === 'good-spot' || phase === 'tap'), 200);
@@ -1386,7 +1389,7 @@ export function MeetAttempt({ attempt, lifter, because, voicePack, onNext, nextL
           </div>
           <Lamps states={lamps} settled={settledOpen} bot={bot} />
           <WaitLine text={waitLine} lineRef={waitLineRef} />
-          {noRefLine && <p className={`norefline${settledOpen ? ' now' : ''}`} aria-hidden="true">{NO_REFEREE_SMALL}</p>}
+          {noRefLine && !shortStage && <p className={`norefline${settledOpen ? ' now' : ''}`} aria-hidden="true">{NO_REFEREE_SMALL}</p>}
           <div className="command" aria-live="assertive">
             {command && <span key={command.text} className={`c ${command.kind === 'soft' ? 'soft hold' : 'on'}`}>{command.text}</span>}
           </div>
@@ -1493,7 +1496,9 @@ export function MeetAttempt({ attempt, lifter, because, voicePack, onNext, nextL
                 <div className={`result${resultOn ? ' on' : ''}${result.reason ? ' no' : ''}`}>
                   <h2>{result.title}</h2>
                   {result.small && !result.noReferee && <p className="small">{result.small}</p>}
-                  {result.noReferee && <p className="sr">{`White, white, white. ${NO_REFEREE_SMALL}`}</p>}
+                  {result.noReferee && (shortStage
+                    ? <><p className="sr">White, white, white.</p><p className="noref-panel">{NO_REFEREE_SMALL}</p></>
+                    : <p className="sr">{`White, white, white. ${NO_REFEREE_SMALL}`}</p>)}
                   {result.reason && <div className="why"><b>{result.reason.eyebrow}</b><span>{result.reason.text}</span></div>}
                   {result.body && <p className="main">{result.body}</p>}
                   {standIn && result.title === 'Good lift' && <p className="small stand-in">{standIn}</p>}
