@@ -2,7 +2,7 @@
 // process past Render's 5 s health check, staging was restarted, and her share save got a 502).
 import { afterEach, describe, expect, it } from 'vitest';
 import { ImageResponse } from 'next/og';
-import { drawPng, forTests, plainTree } from '@/lib/card/card-draw';
+import { drawPng, forTests, plainTree, pngResponse } from '@/lib/card/card-draw';
 import { clipCardImage, RETRY_AFTER_S } from '@/lib/card/card-png';
 import { cardFonts } from '@/lib/card/card-fonts';
 import { FORMATS, PostCard, StoryCard } from '@/lib/card/card-image';
@@ -53,6 +53,15 @@ describe('card PNGs, drawn off the server thread', () => {
     await drawPng(<StoryCard v={{ ...v }} />, FORMATS.story);
     expect(performance.now() - t).toBeLessThan(50);
     expect(drawPng(<StoryCard v={{ ...v, name: 'Drawn Twice' }} />, FORMATS.story)).not.toBe(a);
+  }, 90_000);
+
+  it('phase 9 (item 120): X-Card-Kept says whether an asked-for card was already drawn', async () => {
+    const el = () => <PostCard v={{ ...june, name: 'Kept Header' }} />;
+    const first = await pngResponse(el(), FORMATS.post);
+    expect(first.headers.get('X-Card-Kept')).toBe('0');
+    const again = await pngResponse(el(), FORMATS.post);
+    expect(again.headers.get('X-Card-Kept')).toBe('1');
+    expect(Buffer.from(await again.arrayBuffer()).equals(Buffer.from(await first.arrayBuffer()))).toBe(true);
   }, 90_000);
 
   it("the tree is plain: components called, fragments flattened, nothing a thread can’t take", () => {

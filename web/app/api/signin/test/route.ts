@@ -3,6 +3,7 @@
 // .invalid addresses never get mail.
 import { db, hasDb } from '@/db';
 import { remakeOn } from '@/lib/card/clip-remake';
+import { loadTotalAccount, pauseStarts, resumeStarts } from '@/lib/load-test';
 import { cookieHeader, encodeSession } from '@/lib/session';
 import { MEET_WEEK_ACCOUNTS, TEST_ACCOUNTS, WINDOW_BUTTONS, testGoodPresses, testGoodSquat, testRemakeFault, testFramesOverCap, demoTotaledAccount, meetWeekAccount, setTestHourNow, testAccount, testMeetWindow, testSigninOn, testSpotScene, TEST_MEET_SLUG, type MeetWeekWho, type TestWho, type WindowButton } from '@/lib/test-signin';
 
@@ -49,6 +50,21 @@ export async function POST(req: Request) {
     if (!await testSpotScene(db())) return new Response('Sign in as a test lifter in meet week first', { status: 409 });
     // on the test meet itself, not whichever meet control would pick first
     return new Response(null, { status: 303, headers: { location: `/host/control?meet=${TEST_MEET_SLUG}` } });
+  }
+  // phase 9's load test (lib/load-test.ts): the failure part's switch, for `minutes` (1 to 10, 5 if not given)
+  if (who === 'pause-starts') {
+    const until = await pauseStarts(db(), form?.get('minutes'));
+    return Response.json({ paused_until: until.toISOString() });
+  }
+  if (who === 'resume-starts') {
+    await resumeStarts(db());
+    return Response.json({ paused_until: null });
+  }
+  // phase 9's cards part: a new demo lifter whose total has just settled, then her card page
+  if (who === 'load-total') {
+    const { id, next } = await loadTotalAccount(db(), form?.get('card_name'));
+    const s = encodeSession(id, 'lifter');
+    return new Response(null, { status: 303, headers: { location: next, 'set-cookie': cookieHeader(s.value, s.maxAge) } });
   }
   // 5.36: a demo lifter who has totaled, for the sample host desk
   if (who === 'demo-totaled') {

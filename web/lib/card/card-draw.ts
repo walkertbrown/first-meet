@@ -133,10 +133,19 @@ const keyOf = (size: Size, tree: Plain) => createHash('sha256').update(JSON.stri
 
 /** The PNG of `el` at `size`, drawn off the server's thread, in line by `prio`. */
 export function drawPng(el: ReactNode, size: Size, prio: Priority = 'asked'): Promise<Buffer> {
+  return draw(el, size, prio).png;
+}
+
+/** drawPng, and whether the drawing was already kept when asked for (phase 9 counts those, item 120). */
+function draw(el: ReactNode, size: Size, prio: Priority): { png: Promise<Buffer>; kept: boolean } {
   const tree = plainTree(el);
   const key = keyOf(size, tree);
   const had = kept.get(key);
-  if (had) { keep(key, had); return Promise.resolve(had); }
+  if (had) { keep(key, had); return { png: Promise.resolve(had), kept: true }; }
+  return { png: drawNew(key, tree, size, prio), kept: false };
+}
+
+function drawNew(key: string, tree: Plain, size: Size, prio: Priority): Promise<Buffer> {
   const waiting = pending.get(key);
   if (waiting) {
     if (RANK[prio] < RANK[waiting.prio]) waiting.prio = prio;
@@ -164,8 +173,13 @@ export function png(b: Buffer): Response {
   return new Response(new Uint8Array(b), { headers: { 'Content-Type': 'image/png', 'Content-Length': String(b.length) } });
 }
 
+/** The PNG as a response. X-Card-Kept: 1 if it was already drawn when asked for, 0 if it was drawn for this ask
+ * (phase 9's load test counts them, item 120; nothing on the page reads it). */
 export async function pngResponse(el: ReactNode, size: Size, prio: Priority = 'asked'): Promise<Response> {
-  return png(await drawPng(el, size, prio));
+  const d = draw(el, size, prio);
+  const r = png(await d.png);
+  r.headers.set('X-Card-Kept', d.kept ? '1' : '0');
+  return r;
 }
 
 /** For tests: the drawing limit and an empty memory. */

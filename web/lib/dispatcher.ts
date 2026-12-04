@@ -8,6 +8,7 @@ import { events, judgeWorkers } from '@/db/schema';
 import { expireLeases, giveUpWaiting } from '@/lib/queue';
 import { CLIP_WORKER, clipCounts, expireClipLeases, queueSettledClips } from '@/lib/card/clip-job';
 import { framesStarted, framesToStart } from '@/lib/referee/bot';
+import { startsPausedUntil } from '@/lib/load-test';
 
 export const LOCK_KEY = 0x46_4d_44_31; // "FMD1"
 /** The Workflow's instance: 2 CPU, so each run start uses 2 of the CPU budget (3.9). */
@@ -74,7 +75,8 @@ export type TickResult = {
   clipStarted: string[]; clipExpired: string[];
   /** referee jobs whose `referee_frames` run started */
   framesStarted: string[];
-  blockedBy?: 'run_starts' | 'cpu' | 'workers_max' | 'backoff';
+  /** `paused`: staging's load-test switch (lib/load-test.ts) holds every start; leases still run out and requeue */
+  blockedBy?: 'run_starts' | 'cpu' | 'workers_max' | 'backoff' | 'paused';
 };
 
 /** In this process: the failed-start backoff. */
@@ -125,6 +127,8 @@ export async function tick(db: Db, runner: Runner, budgets: Budgets, now = () =>
         (select count(*) from judge_workers where ended_at is null) as alive,
         (select count(*) from events where kind = 'run_start' and at > now() - interval '60 seconds') as starts`);
     out.waiting = n(c.waiting); out.starting = n(c.starting); out.idle = n(c.idle); out.alive = n(c.alive);
+    // phase 9's failure part, staging only: no run of any kind starts while the switch is on
+    if (await startsPausedUntil(txDb, new Date(now()))) { out.blockedBy = 'paused'; return out; }
     let want = out.waiting - out.starting - out.idle;
     const startsLeft = budgets.runStartsPerMin - n(c.starts);
     const cpuLeft = Math.floor((budgets.cpuPerMin - n(c.starts) * CPU_PER_RUN) / CPU_PER_RUN);
