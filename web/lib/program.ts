@@ -437,6 +437,8 @@ export function runScript(p: Profile, script: Script, from: number, to: number, 
   const plans: SessionPlan[] = [];
   for (let week = from; week <= to; week++) {
     for (const day of DAYS) {
+      // a session she already did stays as she did it (the demo's "Jump to week")
+      if (history.some(h => h.week === week && h.day === day)) continue;
       const plan = planSession(p, history, judged, week, day);
       if (!plan) continue;
       plans.push(plan);

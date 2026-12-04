@@ -127,7 +127,7 @@ export const sets = pgTable('sets', {
   feel: text('feel').$type<'easy' | 'right' | 'hard'>(),
   /** web/lib/program.ts SetKind: a working set, a week-11 work-up, the Home last set, a finder set, or "Too heavy to start" */
   kind: text('kind').$type<'work' | 'workup' | 'last' | 'finder' | 'too_heavy'>().notNull().default('work'),
-});
+}, t => [uniqueIndex('sets_session_movement_no').on(t.sessionId, t.movement, t.setNo)]);
 
 export const judgedSets = pgTable('judged_sets', {
   id: id(),
