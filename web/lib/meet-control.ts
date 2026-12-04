@@ -216,7 +216,10 @@ export async function runControl(db: Db, meet: MeetRow, a: ControlAction, now = 
       });
       // item 119: one sweep for any made clip whose end card still differs, made now. No change, no run.
       await remakeAtFinal(db, meet.id, now);
-      return { ok: true };
+      // piece 20: each woman who totaled gets her results (sent after the replay's, while 20 of the day's are free)
+      const { queueResults } = await import('@/lib/reminders');
+      const n = await queueResults(db, meet, now);
+      return { ok: true, note: n ? `${n} results ${n === 1 ? 'email' : 'emails'} on the way.` : undefined };
     }
     case 'replay': {
       await set({ replayVideoId: a.id });

@@ -14,6 +14,7 @@
 import { sql } from 'drizzle-orm';
 import type { Db } from '@/db';
 import { emails, events, type EmailKind } from '@/db/schema';
+import { unsubscribeHeaders } from '@/lib/unsubscribe';
 import { wouldHaveSentOn } from '@/lib/would-have-sent';
 
 /** A sign-in link's token taken out of a stored body once the email has gone: `email_tokens` keeps only its hash (3.2),
@@ -21,12 +22,16 @@ import { wouldHaveSentOn } from '@/lib/would-have-sent';
 export const scrubLinks = (body: string) => body.replace(/(\/signin\/link\?t=)[A-Za-z0-9_-]+/g, '$1sent');
 
 export const SENDER = 'First Meet <meet@mail.bananafest-destiny.com>';
-export const KIND_ORDER: EmailKind[] = ['signin', 'read', 'rollcall', 'replay'];
+/** Piece 20's reminders (phase 8, The Playner, Dec 4), after the replay's, in this order. */
+export const REMINDER_KINDS: EmailKind[] = ['results', 'live_hour', 'platform_open', 'meet_week', 'session_today'];
+export const KIND_ORDER: EmailKind[] = ['signin', 'read', 'rollcall', 'replay', ...REMINDER_KINDS];
+/** Reminders go only while this many of the day's limit are unused, so sign-in links always have room. */
+export const KEEP_FREE = 20;
 /** Resend's free plan: 100 a day (#resend-pro would lift it). */
 export const dayLimit = (env = process.env) => Math.max(0, Number(env.EMAIL_DAY_LIMIT ?? 100) || 0);
 
 export type Sent = { ok: true; id: string } | { ok: false; limit: boolean; retry: boolean; retryAfterMs?: number; error: string };
-export type Sender = (m: { to: string; subject: string; text: string }) => Promise<Sent>;
+export type Sender = (m: { to: string; subject: string; text: string; headers?: Record<string, string> }) => Promise<Sent>;
 
 /** Resend's docs (Dec 1): "The default maximum rate limit is 10 requests per second per team." */
 export const perSecond = (env = process.env) => Math.max(1, Number(env.EMAIL_PER_SECOND ?? 10) || 10);
@@ -44,11 +49,11 @@ export function retryAfterMs(v: string | null | undefined, now = Date.now()): nu
 
 /** Resend's REST API: one email. A 429 that says the quota is used is the limit; a 429 otherwise, a 5xx or no answer is tried again. */
 export function resendSender(key: string, fetcher: typeof fetch = fetch): Sender {
-  return async ({ to, subject, text }) => {
+  return async ({ to, subject, text, headers }) => {
     const r = await fetcher('https://api.resend.com/emails', {
       method: 'POST',
       headers: { authorization: `Bearer ${key}`, 'content-type': 'application/json' },
-      body: JSON.stringify({ from: SENDER, to: [to], subject, text }),
+      body: JSON.stringify({ from: SENDER, to: [to], subject, text, ...(headers ? { headers } : {}) }),
     }).catch((e: Error) => ({ ok: false, status: 0, text: async () => e.message }) as unknown as Response);
     const body = await r.text().catch(() => '');
     if (r.ok) {
@@ -123,11 +128,14 @@ export async function sendDue(db: Db, send: Sender | null, now = new Date(), env
   const day = startOfUtcDay(now);
   // Resend said stop earlier today: nothing more until tomorrow
   if (send && (await limitHit(db, now))) return { ...out, limited: true };
+  // a session reminder still waiting when its day ends, or live-in-an-hour at 8 pm: dropped, never sent late
+  await db.execute(sql`update emails set status = 'dropped', error = 'past its time'
+    where status = 'waiting' and drop_after is not null and drop_after < ${now.toISOString()}`);
   for (let i = 0; i < most; i++) {
     const stop = await db.transaction(async tx => {
       const [{ sent }] = await tx.execute<{ sent: number }>(sql`select count(*)::int as sent from emails where status = 'sent' and sent_at >= ${day.toISOString()}`);
-      const [row] = await tx.execute<{ id: string; kind: EmailKind; subject: string; body: string; email: string | null; tries: number }>(sql`
-        select e.id, e.kind, e.subject, e.body, coalesce(e.to_email, l.email) as email, e.tries
+      const [row] = await tx.execute<{ id: string; kind: EmailKind; subject: string; body: string; email: string | null; tries: number; lifter_id: string | null }>(sql`
+        select e.id, e.kind, e.subject, e.body, coalesce(e.to_email, l.email) as email, e.tries, e.lifter_id
         from emails e left join lifters l on l.id = e.lifter_id
         where e.status = 'waiting' and e.send_after <= ${now.toISOString()}
           and (e.retry_at is null or e.retry_at <= ${now.toISOString()})
@@ -146,8 +154,11 @@ export async function sendDue(db: Db, send: Sender | null, now = new Date(), env
         return false;
       }
       if (sent >= limit) { out.limited = true; return true; }
+      // reminders come last in the order: once only 20 are left, they wait (and the rest after them)
+      if (REMINDER_KINDS.includes(row.kind) && sent >= limit - KEEP_FREE) return true;
       await pace(env, pacing);
-      const r = await send({ to: row.email, subject: row.subject, text: row.body });
+      const headers = row.kind === 'session_today' && row.lifter_id ? unsubscribeHeaders(row.lifter_id, env, now.getTime()) : undefined;
+      const r = await send({ to: row.email, subject: row.subject, text: row.body, ...(headers ? { headers } : {}) });
       if (r.ok) {
         await tx.update(emails).set({ status: 'sent', sentAt: now, providerId: r.id || null, body: scrubLinks(row.body) }).where(sql`id = ${row.id}`);
         out.sent++;

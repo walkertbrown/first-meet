@@ -336,7 +336,11 @@ export const readouts = pgTable('readouts', {
   streamOffsetS: real('stream_offset_s'),
 }, t => [index('readouts_meet_kind').on(t.meetId, t.kind), index('readouts_lifter_at').on(t.lifterId, t.at)]);
 
-export type EmailKind = 'signin' | 'read' | 'rollcall' | 'replay';
+export type EmailKind = 'signin' | 'read' | 'rollcall' | 'replay'
+  // piece 20's reminders (phase 8), sent after the replay's, only while 20 of the day's limit are unused
+  | 'results' | 'live_hour' | 'platform_open' | 'meet_week' | 'session_today'
+  // /ops "Send each email to me" (phase 8): sent at once, to the admin
+  | 'test';
 /**
  * Email waiting to go through Resend (plan 2, 5.29; The Playner, Nov 28): sent in kind order
  * (sign-in links, "Soo just read your name", the roll call's, the replay's) up to the day's limit.
@@ -352,7 +356,7 @@ export const emails = pgTable('emails', {
   subject: text('subject').notNull(),
   body: text('body').notNull(),
   sendAfter: at('send_after').notNull().defaultNow(),
-  status: text('status').$type<'waiting' | 'sent' | 'seen' | 'no_key' | 'failed'>().notNull().default('waiting'),
+  status: text('status').$type<'waiting' | 'sent' | 'seen' | 'no_key' | 'failed' | 'dropped'>().notNull().default('waiting'),
   sentAt: at('sent_at'),
   providerId: text('provider_id'),
   error: text('error'),
@@ -360,8 +364,12 @@ export const emails = pgTable('emails', {
   tries: integer('tries').notNull().default(0),
   /** While a send waits to be tried again; it keeps its place in the order (`send_after` doesn't move). */
   retryAt: at('retry_at'),
+  /** A reminder's one-per key ("session_today:<lifter>:<day>"), so a tick never queues it twice (phase 8). */
+  key: text('key'),
+  /** Past this, a waiting reminder is dropped, not sent late (session today: the day's end; live in an hour: 8 pm). */
+  dropAfter: at('drop_after'),
   createdAt: createdAt(),
-}, t => [index('emails_waiting').on(t.status, t.sendAfter), index('emails_sent_at').on(t.sentAt)]);
+}, t => [index('emails_waiting').on(t.status, t.sendAfter), index('emails_sent_at').on(t.sentAt), uniqueIndex('emails_key').on(t.key)]);
 
 export const judgeQueue = pgTable('judge_queue', {
   attemptId: uuid('attempt_id').notNull().references(() => attempts.id, { onDelete: 'cascade' }),

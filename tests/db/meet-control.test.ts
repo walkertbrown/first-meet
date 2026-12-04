@@ -101,7 +101,7 @@ describe.skipIf(!URL_)('meet control', () => {
     const checked = await syncSpotChecks(db, m, { env: {}, now: after });
     expect(checked).toHaveLength(2);
     for (const id of checked) await decideSpot(db, id, null, { outcome: 'checked', problems: [] });
-    expect(await runControl(db, m, { do: 'final' }, after)).toEqual({ ok: true });
+    expect(await runControl(db, m, { do: 'final' }, after)).toEqual({ ok: true, note: '2 results emails on the way.' });
     const [r] = await db.select().from(meets).where(eq(meets.id, m.id));
     expect(r.status).toBe('final');
     expect((await db.select().from(awards).where(eq(awards.meetId, m.id))).length).toBeGreaterThan(0);
