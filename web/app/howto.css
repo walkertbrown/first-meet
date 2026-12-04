@@ -1,0 +1,16 @@
+/* "How to do it" and the warm-up drawings (plan 5.16, 4.1; look 7, Imagery, "How-to drawings").
+   Colours are the theme's variables only, so the drawings follow lights-down on their own. */
+.howto { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+.howto-step { display: flex; flex-direction: column; gap: 8px; min-width: 0; }
+.howto-step .eyebrow { margin: 0; flex: 1 1 auto; overflow-wrap: anywhere; hyphens: auto; }
+.howto-warmup { margin: 0; display: flex; flex-direction: column; gap: 8px; }
+.howto-warmup figcaption .eyebrow { margin: 0; }
+.howto-svg { display: block; width: 100%; max-width: 200px; height: auto; aspect-ratio: 1; background: var(--chalk); }
+.howto-svg * { vector-effect: non-scaling-stroke; }
+.howto-fig { fill: none; stroke: var(--ink); stroke-width: 2; stroke-linecap: square; stroke-linejoin: miter; }
+.howto-head { fill: var(--chalk); }
+.howto-halo { stroke: var(--chalk); stroke-width: 6; stroke-linecap: butt; }
+.howto-wt { fill: var(--ink); }
+.howto-floor { stroke: var(--rule); stroke-width: 1; }
+.howto-cue { fill: none; stroke: var(--ink-3); stroke-width: 1.5; stroke-dasharray: 4 4; }
+.howto-cue-head { fill: none; stroke: var(--ink-3); stroke-width: 1.5; stroke-linecap: square; stroke-linejoin: miter; }
