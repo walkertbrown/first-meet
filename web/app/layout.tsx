@@ -28,8 +28,8 @@ export const viewport: Viewport = {
 };
 
 // Her theme choice (look 2): the system setting unless she picked Day or Lights down.
-// ?theme=light|dark previews one without saving it.
-const themeScript = `(function(){try{var q=new URLSearchParams(location.search).get('theme');var t=q==='light'||q==='dark'?q:localStorage.getItem('fm-theme');if(t==='light'||t==='dark')document.documentElement.dataset.theme=t;}catch(e){}})();`;
+// ?theme=light|dark previews one without saving it. Her motion choice (5.22) goes on data-motion.
+const themeScript = `(function(){try{var q=new URLSearchParams(location.search).get('theme');var t=q==='light'||q==='dark'?q:localStorage.getItem('fm-theme');if(t==='light'||t==='dark')document.documentElement.dataset.theme=t;var m=localStorage.getItem('fm-motion');if(m==='off'||m==='on')document.documentElement.dataset.motion=m;}catch(e){}})();`;
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (

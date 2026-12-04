@@ -12,6 +12,7 @@ import { CHEERS, CHEER_KINDS, cheerEyebrow, cleanCornerName, NAME_COOKIE, type C
 import { notJudgedLine } from '@/lib/stage/meet-words';
 import { LightsBanner } from '@/components/banner-layer';
 import { useRefereeWords } from '@/components/referee-bot';
+import { lessMotion } from '@/lib/prefs';
 
 type Live = Exclude<CornerView, { kind: 'gone' } | { kind: 'before' } | { kind: 'closed' }>;
 
@@ -175,7 +176,7 @@ export function CheerSheet({ lifter, row, name, onClose, onSend }: {
   const close = useCallback(() => {
     if (leaving) return;
     setLeaving(true);
-    const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const still = lessMotion();
     setTimeout(onClose, still ? 0 : 320);
   }, [leaving, onClose]);
 
@@ -196,7 +197,7 @@ export function CheerSheet({ lifter, row, name, onClose, onSend }: {
     const to = el.scrollHeight;
     const from = lastH.current;
     lastH.current = to;
-    if (!from || from === to || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    if (!from || from === to || lessMotion()) return;
     el.style.height = `${from}px`;
     void el.offsetHeight;
     el.style.transition = 'height 260ms var(--ease-out)';

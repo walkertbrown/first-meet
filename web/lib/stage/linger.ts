@@ -1,5 +1,6 @@
 'use client';
 import { useEffect, useState } from 'react';
+import { lessMotion } from '@/lib/prefs';
 
 /**
  * Keeps something on screen for `outMs` after `show` goes false, so it can fade out (look 4a's turning
@@ -22,5 +23,5 @@ export function useLinger(show: boolean, outMs: number): { on: boolean; out: boo
 }
 
 function reducedMotion() {
-  return typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches;
+  return lessMotion();
 }

@@ -9,6 +9,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { DESK_W, DeskStage, DeskTop, ReadoutCard, type Readout, type RollEntry } from './host-desk';
 import { leftLine, namesPerPage, PAGE_S, readoutQueues, readoutsInOrder, rollEntries, rollEntriesInOrder, rollLine, rollPace, smallMeetLine, splitRows, SMALL_MEET, type HostLifter, type Queue } from '@/lib/host';
+import { lessMotion } from '@/lib/prefs';
 
 export type DeskProps = {
   /** /api/host or /api/host/sample */
@@ -161,8 +162,8 @@ function useReducedMotion() {
   const [r, setR] = useState(false);
   useEffect(() => {
     const m = matchMedia('(prefers-reduced-motion: reduce)');
-    setR(m.matches);
-    const on = () => setR(m.matches);
+    setR(lessMotion());
+    const on = () => setR(lessMotion());
     m.addEventListener('change', on);
     return () => m.removeEventListener('change', on);
   }, []);

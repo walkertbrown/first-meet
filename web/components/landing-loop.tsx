@@ -4,6 +4,7 @@
 // LookieBot's drawing from sample.html, redrawn here; no real person is shown.
 import { useEffect, useRef, useState } from 'react';
 import { Lamps, type LampState } from './lamps';
+import { lessMotion } from '@/lib/prefs';
 
 const ANK = { x: 186, y: 500 }, SHIN = 94, THIGH = 98, TORSO = 118;
 const rad = (d: number) => (d * Math.PI) / 180;
@@ -91,8 +92,7 @@ export function LandingLoop() {
   const [still, setStill] = useState(true);
   const raf = useRef(0);
   useEffect(() => {
-    const mq = matchMedia('(prefers-reduced-motion: reduce)');
-    if (mq.matches) return;
+    if (lessMotion()) return;
     setStill(false);
     const t0 = performance.now();
     const tick = (now: number) => {

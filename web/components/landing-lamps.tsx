@@ -1,6 +1,7 @@
 'use client';
 import { useEffect, useState } from 'react';
 import { Lamps, type LampState } from './lamps';
+import { lessMotion } from '@/lib/prefs';
 
 /** Plan 5.1: three unlit 44 px lamps; after 800 ms they light white left to right,
  *  330 ms apart, with the thock muted. Motion off shows them lit. */
@@ -8,7 +9,7 @@ export function LandingLamps() {
   const [lit, setLit] = useState(0);
   const [settled, setSettled] = useState(false);
   useEffect(() => {
-    if (matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    if (lessMotion()) {
       setLit(3);
       setSettled(true);
       return;

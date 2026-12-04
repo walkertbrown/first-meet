@@ -26,6 +26,7 @@ import { FrameTurner } from '@/lib/stage/frame-turn';
 import { BarFeed, CadencePick, everyFrame, hasFrameCallback, HIDDEN_TICK_MS, type FrameMeta } from '@/lib/stage/bar-cadence';
 import { JUDGED_WORDS, judgedLines } from '@/lib/training-words';
 import type { Lift } from '@/db/schema';
+import { soundPref } from '@/lib/prefs';
 
 export type JudgedSetProps = {
   sessionId: string; lift: Lift; movement: string; division: 'barbell' | 'home'; units: 'lb' | 'kg'; week: number;
@@ -76,6 +77,7 @@ export function JudgedSet(props: JudgedSetProps) {
   const [recSec, setRecSec] = useState(0);
   const [slow, setSlow] = useState(false);
   const [sound, setSound] = useState(true);
+  useEffect(() => { setSound(soundPref()); }, []); // "Spoken commands" (5.22)
   const [dims, setDims] = useState<Dims | null>(null);
   const [stageSize, setStageSize] = useState({ w: 0, h: 0 });
   const [tapWords, setTapWords] = useState<{ which: 'tap' | 'lost'; on: boolean } | null>(null);

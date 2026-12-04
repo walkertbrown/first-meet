@@ -21,6 +21,7 @@ import { RESULT_WORDS, STAGE_WORDS, lampsOf, markColour, outcomeOf, type Outcome
 import { WaitLine } from '@/components/wait-line';
 import { deviceOf } from '@/lib/device';
 import { useLand } from '@/lib/stage/land';
+import { lessMotion, soundPref } from '@/lib/prefs';
 
 type Step = 'choose' | 'setup' | 'stage' | 'denied' | 'nocamera';
 type Source = { kind: 'camera' } | { kind: 'sample'; sample: Sample };
@@ -38,7 +39,7 @@ const RACK_SHOWN_MS = 900;
 /** How long a sample's held last frame waits for "Rack!" before the lift is judged as seen. */
 const SAMPLE_END_HOLD_MS = 1500;
 
-const reduced = () => typeof matchMedia !== 'undefined' && matchMedia('(prefers-reduced-motion: reduce)').matches;
+const reduced = () => lessMotion();
 const coarse = () => typeof matchMedia !== 'undefined' && matchMedia('(pointer: coarse)').matches;
 /** Look's waits. Motion off drops the movement, never the reading time, so they stay as they are. */
 const wait = (ms: number) => sleep(ms);
@@ -76,6 +77,7 @@ export function TryLift({ meetLine, voicePack }: { meetLine: string; voicePack: 
   const rw = useRefereeWords();
   const [source, setSource] = useState<Source>({ kind: 'camera' });
   const [sound, setSound] = useState(true);
+  useEffect(() => { setSound(soundPref()); }, []); // "Spoken commands" (5.22)
 
   // the stage
   const land = useLand();

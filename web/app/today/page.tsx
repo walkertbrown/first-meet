@@ -3,6 +3,7 @@ import Link from 'next/link';
 import { redirect } from 'next/navigation';
 import { db, hasDb } from '@/db';
 import { AppFrame } from '@/components/app-frame';
+import { PrefsSync } from '@/components/prefs-sync';
 import { LiftIcon } from '@/components/chrome';
 import { longDayWords } from '@/lib/join';
 import { easternDay } from '@/lib/next-block';
@@ -39,6 +40,7 @@ export default async function TodayPage() {
 
   return (
     <AppFrame tab="today" demo={t.lifter.isDemo}>
+      <PrefsSync prefs={{ motion: t.lifter.motion, theme: t.lifter.theme, sound: t.lifter.sound }} />
       {place.kind === 'session' && (() => {
         const mains = place.plan.moves.filter(m => m.lift || m.movement.includes('squat') || m.movement.includes('press') || m.movement.includes('deadlift'));
         return (

@@ -7,6 +7,7 @@
 // counts down. Motion off: the number and the line at once. What she has seen stays on her phone.
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { formatTotal, type TotalLift } from '@/lib/total-view';
+import { lessMotion } from '@/lib/prefs';
 
 export type Seen = { v: number | null; late?: string | null };
 export const seenKey = (k: string) => `fm-total-seen:${k}`;
@@ -35,7 +36,7 @@ export function openingShow(seen: Seen | undefined, value: number, late: string 
   return { from: null, line: null };
 }
 
-const reduced = () => typeof matchMedia !== 'undefined' && matchMedia('(prefers-reduced-motion: reduce)').matches;
+const reduced = () => lessMotion();
 const easeOut = (t: number) => 1 - (1 - t) ** 3;
 
 /** The bomb-out page tells the total page she has seen no total yet (so a late good lift reveals once). */

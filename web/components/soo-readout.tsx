@@ -6,6 +6,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { keepFocus, useBannerRoom } from './banner-layer';
 import { Lamps, type LampState } from './lamps';
+import { lessMotion } from '@/lib/prefs';
 
 export type PhoneReadout = { id: string; kind: 'read' | 'rollcall'; demo: boolean; at: string; watch: string | null; name: string };
 
@@ -90,7 +91,7 @@ export function ReadSheet({ r, onDismiss }: { r: PhoneReadout; onDismiss: () => 
   const [lit, setLit] = useState(0);
   const sheet = useRef<HTMLDivElement>(null);
   useEffect(() => {
-    const off = typeof matchMedia !== 'undefined' && matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const off = lessMotion();
     if (off) { setLit(3); return; }
     const ts = [1, 2, 3].map(n => setTimeout(() => setLit(n), 480 + (n - 1) * SLOW_LAMP_MS));
     return () => ts.forEach(clearTimeout);

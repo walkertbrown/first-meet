@@ -47,6 +47,7 @@ import { useDrawnTurn } from '@/lib/stage/drawn-turn';
 import { useLinger } from '@/lib/stage/linger';
 import { FrameTurner } from '@/lib/stage/frame-turn';
 import { BarFeed, CadencePick, everyFrame, hasFrameCallback, HIDDEN_TICK_MS, type FrameMeta } from '@/lib/stage/bar-cadence';
+import { lessMotion, soundPref } from '@/lib/prefs';
 
 export type MeetAttemptProps = {
   attempt: { id: string; lift: string; number: number; weight: number; reps_declared: number | null; status: string; kind?: 'pair' | 'bell' | null; sample?: boolean };
@@ -121,7 +122,7 @@ const BUSY_REFRESH_MS = 30_000;
 /** The panel's scroll limit (look 4), and its one move when its height changes (item 98). */
 const PANEL_MAX_PX = 400;
 const PANEL_MOVE_MS = 260;
-const reduced = () => typeof matchMedia !== 'undefined' && matchMedia('(prefers-reduced-motion: reduce)').matches;
+const reduced = () => lessMotion();
 /** Look's waits. Motion off drops the movement, never the reading time, so they stay as they are. */
 const wait = (ms: number) => sleep(ms);
 /** how often the 1.5 s after "Rack!" looks for a turn (3.10) */
@@ -155,6 +156,7 @@ export function MeetAttempt({ attempt, lifter, because, voicePack, onNext, nextL
   const [view, setView] = useState<View>(startView);
   const [mode, setMode] = useState<Mode>(startView === 'stage' ? 'resume' : 'lift');
   const [sound, setSound] = useState(true);
+  useEffect(() => { setSound(soundPref()); }, []); // "Spoken commands" (5.22)
   const [limit, setLimit] = useState<'lifter' | 'everyone'>('lifter');
 
   // a decided attempt opens settled (item 91): never the held breath again. Nor does a close call (F-E):
