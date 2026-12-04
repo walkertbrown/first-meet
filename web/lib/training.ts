@@ -6,7 +6,7 @@ import { cheers, judgedSets, lifters, meets, sessions, sets } from '@/db/schema'
 import type { CheerKind } from '@/lib/cheer-words';
 import type { RepLight } from '@/db/schema';
 import { easternDay } from '@/lib/next-block';
-import { demoMeet, newCornerToken, cleanCardName, DEMO_HOME_WEIGHTS } from '@/lib/demo';
+import { demoMeet, newCornerToken, cleanCardName, DEMO_HOME_WEIGHTS, DEMO_CAPS } from '@/lib/demo';
 import {
   DAYS, blockStartFor, blockWeek, dayOn, nextDay, planSession, runScript,
   type Day, type DoneSession, type Feel, type Hurt, type JudgedRow, type LoggedRow, type Profile, type SessionPlan, type SetKind,
@@ -187,7 +187,8 @@ export async function startTrainingDemo(db: Db, input: { cardName?: unknown; div
 /**
  * "Jump to week <n>" (Me, demo only): moves her block back so this is week n, and fills the weeks
  * she skipped with a made-up history from the program itself (every answer "Just right", the
- * finder "Easily", "Easily", "Maybe", the day's judged lift all white from week 2).
+ * finder "Easily", "Easily", "Maybe", the day's judged lift all white from week 2), climbing to the demo
+ * meet's caps and holding there (5.36), so week 12's openers are the demo meet's.
  */
 export async function jumpToWeek(db: Db, t: Training, week: number, now = new Date()) {
   if (!t.lifter.isDemo) throw new Error('demo only');
@@ -214,7 +215,9 @@ export async function jumpToWeek(db: Db, t: Training, week: number, now = new Da
       await tx.update(sessions).set({ startedAt: when, doneAt: when, scheduledFor: when.toISOString().slice(0, 10) }).where(eq(sessions.id, r.id));
       await tx.update(judgedSets).set({ createdAt: when }).where(eq(judgedSets.sessionId, r.id));
     }
-    const run = runScript(t.profile, { finder: ['easy', 'easy', 'right'], feel: 'right', lastSetReps: 10, judge: true }, 1, w - 1, { history: kept, judged: keptJudged }, at);
+    // 5.36, ruled Dec 3: the made-up history climbs to the demo meet's caps and holds there, so week 12 lands on its openers
+    const capAt = t.profile.division === 'home' ? DEMO_CAPS.home.weights : t.profile.units === 'lb' ? DEMO_CAPS.barbell : undefined;
+    const run = runScript(t.profile, { finder: ['easy', 'easy', 'right'], feel: 'right', lastSetReps: DEMO_CAPS.home.reps, judge: true, capAt }, 1, w - 1, { history: kept, judged: keptJudged }, at);
     for (const s of run.history.slice(kept.length)) {
       const [row] = await tx.insert(sessions).values({ lifterId: t.lifter.id, week: s.week, day: s.day, scheduledFor: s.doneAt.toISOString().slice(0, 10), startedAt: s.doneAt, doneAt: s.doneAt, hurt: 'none' }).returning();
       if (s.sets.length) await tx.insert(sets).values(s.sets.map(r => ({ sessionId: row.id, ...r })));

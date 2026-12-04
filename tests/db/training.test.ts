@@ -4,6 +4,7 @@ import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { eq } from 'drizzle-orm';
 import type { Db } from '../../web/db';
 import { sessions, sets } from '../../web/db/schema';
+import { meetPlan } from '../../web/lib/program';
 import { finishSession, jumpToWeek, loadTraining, logSet, startSession, startTrainingDemo, todayPlace } from '../../web/lib/training';
 import { freshDb, URL_ } from './setup';
 
@@ -44,5 +45,17 @@ describe.skipIf(!URL_)('training store', () => {
     // a jump back to week 1 starts over
     await jumpToWeek(db, t, 1, now);
     expect(await db.select().from(sessions).where(eq(sessions.lifterId, l.id))).toHaveLength(0);
+  });
+
+  it('"Jump to week 12" lands on the demo meet\'s caps and openers (5.36, ruled Dec 3), both divisions', async () => {
+    const now = new Date('2026-12-03T20:00:00Z');
+    for (const [division, caps, openers] of [['barbell', [115, 75, 135], [100, 65, 120]], ['home', [12, 12, 12], [10, 10, 10]]] as const) {
+      const l = await startTrainingDemo(db, { cardName: 'Cy', division }, now);
+      await jumpToWeek(db, (await loadTraining(db, l.id))!, 12, now);
+      const t = (await loadTraining(db, l.id))!;
+      const plan = meetPlan(t.profile, t.history, t.judged);
+      expect([plan.squat.cap, plan.bench.cap, plan.deadlift.cap]).toEqual(caps);
+      expect([plan.squat.opener, plan.bench.opener, plan.deadlift.opener]).toEqual(openers);
+    }
   });
 });

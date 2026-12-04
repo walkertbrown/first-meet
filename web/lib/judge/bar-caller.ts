@@ -44,7 +44,8 @@ export type RackWhy = 'up' | 'lost' | 'no_rep';
 export const RACK_WHYS: readonly RackWhy[] = ['up', 'lost', 'no_rep'];
 
 export type BarCmd = {
-  cmd: 'start' | 'press' | 'rack'; t: number; late?: boolean; why?: 'still' | 'lost'; noRep?: boolean; void?: boolean; voidWhy?: VoidWhy; rackWhy?: RackWhy;
+  /** `rep`: a training set's rep before the last came back up after its Press! (5.17); the next rep starts */
+  cmd: 'start' | 'press' | 'rep' | 'rack'; t: number; late?: boolean; why?: 'still' | 'lost'; noRep?: boolean; void?: boolean; voidWhy?: VoidWhy; rackWhy?: RackWhy;
   /** item 109: the frozen-track rule held this Press! back (`command_times.press_held`) */
   held?: boolean;
 };
@@ -99,6 +100,10 @@ export class BarCaller {
   private sameFrom: number | null = null;
   /** item 109: the frozen-track rule held Press! back on this rep */
   held = false;
+  /** A training set's reps (5.17, "PRESS!" on each rep's pause). The meet is one rep. */
+  reps = 1;
+  /** a training set's reps back up so far, before the last */
+  repsBack = 0;
   /** the last positive gaps between points, for the path's median gap */
   private gaps: number[] = [];
   constructor(private tap: { x: number; y: number }, dims: { w: number; h: number }, private r: BarRel & FrozenPress = BAR_RULES, racked = true) {
@@ -127,6 +132,12 @@ export class BarCaller {
       const x = h[i].x / this.aspect; x0 = Math.min(x0, x); x1 = Math.max(x1, x); y0 = Math.min(y0, h[i].y); y1 = Math.max(y1, h[i].y); n++;
     }
     return n >= 3 && x1 - x0 <= still && y1 - y0 <= still;
+  }
+  /** A training set's next rep (5.17): back to "lifting", from where the bar is now, with this rep's own readings. */
+  private nextRep(y: number, t: number) {
+    this.state = 'lifting'; this.startAt = t; this.pressAt = null; this.late = false; this.held = false;
+    this.lowY = y; this.descPeak = 0; this.descPeakY = -Infinity; this.backSince = null; this.reachedTop = false;
+    this.stopAt = null; this.lostSince = null; this.pressLostSince = null; this.sameFrom = null; this.lostPress = false;
   }
   /** The median gap between points: one camera frame on a grid, the screen's tick on a live path that repeats frames. */
   private medGap() {
@@ -333,6 +344,9 @@ export class BarCaller {
       if (this.state === 'pressed') this.lowY = Math.max(this.lowY, p.y);
       if (p.y - this.startY! <= this.back()) {
         this.reachedTop = true;
+        // a training set's rep before the last (5.17): back up counts as soon as it's seen there, with no hold, since
+        // she goes straight into the next rep; that rep waits for its own pause and Press!
+        if (this.repsBack + 1 < this.reps) { this.repsBack++; this.nextRep(p.y, t); return { cmd: 'rep', t }; }
         if (this.backSince === null) this.backSince = t;
         if (t - this.backSince >= r.rackHoldMs) { this.state = 'done'; return { cmd: 'rack', t, rackWhy: 'up' }; }
       } else this.backSince = null;

@@ -111,7 +111,9 @@ describe('Home, 12 weeks, every answer "Just right"', () => {
         { kind: 'work', reps: 8, weight: 35 }, { kind: 'work', reps: 8, weight: 35 }, { kind: 'last', reps: null, weight: 35 },
       ]);
     }
-    expect([8, 9, 10, 11].map(k => wr(`deadlift@${k}B`))).toEqual(['25×8', '25×8', '25×8', '25×8']);
+    // ruled Dec 3 (4.3): "Just right" adds a rep up to 8, then the next weight she owns; with none heavier, it stays at 8.
+    // Week 7's 25 × 9 comes into week 8 at 8 reps; that 8 felt just right, so week 9 is her 35 bell, and 35 is her heaviest
+    expect([8, 9, 10, 11].map(k => wr(`deadlift@${k}B`))).toEqual(['25×8', '35×8', '35×8', '35×8']);
     expect([8, 11].map(k => wr(`bench@${k}A`))).toEqual(['20×8', '20×8']);
     // the accessories stay 2 × 10
     expect(run.plans.find(x => x.week === 9 && x.day === 'A')!.moves[2]).toMatchObject({ movement: 'row', sets: [{ reps: 10 }, { reps: 10 }] });
@@ -120,8 +122,8 @@ describe('Home, 12 weeks, every answer "Just right"', () => {
   it('week 12 is Monday only: 2 × half her cap reps at her meet weight', () => {
     const wk12 = run.plans.filter(x => x.week === 12);
     expect(wk12.map(x => x.day)).toEqual(['A']);
-    // goblet squat: 10 at 35 (her last sets) → 2 × 5; press: 15 at 20 → 2 × 7; deadlift: 10 at 25 → 2 × 5
-    expect(wk12[0].moves.map(m => m.sets.map(s => `${s.reps}×${s.weight}`))).toEqual([['5×35', '5×35'], ['7×20', '7×20'], ['5×25', '5×25']]);
+    // goblet squat: 10 at 35 (her last sets) → 2 × 5; press: 15 at 20 → 2 × 7; deadlift: 10 at 35 → 2 × 5
+    expect(wk12[0].moves.map(m => m.sets.map(s => `${s.reps}×${s.weight}`))).toEqual([['5×35', '5×35'], ['7×20', '7×20'], ['5×35', '5×35']]);
   });
 });
 
@@ -194,6 +196,49 @@ describe('"Anything hurt?" (4.6)', () => {
     expect(none.moves.map(m => m.movement)).toEqual(['squat', 'row']);
   });
 
+  // ruled Dec 3, 7:25 PM (4.6): "that week" is her next three sessions, whatever day she answers; another such answer
+  // in that time starts three more
+  const done = (h: DoneSession[], week: number, day: Day, hurt: DoneSession['hurt'] = 'none') => h.push({ week, day, doneAt: at(week, day), hurt, sets: [] });
+  const pressIs = (h: DoneSession[], week: number, day: Day) => planSession(p, h, [], week, day)!.moves.find(m => m.movement === 'floor_press' || m.movement === 'bench')!.movement;
+
+  it('"Shoulder" covers her next three sessions, whatever day she answers it', () => {
+    // answered at Wednesday's session (4B): Friday, Monday and Wednesday are floor presses; that Friday is the bench again
+    const h = base.history.map(s => ({ ...s }));
+    done(h, 4, 'A'); done(h, 4, 'B', 'shoulder');
+    expect(pressIs(h, 4, 'C')).toBe('floor_press');
+    done(h, 4, 'C');
+    expect(pressIs(h, 5, 'A')).toBe('floor_press');
+    done(h, 5, 'A');
+    expect(pressIs(h, 5, 'B')).toBe('floor_press');
+    done(h, 5, 'B');
+    expect(pressIs(h, 5, 'C')).toBe('bench');
+    // planned ahead from the answer, the same three: 4C, 5A, 5B
+    const h2 = base.history.map(s => ({ ...s }));
+    done(h2, 4, 'A'); done(h2, 4, 'B', 'shoulder');
+    expect((['4C', '5A', '5B', '5C'] as const).map(k => pressIs(h2, Number(k[0]), k[1] as Day))).toEqual(['floor_press', 'floor_press', 'floor_press', 'bench']);
+  });
+
+  it('another "Shoulder" inside the three starts three more', () => {
+    const h = base.history.map(s => ({ ...s }));
+    done(h, 4, 'A', 'shoulder'); done(h, 4, 'B'); done(h, 4, 'C', 'shoulder');
+    expect((['5A', '5B', '5C', '6A'] as const).map(k => pressIs(h, Number(k[0]), k[1] as Day))).toEqual(['floor_press', 'floor_press', 'floor_press', 'bench']);
+  });
+
+  it('"Lower back" twice: the deadlift is a glute bridge for her next three sessions, and a third starts three more', () => {
+    // twice in a row at 3C and 4A; 4B is the week's deadlift day, inside the three (4B, 4C, 5A); 5B is past them
+    const h = withHurt('back');
+    done(h, 4, 'A', 'back');
+    const dl = (hh: DoneSession[], week: number) => planSession(p, hh, [], week, 'B')!.moves[0];
+    expect(dl(h, 4)).toMatchObject({ movement: 'glute_bridge', because: 'back_twice' });
+    const h2 = h.map(s => ({ ...s }));
+    done(h2, 4, 'B'); done(h2, 4, 'C'); done(h2, 5, 'A');
+    expect(dl(h2, 5).movement).toBe('deadlift');
+    // a third "Lower back" at 4C, inside the three: 5A, 5B and 5C, so 5B's deadlift is a glute bridge too
+    const h3 = h.map(s => ({ ...s }));
+    done(h3, 4, 'B'); done(h3, 4, 'C', 'back'); done(h3, 5, 'A');
+    expect(dl(h3, 5)).toMatchObject({ movement: 'glute_bridge', because: 'back_twice' });
+  });
+
   it('"Hip or wrist" and "Something else": the main lifts drop 10%', () => {
     for (const hurt of ['hip_or_wrist', 'other'] as const) {
       const next = planSession(p, withHurt(hurt), [], 4, 'A')!;
@@ -235,5 +280,31 @@ describe('the calendar', () => {
     const mp = meetPlan(p, run.history, run.judged);
     expect(mp.squat.capJudged).toBe(true);
     expect(mp.squat.opener).toBe(Math.floor((0.9 * mp.squat.cap) / 10) * 10);
+  });
+});
+
+// ruled Dec 3 (5.36, gap 8): the training demo's made-up history grows so week 12 lands on the demo meet's caps
+// and openers, so the two demos never disagree. Written out from 5.36: Barbell caps 115, 75, 135 lb, openers 100,
+// 65, 120; Home 12 reps at the 25 lb bell, the pair of 15s and the pair of 20s, openers 10.
+describe("the demo history lands on 5.36's caps", () => {
+  it('Barbell', () => {
+    const p: Profile = { division: 'barbell', units: 'lb', bar: 45, owned: [] };
+    const run = runScript(p, { finder: ['easy', 'easy', 'right'], feel: 'right', lastSetReps: 10, judge: true, capAt: { squat: 115, bench: 75, deadlift: 135 } }, 1, 11, fresh, at);
+    const plan = meetPlan(p, run.history, run.judged);
+    expect([plan.squat.cap, plan.bench.cap, plan.deadlift.cap]).toEqual([115, 75, 135]);
+    expect([plan.squat.opener, plan.bench.opener, plan.deadlift.opener]).toEqual([100, 65, 120]);
+    expect([plan.squat.capJudged, plan.bench.capJudged, plan.deadlift.capJudged]).toEqual([true, true, true]);
+    // week 12's Monday: two sets at each opener
+    expect(planSession(p, run.history, run.judged, 12, 'A')!.moves.map(m => m.sets[0].weight)).toEqual([100, 65, 120]);
+  });
+
+  it('Home', () => {
+    const owned = [{ weight: 25, kind: 'bell' as const }, { weight: 15, kind: 'pair' as const }, { weight: 20, kind: 'pair' as const }];
+    const p: Profile = { division: 'home', units: 'lb', owned };
+    const run = runScript(p, { finder: ['easy', 'easy', 'right'], feel: 'right', lastSetReps: 12, judge: true, capAt: { squat: 25, bench: 15, deadlift: 20 } }, 1, 11, fresh, at);
+    const plan = meetPlan(p, run.history, run.judged);
+    expect([plan.squat.weight, plan.bench.weight, plan.deadlift.weight]).toEqual([25, 15, 20]);
+    expect([plan.squat.cap, plan.bench.cap, plan.deadlift.cap]).toEqual([12, 12, 12]);
+    expect([plan.squat.opener, plan.bench.opener, plan.deadlift.opener]).toEqual([10, 10, 10]);
   });
 });

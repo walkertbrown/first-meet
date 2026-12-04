@@ -23,11 +23,10 @@
 .stack-8 { display: flex; flex-direction: column; gap: 8px; }
 .head { display: flex; flex-direction: column; gap: 8px; }
 .moves { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; }
-.move-row { display: grid; grid-template-columns: 24px 1fr; gap: 12px; align-items: start; padding: 12px 0; box-shadow: 0 1px 0 var(--rule); }
+/* look 5.8: a 24 px icon, 8 px before the name; an accessory keeps the empty slot, so every name starts 32 px in */
+.move-row { display: grid; grid-template-columns: 24px 1fr; gap: 8px; align-items: start; padding: 12px 0; box-shadow: 0 1px 0 var(--rule); }
 .move-row:last-child { box-shadow: none; }
 .move-row .icon-slot { width: 24px; height: 24px; display: grid; place-items: center; color: var(--ink-2); }
-.move-row .icon-slot::before { content: ''; width: 6px; height: 6px; background: var(--ink-3); border-radius: 50%; }
-.move-row .icon-slot:has(svg)::before { display: none; }
 .move-row .num, .set-line { font-variant-numeric: tabular-nums; }
 .primary-zone { position: sticky; bottom: calc(64px + 16px + env(safe-area-inset-bottom)); }
 @media (min-width: 1025px) { .primary-zone { bottom: 24px; } }

@@ -208,12 +208,15 @@ function foldHome(p: Profile, lift: Lift, s: LiftState, missed: boolean, feel: F
     else s.tempo = true;
   };
   if (week >= 8) {
-    // weeks 8–11: the working sets are at most 8 reps and the last set grows her score; "Easy" still
-    // moves to the next owned weight
+    // weeks 8–11 (4.3, ruled Dec 3): the working sets are at most 8 reps and the last set grows her score.
+    // "Easy" moves to the next owned weight at the same reps; "Just right" adds a rep up to 8, then the
+    // next owned weight. With no heavier weight, they stay at 8.
     const top = homeWeek(week)!.maxWorkingReps ?? h.startReps;
     s.reps = Math.min(s.reps, top);
-    if (feel === 'easy') heavier();
-    else if (feel === 'right' && s.reps < top) s.reps += 1;
+    s.tempo = false;
+    const up = () => { const n = nextOwned(lift, s.weight!, p.owned); if (n !== null) s.weight = n; };
+    if (feel === 'easy') up();
+    else if (feel === 'right') { if (s.reps < top) s.reps += 1; else up(); }
     return;
   }
   if (feel === 'easy') heavier();
@@ -269,14 +272,29 @@ export function meetPlan(p: Profile, history: DoneSession[], judged: JudgedRow[]
 
 // ---------- the session ----------
 
+/** 4.6 "that week" (Shoulder; Lower back twice): her next three sessions, whatever day she answers (ruled Dec 3). */
+export const THAT_WEEK_SESSIONS = 3;
+const ordinal = (week: number, day: Day) => (week - 1) * DAYS.length + dayIndex(day);
+
 /** 4.6: what the hurt answers before this session change. `hs` is every session done, in order;
- *  `week` is the week of the session being planned. "That week" (Shoulder; Lower back twice) is
- *  the week of the session right after the answer: the swap starts there and lasts to the week's end. */
-function hurtEffects(hs: DoneSession[], week: number) {
+ *  `week`/`day` is the session being planned. "That week" (Shoulder; Lower back twice) is her next
+ *  three sessions after the answer; another such answer in that time starts three more. A session
+ *  planned further ahead than her next one counts the sessions between as done. */
+function hurtEffects(hs: DoneSession[], week: number, day: Day) {
   const prev = hs[hs.length - 1];
-  const startsIn = (i: number) => (hs[i + 1]?.week ?? week) === week;
-  const shoulderWeek = hs.some((s, i) => s.hurt === 'shoulder' && startsIn(i));
-  const backTwiceWeek = hs.some((s, i) => s.hurt === 'back' && hs[i - 1]?.hurt === 'back' && startsIn(i));
+  const ahead = prev ? Math.max(1, ordinal(week, day) - ordinal(prev.week, prev.day)) : 1;
+  // sessions still covered after each answer; an answer given inside a window of its own kind starts three more
+  let shoulderLeft = 0, backLeft = 0;
+  hs.forEach((s, i) => {
+    const inShoulder = shoulderLeft > 0, inBack = backLeft > 0;
+    if (inShoulder) shoulderLeft--;
+    if (inBack) backLeft--;
+    if (s.hurt === 'shoulder') shoulderLeft = THAT_WEEK_SESSIONS;
+    if (s.hurt === 'back' && (hs[i - 1]?.hurt === 'back' || inBack)) backLeft = THAT_WEEK_SESSIONS;
+  });
+  // the sessions between her next one and the planned one use up the window too
+  const shoulderWeek = shoulderLeft - (ahead - 1) > 0;
+  const backTwiceWeek = backLeft - (ahead - 1) > 0;
   return {
     knee: prev?.hurt === 'knee',
     back: prev?.hurt === 'back',
@@ -298,7 +316,7 @@ const accessory = (movement: string): PlannedMove => ({
 export function planSession(p: Profile, history: DoneSession[], judged: JudgedRow[], week: number, day: Day): SessionPlan | null {
   if (week >= 12 && day !== 'A') return null;
   const hs = [...history].sort(order);
-  const fx = hurtEffects(hs, week);
+  const fx = hurtEffects(hs, week, day);
   const states = liftStates(p, hs);
   const moves: PlannedMove[] = [];
   const main = { restS: program.restSeconds.main };
@@ -336,11 +354,13 @@ export function planSession(p: Profile, history: DoneSession[], judged: JudgedRo
       moves.push({ ...movesFor(p, lift, week, st, null), movement: 'db_deadlift', lift: null, barRetry: true });
       continue;
     }
-    let w = plannedWeight(p, lift, week, st);
+    // 4.4 step 8: a later week-1 session with this lift's weight found does week 2's sets
+    const wk = week === 1 ? 2 : week;
+    let w = plannedWeight(p, lift, wk, st);
     let because: PlannedMove['because'];
     if (fx.back && (lift === 'squat' || lift === 'deadlift')) { w = lighter(p, lift, w, program.hurt.backDrop); because = 'back'; }
     else if (fx.other) { w = lighter(p, lift, w, program.hurt.otherDrop); because = fx.other; }
-    const m = movesFor(p, lift, week, st, w);
+    const m = movesFor(p, lift, wk, st, w);
     if (because) m.because = because;
     if (lift === 'squat' && fx.knee) { m.movement = 'box_squat'; m.lift = null; m.because = 'knee'; }
     moves.push(m);
@@ -427,7 +447,26 @@ export type Script = {
   lastSetReps: number;
   /** judge the day's lift, all white, from week 2 */
   judge?: boolean;
+  /**
+   * The demo (5.36, ruled Dec 3): the weight each lift climbs to and then holds (Barbell: the cap; Home: the
+   * meet weight, at 12 reps). Answers that would pass it are "Maybe" (the finder) or "Hard". Barbell's weeks
+   * 8–10 start at 108% of week 7, over the cap: a judged set over it has a red last rep, so it never raises her cap.
+   */
+  capAt?: Record<Lift, number>;
 };
+
+/** The red a made-up judged set over the demo's cap gets on its last rep (the bench's is its mark, 5.17). */
+const OVER_CAP_REASON: Record<Lift, string> = { squat: 'depth', bench: 'not_back_up', deadlift: 'no_lockout' };
+
+/** 5.36: whether the scripted lifter holds this lift where it is rather than answer "Just right". */
+function holds(p: Profile, lift: Lift, week: number, m: PlannedMove, target: number): boolean {
+  const w = m.sets[m.sets.length - 1].weight ?? 0;
+  if (p.division === 'barbell') return w >= target || w + smallStep(lift, p.units) > target;
+  const reps = m.sets[0].reps ?? 0;
+  const top = week >= 8 ? (homeWeek(week)!.maxWorkingReps ?? program.home.startReps) : program.home.rangeTop;
+  const next = nextOwned(lift, w, p.owned);
+  return reps >= top && (next === null || next > target);
+}
 
 /** Every session from week `from` through week `to`, done the scripted way. Returns the history
  *  with the new sessions and judged sets added. */
@@ -449,16 +488,21 @@ export function runScript(p: Profile, script: Script, from: number, to: number, 
           let w = m.sets[0].weight;
           const rows: LoggedRow[] = [];
           for (let k = 0; w !== null && k < program.finder.maxSets; k++) {
-            const feel = script.finder[k] ?? 'right';
+            let feel = script.finder[k] ?? 'right';
+            if (script.capAt && feel === 'easy') {
+              const nx = finderNext(p, m.lift!, [...rows, { weight: w, feel: 'easy' as const }]);
+              if (nx !== null && nx > script.capAt[m.lift!]) feel = 'right';
+            }
             rows.push({ movement: m.movement, setNo: k + 1, kind: 'finder', weight: w, repsTarget: program.finder.reps, repsDone: program.finder.reps, feel });
             w = finderNext(p, m.lift!, rows);
           }
           sets.push(...rows);
           continue;
         }
+        const feel = script.capAt && m.lift && holds(p, m.lift, week, m, script.capAt[m.lift]) ? 'hard' : script.feel;
         m.sets.forEach((s, k) => sets.push({
           movement: m.movement, setNo: k + 1, kind: s.kind, weight: s.weight,
-          repsTarget: s.reps, repsDone: s.reps ?? script.lastSetReps, feel: script.feel,
+          repsTarget: s.reps, repsDone: s.reps ?? script.lastSetReps, feel,
         }));
       }
       history.push({ week, day, doneAt: when, hurt: 'none', sets });
@@ -466,7 +510,9 @@ export function runScript(p: Profile, script: Script, from: number, to: number, 
         const m = plan.moves.find(x => x.lift === plan.judged)!;
         const last = m.sets[m.sets.length - 1];
         const reps = last.reps ?? script.lastSetReps;
-        judged.push({ movement: plan.judged, weight: last.weight ?? 0, reps, allWhite: true, lights: Array.from({ length: reps }, () => ({ call: 'white' as const, reason: null })), week, at: when });
+        const over = !!script.capAt && p.division === 'barbell' && (last.weight ?? 0) > script.capAt[plan.judged];
+        const lights: RepLight[] = Array.from({ length: reps }, (_, k) => (over && k === reps - 1 ? { call: 'red' as const, reason: OVER_CAP_REASON[plan.judged!] } : { call: 'white' as const, reason: null }));
+        judged.push({ movement: plan.judged, weight: last.weight ?? 0, reps, allWhite: !over, lights, week, at: when });
       }
     }
   }
