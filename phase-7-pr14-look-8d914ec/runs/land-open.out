@@ -1,0 +1,72 @@
+== /demo 200 https://first-meet-web-staging.onrender.com/demo
+== after Try training: https://first-meet-web-staging.onrender.com/today
+== /me 200 https://first-meet-web-staging.onrender.com/me
+== after Jump: https://first-meet-web-staging.onrender.com/today
+== after Start session: https://first-meet-web-staging.onrender.com/session/9feb30ab-2db8-4e52-ad8c-4ccb30943ada
+warm-up control: A null btn
+open stage: SQUAT 25 lb REP 0 SQUAT! HEAD HIPS KNEES FEET REC 0:01 Done
+-- open 844x390
+   vw 844x390 stage 844x390 at y0 | counters 2 shown 1 (stage recording)
+   counter "REP 20" box x0.0-844.0 y229.1-273.1 text x325.9-518.1 y228.1-274.1 lines 1 | 44px/44px 900 118% rgb(241, 239, 232) shadow rgba(0, 0, 0, 0.35) 0px 2px 0px, rgba(0, 0, 0, 0.6 origin 422px 0px anim rep-tick | cmd line box x166.0-678.0 y106.7-213.1 text x166.0-678.0 y101.7-217.7 size 112px | gap from line box 16.0, from text 10.4
+     overlaps: DIV.rec x20.0-107.8 y269.0-294.0 | inside stage true
+     near: close x10.0-54.0 y46.0-90.0 | meet-hud-text x62.0-104.9 y60.0-76.0 | meet-hud-right x698.9-776.0 y55.0-81.0 | close x788.0-836.0 y44.0-92.0 | rec x20.0-107.8 y269.0-294.0 | btn x16.0-828.0 y310.0-366.0
+   sw 844/844
+-- open 932x430
+   vw 932x430 stage 932x430 at y0 | counters 2 shown 1 (stage recording)
+   counter "REP 20" box x0.0-932.0 y245.5-289.5 text x369.9-562.1 y244.5-290.5 lines 1 | 44px/44px 900 118% rgb(241, 239, 232) shadow rgba(0, 0, 0, 0.35) 0px 2px 0px, rgba(0, 0, 0, 0.6 origin 466px 0px anim rep-tick | cmd line box x210.0-722.0 y123.1-229.5 text x210.0-722.0 y118.1-234.1 size 112px | gap from line box 16.0, from text 10.4
+     overlaps: none | inside stage true
+     near: close x10.0-54.0 y46.0-90.0 | meet-hud-text x62.0-104.9 y60.0-76.0 | meet-hud-right x786.9-864.0 y55.0-81.0 | close x876.0-924.0 y44.0-92.0 | rec x20.0-107.8 y309.0-334.0 | btn x16.0-916.0 y350.0-406.0
+   sw 932/932
+open 740x360: no stage
+open 640x360: no stage
+open 320x568: no stage
+open 390x844: no stage
+open motion off anim: 
+== /demo 200 https://first-meet-web-staging.onrender.com/demo
+== after Try training: https://first-meet-web-staging.onrender.com/today
+== /me 200 https://first-meet-web-staging.onrender.com/me
+node:internal/modules/run_main:123
+    triggerUncaughtException(
+    ^
+
+locator.click: Timeout 30000ms exceeded.
+Call log:
+[2m  - waiting for getByRole('button', { name: 'Earlier week' })[22m
+[2m    - locator resolved to <button disabled type="button" class="step-btn" aria-label="Earlier week">…</button>[22m
+[2m  - attempting click action[22m
+[2m    2 × waiting for element to be visible, enabled and stable[22m
+[2m      - element is not enabled[22m
+[2m    - retrying click action[22m
+[2m    - waiting 20ms[22m
+[2m    2 × waiting for element to be visible, enabled and stable[22m
+[2m      - element is not enabled[22m
+[2m    - retrying click action[22m
+[2m      - waiting 100ms[22m
+[2m    58 × waiting for element to be visible, enabled and stable[22m
+[2m       - element is not enabled[22m
+[2m     - retrying click action[22m
+[2m       - waiting 500ms[22m
+
+    at start (/tmp/claude-1000/-home-walker-lookiebot/95b99172-54cd-4b18-8b60-96ed92eb539c/scratchpad/p24/land.mjs:27:178)
+    at async file:///tmp/claude-1000/-home-walker-lookiebot/95b99172-54cd-4b18-8b60-96ed92eb539c/scratchpad/p24/land.mjs:85:1 {
+  log: [
+    "  - waiting for getByRole('button', { name: 'Earlier week' })",
+    '    - locator resolved to <button disabled type="button" class="step-btn" aria-label="Earlier week">…</button>',
+    '  - attempting click action',
+    '    2 × waiting for element to be visible, enabled and stable',
+    '      - element is not enabled',
+    '    - retrying click action',
+    '    - waiting 20ms',
+    '    2 × waiting for element to be visible, enabled and stable',
+    '      - element is not enabled',
+    '    - retrying click action',
+    '      - waiting 100ms',
+    '    58 × waiting for element to be visible, enabled and stable',
+    '       - element is not enabled',
+    '     - retrying click action',
+    '       - waiting 500ms'
+  ],
+  name: 'TimeoutError'
+}
+
+Node.js v22.23.1

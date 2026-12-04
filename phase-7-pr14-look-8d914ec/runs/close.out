@@ -1,0 +1,81 @@
+== /demo 200 https://first-meet-web-staging.onrender.com/demo
+== after start: https://first-meet-web-staging.onrender.com/platform?welcome=1
+strip 320: shown "DEMO · NOTHING COUNTS" 16.0-174.6 y9-22 | eyebrow 16.0-174.6 y8-24 sw 159/159 | leave "Leave the demo" 193.9-304.0 y0-32 | sr "Demo meet. Nothing here counts." | strip 0.0-320.0 y0-32 | page sw 320
+strip 360: shown "DEMO · NOTHING COUNTS" 16.0-174.6 y9-22 | eyebrow 16.0-174.6 y8-24 sw 159/159 | leave "Leave the demo" 233.9-344.0 y0-32 | sr "Demo meet. Nothing here counts." | strip 0.0-360.0 y0-32 | page sw 360
+strip 375: shown "DEMO · NOTHING COUNTS" 16.0-174.6 y9-22 | eyebrow 16.0-174.6 y8-24 sw 159/159 | leave "Leave the demo" 248.9-359.0 y0-32 | sr "Demo meet. Nothing here counts." | strip 0.0-375.0 y0-32 | page sw 375
+strip 387: shown "DEMO · NOTHING COUNTS" 16.0-174.6 y9-22 | eyebrow 16.0-174.6 y8-24 sw 159/159 | leave "Leave the demo" 260.9-371.0 y0-32 | sr "Demo meet. Nothing here counts." | strip 0.0-387.0 y0-32 | page sw 387
+strip 390: shown "DEMO · NOTHING COUNTS" 16.0-174.6 y9-22 | eyebrow 16.0-174.6 y8-24 sw 159/159 | leave "Leave the demo" 263.9-374.0 y0-32 | sr "Demo meet. Nothing here counts." | strip 0.0-390.0 y0-32 | page sw 390
+strip 393: shown "DEMO · NOTHING COUNTS" 16.0-174.6 y9-22 | eyebrow 16.0-174.6 y8-24 sw 159/159 | leave "Leave the demo" 266.9-377.0 y0-32 | sr "Demo meet. Nothing here counts." | strip 0.0-393.0 y0-32 | page sw 393
+strip 399: shown "DEMO · NOTHING COUNTS" 16.0-174.6 y9-22 | eyebrow 16.0-174.6 y8-24 sw 159/159 | leave "Leave the demo" 272.9-383.0 y0-32 | sr "Demo meet. Nothing here counts." | strip 0.0-399.0 y0-32 | page sw 399
+strip 400: shown "DEMO MEET · NOTHING HERE COUNTS" 16.0-245.8 y9-22 | eyebrow 16.0-245.8 y8-24 sw 230/230 | leave "Leave the demo" 273.9-384.0 y0-32 | sr "Demo meet. Nothing here counts." | strip 0.0-400.0 y0-32 | page sw 400
+strip 430: shown "DEMO MEET · NOTHING HERE COUNTS" 16.0-245.8 y9-22 | eyebrow 16.0-245.8 y8-24 sw 230/230 | leave "Leave the demo" 303.9-414.0 y0-32 | sr "Demo meet. Nothing here counts." | strip 0.0-430.0 y0-32 | page sw 430
+strip 1280: shown "DEMO MEET · NOTHING HERE COUNTS" 40.0-269.8 y9-22 | eyebrow 40.0-269.8 y8-24 sw 230/230 | leave "Leave the demo" 1129.9-1240.0 y0-32 | sr "Demo meet. Nothing here counts." | strip 0.0-1280.0 y0-32 | page sw 1280
+step 0 label "" buttons ["Leave the demo","I’m ready","Use a sample lift instead","Test your spot first","Cheer","Cheer","Cheer","Go to the platform"]
+  clicked Go to the platform
+  clicked Use a sample lift instead
+step 4 label "SQUAT · 1 OF 3" buttons ["Leave the demo","Back to the attempt card","Sound on"]
+step 8 label "SQUAT · 1 OF 3" buttons ["Leave the demo","Back to the attempt card","Sound on","Declare your next attempt"]
+  clicked Declare your next attempt
+  clicked Declare 110 lb
+  clicked OK
+  clicked Use a sample lift instead
+step 12 label "SQUAT · 2 OF 3" buttons ["Leave the demo","Back to the attempt card","Sound on"]
+step 16 label "SQUAT · 2 OF 3" buttons ["Leave the demo","Back to the attempt card","Sound on"]
+  clicked Declare your next attempt
+  clicked Declare 110 lb
+  clicked OK
+step 20 label "" buttons ["Leave the demo","I’m ready","Use a sample lift instead","Test your spot first","Cheer","Cheer","Cheer"]
+  clicked Use a sample lift instead
+step 24 label "SQUAT · 3 OF 3" buttons ["Leave the demo","Back to the attempt card","Sound on"]
+norefline up at step 25
+frames from the close call:
+  835  | nr - | close -
+  70886 lamp lamp lamp | nr - | close -
+  85607 lamp.white lamp lamp | nr - | close -
+  85923 lamp.white lamp.white lamp | nr - | close -
+  86256 lamp.white lamp.white lamp.white | nr - | close -
+  94127  | nr - | close -
+  126493 lamp lamp lamp | nr - | close -
+  140255 lamp.red lamp lamp | nr - | close -
+  140588 lamp.red lamp.red lamp | nr - | close -
+  140921 lamp.red lamp.red lamp.red | nr - | close -
+  147325  | nr - | close -
+  179538 lamp lamp lamp | nr - | close -
+  191203 lamp.white lamp lamp | nr - | close -
+  191536 lamp.white lamp.white lamp | nr - | close -
+  191872 lamp.white lamp.white lamp.white | nr 0 | close -
+  192186 lamp.white lamp.white lamp.white | nr 0.343005 | close -
+  192203 lamp.white lamp.white lamp.white | nr 0.596948 | close -
+  192219 lamp.white lamp.white lamp.white | nr 0.764763 | close -
+  192236 lamp.white lamp.white lamp.white | nr 0.866348 | close -
+  192253 lamp.white lamp.white lamp.white | nr 0.926569 | close -
+  192269 lamp.white lamp.white lamp.white | nr 0.961362 | close -
+  192287 lamp.white lamp.white lamp.white | nr 0.980997 | close -
+  192303 lamp.white lamp.white lamp.white | nr 0.991566 | close -
+  192320 lamp.white lamp.white lamp.white | nr 0.996891 | close -
+  192336 lamp.white lamp.white lamp.white | nr 0.99918 | close -
+  192353 lamp.white lamp.white lamp.white | nr 0.99991 | close -
+  192370 lamp.white lamp.white lamp.white | nr 1 | close -
+-- 320x568 light
+   vw 320x568 | "No referee checked this one, so it counts." lines 2 text x91-229 y255.0-297.0 | plate x16-304 y250.0-302.0 bg rgba(10, 11, 14, 0.66) r 4px pad 4px 12px | 15px/22px rgb(241, 239, 232) op 1 shadow none | lamps y164-232 gap 18.0 | eyebrow y54-70, boxed y78-100, meet-hud-who y106-142, num y85-111, credit y261-279 | sw 320
+-- 360x640 light
+   vw 360x640 | "No referee checked this one, so it counts." lines 1 text x44-316 y255.0-275.0 | plate x32-328 y250.0-280.0 bg rgba(10, 11, 14, 0.66) r 4px pad 4px 12px | 15px/22px rgb(241, 239, 232) op 1 shadow none | lamps y164-232 gap 18.0 | eyebrow y54-70, boxed y78-100, meet-hud-who y106-142, num y85-111, credit y359-377 | sw 360
+-- 390x844 light
+   vw 390x844 | "No referee checked this one, so it counts." lines 1 text x59-331 y255.0-275.0 | plate x47-343 y250.0-280.0 bg rgba(10, 11, 14, 0.66) r 4px pad 4px 12px | 15px/22px rgb(241, 239, 232) op 1 shadow none | lamps y164-232 gap 18.0 | eyebrow y54-70, boxed y78-100, meet-hud-who y106-124, num y76-102, credit y563-581 | sw 390
+-- 390x844 dark
+   vw 390x844 | "No referee checked this one, so it counts." lines 1 text x59-331 y255.0-275.0 | plate x47-343 y250.0-280.0 bg rgba(10, 11, 14, 0.66) r 4px pad 4px 12px | 15px/22px rgb(241, 239, 232) op 1 shadow none | lamps y164-232 gap 18.0 | eyebrow y54-70, boxed y78-100, meet-hud-who y106-124, num y76-102, credit y563-581 | sw 390
+-- 844x390 light
+   vw 844x390 | "No referee checked this one, so it counts." lines 1 text x116-388 y121.0-141.0 | plate x104-400 y116.0-146.0 bg rgba(10, 11, 14, 0.66) r 4px pad 4px 12px | 15px/22px rgb(241, 239, 232) op 1 shadow none | lamps y48-104 gap 12.0 | eyebrow y54-70, boxed y78-100, meet-hud-who y106-124, num y76-102, credit y360-378 | sw 844
+-- 1280x800 light
+   vw 1280x800 | "No referee checked this one, so it counts." lines 1 text x224-496 y255.0-275.0 | plate x212-508 y250.0-280.0 bg rgba(10, 11, 14, 0.66) r 4px pad 4px 12px | 15px/22px rgb(241, 239, 232) op 1 shadow none | lamps y164-232 gap 18.0 | eyebrow y54-70, boxed y78-100, meet-hud-who y106-124, num y76-102, credit y519-537 | sw 1280
+-- 1280x800 dark
+   vw 1280x800 | "No referee checked this one, so it counts." lines 1 text x224-496 y255.0-275.0 | plate x212-508 y250.0-280.0 bg rgba(10, 11, 14, 0.66) r 4px pad 4px 12px | 15px/22px rgb(241, 239, 232) op 1 shadow none | lamps y164-232 gap 18.0 | eyebrow y54-70, boxed y78-100, meet-hud-who y106-124, num y76-102, credit y519-537 | sw 1280
+-- white 320x568
+   vw 320x568 | "No referee checked this one, so it counts." lines 2 text x91-229 y255.0-297.0 | plate x16-304 y250.0-302.0 bg rgba(10, 11, 14, 0.66) r 4px pad 4px 12px | 15px/22px rgb(241, 239, 232) op 1 shadow none | lamps y164-232 gap 18.0 | eyebrow y54-70, boxed y78-100, meet-hud-who y106-142, num y85-111, credit y261-279 | sw 320
+-- white 390x844
+   vw 390x844 | "No referee checked this one, so it counts." lines 1 text x59-331 y255.0-275.0 | plate x47-343 y250.0-280.0 bg rgba(10, 11, 14, 0.66) r 4px pad 4px 12px | 15px/22px rgb(241, 239, 232) op 1 shadow none | lamps y164-232 gap 18.0 | eyebrow y54-70, boxed y78-100, meet-hud-who y106-124, num y76-102, credit y563-581 | sw 390
+-- white 844x390
+   vw 844x390 | "No referee checked this one, so it counts." lines 1 text x116-388 y121.0-141.0 | plate x104-400 y116.0-146.0 bg rgba(10, 11, 14, 0.66) r 4px pad 4px 12px | 15px/22px rgb(241, 239, 232) op 1 shadow none | lamps y48-104 gap 12.0 | eyebrow y54-70, boxed y78-100, meet-hud-who y106-124, num y76-102, credit y360-378 | sw 844
+motion off anim: none
+page text: DEMO MEET · NOTHING HERE COUNTS DEMO · NOTHING COUNTS DEMO MEET. NOTHING HERE COUNTS. Leave the demo SQUAT · 3 OF 3 SAMPLE LIFT Lookie B close · Barbell 110 lb The judges are looking No referee checked this one, so it counts. HEAD HIPS KNEES FEET REC 0:03 Amanda King on YouTube (CC BY) Good lift White, white, white. No referee checked this one, so it counts. Your hips went below your knees and you stood tall. A referee would pass that. Next: Bench press
+referee links: 0

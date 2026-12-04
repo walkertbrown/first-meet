@@ -1,0 +1,38 @@
+== /demo 200 https://first-meet-web-staging.onrender.com/demo
+== after Try training: https://first-meet-web-staging.onrender.com/today
+== /me 200 https://first-meet-web-staging.onrender.com/me
+== after Jump: https://first-meet-web-staging.onrender.com/today
+== after Start session: https://first-meet-web-staging.onrender.com/session/3a10b372-105c-4dc9-86ac-8be30e0dc0cf
+warm-up control: A null btn
+counted stage: SQUAT 25 lb 0 / 11 SQUAT! HEAD HIPS KNEES FEET REC 0:02
+-- counted 740x360
+   vw 740x360 stage 740x360 at y0 | counters 2 shown 1 (stage recording)
+   counter "20 / 20" box x-66.6-806.6 y214.9-266.8 text x250.4-489.6 y213.7-268.0 lines 1 | 44px/44px 900 118% rgb(241, 239, 232) shadow rgba(0, 0, 0, 0.35) 0px 2px 0px, rgba(0, 0, 0, 0.6 origin 370px 0px anim rep-tick | cmd line box x123.2-616.8 y96.3-198.9 text x123.2-616.8 y91.3-203.3 size 108px | gap from line box 16.0, from text 10.4
+     overlaps: none | inside stage false
+     near: close x10.0-54.0 y10.0-54.0 | meet-hud-text x62.0-104.9 y24.0-40.0 | meet-hud-right x594.9-672.0 y19.0-45.0 | close x684.0-732.0 y8.0-56.0 | rec x20.0-107.8 y317.0-342.0
+   sw 740/740
+-- counted 640x360
+   vw 640x360 stage 640x360 at y0 | counters 2 shown 1 (stage recording)
+   counter "20 / 20" box x0.0-640.0 y214.9-258.9 text x218.6-421.4 y213.9-259.9 lines 1 | 44px/44px 900 118% rgb(241, 239, 232) shadow rgba(0, 0, 0, 0.35) 0px 2px 0px, rgba(0, 0, 0, 0.6 origin 320px 0px anim rep-tick | cmd line box x73.2-566.8 y96.3-198.9 text x73.2-566.8 y91.3-203.3 size 108px | gap from line box 16.0, from text 10.6
+     overlaps: none | inside stage true
+     near: close x10.0-54.0 y10.0-54.0 | meet-hud-text x62.0-104.9 y24.0-40.0 | meet-hud-right x494.9-572.0 y19.0-45.0 | close x584.0-632.0 y8.0-56.0 | rec x20.0-107.8 y317.0-342.0
+   sw 640/640
+-- counted 320x568
+   vw 320x568 stage 320x568 at y0 | counters 2 shown 1 (meet-hud-right)
+   counter "20 / 20" box x12.8-252.0 y57.0-108.9 text x12.8-252.0 y55.8-110.1 lines 1 | 44px/44px 900 118% rgb(241, 239, 232) shadow none origin 202.734px 0px anim rep-tick | cmd line box x20.9-299.1 y204.0-261.8 text x20.9-299.1 y201.0-264.0 size 60.8696px | gap from line box -204.8, from text -208.1
+     overlaps: none | inside stage true
+     near: close x10.0-54.0 y10.0-54.0 | meet-hud-text x62.0-104.9 y24.0-40.0 | close x264.0-312.0 y8.0-56.0 | rec x20.0-107.8 y525.0-550.0
+   sw 320/320
+-- counted 390x844
+   vw 390x844 stage 390x844 at y0 | counters 2 shown 1 (meet-hud-right)
+   counter "20 / 20" box x119.3-322.0 y57.0-101.0 text x119.3-322.0 y56.0-102.0 lines 1 | 44px/44px 900 118% rgb(241, 239, 232) shadow none origin 202.734px 0px anim rep-tick | cmd line box x21.1-368.9 y309.9-382.2 text x21.1-368.9 y306.9-384.9 size 76.087px | gap from line box -325.2, from text -328.9
+     overlaps: none | inside stage true
+     near: close x10.0-54.0 y10.0-54.0 | meet-hud-text x62.0-104.9 y24.0-40.0 | close x334.0-382.0 y8.0-56.0 | rec x20.0-107.8 y801.0-826.0
+   sw 390/390
+-- counted 844x390
+   vw 844x390 stage 844x390 at y0 | counters 2 shown 1 (stage recording)
+   counter "20 / 20" box x-76.0-920.0 y229.1-281.0 text x302.4-541.6 y227.9-282.2 lines 1 | 44px/44px 900 118% rgb(241, 239, 232) shadow rgba(0, 0, 0, 0.35) 0px 2px 0px, rgba(0, 0, 0, 0.6 origin 422px 0px anim rep-tick | cmd line box x166.0-678.0 y106.7-213.1 text x166.0-678.0 y101.7-217.7 size 112px | gap from line box 16.0, from text 10.2
+     overlaps: none | inside stage false
+     near: close x10.0-54.0 y46.0-90.0 | meet-hud-text x62.0-104.9 y60.0-76.0 | meet-hud-right x698.9-776.0 y55.0-81.0 | close x788.0-836.0 y44.0-92.0 | rec x20.0-107.8 y347.0-372.0
+   sw 844/844
+counted motion off anim: 
