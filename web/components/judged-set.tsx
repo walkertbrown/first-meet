@@ -16,7 +16,7 @@ import { loadPoseModel, LivePose } from '@/lib/stage/pose-live';
 import { Voice, type VoiceKey } from '@/lib/stage/voice';
 import { Recording, sleep } from '@/lib/stage/recorder';
 import { STAGE_WORDS } from '@/lib/stage/try-words';
-import { COMMAND_TEXT, MEET_WORDS, liftCommands, noRepLine, setupLine, spotLineShown } from '@/lib/stage/meet-words';
+import { COMMAND_TEXT, MEET_WORDS, liftCommands, setupLine, spotLineShown } from '@/lib/stage/meet-words';
 import { REASON_EYEBROW, reasonEyebrow, reasonSentence, type ReasonCode } from '@/lib/reason-words';
 import { frameTurn, ORIENT_WORDS, screenTurn, wayFor } from '@/lib/stage/orient';
 import { useOrientation } from '@/lib/stage/use-gravity';
@@ -466,7 +466,7 @@ export function JudgedSet(props: JudgedSetProps) {
           )}
           {phase === 'norep' && (
             <div className="jset-norep" role="status">
-              <p className="body">{noRepLine(asLift(lift), division)}</p>
+              <p className="body">{JUDGED_WORDS.noRep}</p>
               <button className="btn" type="button" onClick={() => setTake(t => t + 1)}>{MEET_WORDS.bench.filmAgain}</button>
               <button className="btn ghost" type="button" onClick={() => onDone(null)}>{JUDGED_WORDS.done}</button>
             </div>
@@ -492,10 +492,12 @@ export function JudgedSet(props: JudgedSetProps) {
           {lines.small && <p className="small jset-small">{lines.small}</p>}
           {reason && <div className="why jset-why"><b className="eyebrow">{reason.eyebrow}</b><span className="body">{reason.text}</span></div>}
           <div className="jset-actions">
-            {clipRef.current && kept !== 'kept' && (
-              <button className="link" type="button" onClick={() => void keepClip()} disabled={!judgedId || kept === 'sending'} aria-busy={kept === 'sending'}>{JUDGED_WORDS.keep}</button>
+            {clipRef.current && (kept === 'idle' || kept === 'failed') && (
+              <button className="link" type="button" onClick={() => void keepClip()} disabled={!judgedId}>{JUDGED_WORDS.keep}</button>
             )}
-            {kept === 'kept' && <p className="small" role="status">{JUDGED_WORDS.kept}</p>}
+            <p className="small jset-kept" role="status">
+              {kept === 'sending' ? JUDGED_WORDS.keeping : kept === 'kept' ? JUDGED_WORDS.kept : kept === 'failed' ? JUDGED_WORDS.keepFailed : ''}
+            </p>
             <button className="btn ghost" type="button" onClick={finish}>{JUDGED_WORDS.done}</button>
           </div>
         </div>

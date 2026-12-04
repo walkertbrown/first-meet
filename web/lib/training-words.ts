@@ -164,8 +164,11 @@ export const JUDGED_WORDS = {
   repLabel: (k: number, call: 'white' | 'red' | 'close') => `Rep ${k}, ${call === 'white' ? 'white light' : call === 'red' ? 'red light' : 'too close to call'}`,
   markLabel: (k: number, up: boolean) => `Rep ${k}, ${up ? 'back up' : 'not back up'}`,
   keep: 'Keep this clip',
-  // asked of The Playner (Dec 4): the plan has no words for a kept clip's sending, sent or failed state
-  kept: 'Clip kept',
+  // ruled Dec 3, 7:45 PM (5.17)
+  keeping: 'Keeping your clip…',
+  kept: 'Clip kept.',
+  keepFailed: 'Couldn’t keep the clip. Check your connection and try again.',
+  noRep: 'We didn’t see a rep. Try again when you’re ready.',
 };
 
 /**

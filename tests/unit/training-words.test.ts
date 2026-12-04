@@ -27,3 +27,11 @@ describe('judgedLines', () => {
     expect(JUDGED_WORDS.markLabel(2, false)).toBe('Rep 2, not back up');
   });
 });
+
+describe('the judged set’s ruled words (5.17, Dec 3)', () => {
+  it('keeping the clip, and no rep seen', () => {
+    expect([JUDGED_WORDS.keeping, JUDGED_WORDS.kept, JUDGED_WORDS.keepFailed, JUDGED_WORDS.noRep]).toEqual([
+      'Keeping your clip…', 'Clip kept.', 'Couldn’t keep the clip. Check your connection and try again.', 'We didn’t see a rep. Try again when you’re ready.',
+    ]);
+  });
+});
