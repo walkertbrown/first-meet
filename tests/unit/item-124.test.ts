@@ -15,6 +15,6 @@ describe('CT-ITEM-124', () => {
   });
 
   it('under 360 px the stage rep counter steps down, scoped so a later chunk of stage.css cannot undo it', () => {
-    expect(src('web/app/stage.css')).toMatch(/@media \(max-width: 359\.98px\) \{ \.meet-hud-right \.meet-reps \{ font-size: \d+px; line-height: \d+px; \} \}/);
+    expect(src('web/app/stage.css')).toMatch(/@media \(max-width: 359\.98px\) \{ \.meet-hud-right \.meet-reps \{ font-size: 24px; line-height: 26px; \} \}/);
   });
 });
