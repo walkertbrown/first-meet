@@ -1,0 +1,5 @@
+{
+  "//": "the load test scripts are ES modules (k6 reads them as such; this tells node)",
+  "private": true,
+  "type": "module"
+}

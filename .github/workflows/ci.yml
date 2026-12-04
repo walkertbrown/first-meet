@@ -43,6 +43,34 @@ jobs:
       - run: DATABASE_URL=$TEST_DATABASE_URL node scripts/migrate.mjs && DATABASE_URL=$TEST_DATABASE_URL node scripts/migrate.mjs
       - run: DATABASE_URL=$TEST_DATABASE_URL DB_SCHEMA=staging node scripts/migrate.mjs
       - run: npm run build
+  load:
+    # Phase 9's load test (load/): k6 inspects each part, then the smoke run drives every part, the failure
+    # wrapper's cancel step and the metrics script against a stub on the runner (load/smoke/stub.mjs). Nothing
+    # remote is loaded. k6 is pinned, and its download checked against the release's checksum.
+    name: Load test scripts (k6)
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      K6_VERSION: v2.4.0
+      K6_SHA256: 5a5ecf23529ccf93135bc7e5b0c1cd5126ecf5f2672e22eed1556a0ab74abb87
+      K6_NO_USAGE_REPORT: 'true'
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Install k6
+        run: |
+          f=k6-$K6_VERSION-linux-amd64.tar.gz
+          curl -fsSL --retry 3 -o "$RUNNER_TEMP/$f" "https://github.com/grafana/k6/releases/download/$K6_VERSION/$f"
+          echo "$K6_SHA256  $RUNNER_TEMP/$f" | sha256sum -c -
+          tar -xzf "$RUNNER_TEMP/$f" -C "$RUNNER_TEMP"
+          echo "$RUNNER_TEMP/k6-$K6_VERSION-linux-amd64" >> "$GITHUB_PATH"
+      - name: k6 inspect each part
+        run: for f in steady burst failure cards; do k6 inspect -e BASE_URL=http://127.0.0.1:9 load/$f.js > /dev/null || exit 1; echo "$f ok"; done
+      - run: bash -n load/failure.sh
+      - name: Smoke run against the stub
+        run: node load/smoke/run.mjs
   judge:
     name: Judge tests (Chromium)
     runs-on: ubuntu-latest
