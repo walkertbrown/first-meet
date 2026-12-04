@@ -167,7 +167,7 @@ async function run(browser: Browser, width: number, motion: 'on' | 'off') {
     out.push(...lights(r, 0, motion, `${name} squat ${n}, ${title}`));
     if (n === 3) {
       expect(r.filter(x => x.on && x.title === 'Close call'), `${name}: no "Close call" under B`).toEqual([]);
-      await expect(page.getByText(NO_REFEREE_SMALL)).toBeVisible();
+      await expect(page.getByText(NO_REFEREE_SMALL, { exact: true })).toBeVisible();
     } else await declareNext(page, n + 1);
   }
   await ctx.close();

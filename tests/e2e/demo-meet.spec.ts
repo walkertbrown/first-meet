@@ -314,7 +314,7 @@ test('under B the demo\'s close call (squat 3) counts: the lamps, then "Good lif
   await liftOneSample(page);
   await expect(page.locator('.result.on h2', { hasText: 'Good lift' })).toBeVisible();
   await expect(page.locator('.stage .lamps .lamp.white')).toHaveCount(3);
-  await expect(page.getByText(NO_REFEREE_SMALL)).toBeVisible();
+  await expect(page.getByText(NO_REFEREE_SMALL, { exact: true })).toBeVisible();
   await expect(page.getByRole('link', { name: /referee/i })).toHaveCount(0);
   const seen = await page.evaluate(() => (window as unknown as { __lights: { lit: number; title: string | null; on: boolean }[] }).__lights);
   expect(seen.some(x => x.lit === 1), 'the first lamp lit on its own').toBe(true);
