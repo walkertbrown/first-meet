@@ -1,7 +1,7 @@
 // Staging's test accounts (plan 3.1): /signin/test exists only when STAGING_TEST_SIGNIN is "on"
 // AND the service isn't production's (RENDER_SERVICE_NAME). Otherwise a 404, so the setting
 // copied to production by mistake still can't open it.
-import { and, eq, inArray } from 'drizzle-orm';
+import { and, eq, inArray, sql } from 'drizzle-orm';
 import type { Db } from '@/db';
 import { attempts, flightHourVotes, flights, judgedSets, lifters, meets, opsSettings, reviews, sessions, spotChecks, type Division, type Lift } from '@/db/schema';
 import { LIFTS } from '@/lib/meet';
@@ -189,6 +189,16 @@ export const SPOT_SCENE_TOTALS = { her: 580, mates: [540, 510, 480, 450] } as co
  * Needs "Sign in as a test lifter in meet week" first.
  */
 export async function testSpotScene(db: Db, now = new Date()) {
+  // in one transaction under the referee bot's lock: no spot tick sees the meet past its deadline with the
+  // old attempts, or half the new ones, and makes a check from them (CI, Dec 4)
+  const { BOT_LOCK_KEY } = await import('@/lib/referee/bot');
+  return db.transaction(async tx => {
+    await tx.execute(sql`select pg_advisory_xact_lock(${BOT_LOCK_KEY})`);
+    return spotSceneIn(tx as unknown as Db, now);
+  });
+}
+
+async function spotSceneIn(db: Db, now: Date) {
   const [m] = await db.select().from(meets).where(and(eq(meets.slug, TEST_MEET_SLUG), eq(meets.kind, 'test')));
   if (!m) return false;
   const emails = [MEET_WEEK_ACCOUNTS.meetweek.email, ...TEST_FLIGHTMATES.map(x => `test-flightmate-${x.name.toLowerCase()}@first-meet.invalid`)];

@@ -676,6 +676,18 @@ export async function spotTick(db: Db, env: Record<string, string | undefined> =
   return made;
 }
 
+/**
+ * The desk's own spot tick (its page load), under the worker's lock and in one transaction. Without it the desk
+ * could insert her row, then the worker's tick take the next row and the one test answer before the desk asked
+ * for it, so the answer went to the 2nd place instead of the 1st (CI, Dec 4).
+ */
+export async function spotTickLocked(db: Db, env: Record<string, string | undefined> = process.env) {
+  return db.transaction(async tx => {
+    await tx.execute(sql`select pg_advisory_xact_lock(${BOT_LOCK_KEY})`);
+    return spotTick(tx as unknown as Db, env);
+  });
+}
+
 /** One tick of the worker: new jobs, housekeeping, and leases for the free slots. Jobs run in the background. */
 export async function botTick(db: Db, deps: JobDeps & { workerId: string; running: Set<string> }) {
   const env = deps.env ?? process.env;
