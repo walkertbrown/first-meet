@@ -352,7 +352,7 @@ export async function activateCheckout(
       }).where(eq(lifters.id, p.id));
       lifterId = p.id;
     }
-    await tx.insert(checkouts).values({ sessionId: c.sessionId, pendingId: c.pendingId, lifterId, plan: c.plan, meetId: meet.id, paymentIntent: c.paymentIntent, alreadyIn });
+    await tx.insert(checkouts).values({ sessionId: c.sessionId, pendingId: c.pendingId, lifterId, plan: c.plan, meetId: meet.id, paymentIntent: c.paymentIntent, alreadyIn, createdAt: now });
     await tx.insert(events).values({ kind: 'joined', detail: { lifter_id: lifterId, meet_id: meet.id, plan: c.plan, already_in: alreadyIn, existing: !!existing }, at: now });
     if (onFirst) await onFirst(tx, lifterId);
     return { lifterId, alreadyIn, first: true, paymentIntent: c.paymentIntent, refundedAt: null };
