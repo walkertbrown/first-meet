@@ -2,15 +2,22 @@
 //   {op: 'set', movement, setNo, kind, weight, repsTarget, repsDone, feel?}  a set done (or corrected)
 //   {op: 'feel', movement, feel}                                           "How did that feel?"
 //   {op: 'skip_film'}                                                      "Not today" (5.17)
-//   {op: 'judged', movement, weight, lights}                               a judged set's lights
+//   {op: 'judged', movement, weight, lights}                               a judged set's lights; answers its id,
+//                                                                          allWhite, and raised/cap/capWeight
+//   {op: 'clip', judged_id, type}                                          "Keep this clip": a signed PUT link
+//   {op: 'clip_done', judged_id, type}                                     the clip is up: kept on the judged set
 //   {op: 'finish', hurt}                                                   "Finish session"
 import { db, hasDb } from '@/db';
 import type { RepLight } from '@/db/schema';
-import { HURTS, finishSession, logFeel, logSet, ownSession, parseSet, saveJudged, skipFilm } from '@/lib/training';
+import { HURTS, finishSession, keepJudgedClip, logFeel, logSet, ownJudged, ownSession, parseSet, saveJudged, skipFilm } from '@/lib/training';
+import { extOf, hasR2, keys, r2 } from '@/lib/r2';
 import { trainingLifter } from '@/lib/training-http';
 import type { Feel, Hurt } from '@/lib/program';
 
 export const dynamic = 'force-dynamic';
+
+/** A kept training clip's most bytes: 90 s at 2.5 Mbps is about 28 MB. */
+const CLIP_MAX_BYTES = 40 * 1024 * 1024;
 
 const bad = (error: string, status = 422) => Response.json({ error }, { status });
 
@@ -57,7 +64,22 @@ export async function POST(req: Request, { params }: { params: Promise<{ id: str
       if (!lights || !lights.length || typeof b.movement !== 'string') return bad('no lights to save');
       const w = typeof b.weight === 'number' ? b.weight : null;
       const j = await saveJudged(db(), l.id, row.id, { movement: b.movement, weight: w, lights });
-      return Response.json({ ok: true, id: j.id, allWhite: j.allWhite });
+      return Response.json({ ok: true, id: j.id, allWhite: j.allWhite, raised: j.raised, cap: j.cap, capWeight: j.capWeight });
+    }
+    case 'clip':
+    case 'clip_done': {
+      const j = await ownJudged(db(), l.id, row.id, b.judged_id);
+      if (!j) return bad('not your set', 404);
+      const ext = typeof b.type === 'string' ? extOf(b.type) : null;
+      if (!ext) return bad('that clip type isn’t one we keep');
+      if (!hasR2()) return bad('First Meet is having a moment', 503);
+      const key = keys.trainingClip(l.id, j.id, ext);
+      if (b.op === 'clip') return Response.json({ ok: true, url: await r2().signedPut(key) });
+      const h = await r2().head(key);
+      if (!h) return bad('the clip didn’t arrive', 409);
+      if (h.bytes > CLIP_MAX_BYTES) { await r2().remove(key); return bad('that clip is too big to keep', 413); }
+      await keepJudgedClip(db(), j.id, key);
+      return Response.json({ ok: true });
     }
     case 'finish': {
       const h = b.hurt as Hurt;

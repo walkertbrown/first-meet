@@ -165,6 +165,8 @@ export const keys = {
   bar: (attempt: string) => `bar/${attempt}.json`,
   barServer: (attempt: string) => `bar/${attempt}-server.json`,
   sample: (file: string) => `samples/${file}`,
+  /** A training clip she chose to keep (3.10, 5.17). */
+  trainingClip: (lifter: string, id: string, ext: 'webm' | 'mp4') => `training/${lifter}/${id}.${ext}`,
   /** render_clip's lift clip (5.30): 9:16 MP4. */
   clip: (attempt: string) => `clips/${attempt}.mp4`,
   /** The clip's poster beside it (look 9 "The bomb-out clip"): the first frame of the 2 s hold, 432 × 768 JPEG. */

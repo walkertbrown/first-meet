@@ -146,3 +146,53 @@ export const ME_WORDS = {
   jumpHelp: 'The demo fills the weeks before with made-up sessions, every one “Just right”.',
   jumping: 'Jumping',
 };
+
+/** The judged set (5.17): the stage's words and the result. Lights per rep, or the Barbell bench's marks. */
+export const JUDGED_WORDS = {
+  findSpot: 'Find your spot',
+  /** Home weeks 8–11's open last set: the HUD counts her reps */
+  repHud: (n: number) => `REP ${n}`,
+  done: 'Done',
+  looking: 'The judge is looking',
+  noRep: 'We didn’t see a rep. Film it again, or log the set yourself.',
+  filmAgain: 'Film again',
+  logIt: 'Log it myself',
+  whites: (k: number, n: number) => `${k} of ${n} reps with white lights.`,
+  allWhite: 'All white.',
+  allWhiteBarbell: (w: string) => `All white. You can lift up to ${w} on meet day.`,
+  allWhiteHome: (n: number, w: string) => `All white. ${n} reps at ${w} is now yours for meet day.`,
+  backs: (k: number, n: number) => `${k} of ${n} reps back up on the call.`,
+  allBack: 'Every rep back up.',
+  allBackCap: (w: string) => `Every rep back up. You can bench up to ${w} on meet day.`,
+  benchSmall: 'Your phone calls the bench and counts your reps. At the meet, the referee bot judges every bench.',
+  repLabel: (k: number, call: 'white' | 'red' | 'close') => `Rep ${k}, ${call === 'white' ? 'white' : call === 'red' ? 'red' : 'too close to call'}`,
+  markLabel: (k: number, up: boolean) => `Rep ${k}, ${up ? 'back up' : 'not back up'}`,
+  keep: 'Keep this clip',
+  keeping: 'Keeping your clip',
+  kept: 'Clip kept',
+  keepFailed: 'That clip didn’t send. Tap to try again.',
+  saveFailed: 'That didn’t save. Check your connection and tap Done again.',
+};
+
+/**
+ * The result's line under the lamps or marks (5.17). `cap`: the server's answer, when the set raised her cap for that
+ * lift in weeks 2–11 (Barbell: the cap's weight; Home: the cap's reps at `weight`).
+ */
+export function judgedLines(o: {
+  division: 'barbell' | 'home'; bench: boolean; units: string;
+  calls: ('white' | 'red' | 'close')[]; raised: { cap: number; weight: number | null } | null;
+}): { line: string; all: string | null; small: string | null } {
+  const n = o.calls.length, k = o.calls.filter(c => c === 'white').length;
+  const all = n > 0 && k === n;
+  const w = (x: number | null) => weightWords(x, o.units);
+  if (o.bench) {
+    return {
+      line: JUDGED_WORDS.backs(k, n),
+      all: all ? (o.raised ? JUDGED_WORDS.allBackCap(w(o.raised.cap)) : JUDGED_WORDS.allBack) : null,
+      small: JUDGED_WORDS.benchSmall,
+    };
+  }
+  const allLine = !all ? null : !o.raised ? JUDGED_WORDS.allWhite
+    : o.division === 'barbell' ? JUDGED_WORDS.allWhiteBarbell(w(o.raised.cap)) : JUDGED_WORDS.allWhiteHome(o.raised.cap, w(o.raised.weight));
+  return { line: JUDGED_WORDS.whites(k, n), all: allLine, small: null };
+}

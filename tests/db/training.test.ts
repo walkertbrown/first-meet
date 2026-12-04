@@ -5,7 +5,7 @@ import { eq } from 'drizzle-orm';
 import type { Db } from '../../web/db';
 import { sessions, sets } from '../../web/db/schema';
 import { meetPlan } from '../../web/lib/program';
-import { finishSession, jumpToWeek, loadTraining, logSet, startSession, startTrainingDemo, todayPlace } from '../../web/lib/training';
+import { finishSession, jumpToWeek, loadTraining, logSet, saveJudged, startSession, startTrainingDemo, todayPlace } from '../../web/lib/training';
 import { freshDb, URL_ } from './setup';
 
 describe.skipIf(!URL_)('training store', () => {
@@ -45,6 +45,29 @@ describe.skipIf(!URL_)('training store', () => {
     // a jump back to week 1 starts over
     await jumpToWeek(db, t, 1, now);
     expect(await db.select().from(sessions).where(eq(sessions.lifterId, l.id))).toHaveLength(0);
+  });
+
+  it('a judged set says when it raised her cap (5.17): all white over the cap in weeks 2–11 only', async () => {
+    const now = new Date('2026-12-03T20:00:00Z');
+    const l = await startTrainingDemo(db, { cardName: 'Di' }, now);
+    await jumpToWeek(db, (await loadTraining(db, l.id))!, 5, now);
+    let t = (await loadTraining(db, l.id))!;
+    const cap = meetPlan(t.profile, t.history, t.judged).squat.cap;
+    const s = await startSession(db, t, 5, 'A', now);
+    const white = (n: number) => Array.from({ length: n }, () => ({ call: 'white' as const, reason: null }));
+    const up = await saveJudged(db, l.id, s.id, { movement: 'squat', weight: cap + 20, lights: white(3) });
+    expect(up).toMatchObject({ allWhite: true, raised: true });
+    expect(up.cap).toBeGreaterThan(cap);
+    // the same weight again: no higher
+    expect(await saveJudged(db, l.id, s.id, { movement: 'squat', weight: cap + 20, lights: white(3) })).toMatchObject({ raised: false });
+    // a red rep never raises it
+    const red = [...white(2), { call: 'red' as const, reason: 'depth' }];
+    expect(await saveJudged(db, l.id, s.id, { movement: 'squat', weight: cap + 60, lights: red })).toMatchObject({ allWhite: false, raised: false, cap: null });
+    // week 12: no "You can lift up to" line
+    await jumpToWeek(db, (t = (await loadTraining(db, l.id))!), 12, now);
+    t = (await loadTraining(db, l.id))!;
+    const s12 = await startSession(db, t, 12, 'A', now);
+    expect(await saveJudged(db, l.id, s12.id, { movement: 'squat', weight: cap + 200, lights: white(3) })).toMatchObject({ raised: false });
   });
 
   it('"Jump to week 12" lands on the demo meet\'s caps and openers (5.36, ruled Dec 3), both divisions', async () => {

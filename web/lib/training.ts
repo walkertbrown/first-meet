@@ -8,10 +8,11 @@ import type { RepLight } from '@/db/schema';
 import { easternDay } from '@/lib/next-block';
 import { demoMeet, newCornerToken, cleanCardName, DEMO_HOME_WEIGHTS, DEMO_CAPS } from '@/lib/demo';
 import {
-  DAYS, blockStartFor, blockWeek, dayOn, nextDay, planSession, runScript,
+  DAYS, blockStartFor, blockWeek, dayOn, meetPlan, nextDay, planSession, runScript,
   type Day, type DoneSession, type Feel, type Hurt, type JudgedRow, type LoggedRow, type Profile, type SessionPlan, type SetKind,
 } from '@/lib/program';
-import type { Units } from '@/lib/meet';
+import { LIFTS, type Units } from '@/lib/meet';
+import type { Lift } from '@/db/schema';
 
 export type LifterRow = typeof lifters.$inferSelect;
 export type SessionRow = typeof sessions.$inferSelect;
@@ -166,10 +167,31 @@ export async function skipFilm(db: Db, sessionId: string) {
   await db.update(sessions).set({ skippedFilm: true }).where(eq(sessions.id, sessionId));
 }
 
+/** A judged set saved, and what it did (5.17): `raised` when it raised her cap for that lift, in weeks 2–11; `cap` and
+ *  `weight` are the lift's cap after it (Barbell: the cap is a weight; Home: reps, at `weight`). */
 export async function saveJudged(db: Db, lifterId: string, sessionId: string, j: { movement: string; weight: number | null; lights: RepLight[]; clipKey?: string | null }) {
   const allWhite = j.lights.length > 0 && j.lights.every(l => l.call === 'white');
+  const lift = (LIFTS as string[]).includes(j.movement) ? j.movement as Lift : null;
+  const capOf = async () => {
+    const t = lift && await loadTraining(db, lifterId);
+    return t ? { plan: meetPlan(t.profile, t.history, t.judged)[lift!], week: t.rows.find(r => r.id === sessionId)?.week ?? 0 } : null;
+  };
+  const before = allWhite ? await capOf() : null;
   const [row] = await db.insert(judgedSets).values({ lifterId, sessionId, movement: j.movement, weight: j.weight, reps: j.lights.length, lights: j.lights, allWhite, clipKey: j.clipKey ?? null }).returning();
-  return row;
+  const after = before ? await capOf() : null;
+  const raised = !!before && !!after && after.week >= 2 && after.week <= 11 && after.plan.cap > before.plan.cap;
+  return { ...row, raised, cap: after?.plan.cap ?? null, capWeight: after?.plan.weight ?? null };
+}
+
+/** "Keep this clip" (3.10): the judged set, if it's hers. */
+export async function ownJudged(db: Db, lifterId: string, sessionId: string, judgedId: unknown) {
+  if (typeof judgedId !== 'string' || !/^[0-9a-f-]{36}$/.test(judgedId)) return null;
+  const [row] = await db.select().from(judgedSets).where(and(eq(judgedSets.id, judgedId), eq(judgedSets.lifterId, lifterId), eq(judgedSets.sessionId, sessionId)));
+  return row ?? null;
+}
+
+export async function keepJudgedClip(db: Db, judgedId: string, clipKey: string) {
+  await db.update(judgedSets).set({ clipKey }).where(eq(judgedSets.id, judgedId));
 }
 
 /** "Try training" (phase 7): a demo lifter at week 1, block starting this Monday. */
