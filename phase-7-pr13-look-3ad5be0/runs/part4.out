@@ -1,0 +1,56 @@
+== /demo 200 https://first-meet-web-staging.onrender.com/demo
+== after Try training: https://first-meet-web-staging.onrender.com/today
+== /me 200 https://first-meet-web-staging.onrender.com/me
+== after Jump: https://first-meet-web-staging.onrender.com/today
+== after Start session: https://first-meet-web-staging.onrender.com/session/a69dc053-c717-4232-921c-100762e3f643
+offer: Film your last squat set?
+-- denied 320 light
+   sw 320/320 body rgb(243, 244, 241) chalk #F3F4F1
+   root MAIN.app-main sess-main 0.0,0.0 320.0x646.0
+   SPILL SPAN.eyebrow 230>126 "DEMO MEET · NOTHING HERE COUNTS"
+   demo strip: 20.0,24.0 280.0x32.0 "DEMO MEET · NOTHING HERE COUNTS Leave the demo"
+   .eyebrow "DEMO MEET · NOTHING HERE COUNTS" 36.0,32.0 125.9x16.0 Anybody 700 88% 13px/16px ls 0.78px rgb(243, 244, 241) tnum
+   .sheet-title "First Meet can’t see your camera" 20.0,88.0 280.0x96.0 Anybody 800 108% 28px/32px ls -0.28px rgb(22, 24, 31) tnum
+   .body "Android Chrome: Tap the icon left of the address, then Permi" 20.0,200.0 280.0x75.0 Atkinson Hyperlegible Next 400 100% 17px/25px ls normal rgb(22, 24, 31) tnum
+   .body "iPhone Safari: Tap aA in the address bar, then Website Setti" 20.0,291.0 280.0x75.0 Atkinson Hyperlegible Next 400 100% 17px/25px ls normal rgb(22, 24, 31) tnum
+   btn "Try again" 20.0,414.0 280.0x64.0 bg rgb(39, 42, 51) fg rgb(243, 244, 241) ring none r 4px 800 20px op 1 dis false
+   btn "Done" 20.0,494.0 280.0x56.0 bg rgba(0, 0, 0, 0) fg rgb(22, 24, 31) ring rgb(22, 24, 31) 0px 0px 0px 1.5px inset r 4px 800 19px op 1 dis false
+   sess focus=true outline none 3px
+-- denied 390 light
+   sw 390/390 body rgb(243, 244, 241) chalk #F3F4F1
+   root MAIN.app-main sess-main 0.0,0.0 390.0x589.0
+   SPILL SPAN.eyebrow 230>196 "DEMO MEET · NOTHING HERE COUNTS"
+   demo strip: 20.0,24.0 350.0x32.0 "DEMO MEET · NOTHING HERE COUNTS Leave the demo"
+   .eyebrow "DEMO MEET · NOTHING HERE COUNTS" 36.0,32.0 195.9x16.0 Anybody 700 88% 13px/16px ls 0.78px rgb(243, 244, 241) tnum
+   .sheet-title "First Meet can’t see your camera" 20.0,88.0 350.0x64.0 Anybody 800 108% 28px/32px ls -0.28px rgb(22, 24, 31) tnum
+   .body "Android Chrome: Tap the icon left of the address, then Permi" 20.0,168.0 350.0x75.0 Atkinson Hyperlegible Next 400 100% 17px/25px ls normal rgb(22, 24, 31) tnum
+   .body "iPhone Safari: Tap aA in the address bar, then Website Setti" 20.0,259.0 350.0x50.0 Atkinson Hyperlegible Next 400 100% 17px/25px ls normal rgb(22, 24, 31) tnum
+   btn "Try again" 20.0,357.0 350.0x64.0 bg rgb(22, 24, 31) fg rgb(243, 244, 241) ring none r 4px 800 20px op 1 dis false
+   btn "Done" 20.0,437.0 350.0x56.0 bg rgba(0, 0, 0, 0) fg rgb(22, 24, 31) ring rgb(22, 24, 31) 0px 0px 0px 1.5px inset r 4px 800 19px op 1 dis false
+   sess focus=true outline none 3px
+-- denied 390 dark
+   sw 390/390 body rgb(14, 15, 20) chalk #0E0F14
+   root MAIN.app-main sess-main 0.0,0.0 390.0x589.0
+   SPILL SPAN.eyebrow 230>196 "DEMO MEET · NOTHING HERE COUNTS"
+   demo strip: 20.0,24.0 350.0x32.0 "DEMO MEET · NOTHING HERE COUNTS Leave the demo"
+   .eyebrow "DEMO MEET · NOTHING HERE COUNTS" 36.0,32.0 195.9x16.0 Anybody 700 88% 13px/16px ls 0.78px rgb(14, 15, 20) tnum
+   .sheet-title "First Meet can’t see your camera" 20.0,88.0 350.0x64.0 Anybody 800 108% 28px/32px ls -0.28px rgb(241, 239, 232) tnum
+   .body "Android Chrome: Tap the icon left of the address, then Permi" 20.0,168.0 350.0x75.0 Atkinson Hyperlegible Next 400 100% 17px/25px ls normal rgb(241, 239, 232) tnum
+   .body "iPhone Safari: Tap aA in the address bar, then Website Setti" 20.0,259.0 350.0x50.0 Atkinson Hyperlegible Next 400 100% 17px/25px ls normal rgb(241, 239, 232) tnum
+   btn "Try again" 20.0,357.0 350.0x64.0 bg rgb(241, 239, 232) fg rgb(14, 15, 20) ring none r 4px 800 20px op 1 dis false
+   btn "Done" 20.0,437.0 350.0x56.0 bg rgba(0, 0, 0, 0) fg rgb(241, 239, 232) ring rgb(241, 239, 232) 0px 0px 0px 1.5px inset r 4px 800 19px op 1 dis false
+   sess focus=true outline none 3px
+-- denied 1280 light
+   sw 1280/1280 body rgb(243, 244, 241) chalk #F3F4F1
+   root MAIN.app-main sess-main 0.0,0.0 560.0x524.0
+   demo strip: 40.0,40.0 480.0x32.0 "DEMO MEET · NOTHING HERE COUNTS Leave the demo"
+   .eyebrow "DEMO MEET · NOTHING HERE COUNTS" 80.0,48.0 229.8x16.0 Anybody 700 88% 13px/16px ls 0.78px rgb(243, 244, 241) tnum
+   .sheet-title "First Meet can’t see your camera" 40.0,104.0 480.0x64.0 Anybody 800 108% 28px/32px ls -0.28px rgb(22, 24, 31) tnum
+   .body "Android Chrome: Tap the icon left of the address, then Permi" 40.0,184.0 480.0x50.0 Atkinson Hyperlegible Next 400 100% 17px/25px ls normal rgb(22, 24, 31) tnum
+   .body "iPhone Safari: Tap aA in the address bar, then Website Setti" 40.0,250.0 480.0x50.0 Atkinson Hyperlegible Next 400 100% 17px/25px ls normal rgb(22, 24, 31) tnum
+   btn "Try again" 40.0,348.0 480.0x64.0 bg rgb(22, 24, 31) fg rgb(243, 244, 241) ring none r 4px 800 20px op 1 dis false
+   btn "Done" 40.0,428.0 480.0x56.0 bg rgba(0, 0, 0, 0) fg rgb(22, 24, 31) ring rgb(22, 24, 31) 0px 0px 0px 1.5px inset r 4px 800 19px op 1 dis false
+   sess focus=true outline none 3px
+after try again: DEMO MEET · NOTHING HERE COUNTS Leave the demo First Meet can’t see your camera Android Chrome: Tap the icon left of the address, then Permissions, then Camera,
+light    mini-marks 338.0,138.5 32.0x12.0 label "4 of 5 reps back up" | mini-mark up 338.0,138.5 4.0x12.0 bg rgb(22, 24, 31) ring none r 0px ; mini-mark up 345.0,138.5 4.0x12.0 bg rgb(22, 24, 31) ring none r 0px ; mini-mark 352.0,138.5 4.0x12.0 bg linear-gradient(to top, rgb(98, 103, 114) 4px, rgba(0, 0, 0, 0) 4px) ring rgb(98, 103, 114) 0px 0px 0px 1px inset r 0px ; mini-mark up 359.0,138.5 4.0x12.0 bg rgb(22, 24, 31) ring none r 0px ; mini-mark up 366.0,138.5 4.0x12.0 bg rgb(22, 24, 31) ring none r 0px /    mini-lamps 326.0,187.5 44.0x12.0 "null"
+dark    mini-marks 338.0,138.5 32.0x12.0 label "4 of 5 reps back up" | mini-mark up 338.0,138.5 4.0x12.0 bg rgb(241, 239, 232) ring none r 0px ; mini-mark up 345.0,138.5 4.0x12.0 bg rgb(241, 239, 232) ring none r 0px ; mini-mark 352.0,138.5 4.0x12.0 bg linear-gradient(to top, rgb(138, 142, 154) 4px, rgba(0, 0, 0, 0) 4px) ring rgb(138, 142, 154) 0px 0px 0px 1px inset r 0px ; mini-mark up 359.0,138.5 4.0x12.0 bg rgb(241, 239, 232) ring none r 0px ; mini-mark up 366.0,138.5 4.0x12.0 bg rgb(241, 239, 232) ring none r 0px /    mini-lamps 326.0,187.5 44.0x12.0 "null"
