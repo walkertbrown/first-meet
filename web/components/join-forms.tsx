@@ -95,6 +95,12 @@ export function AboutForm({ division, years, barOptions, homeWeights, defaults, 
     if (w) setWhy(w.value);
     const ticked = [...f.querySelectorAll<HTMLInputElement>('input[name="home_weight"]:checked')].map(i => i.value.split(':'));
     if (f.querySelector('input[name="home_weight"]')) setHave(Object.fromEntries(ticked.map(([wt, kind]) => [wt, kind as 'pair' | 'bell'])));
+    // 5.9 before the script loads: a field she changed while the page was still the server's loses its error too
+    const changed = (n: string) => [...f.querySelectorAll<HTMLInputElement | HTMLSelectElement>(`[name="${n}"]`)].some(el =>
+      el instanceof HTMLSelectElement ? [...el.options].some(o => o.selected !== o.defaultSelected)
+        : el.type === 'radio' || el.type === 'checkbox' ? el.checked !== el.defaultChecked : el.value !== el.defaultValue);
+    const gone = Object.keys(first).filter(changed);
+    if (gone.length) setErrors(es => Object.fromEntries(Object.entries(es).filter(([k]) => !gone.includes(k))));
   });
   // focus the first error when a Next brings errors back, never when one clears while she types
   const [tries, setTries] = useState(0);
