@@ -181,7 +181,18 @@ function MoveScreen({ m: planned, n, of, p, logged, err, week, saveSet, saveFeel
   const feel = mine.find(l => l.feel)?.feel ?? null;
   const [restFrom, setRestFrom] = useState<number | null>(null);
   const [now, setNow] = useState(Date.now());
-  const [picker, setPicker] = useState<{ setNo: number; max: number; kind: SetKind; weight: number | null; target: number | null } | null>(null);
+  const [picker, setPicker] = useState<{ setNo: number; max: number; kind: SetKind; weight: number | null; target: number | null; current: number | null } | null>(null);
+  // look 5.8, "How many did you do?" (LookieBot, Dec 4): focus goes to the current count on open; Escape, or a
+  // pick, closes it and puts focus back on that set's button.
+  const setBtns = useRef(new Map<number, HTMLButtonElement>());
+  const pickRef = useRef<HTMLDivElement>(null);
+  const openSetNo = picker?.setNo ?? null;
+  useEffect(() => {
+    if (openSetNo === null) return;
+    const box = pickRef.current;
+    (box?.querySelector<HTMLButtonElement>('button[aria-pressed="true"]') ?? box?.querySelector<HTMLButtonElement>('button'))?.focus();
+  }, [openSetNo]);
+  const backToSet = (setNo: number) => requestAnimationFrame(() => setBtns.current.get(setNo)?.focus());
   const [offerShown, setOfferShown] = useState(false);
   const [otherList, setOtherList] = useState(false);
   const press = useRef<{ t: ReturnType<typeof setTimeout> | null; long: boolean }>({ t: null, long: false });
@@ -195,18 +206,18 @@ function MoveScreen({ m: planned, n, of, p, logged, err, week, saveSet, saveFeel
   const lastWorkIdx = sets.map(s => s.kind).lastIndexOf(sets.some(s => s.kind === 'last') ? 'last' : 'work');
   const offerNow = offer && !offerShown && doneCount === lastWorkIdx;
 
-  async function tap(k: number, s: { kind: SetKind; reps: number | null; weight: number | null }, done: boolean) {
+  async function tap(k: number, s: { kind: SetKind; reps: number | null; weight: number | null }, done: { repsDone: number | null } | undefined) {
     if (press.current.long) { press.current.long = false; return; }
     // Q7 (ruled Dec 3, 11:20 PM): a done set opens "How many did you do?" on a tap, Enter or Space
-    if (done) { setPicker({ setNo: k + 1, max: s.reps ?? 20, kind: s.kind, weight: s.weight, target: s.reps }); return; }
-    if (s.kind === 'last' || s.reps === null) { setPicker({ setNo: k + 1, max: 20, kind: s.kind, weight: s.weight, target: null }); return; }
+    if (done) { setPicker({ setNo: k + 1, max: s.reps ?? 20, kind: s.kind, weight: s.weight, target: s.reps, current: done.repsDone ?? s.reps }); return; }
+    if (s.kind === 'last' || s.reps === null) { setPicker({ setNo: k + 1, max: 20, kind: s.kind, weight: s.weight, target: null, current: null }); return; }
     if (await saveSet({ movement: m.movement, setNo: k + 1, kind: s.kind, weight: s.weight, repsDone: s.reps, feel: null }, s.reps)) setRestFrom(Date.now());
   }
   function down(k: number, s: { kind: SetKind; reps: number | null; weight: number | null }) {
     press.current.long = false;
     press.current.t = setTimeout(() => {
       press.current.long = true;
-      setPicker({ setNo: k + 1, max: s.reps ?? 20, kind: s.kind, weight: s.weight, target: s.reps });
+      setPicker({ setNo: k + 1, max: s.reps ?? 20, kind: s.kind, weight: s.weight, target: s.reps, current: mine.find(l => l.setNo === k + 1 && l.kind !== 'too_heavy')?.repsDone ?? s.reps });
     }, 550);
   }
   const up = () => { if (press.current.t) clearTimeout(press.current.t); press.current.t = null; };
@@ -276,7 +287,8 @@ function MoveScreen({ m: planned, n, of, p, logged, err, week, saveSet, saveFeel
               <li key={k}>
                 <button
                   className="set-btn" data-done={done ? 'true' : 'false'} disabled={!reachable || (m.finder && k < finderRows.length)}
-                  onClick={() => tap(k, s, !!done)} onPointerDown={() => done && down(k, s)} onPointerUp={up} onPointerLeave={up} onContextMenu={e => e.preventDefault()}
+                  ref={el => { if (el) setBtns.current.set(k + 1, el); else setBtns.current.delete(k + 1); }}
+                  onClick={() => tap(k, s, done)} onPointerDown={() => done && down(k, s)} onPointerUp={up} onPointerLeave={up} onContextMenu={e => e.preventDefault()}
                   aria-label={done ? `Set ${k + 1}: ${done.repsDone ?? s.reps ?? 0} reps, done. Change the reps.` : label}
                 >
                   <span className="set-box" aria-hidden="true">{done ? (done.repsDone ?? '✓') : k + 1}</span>
@@ -294,14 +306,16 @@ function MoveScreen({ m: planned, n, of, p, logged, err, week, saveSet, saveFeel
       )}
 
       {picker && (
-        <div className="card stack-8" role="dialog" aria-labelledby="howmany">
+        <div className="card stack-8" role="group" aria-labelledby="howmany" ref={pickRef}
+          onKeyDown={e => { if (e.key === 'Escape') { e.preventDefault(); const n = picker.setNo; setPicker(null); backToSet(n); } }}>
           <p className="strong" id="howmany">{W.howMany}</p>
           {picker.kind === 'last' && <p className="small">{W.lastSetHelp}</p>}
           <div className="reps-pick">
             {Array.from({ length: picker.max + 1 }, (_, r) => r).filter(r => picker.kind !== 'last' || r > 0).map(r => (
-              <button key={r} onClick={async () => {
-                const pk = picker; setPicker(null);
+              <button key={r} aria-pressed={r === picker.current} onClick={async () => {
+                const pk = picker; setPicker(null); backToSet(pk.setNo);
                 if (await saveSet({ movement: m.movement, setNo: pk.setNo, kind: pk.kind, weight: pk.weight, repsDone: r, feel: null }, pk.target)) setRestFrom(Date.now());
+                backToSet(pk.setNo);
               }}>{r}</button>
             ))}
           </div>

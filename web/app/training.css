@@ -60,6 +60,8 @@
 .reps-pick { display: flex; flex-wrap: wrap; gap: 8px; }
 .reps-pick button { min-width: 48px; min-height: 48px; border: 0; border-radius: 4px; background: var(--surface); box-shadow: 0 0 0 1px var(--rule); font: inherit; font-weight: 700; color: var(--ink); cursor: pointer; }
 .reps-pick button:hover { box-shadow: 0 0 0 1.5px var(--ink-3); }
+/* look 5.8: the current count has the picked ring */
+.reps-pick button[aria-pressed="true"] { box-shadow: 0 0 0 2.5px var(--ink); }
 .howto-head { margin-bottom: 8px; }
 .howto-lines { margin: 0; padding-left: 20px; display: flex; flex-direction: column; gap: 4px; }
 .choice-btns { display: flex; flex-direction: column; gap: 8px; }

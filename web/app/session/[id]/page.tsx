@@ -41,12 +41,15 @@ export default async function SessionPage({ params, searchParams }: { params: Pr
     barRetryAt: m.barRetry ? finderStart(p, 'deadlift') : null, // the dumbbell deadlift has lift null (3ad5be0 fail 1)
   }));
   return (
+    <>
+    {/* look 5.14a: the full-width 32 px band at the very top, outside the column, as AppFrame does (LookieBot, 3ad5be0) */}
+    {t.lifter.isDemo && <DemoStrip />}
     <main className="app-main sess-main">
-      {t.lifter.isDemo && <DemoStrip />}
       <SessionRunner
         id={id} profile={p} week={plan.week} day={plan.day} judged={plan.judged} moves={moves} logged={logged}
         warmedUp={(await searchParams).warm === 'done'} filmDone={judgedAlready || row.skippedFilm} allWhiteYet={allWhiteYet} demo={t.lifter.isDemo} voicePack={process.env.VOICE_PACK || 'team'}
       />
     </main>
+    </>
   );
 }

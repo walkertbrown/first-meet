@@ -95,5 +95,5 @@
 .meet-hud-right { margin-left: auto; display: flex; flex-direction: column; align-items: flex-end; gap: 4px; }
 .meet-hud-weight { font-weight: 900; font-stretch: 118%; font-size: 24px; line-height: 26px; color: var(--stage-ink); white-space: nowrap; }
 /* Home's rep counter (look 5.14b): "3 / 8", ticking up on each counted rep. */
-.meet-reps { font-weight: 900; font-stretch: 118%; font-size: 44px; line-height: 44px; color: var(--stage-ink); animation: rep-tick 220ms var(--ease-lamp); }
+.meet-reps { white-space: nowrap; font-weight: 900; font-stretch: 118%; font-size: 44px; line-height: 44px; color: var(--stage-ink); animation: rep-tick 220ms var(--ease-lamp); }
 @keyframes rep-tick { from { transform: scale(1.18); } to { transform: none; } }

@@ -29,3 +29,25 @@ describe('third fail (3ad5be0)', () => {
     expect(start).toContain('orderBy(desc(sessions.startedAt))');
   });
 });
+
+describe('LookieBot at 3ad5be0 (Dec 4)', () => {
+  it('the demo strip on /session is the full-width band outside the column (look 5.14a)', () => {
+    const page = src('web/app/session/[id]/page.tsx');
+    expect(page.indexOf('<DemoStrip />')).toBeLessThan(page.indexOf('<main className="app-main sess-main">'));
+  });
+
+  it('the stage HUD keeps the weight and counter top right, on one line (look 5.14b)', () => {
+    expect(src('web/app/try.css')).toContain('.try-stagecol .hud .meet-hud-right + .try-sound-toggle { margin-left: 4px; }');
+    expect(src('web/app/stage.css')).toMatch(/\.meet-reps \{[^}]*white-space: nowrap/);
+  });
+
+  it('"How many did you do?" is a group: focus on the current count, Escape closes, focus back to the set (look 5.8)', () => {
+    const r = src('web/components/session-runner.tsx');
+    expect(r).toContain('role="group" aria-labelledby="howmany"');
+    expect(r).not.toContain('role="dialog" aria-labelledby="howmany"');
+    expect(r).toContain("if (e.key === 'Escape')");
+    expect(r).toContain('aria-pressed={r === picker.current}');
+    expect(r).toContain("querySelector<HTMLButtonElement>('button[aria-pressed=\"true\"]')");
+    expect(src('web/app/training.css')).toContain('.reps-pick button[aria-pressed="true"] { box-shadow: 0 0 0 2.5px var(--ink); }');
+  });
+});

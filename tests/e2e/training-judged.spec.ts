@@ -63,10 +63,17 @@ test('training: week 5 session A, then the judged squat set on the phone (5.17)'
   await expect(first).toHaveAttribute('aria-label', /^Set 1: \d+ reps, done\. Change the reps\.$/);
   await first.focus();
   await page.keyboard.press('Enter');
-  const pick = page.getByRole('dialog', { name: 'How many did you do?' });
+  // look 5.8: a group, not a dialog; focus on the current count; Escape closes with no change, focus back on the set
+  const pick = page.getByRole('group', { name: 'How many did you do?' });
   await expect(pick).toBeVisible();
+  await expect(pick.locator('button[aria-pressed="true"]')).toBeFocused();
+  await page.keyboard.press('Escape');
+  await expect(pick).toHaveCount(0);
+  await expect(first).toBeFocused();
+  await page.keyboard.press('Enter');
   await pick.getByRole('button', { name: '4', exact: true }).click();
   await expect(first).toHaveAttribute('aria-label', 'Set 1: 4 reps, done. Change the reps.', { timeout: 15_000 });
+  await expect(first).toBeFocused();
 });
 
 test('training: "Done warming up" tapped before the page\'s script loads still moves on (NerdCider item 4)', async ({ page }) => {
