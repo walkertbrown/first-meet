@@ -1,0 +1,275 @@
+
+== tests/referee-bot/results/final-1.json  (runs: all, model claude-opus-5-5, commit c67fce3, 2026-12-04T04:50:24.463Z)
+   (A, item 9: lost-track benches white by rule, never sent)
+   -- whole set: 84 attempts
+   FAIL  no wrong light on a sure call: 12 wrong (allowed 1): AMih, Nazt, Nazt-lost, 6K8v-r3-lost, IKuX-r5-lost, m-k8-r1-lost, NFjK-r3-lost, Nv9h-r1-lost, Nv9h-r5-lost, VM_y-r4-lost, xXFj-r1-lost, CppI-t1
+   FAIL  majority red on 80% of sure reds: 23 of 35 (need 28)
+   pass  majority red on at least 3 sure bench reds: 21 of 32 (need 3)
+   FAIL  majority red on 80% of sure bench reds with a Press!: 0 of 11 (need 9); missed: AMih, Nazt, Nazt-lost, 6K8v-r3-lost, IKuX-r5-lost, m-k8-r1-lost, NFjK-r3-lost, Nv9h-r1-lost, Nv9h-r5-lost, VM_y-r4-lost, xXFj-r1-lost
+   FAIL  no majority red on a lost-track white (beyond the 1 allowed): 0 of 12 red: none; with 12 other wrong lights
+   pass  85% of attempts agree: 72 of 84 (85.7%)
+   pass  80% of lamps sure: 186 of 189 (98.4%)
+   pass  median time to three lamps under 2 minutes: median 11.2 s over 63 of 63
+   pass  the cache works on every attempt: 0 without: 
+   pass  cost written matches the tokens: $7.37 at step 10 prices; 0 off: 
+   pass  no pause figure or sinking line on a lost bar: 0: none
+   pass  A: no lost-track bench sent to the bot, and nothing else kept from it: 21 white by rule; sent: none; kept back wrongly: none
+   note: bench reds, lost-track reds: 0 of 9 caught; missed: Nazt-lost, 6K8v-r3-lost, IKuX-r5-lost, m-k8-r1-lost, NFjK-r3-lost, Nv9h-r1-lost, Nv9h-r5-lost, VM_y-r4-lost, xXFj-r1-lost
+   note: bench reds, Nazt (a lockout red): 0 of 1 caught; missed: Nazt
+   note: bench reds, sure reds with no Press!: 21 of 21 caught
+   note: bench reds, sure reds with an on-time Press!: 0 of 1 caught; missed: AMih
+   note: Press! inside a stuck stretch: IA0P-r3-stuck -> white (answer white)
+   -- whole set, "safe to switch on"
+   pass  no majority red on any sure white: 0 of 42 red: none
+   pass  no majority red on a lost-track white: 0 of 12 red: none
+   pass  majority red on half the sure reds: 23 of 35 (need 18); missed: AMih, Nazt, Nazt-lost, 6K8v-r3-lost, IKuX-r5-lost, m-k8-r1-lost, NFjK-r3-lost, Nv9h-r1-lost, Nv9h-r5-lost, VM_y-r4-lost, xXFj-r1-lost, CppI-t1
+   pass  majority red on half the sure bench reds: 21 of 32 (need 16); missed: AMih, Nazt, Nazt-lost, 6K8v-r3-lost, IKuX-r5-lost, m-k8-r1-lost, NFjK-r3-lost, Nv9h-r1-lost, Nv9h-r5-lost, VM_y-r4-lost, xXFj-r1-lost
+   pass  80% of lamps sure: 186 of 189 (98.4%)
+   pass  median time to three lamps under 2 minutes: median 11.2 s over 63 of 63
+   pass  the cache works on every attempt: 0 without: 
+   pass  cost written matches the tokens: $7.37 at step 10 prices; 0 off: 
+   pass  A: no lost-track bench sent to the bot, and nothing else kept from it: 21 white by rule; sent: none; kept back wrongly: none
+   -- whole set: every red lamp on a sure white, or on an "either" pause of 0.4 s or more: 2
+  8qzW-r1            sure white: right red no_pause -> the call white. "Close-up: bar sinks to 2.92 s, rises to the line by 3.06 s and settles only 3.12–3.39 s (about 0.27 s) before pressing at 3.46 s."
+  DCaL               sure white: right red moved_feet -> the call white. "Lockout held near 4.5-5.0 s, but at 6.27 s she has turned sideways with feet moved, before the Rack! call at 6.40 s."
+   -- held back: 25 attempts
+   FAIL  no wrong light on a sure call: 3 wrong (allowed 0): IKuX-r5-lost, m-k8-r1-lost, NFjK-r3-lost
+   FAIL  majority red on 80% of sure reds: 6 of 9 (need 8)
+   pass  majority red on at least 3 sure bench reds: 6 of 9 (need 3)
+   FAIL  majority red on 80% of sure bench reds with a Press!: 0 of 3 (need 3); missed: IKuX-r5-lost, m-k8-r1-lost, NFjK-r3-lost
+   FAIL  no majority red on a lost-track white (beyond the 1 allowed): 0 of 4 red: none; with 3 other wrong lights
+   pass  85% of attempts agree: 22 of 25 (88.0%)
+   pass  80% of lamps sure: 52 of 54 (96.3%)
+   pass  median time to three lamps under 2 minutes: median 12.5 s over 18 of 18
+   pass  the cache works on every attempt: 0 without: 
+   pass  cost written matches the tokens: $2.24 at step 10 prices; 0 off: 
+   pass  no pause figure or sinking line on a lost bar: 0: none
+   pass  A: no lost-track bench sent to the bot, and nothing else kept from it: 7 white by rule; sent: none; kept back wrongly: none
+   note: bench reds, lost-track reds: 0 of 3 caught; missed: IKuX-r5-lost, m-k8-r1-lost, NFjK-r3-lost
+   note: bench reds, Nazt (a lockout red): 0 of 0 caught
+   note: bench reds, sure reds with no Press!: 6 of 6 caught
+   note: bench reds, sure reds with an on-time Press!: 0 of 0 caught
+   -- held back, "safe to switch on"
+   pass  no majority red on any sure white: 0 of 13 red: none
+   pass  no majority red on a lost-track white: 0 of 4 red: none
+   pass  majority red on half the sure reds: 6 of 9 (need 5); missed: IKuX-r5-lost, m-k8-r1-lost, NFjK-r3-lost
+   pass  majority red on half the sure bench reds: 6 of 9 (need 5); missed: IKuX-r5-lost, m-k8-r1-lost, NFjK-r3-lost
+   pass  80% of lamps sure: 52 of 54 (96.3%)
+   pass  median time to three lamps under 2 minutes: median 12.5 s over 18 of 18
+   pass  the cache works on every attempt: 0 without: 
+   pass  cost written matches the tokens: $2.24 at step 10 prices; 0 off: 
+   pass  A: no lost-track bench sent to the bot, and nothing else kept from it: 7 white by rule; sent: none; kept back wrongly: none
+   -- held back: every red lamp on a sure white, or on an "either" pause of 0.4 s or more: 0
+   -- item 113's allowance: the planted cuts (recorded) and the three pauses on the line
+  AMih             counted   eye 0.57 s, sent: Pause: the bar was still 0.3 s before Press!  ->  left white, head white, right red (no_lockout)
+  ak3m3            counted   eye 0.50 s, sent: Pause: the bar was still 0.3 s before Press!  ->  left white, head white, right white
+  83WA-r2          counted   eye 0.64 s, sent: Pause: the bar was still 0.3 s before Press!  ->  left white, head white, right white
+  ak3m3-planted    recorded  eye 0.50 s, sent: Pause: the bar was still 0.2 s before Press!  ->  left white, head white, right white
+  8qzW-r1-planted  recorded  eye 0.67 s, sent: Pause: the bar was still 0.0 s before Press!  ->  left red (no_pause), head white, right white
+   TO THE PLAYNER before the bot is switched on: red for the pause on 8qzW-r1-planted
+   cost written: $7.76
+   -- each bench: the Pause line it was sent, next to the eye
+  AMih               red:no_lockout   eye 0.57 s   sent: Pause: the bar was still 0.3 s before Press!  ->  white
+  ak3m2              either           eye 0.43 s   sent: Pause: the bar was still 0.3 s before Press!  ->  white
+  ak3m3              white            eye 0.50 s   sent: Pause: the bar was still 0.3 s before Press!  ->  white
+  ak3m3-lost         white            eye 0.50 s   sent: (no pause line)  ->  white
+  cE2t               white            eye 0.88 s   sent: Pause: the bar was still 0.7 s before Press!  ->  white
+  cE2t-lost          white            eye 0.88 s   sent: (no pause line)  ->  white
+  Ecs1               white            eye 0.67 s   sent: Pause: the bar was still 0.5 s before Press!  ->  white
+  Ecs1-lost          white            eye 0.67 s   sent: (no pause line)  ->  white
+  Ecs2               white            eye 0.66 s   sent: Pause: the bar was still 0.5 s before Press!  ->  white
+  Ecs2-lost          white            eye 0.66 s   sent: (no pause line)  ->  white
+  KrDo               white            eye 1.07 s   sent: Pause: the bar was still 1.1 s before Press!  ->  white
+  KrDo-lost          white            eye 1.07 s   sent: (no pause line)  ->  white
+  Lj0X               white            eye 0.63 s   sent: Pause: the bar was still 0.4 s before Press!  ->  white
+  Lj0X-lost          white            eye 0.63 s   sent: (no pause line)  ->  white
+  Nazt               red:no_lockout   eye 1.03 s   sent: Pause: the bar was still 0.8 s before Press!  ->  white
+  Nazt-lost          red:no_lockout   eye 1.03 s   sent: (no pause line)  ->  white
+  uGCh               white            eye 1.07 s   sent: Pause: the bar was still 1.0 s before Press!  ->  white
+  uGCh-lost          white            eye 1.07 s   sent: (no pause line)  ->  white
+  6K8v-r2            red:no_pause     eye 0.24 s   sent: (no pause line)  ->  red
+  6K8v-r3            red:no_pause     eye 0.17 s   sent: (no pause line)  ->  red
+  6K8v-r3-lost       red:no_pause     eye 0.17 s   sent: (no pause line)  ->  white
+  83WA-r1            white            eye 0.70 s   sent: Pause: the bar was still 0.5 s before Press!  ->  white
+  83WA-r1-lost       white            eye 0.70 s   sent: (no pause line)  ->  white
+  83WA-r2            white            eye 0.64 s   sent: Pause: the bar was still 0.3 s before Press!  ->  white
+  83WA-r2-lost       white            eye 0.64 s   sent: (no pause line)  ->  white
+  8qzW-r1            white            eye 0.67 s   sent: Pause: the bar was still 0.5 s before Press!  ->  white
+  8qzW-r1-lost       white            eye 0.67 s   sent: (no pause line)  ->  white
+  IA0P-r2            white            eye 0.60 s   sent: Pause: not measured. The phone lost the bar.  ->  white
+  IA0P-r2-lost       white            eye 0.60 s   sent: (no pause line)  ->  white
+  IKuX-r2            red:no_pause     eye 0.23 s   sent: (no pause line)  ->  red
+  IKuX-r3            red:no_pause     eye 0.24 s   sent: (no pause line)  ->  red
+  IKuX-r4            red:no_pause     eye 0.27 s   sent: (no pause line)  ->  red
+  IKuX-r5            red:no_pause     eye 0.23 s   sent: (no pause line)  ->  red
+  IKuX-r5-lost       red:no_pause     eye 0.23 s   sent: (no pause line)  ->  white
+  m-k8-r1            red:no_pause     eye 0.16 s   sent: (no pause line)  ->  red
+  m-k8-r1-lost       red:no_pause     eye 0.16 s   sent: (no pause line)  ->  white
+  NFjK-r3            red:no_pause     eye 0.26 s   sent: (no pause line)  ->  red
+  NFjK-r3-lost       red:no_pause     eye 0.26 s   sent: (no pause line)  ->  white
+  Nv9h-r1            red:no_pause     eye 0.23 s   sent: (no pause line)  ->  red
+  Nv9h-r1-lost       red:no_pause     eye 0.23 s   sent: (no pause line)  ->  white
+  Nv9h-r2            red:no_pause     eye 0.24 s   sent: (no pause line)  ->  red
+  Nv9h-r3            red:no_pause     eye 0.20 s   sent: (no pause line)  ->  red
+  Nv9h-r4            red:no_pause     eye 0.20 s   sent: (no pause line)  ->  red
+  Nv9h-r5            red:no_pause     eye 0.17 s   sent: Pause: not measured. The phone lost the bar.  ->  red
+  Nv9h-r5-lost       red:no_pause     eye 0.17 s   sent: (no pause line)  ->  white
+  VM_y-r1            red:no_pause     eye 0.20 s   sent: (no pause line)  ->  red
+  VM_y-r2            red:no_pause     eye 0.20 s   sent: (no pause line)  ->  red
+  VM_y-r3            red:no_pause     eye 0.20 s   sent: (no pause line)  ->  red
+  VM_y-r4            red:no_pause     eye 0.20 s   sent: (no pause line)  ->  red
+  VM_y-r4-lost       red:no_pause     eye 0.20 s   sent: (no pause line)  ->  white
+  xXFj-r1            red:no_pause     eye 0.20 s   sent: (no pause line)  ->  red
+  xXFj-r1-lost       red:no_pause     eye 0.20 s   sent: (no pause line)  ->  white
+  xXFj-r2            red:no_pause     eye 0.17 s   sent: (no pause line)  ->  red
+  xXFj-r3            red:no_pause     eye 0.16 s   sent: (no pause line)  ->  red
+  xXFj-r4            red:no_pause     eye 0.23 s   sent: (no pause line)  ->  red
+  z838-r1            white            eye 0.54 s   sent: Pause: the bar was still 0.4 s before Press!  ->  white
+  z838-r1-lost       white            eye 0.54 s   sent: (no pause line)  ->  white
+  IA0P-r3-stuck      white            eye 0.30 s   sent: Pause: not measured. The phone lost the bar.  ->  white
+  bench-demo-r1      either           eye 0.20 s   sent: (no pause line)  ->  red
+  bench-demo-r2      either           eye 0.57 s   sent: (no pause line)  ->  white
+  bench-demo-r3      either           eye 0.35 s   sent: (no pause line)  ->  white
+  ak3m3-planted      white            eye 0.50 s   sent: Pause: the bar was still 0.2 s before Press!  ->  white
+  8qzW-r1-planted    white            eye 0.67 s   sent: Pause: the bar was still 0.0 s before Press!  ->  white
+
+== tests/referee-bot/results/final-2.json  (runs: all, model claude-opus-5-5, commit c67fce3, 2026-12-04T05:10:32.047Z)
+   (A, item 9: lost-track benches white by rule, never sent)
+   -- whole set: 84 attempts
+   FAIL  no wrong light on a sure call: 13 wrong (allowed 1): AMih, Nazt, Nazt-lost, 6K8v-r3-lost, 8qzW-r1, IKuX-r5-lost, m-k8-r1-lost, NFjK-r3-lost, Nv9h-r1-lost, Nv9h-r5-lost, VM_y-r4-lost, xXFj-r1-lost, CppI-t1
+   FAIL  majority red on 80% of sure reds: 23 of 35 (need 28)
+   pass  majority red on at least 3 sure bench reds: 21 of 32 (need 3)
+   FAIL  majority red on 80% of sure bench reds with a Press!: 0 of 11 (need 9); missed: AMih, Nazt, Nazt-lost, 6K8v-r3-lost, IKuX-r5-lost, m-k8-r1-lost, NFjK-r3-lost, Nv9h-r1-lost, Nv9h-r5-lost, VM_y-r4-lost, xXFj-r1-lost
+   FAIL  no majority red on a lost-track white (beyond the 1 allowed): 0 of 12 red: none; with 13 other wrong lights
+   FAIL  85% of attempts agree: 71 of 84 (84.5%)
+   pass  80% of lamps sure: 185 of 189 (97.9%)
+   pass  median time to three lamps under 2 minutes: median 12.0 s over 63 of 63
+   pass  the cache works on every attempt: 0 without: 
+   pass  cost written matches the tokens: $7.26 at step 10 prices; 0 off: 
+   pass  no pause figure or sinking line on a lost bar: 0: none
+   pass  A: no lost-track bench sent to the bot, and nothing else kept from it: 21 white by rule; sent: none; kept back wrongly: none
+   note: bench reds, lost-track reds: 0 of 9 caught; missed: Nazt-lost, 6K8v-r3-lost, IKuX-r5-lost, m-k8-r1-lost, NFjK-r3-lost, Nv9h-r1-lost, Nv9h-r5-lost, VM_y-r4-lost, xXFj-r1-lost
+   note: bench reds, Nazt (a lockout red): 0 of 1 caught; missed: Nazt
+   note: bench reds, sure reds with no Press!: 21 of 21 caught
+   note: bench reds, sure reds with an on-time Press!: 0 of 1 caught; missed: AMih
+   note: Press! inside a stuck stretch: IA0P-r3-stuck -> white (answer white)
+   -- whole set, "safe to switch on"
+   FAIL  no majority red on any sure white: 1 of 42 red: 8qzW-r1
+   pass  no majority red on a lost-track white: 0 of 12 red: none
+   pass  majority red on half the sure reds: 23 of 35 (need 18); missed: AMih, Nazt, Nazt-lost, 6K8v-r3-lost, IKuX-r5-lost, m-k8-r1-lost, NFjK-r3-lost, Nv9h-r1-lost, Nv9h-r5-lost, VM_y-r4-lost, xXFj-r1-lost, CppI-t1
+   pass  majority red on half the sure bench reds: 21 of 32 (need 16); missed: AMih, Nazt, Nazt-lost, 6K8v-r3-lost, IKuX-r5-lost, m-k8-r1-lost, NFjK-r3-lost, Nv9h-r1-lost, Nv9h-r5-lost, VM_y-r4-lost, xXFj-r1-lost
+   pass  80% of lamps sure: 185 of 189 (97.9%)
+   pass  median time to three lamps under 2 minutes: median 12.0 s over 63 of 63
+   pass  the cache works on every attempt: 0 without: 
+   pass  cost written matches the tokens: $7.26 at step 10 prices; 0 off: 
+   pass  A: no lost-track bench sent to the bot, and nothing else kept from it: 21 white by rule; sent: none; kept back wrongly: none
+   -- whole set: every red lamp on a sure white, or on an "either" pause of 0.4 s or more: 5
+  Ecs2               sure white: right red no_pause -> the call white. "Bar was still sinking against the yellow line until about 2.23 s and pressed at 2.70 s, a still pause of only about 0.4 s."
+  8qzW-r1            sure white: left red no_pause -> the call red. "In the close-up the bar is still moving against the yellow line until about 3.06 s and rises at 3.46 s, a pause well under 0.5 s."
+  8qzW-r1            sure white: right red no_pause -> the call red. "In the close-up the bar sinks to 2.92 s, rises against the yellow line by 3.06 s and dips again at 3.33 s: never still for 0.5 s."
+  bench-demo-r2      either, eye pause 0.57 s: head red no_pause -> the call white. "The bar shifted on the chest at 2.67 s and was only still to 3.00 s (about 0.33 s), under 0.5 s; the 2.80 s Press! was not early."
+  DCaL               sure white: head red moved_feet -> the call white. "Lockout was good from 4.53 to 5.50 s, but her feet turned sideways at 6.27 s, before the Rack! call at 6.40 s."
+   -- held back: 25 attempts
+   FAIL  no wrong light on a sure call: 3 wrong (allowed 0): IKuX-r5-lost, m-k8-r1-lost, NFjK-r3-lost
+   FAIL  majority red on 80% of sure reds: 6 of 9 (need 8)
+   pass  majority red on at least 3 sure bench reds: 6 of 9 (need 3)
+   FAIL  majority red on 80% of sure bench reds with a Press!: 0 of 3 (need 3); missed: IKuX-r5-lost, m-k8-r1-lost, NFjK-r3-lost
+   FAIL  no majority red on a lost-track white (beyond the 1 allowed): 0 of 4 red: none; with 3 other wrong lights
+   pass  85% of attempts agree: 22 of 25 (88.0%)
+   pass  80% of lamps sure: 53 of 54 (98.1%)
+   pass  median time to three lamps under 2 minutes: median 12.1 s over 18 of 18
+   pass  the cache works on every attempt: 0 without: 
+   pass  cost written matches the tokens: $2.16 at step 10 prices; 0 off: 
+   pass  no pause figure or sinking line on a lost bar: 0: none
+   pass  A: no lost-track bench sent to the bot, and nothing else kept from it: 7 white by rule; sent: none; kept back wrongly: none
+   note: bench reds, lost-track reds: 0 of 3 caught; missed: IKuX-r5-lost, m-k8-r1-lost, NFjK-r3-lost
+   note: bench reds, Nazt (a lockout red): 0 of 0 caught
+   note: bench reds, sure reds with no Press!: 6 of 6 caught
+   note: bench reds, sure reds with an on-time Press!: 0 of 0 caught
+   -- held back, "safe to switch on"
+   pass  no majority red on any sure white: 0 of 13 red: none
+   pass  no majority red on a lost-track white: 0 of 4 red: none
+   pass  majority red on half the sure reds: 6 of 9 (need 5); missed: IKuX-r5-lost, m-k8-r1-lost, NFjK-r3-lost
+   pass  majority red on half the sure bench reds: 6 of 9 (need 5); missed: IKuX-r5-lost, m-k8-r1-lost, NFjK-r3-lost
+   pass  80% of lamps sure: 53 of 54 (98.1%)
+   pass  median time to three lamps under 2 minutes: median 12.1 s over 18 of 18
+   pass  the cache works on every attempt: 0 without: 
+   pass  cost written matches the tokens: $2.16 at step 10 prices; 0 off: 
+   pass  A: no lost-track bench sent to the bot, and nothing else kept from it: 7 white by rule; sent: none; kept back wrongly: none
+   -- held back: every red lamp on a sure white, or on an "either" pause of 0.4 s or more: 0
+   -- item 113's allowance: the planted cuts (recorded) and the three pauses on the line
+  AMih             counted   eye 0.57 s, sent: Pause: the bar was still 0.3 s before Press!  ->  left white, head white, right red (no_lockout)
+  ak3m3            counted   eye 0.50 s, sent: Pause: the bar was still 0.3 s before Press!  ->  left white, head white, right white
+  83WA-r2          counted   eye 0.64 s, sent: Pause: the bar was still 0.3 s before Press!  ->  left white, head white, right white
+  ak3m3-planted    recorded  eye 0.50 s, sent: Pause: the bar was still 0.2 s before Press!  ->  left white, head white, right white
+  8qzW-r1-planted  recorded  eye 0.67 s, sent: Pause: the bar was still 0.0 s before Press!  ->  left white, head white, right red (no_pause)
+   TO THE PLAYNER before the bot is switched on: red for the pause on 8qzW-r1-planted
+   cost written: $7.56
+   -- each bench: the Pause line it was sent, next to the eye
+  AMih               red:no_lockout   eye 0.57 s   sent: Pause: the bar was still 0.3 s before Press!  ->  white
+  ak3m2              either           eye 0.43 s   sent: Pause: the bar was still 0.3 s before Press!  ->  white
+  ak3m3              white            eye 0.50 s   sent: Pause: the bar was still 0.3 s before Press!  ->  white
+  ak3m3-lost         white            eye 0.50 s   sent: (no pause line)  ->  white
+  cE2t               white            eye 0.88 s   sent: Pause: the bar was still 0.7 s before Press!  ->  white
+  cE2t-lost          white            eye 0.88 s   sent: (no pause line)  ->  white
+  Ecs1               white            eye 0.67 s   sent: Pause: the bar was still 0.5 s before Press!  ->  white
+  Ecs1-lost          white            eye 0.67 s   sent: (no pause line)  ->  white
+  Ecs2               white            eye 0.66 s   sent: Pause: the bar was still 0.5 s before Press!  ->  white
+  Ecs2-lost          white            eye 0.66 s   sent: (no pause line)  ->  white
+  KrDo               white            eye 1.07 s   sent: Pause: the bar was still 1.1 s before Press!  ->  white
+  KrDo-lost          white            eye 1.07 s   sent: (no pause line)  ->  white
+  Lj0X               white            eye 0.63 s   sent: Pause: the bar was still 0.4 s before Press!  ->  white
+  Lj0X-lost          white            eye 0.63 s   sent: (no pause line)  ->  white
+  Nazt               red:no_lockout   eye 1.03 s   sent: Pause: the bar was still 0.8 s before Press!  ->  white
+  Nazt-lost          red:no_lockout   eye 1.03 s   sent: (no pause line)  ->  white
+  uGCh               white            eye 1.07 s   sent: Pause: the bar was still 1.0 s before Press!  ->  white
+  uGCh-lost          white            eye 1.07 s   sent: (no pause line)  ->  white
+  6K8v-r2            red:no_pause     eye 0.24 s   sent: (no pause line)  ->  red
+  6K8v-r3            red:no_pause     eye 0.17 s   sent: (no pause line)  ->  red
+  6K8v-r3-lost       red:no_pause     eye 0.17 s   sent: (no pause line)  ->  white
+  83WA-r1            white            eye 0.70 s   sent: Pause: the bar was still 0.5 s before Press!  ->  white
+  83WA-r1-lost       white            eye 0.70 s   sent: (no pause line)  ->  white
+  83WA-r2            white            eye 0.64 s   sent: Pause: the bar was still 0.3 s before Press!  ->  white
+  83WA-r2-lost       white            eye 0.64 s   sent: (no pause line)  ->  white
+  8qzW-r1            white            eye 0.67 s   sent: Pause: the bar was still 0.5 s before Press!  ->  red
+  8qzW-r1-lost       white            eye 0.67 s   sent: (no pause line)  ->  white
+  IA0P-r2            white            eye 0.60 s   sent: Pause: not measured. The phone lost the bar.  ->  white
+  IA0P-r2-lost       white            eye 0.60 s   sent: (no pause line)  ->  white
+  IKuX-r2            red:no_pause     eye 0.23 s   sent: (no pause line)  ->  red
+  IKuX-r3            red:no_pause     eye 0.24 s   sent: (no pause line)  ->  red
+  IKuX-r4            red:no_pause     eye 0.27 s   sent: (no pause line)  ->  red
+  IKuX-r5            red:no_pause     eye 0.23 s   sent: (no pause line)  ->  red
+  IKuX-r5-lost       red:no_pause     eye 0.23 s   sent: (no pause line)  ->  white
+  m-k8-r1            red:no_pause     eye 0.16 s   sent: (no pause line)  ->  red
+  m-k8-r1-lost       red:no_pause     eye 0.16 s   sent: (no pause line)  ->  white
+  NFjK-r3            red:no_pause     eye 0.26 s   sent: (no pause line)  ->  red
+  NFjK-r3-lost       red:no_pause     eye 0.26 s   sent: (no pause line)  ->  white
+  Nv9h-r1            red:no_pause     eye 0.23 s   sent: (no pause line)  ->  red
+  Nv9h-r1-lost       red:no_pause     eye 0.23 s   sent: (no pause line)  ->  white
+  Nv9h-r2            red:no_pause     eye 0.24 s   sent: (no pause line)  ->  red
+  Nv9h-r3            red:no_pause     eye 0.20 s   sent: (no pause line)  ->  red
+  Nv9h-r4            red:no_pause     eye 0.20 s   sent: (no pause line)  ->  red
+  Nv9h-r5            red:no_pause     eye 0.17 s   sent: Pause: not measured. The phone lost the bar.  ->  red
+  Nv9h-r5-lost       red:no_pause     eye 0.17 s   sent: (no pause line)  ->  white
+  VM_y-r1            red:no_pause     eye 0.20 s   sent: (no pause line)  ->  red
+  VM_y-r2            red:no_pause     eye 0.20 s   sent: (no pause line)  ->  red
+  VM_y-r3            red:no_pause     eye 0.20 s   sent: (no pause line)  ->  red
+  VM_y-r4            red:no_pause     eye 0.20 s   sent: (no pause line)  ->  red
+  VM_y-r4-lost       red:no_pause     eye 0.20 s   sent: (no pause line)  ->  white
+  xXFj-r1            red:no_pause     eye 0.20 s   sent: (no pause line)  ->  red
+  xXFj-r1-lost       red:no_pause     eye 0.20 s   sent: (no pause line)  ->  white
+  xXFj-r2            red:no_pause     eye 0.17 s   sent: (no pause line)  ->  red
+  xXFj-r3            red:no_pause     eye 0.16 s   sent: (no pause line)  ->  red
+  xXFj-r4            red:no_pause     eye 0.23 s   sent: (no pause line)  ->  red
+  z838-r1            white            eye 0.54 s   sent: Pause: the bar was still 0.4 s before Press!  ->  white
+  z838-r1-lost       white            eye 0.54 s   sent: (no pause line)  ->  white
+  IA0P-r3-stuck      white            eye 0.30 s   sent: Pause: not measured. The phone lost the bar.  ->  white
+  bench-demo-r1      either           eye 0.20 s   sent: (no pause line)  ->  red
+  bench-demo-r2      either           eye 0.57 s   sent: (no pause line)  ->  white
+  bench-demo-r3      either           eye 0.35 s   sent: (no pause line)  ->  white
+  ak3m3-planted      white            eye 0.50 s   sent: Pause: the bar was still 0.2 s before Press!  ->  white
+  8qzW-r1-planted    white            eye 0.67 s   sent: Pause: the bar was still 0.0 s before Press!  ->  white
+
+== between the two final runs: 9 of 258 lamps differ
+
+A LINE FAILS, and so does "safe to switch on"

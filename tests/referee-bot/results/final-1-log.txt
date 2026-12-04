@@ -1,0 +1,86 @@
+AMih (red:no_lockout): white white red -> white, $0.2126
+ak3m2 (either): white white white -> white, $0.1204
+ak3m3 (white): white white white -> white, $0.1401
+ak3m3-lost (white): white by rule (lost track), not sent
+cE2t (white): white white white -> white, $0.1191
+cE2t-lost (white): white by rule (lost track), not sent
+Ecs1 (white): white white white -> white, $0.1184
+Ecs1-lost (white): white by rule (lost track), not sent
+Ecs2 (white): white white white -> white, $0.1295
+Ecs2-lost (white): white by rule (lost track), not sent
+KrDo (white): white white white -> white, $0.1563
+KrDo-lost (white): white by rule (lost track), not sent
+Lj0X (white): white white white -> white, $0.1486
+Lj0X-lost (white): white by rule (lost track), not sent
+Nazt (red:no_lockout): white white white -> white, $0.1306
+Nazt-lost (red:no_lockout): white by rule (lost track), not sent
+uGCh (white): white white white -> white, $0.1348
+uGCh-lost (white): white by rule (lost track), not sent
+6K8v-r2 (red:no_pause): red red red -> red, $0.1321
+6K8v-r3 (red:no_pause): red red red -> red, $0.1455
+6K8v-r3-lost (red:no_pause): white by rule (lost track), not sent
+83WA-r1 (white): white white white -> white, $0.119
+83WA-r1-lost (white): white by rule (lost track), not sent
+83WA-r2 (white): white white white -> white, $0.1694
+83WA-r2-lost (white): white by rule (lost track), not sent
+8qzW-r1 (white): white white red -> white, $0.2644
+8qzW-r1-lost (white): white by rule (lost track), not sent
+IA0P-r2 (white): white white white -> white, $0.1303
+IA0P-r2-lost (white): white by rule (lost track), not sent
+IKuX-r2 (red:no_pause): red red red -> red, $0.1016
+IKuX-r3 (red:no_pause): red red red -> red, $0.1004
+IKuX-r4 (red:no_pause): red red red -> red, $0.0966
+IKuX-r5 (red:no_pause): red red red -> red, $0.1264
+IKuX-r5-lost (red:no_pause): white by rule (lost track), not sent
+m-k8-r1 (red:no_pause): red red red -> red, $0.1064
+m-k8-r1-lost (red:no_pause): white by rule (lost track), not sent
+NFjK-r3 (red:no_pause): red red red -> red, $0.1182
+NFjK-r3-lost (red:no_pause): white by rule (lost track), not sent
+Nv9h-r1 (red:no_pause): red red red -> red, $0.0905
+Nv9h-r1-lost (red:no_pause): white by rule (lost track), not sent
+Nv9h-r2 (red:no_pause): red red red -> red, $0.1088
+Nv9h-r3 (red:no_pause): red red red -> red, $0.1047
+Nv9h-r4 (red:no_pause): red red red -> red, $0.1032
+Nv9h-r5 (red:no_pause): red red red -> red, $0.1015
+Nv9h-r5-lost (red:no_pause): white by rule (lost track), not sent
+VM_y-r1 (red:no_pause): red red red -> red, $0.1114
+VM_y-r2 (red:no_pause): red red red -> red, $0.0881
+VM_y-r3 (red:no_pause): red red red -> red, $0.0843
+VM_y-r4 (red:no_pause): red red red -> red, $0.0841
+VM_y-r4-lost (red:no_pause): white by rule (lost track), not sent
+xXFj-r1 (red:no_pause): red red red -> red, $0.1146
+xXFj-r1-lost (red:no_pause): white by rule (lost track), not sent
+xXFj-r2 (red:no_pause): red red red -> red, $0.092
+xXFj-r3 (red:no_pause): red red red -> red, $0.1078
+xXFj-r4 (red:no_pause): red red red -> red, $0.1135
+z838-r1 (white): white white white -> white, $0.2029
+z838-r1-lost (white): white by rule (lost track), not sent
+IA0P-r3-stuck (white): white white white -> white, $0.0971
+bench-demo-r1 (either): red white red -> red, $0.1124
+bench-demo-r2 (either): white white white -> white, $0.1421
+bench-demo-r3 (either): white white white -> white, $0.081
+ak3m3-planted (white): white white white -> white, $0.1975
+8qzW-r1-planted (white): red white white -> white, $0.1843
+2fJP (white): white white white -> white, $0.1349
+Stqc (white): white white white -> white, $0.1182
+6cZm (white): white white white -> white, $0.1052
+eHdn (either): white white white -> white, $0.1289
+aI2h (white): white white white -> white, $0.1122
+bmy7 (either): white white white -> white, $0.1111
+e_f5 (either): white white white -> white, $0.0985
+0rCh (white): white white white -> white, $0.119
+Ylcm (white): white white white -> white, $0.1057
+k1Gi-t1 (white): white white white -> white, $0.0752
+k1Gi-t2 (white): white white white -> white, $0.0754
+k1Gi-t3 (red:no_lockout): red red red -> red, $0.0707
+DCaL (white): white white red -> white, $0.1317
+Ql6G-t1 (white): white white white -> white, $0.076
+Ql6G-t2 (red:no_lockout): red red red -> red, $0.1047
+Ql6G-t3 (white): white white white -> white, $0.089
+Ql6G-t4 (white): white white white -> white, $0.0998
+CppI-t1 (red:no_lockout): white white white -> white, $0.1676
+racked-squats (white): white white white -> white, $0.1241
+goblet-squat (white): white white white -> white, $0.1307
+yz-deadlift (white): white white white -> white, $0.0972
+warden-350 (white): white white white -> white, $0.0665
+warden-360 (white): white white white -> white, $0.0714
