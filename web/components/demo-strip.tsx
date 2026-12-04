@@ -7,7 +7,8 @@ import '@/app/demo.css';
 export function DemoStrip({ joined = true }: { joined?: boolean }) {
   return (
     <div className="demo-strip">
-      <span className="eyebrow">DEMO MEET · NOTHING HERE COUNTS</span>
+      {/* CT-ITEM-124 (plan 5.36): under 360 px the short words show; screen readers keep the full line */}
+      <span className="eyebrow"><span className="demo-strip-long">DEMO MEET · NOTHING HERE COUNTS</span><span className="demo-strip-short" aria-hidden="true">DEMO · NOTHING COUNTS</span></span>
       {joined
         ? <form method="post" action="/api/demo/leave"><button type="submit">Leave the demo</button></form>
         : <Link href="/">Leave the demo</Link>}
