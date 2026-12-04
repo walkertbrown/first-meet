@@ -5,6 +5,7 @@ import { expect, test, type Page } from './fixtures';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { fakeCamera } from './fake-camera';
+import { NO_REFEREE_SMALL } from '../../web/lib/referee/words';
 
 test.skip(!process.env.E2E_BASE_URL, 'needs staging: the database, R2 and the judge');
 
@@ -284,7 +285,10 @@ async function liftOneSample(page: Page) {
   }).toPass({ timeout: 30_000 });
   await expect(page.getByRole('heading', { name: LIGHTS })).toBeVisible({ timeout: 5 * 60_000 });
 }
-test('after the demo referee saves, "Back to the platform" shows squat 3\'s lights, then Bench press 1', async ({ page }) => {
+// B (3.4d step 11 item 9; 5.36 under B): the demo's close call counts as soon as the judge is done. Three whites
+// light one by one, then "Good lift" with "No referee checked this one, so it counts."; no "Close call", no link to a
+// referee's page. Reopened, it's settled and still the sample; then Bench press 1.
+test('under B the demo\'s close call (squat 3) counts: the lamps, then "Good lift" and the no-referee line, then Bench press 1', async ({ page }) => {
   test.setTimeout(20 * 60_000);
   await joinDemo(page);
   // the squat's samples cycle good, no lift, close call, so squat 3 is the close call
@@ -296,10 +300,7 @@ test('after the demo referee saves, "Back to the platform" shows squat 3\'s ligh
     await sheet.getByRole('button', { name: 'OK' }).click();
     await expect(page.getByRole('article', { name: new RegExp(`^Squat, Attempt ${next} of 3`, 'i') })).toBeVisible({ timeout: 30_000 });
   }
-  await liftOneSample(page);
-  await expect(page.getByRole('heading', { name: 'Close call' })).toBeVisible();
-  // LookieBot C (13 Nov): her tab stays open while the referee saves in another, and the verdict's words
-  // must never be on screen before the last lamp: "Close call" fades out, then "Good lift" comes after
+  // LookieBot C (13 Nov): the verdict's words are never on screen before the last lamp
   await page.evaluate(() => {
     const w = window as unknown as { __lights: { lit: number; title: string | null; on: boolean }[] };
     w.__lights = [];
@@ -310,31 +311,24 @@ test('after the demo referee saves, "Back to the platform" shows squat 3\'s ligh
     new MutationObserver(rec).observe(document.body, { subtree: true, childList: true, attributes: true, characterData: true });
     rec();
   });
-  const href = await page.getByRole('link', { name: "See the referee’s side of this close call" }).getAttribute('href');
-  const ref = await page.context().newPage();
-  await ref.goto(href!);
-  // the referee's close call: its h1 is the lift ("Squat 3 · …"), the tab title "Close call"
-  await expect(ref.getByRole('heading', { name: /^Squat 3 · /, level: 1 })).toBeVisible({ timeout: 30_000 });
-  await expect(ref).toHaveTitle(/Close call/);
-  const whites = ref.getByRole('button', { name: 'White light' });
-  for (let i = 0; i < 3; i++) await whites.nth(i).click();
-  await ref.getByRole('button', { name: 'Save the lights' }).click();
-  // her open tab lights the lamps one by one, and only then says "Good lift"
-  await expect(page.locator('.result.on h2', { hasText: 'Good lift' })).toBeVisible({ timeout: 60_000 });
+  await liftOneSample(page);
+  await expect(page.locator('.result.on h2', { hasText: 'Good lift' })).toBeVisible();
+  await expect(page.locator('.stage .lamps .lamp.white')).toHaveCount(3);
+  await expect(page.getByText(NO_REFEREE_SMALL)).toBeVisible();
+  await expect(page.getByRole('link', { name: /referee/i })).toHaveCount(0);
   const seen = await page.evaluate(() => (window as unknown as { __lights: { lit: number; title: string | null; on: boolean }[] }).__lights);
   expect(seen.some(x => x.lit === 1), 'the first lamp lit on its own').toBe(true);
-  expect(seen.filter(x => x.lit < 3 && x.title === 'Good lift'), 'no "Good lift" before the last lamp').toEqual([]);
-  expect(seen.filter(x => x.lit >= 1 && x.on && x.title !== 'Good lift'), '"Close call" faded out with the first lamp').toEqual([]);
-  await ref.getByRole('link', { name: 'Back to the platform' }).click();
-  await expect(ref).toHaveURL(/\/platform$/);
-  await expect(ref.getByRole('heading', { name: 'Good lift' })).toBeVisible({ timeout: 30_000 });
-  await expect(ref.getByRole('button', { name: "I’m ready" })).toHaveCount(0);
-  // item 91: settled, and still the sample, with its box and credit
-  await expect(ref.locator('.stage .lamps .lamp.settled')).toHaveCount(3);
-  await expect(ref.getByText('Sample lift', { exact: true })).toBeVisible();
-  await expect(ref.locator('.stage .credit')).toHaveText(/\S/);
-  await ref.getByRole('button', { name: /^(Declare your next attempt|Next: Bench press)$/ }).click();
-  await expect(ref.getByRole('article', { name: /^Bench press, Attempt 1 of 3/i })).toBeVisible({ timeout: 30_000 });
+  expect(seen.filter(x => x.lit < 3 && x.on && x.title === 'Good lift'), 'no "Good lift" before the last lamp').toEqual([]);
+  expect(seen.filter(x => x.on && x.title === 'Close call'), 'no "Close call" under B').toEqual([]);
+  // reopened: settled, and still the sample, with its box and credit (item 91)
+  await page.reload();
+  await expect(page.getByRole('heading', { name: 'Good lift' })).toBeVisible({ timeout: 30_000 });
+  await expect(page.getByRole('button', { name: "I’m ready" })).toHaveCount(0);
+  await expect(page.locator('.stage .lamps .lamp.settled')).toHaveCount(3);
+  await expect(page.getByText('Sample lift', { exact: true })).toBeVisible();
+  await expect(page.locator('.stage .credit')).toHaveText(/\S/);
+  await page.getByRole('button', { name: /^(Declare your next attempt|Next: Bench press)$/ }).click();
+  await expect(page.getByRole('article', { name: /^Bench press, Attempt 1 of 3/i })).toBeVisible({ timeout: 30_000 });
 });
 
 // Item 95 (3.4, piece 6): a sample's frozen frame is its saved one (samples.json), from "Sending to the
@@ -342,9 +336,11 @@ test('after the demo referee saves, "Back to the platform" shows squat 3\'s ligh
 // lifting the squat's three samples: good lift, no lift, close call), and every frame the stage froze on is
 // read from its moment in the clip (canvas.feed's data-ms). The good-lift sample froze on 3800 ms on one run
 // and 3000 ms on the next (NerdCider, 13 Nov).
+// Under B the close call reads "Good lift" (3.4d step 11 item 9), so each run's frames are kept by the sample.
 const SAVED: Record<string, number> = Object.fromEntries(
   (JSON.parse(readFileSync(join(__dirname, '../../content/samples/samples.json'), 'utf8')) as { clips: { kind: string; judged_frame_ms: number }[] })
-    .clips.map(c => [({ good: 'Good lift', no: 'No lift', close: 'Close call' } as Record<string, string>)[c.kind], c.judged_frame_ms]));
+    .clips.map(c => [c.kind, c.judged_frame_ms]));
+const SAMPLE_TITLE: Record<string, string> = { good: 'Good lift', no: 'No lift', close: 'Good lift' };
 test('each demo sample 5 times: the stage freezes on its saved frame, and it never moves', async ({ browser }) => {
   test.setTimeout(35 * 60_000);
   const run = async () => {
@@ -361,14 +357,14 @@ test('each demo sample 5 times: the stage freezes on its saved frame, and it nev
     });
     await joinDemo(page);
     const seen: Record<string, number[]> = {};
-    for (const next of [2, 3, 0]) {
+    for (const [kind, next] of [['good', 2], ['no', 3], ['close', 0]] as const) {
       await page.evaluate(() => { (window as unknown as { __frozen: number[] }).__frozen = []; });
       await liftOneSample(page);
-      const title = (await page.getByRole('heading', { name: LIGHTS }).textContent())!;
+      expect(await page.getByRole('heading', { name: LIGHTS }).textContent(), `the ${kind} sample's result`).toBe(SAMPLE_TITLE[kind]);
       // the marks land on the frame after the replay: everything the stage froze on until then
       await expect(page.locator('svg.marks:not(.bench-path) circle').first()).toBeAttached({ timeout: 30_000 });
       await expect(page.locator('.stage canvas.feed')).toBeVisible();
-      (seen[title] ??= []).push(...await page.evaluate(() => (window as unknown as { __frozen: number[] }).__frozen));
+      (seen[kind] ??= []).push(...await page.evaluate(() => (window as unknown as { __frozen: number[] }).__frozen));
       if (!next) break;
       await page.getByRole('button', { name: 'Declare your next attempt' }).click();
       const sheet = page.getByRole('dialog');
@@ -381,9 +377,9 @@ test('each demo sample 5 times: the stage freezes on its saved frame, and it nev
   };
   const runs = await Promise.all(Array.from({ length: 5 }, run));
   console.log(`item 95 frozen frames: ${JSON.stringify(runs)}`);
-  for (const [title, ms] of Object.entries(SAVED)) {
-    const all = runs.map(r => r[title]);
-    expect(all.every(x => x?.length), `${title}: every run froze a frame`).toBe(true);
-    expect([...new Set(all.flat())], `${title}: every frozen frame on all 5 runs is the saved ${ms} ms`).toEqual([ms]);
+  for (const [kind, ms] of Object.entries(SAVED)) {
+    const all = runs.map(r => r[kind]);
+    expect(all.every(x => x?.length), `${kind}: every run froze a frame`).toBe(true);
+    expect([...new Set(all.flat())], `${kind}: every frozen frame on all 5 runs is the saved ${ms} ms`).toEqual([ms]);
   }
 });
