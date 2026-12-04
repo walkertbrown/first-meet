@@ -49,6 +49,10 @@ describe.skipIf(!URL_)('meet control', () => {
     const hal = await made('Hal', 300_000, 200_000);
     const { demo: list } = await sampleDeskLifters(db, now);
     expect(list.map(l => l.id)).toEqual([gus.id, hal.id]);
+    // the desk's writes ask for just their names (CI, Dec 4): only those, and still only demo totals of the week
+    const old = await made('Old', 8 * 86_400_000, 8 * 86_400_000);
+    expect((await sampleDeskLifters(db, now, [hal.id, old.id])).demo.map(l => l.id)).toEqual([hal.id]);
+    expect((await sampleDeskLifters(db, now, [])).demo).toEqual([]);
     await db.delete(attempts).where(eq(attempts.meetId, demo.id));
     await db.delete(lifters).where(eq(lifters.meetId, demo.id));
     await db.delete(meets).where(eq(meets.id, demo.id));
