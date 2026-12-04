@@ -152,7 +152,9 @@ export class JudgedSetRun {
           // one rep that ended on the command itself (a 1-rep set): counted by the judge below
           this.repsSeen = 1;
         }
-        out.push({ type: 'end', t: e.t, key: e.key, noRep: e.noRep, ...(e.void ? { void: true } : {}) });
+        // the set has no result only if she never lifted: a last rep that failed after good ones keeps their calls
+        if (this.repsSeen > 0) this.noRep = false;
+        out.push({ type: 'end', t: e.t, key: e.key, noRep: this.noRep, ...(e.void ? { void: true } : {}) });
       }
     }
     void now;

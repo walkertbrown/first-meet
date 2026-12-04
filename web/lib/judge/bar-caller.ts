@@ -135,7 +135,7 @@ export class BarCaller {
   }
   /** A training set's next rep (5.17): back to "lifting", from where the bar is now, with this rep's own readings. */
   private nextRep(y: number, t: number) {
-    this.state = 'lifting'; this.startAt = t; this.pressAt = null; this.late = false; this.held = false;
+    this.state = 'lifting'; this.startAt = t; this.startY = y; this.pressAt = null; this.late = false; this.held = false;
     this.lowY = y; this.descPeak = 0; this.descPeakY = -Infinity; this.backSince = null; this.reachedTop = false;
     this.stopAt = null; this.lostSince = null; this.pressLostSince = null; this.sameFrom = null; this.lostPress = false;
   }
@@ -318,6 +318,9 @@ export class BarCaller {
       return null;
     }
     if (this.state === 'lifting') {
+      // a training set's later rep (5.17) is measured from its own top, the highest point she holds before it goes
+      // down, so the tracker's small drift over many reps never leaves the last one outside its back-up band
+      if (this.repsBack > 0 && p.y < this.startY!) { this.startY = p.y; this.lowY = Math.max(this.lowY, p.y); }
       this.lowY = Math.max(this.lowY, p.y);
       if (v > this.descPeak) { this.descPeak = v; this.descPeakY = p.y; }
       const down = p.y - this.startY! >= r.pressDown && p.y - this.descPeakY >= r.pastPeakDown;
