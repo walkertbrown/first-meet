@@ -1,0 +1,43 @@
+== /demo 200 https://first-meet-web-staging.onrender.com/demo
+== after Try training: https://first-meet-web-staging.onrender.com/today
+== /me 200 https://first-meet-web-staging.onrender.com/me
+== after Jump: https://first-meet-web-staging.onrender.com/today
+== after Start session: https://first-meet-web-staging.onrender.com/session/d63118e4-9c0f-4301-9d7f-d32cc0ee2617
+offer: Film your last squat set?
+-- denied 320 light
+   sw 320/320 body rgb(243, 244, 241) chalk #F3F4F1
+   root MAIN.app-main sess-main 0.0,0.0 320.0x582.0
+   demo strip: none
+   .sheet-title "First Meet can’t see your camera" 20.0,24.0 280.0x96.0 Anybody 800 108% 28px/32px ls -0.28px rgb(22, 24, 31) tnum
+   .body "Android Chrome: Tap the icon left of the address, then Permi" 20.0,136.0 280.0x75.0 Atkinson Hyperlegible Next 400 100% 17px/25px ls normal rgb(22, 24, 31) tnum
+   .body "iPhone Safari: Tap aA in the address bar, then Website Setti" 20.0,227.0 280.0x75.0 Atkinson Hyperlegible Next 400 100% 17px/25px ls normal rgb(22, 24, 31) tnum
+   btn "Try again" 20.0,350.0 280.0x64.0 bg rgb(39, 42, 51) fg rgb(243, 244, 241) ring none r 4px 800 20px op 1 dis false
+   btn "Done" 20.0,430.0 280.0x56.0 bg rgba(0, 0, 0, 0) fg rgb(22, 24, 31) ring rgb(22, 24, 31) 0px 0px 0px 1.5px inset r 4px 800 19px op 1 dis false
+-- denied 390 light
+   sw 390/390 body rgb(243, 244, 241) chalk #F3F4F1
+   root MAIN.app-main sess-main 0.0,0.0 390.0x525.0
+   demo strip: none
+   .sheet-title "First Meet can’t see your camera" 20.0,24.0 350.0x64.0 Anybody 800 108% 28px/32px ls -0.28px rgb(22, 24, 31) tnum
+   .body "Android Chrome: Tap the icon left of the address, then Permi" 20.0,104.0 350.0x75.0 Atkinson Hyperlegible Next 400 100% 17px/25px ls normal rgb(22, 24, 31) tnum
+   .body "iPhone Safari: Tap aA in the address bar, then Website Setti" 20.0,195.0 350.0x50.0 Atkinson Hyperlegible Next 400 100% 17px/25px ls normal rgb(22, 24, 31) tnum
+   btn "Try again" 20.0,293.0 350.0x64.0 bg rgb(22, 24, 31) fg rgb(243, 244, 241) ring none r 4px 800 20px op 1 dis false
+   btn "Done" 20.0,373.0 350.0x56.0 bg rgba(0, 0, 0, 0) fg rgb(22, 24, 31) ring rgb(22, 24, 31) 0px 0px 0px 1.5px inset r 4px 800 19px op 1 dis false
+-- denied 390 dark
+   sw 390/390 body rgb(14, 15, 20) chalk #0E0F14
+   root MAIN.app-main sess-main 0.0,0.0 390.0x525.0
+   demo strip: none
+   .sheet-title "First Meet can’t see your camera" 20.0,24.0 350.0x64.0 Anybody 800 108% 28px/32px ls -0.28px rgb(241, 239, 232) tnum
+   .body "Android Chrome: Tap the icon left of the address, then Permi" 20.0,104.0 350.0x75.0 Atkinson Hyperlegible Next 400 100% 17px/25px ls normal rgb(241, 239, 232) tnum
+   .body "iPhone Safari: Tap aA in the address bar, then Website Setti" 20.0,195.0 350.0x50.0 Atkinson Hyperlegible Next 400 100% 17px/25px ls normal rgb(241, 239, 232) tnum
+   btn "Try again" 20.0,293.0 350.0x64.0 bg rgb(241, 239, 232) fg rgb(14, 15, 20) ring none r 4px 800 20px op 1 dis false
+   btn "Done" 20.0,373.0 350.0x56.0 bg rgba(0, 0, 0, 0) fg rgb(241, 239, 232) ring rgb(241, 239, 232) 0px 0px 0px 1.5px inset r 4px 800 19px op 1 dis false
+-- denied 1280 light
+   sw 1280/1280 body rgb(243, 244, 241) chalk #F3F4F1
+   root MAIN.app-main sess-main 0.0,0.0 560.0x460.0
+   demo strip: none
+   .sheet-title "First Meet can’t see your camera" 40.0,40.0 480.0x64.0 Anybody 800 108% 28px/32px ls -0.28px rgb(22, 24, 31) tnum
+   .body "Android Chrome: Tap the icon left of the address, then Permi" 40.0,120.0 480.0x50.0 Atkinson Hyperlegible Next 400 100% 17px/25px ls normal rgb(22, 24, 31) tnum
+   .body "iPhone Safari: Tap aA in the address bar, then Website Setti" 40.0,186.0 480.0x50.0 Atkinson Hyperlegible Next 400 100% 17px/25px ls normal rgb(22, 24, 31) tnum
+   btn "Try again" 40.0,284.0 480.0x64.0 bg rgb(22, 24, 31) fg rgb(243, 244, 241) ring none r 4px 800 20px op 1 dis false
+   btn "Done" 40.0,364.0 480.0x56.0 bg rgba(0, 0, 0, 0) fg rgb(22, 24, 31) ring rgb(22, 24, 31) 0px 0px 0px 1.5px inset r 4px 800 19px op 1 dis false
+after try again: First Meet can’t see your camera Android Chrome: Tap the icon left of the address, then Permissions, then Camera, Allow. iPhone Safari: Tap aA in the address ba

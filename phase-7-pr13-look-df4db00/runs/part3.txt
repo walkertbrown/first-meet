@@ -1,0 +1,142 @@
+== /demo 200 https://first-meet-web-staging.onrender.com/demo
+== after Try training: https://first-meet-web-staging.onrender.com/today
+== /me 200 https://first-meet-web-staging.onrender.com/me
+== after Jump: https://first-meet-web-staging.onrender.com/today
+today: WEEK 5 · SESSION A Today: Squat and Bench press About 40 minutes. Squat 3 × 5 · 115 lb Bench press 3 × 5 · 75 lb Dumbbell row (each arm) 2 × 10 Start session MEET WEEKEND 50 days Jan 22–23 YOUR FLIGHT
+== after Start session: https://first-meet-web-staging.onrender.com/session/7183259d-9e70-4853-9397-eee47583d6ac
+others: ["bench"]
+-- offer-bench 390 light
+   sw 390/390 body rgb(243, 244, 241) chalk #F3F4F1
+   root MAIN.app-main sess-main 0.0,0.0 390.0x504.0
+   demo strip: none
+   .eyebrow "TODAY’S JUDGED LIFT · BENCH PRESS" 20.0,24.0 350.0x16.0 Anybody 700 88% 13px/16px ls 1.17px rgb(74, 78, 89) tnum
+   .sheet-title "Film your last bench press set?" 20.0,64.0 350.0x64.0 Anybody 800 108% 28px/32px ls -0.28px rgb(22, 24, 31) tnum
+   .body-l "Your phone calls every rep, like on meet day. Film today, or" 20.0,152.0 350.0x104.0 Atkinson Hyperlegible Next 400 100% 18px/26px ls normal rgb(22, 24, 31) tnum
+   btn "Film my set" 20.0,280.0 350.0x64.0 bg rgb(22, 24, 31) fg rgb(243, 244, 241) ring none r 4px 800 20px op 1 dis false
+   btn "Not today" 20.0,352.0 350.0x56.0 bg rgba(0, 0, 0, 0) fg rgb(22, 24, 31) ring rgb(22, 24, 31) 0px 0px 0px 1.5px inset r 4px 800 19px op 1 dis false
+-- offer-bench 1280 dark
+   sw 1280/1280 body rgb(14, 15, 20) chalk #0E0F14
+   root MAIN.app-main sess-main 0.0,0.0 560.0x438.0
+   demo strip: none
+   .eyebrow "TODAY’S JUDGED LIFT · BENCH PRESS" 40.0,40.0 480.0x16.0 Anybody 700 88% 13px/16px ls 1.17px rgb(169, 172, 182) tnum
+   .sheet-title "Film your last bench press set?" 40.0,80.0 480.0x64.0 Anybody 800 108% 28px/32px ls -0.28px rgb(241, 239, 232) tnum
+   .body-l "Your phone calls every rep, like on meet day. Film today, or" 40.0,168.0 480.0x78.0 Atkinson Hyperlegible Next 400 100% 18px/26px ls normal rgb(241, 239, 232) tnum
+   btn "Film my set" 40.0,270.0 480.0x64.0 bg rgb(241, 239, 232) fg rgb(14, 15, 20) ring none r 4px 800 20px op 1 dis false
+   btn "Not today" 40.0,342.0 480.0x56.0 bg rgba(0, 0, 0, 0) fg rgb(241, 239, 232) ring rgb(241, 239, 232) 0px 0px 0px 1.5px inset r 4px 800 19px op 1 dis false
+bench stage @3000: BENCH 75 lb HEAD HIPS KNEES FEET REC 0:00
+bench stage @9000: BENCH 75 lb Tap the end of the bar on your screen. So the phone can follow the bar. HEAD HIPS KNEES FEET REC 0:00
+tapped
+bench: no end in 150 s
+bench end after 168 s: BENCH 75 lb Bar is loaded. Tap the end of the bar on your screen. So the phone can follow the bar. HEAD HIPS KNEES FEET REC 0:00
+-- bench-end 320 light
+   sw 320/320 body rgb(243, 244, 241) chalk #F3F4F1
+   root DIV.jset try-app 0.0,0.0 320.0x568.0
+   demo strip: none
+   .eyebrow "BENCH" 62.0,24.0 44.1x16.0 Anybody 700 88% 13px/16px ls 1.17px rgb(241, 239, 232) tnum
+   .sheet-title "Tap the end of the bar on your screen." 24.0,420.0 272.0x96.0 Anybody 800 108% 28px/32px ls -0.28px rgb(241, 239, 232) tnum
+   .small "So the phone can follow the bar." 24.0,522.0 272.0x22.0 Atkinson Hyperlegible Next 400 100% 15px/22px ls normal rgb(166, 169, 179) tnum
+-- bench-end 390 light
+   sw 390/390 body rgb(243, 244, 241) chalk #F3F4F1
+   root DIV.jset try-app 0.0,0.0 390.0x844.0
+   demo strip: none
+   .eyebrow "BENCH" 62.0,24.0 44.1x16.0 Anybody 700 88% 13px/16px ls 1.17px rgb(241, 239, 232) tnum
+   .sheet-title "Tap the end of the bar on your screen." 24.0,728.0 342.0x64.0 Anybody 800 108% 28px/32px ls -0.28px rgb(241, 239, 232) tnum
+   .small "So the phone can follow the bar." 24.0,798.0 342.0x22.0 Atkinson Hyperlegible Next 400 100% 15px/22px ls normal rgb(166, 169, 179) tnum
+-- bench-end 390 dark
+   sw 390/390 body rgb(14, 15, 20) chalk #0E0F14
+   root DIV.jset try-app 0.0,0.0 390.0x844.0
+   demo strip: none
+   .eyebrow "BENCH" 62.0,24.0 44.1x16.0 Anybody 700 88% 13px/16px ls 1.17px rgb(241, 239, 232) tnum
+   .sheet-title "Tap the end of the bar on your screen." 24.0,728.0 342.0x64.0 Anybody 800 108% 28px/32px ls -0.28px rgb(241, 239, 232) tnum
+   .small "So the phone can follow the bar." 24.0,798.0 342.0x22.0 Atkinson Hyperlegible Next 400 100% 15px/22px ls normal rgb(166, 169, 179) tnum
+-- bench-end 1280 light
+   sw 1280/1280 body rgb(243, 244, 241) chalk #F3F4F1
+   root DIV.jset try-app 0.0,0.0 1280.0x800.0
+   demo strip: none
+   .eyebrow "BENCH" 142.0,60.0 44.1x16.0 Anybody 700 88% 13px/16px ls 1.17px rgb(241, 239, 232) tnum
+   .sheet-title "Tap the end of the bar on your screen." 104.0,684.0 512.0x64.0 Anybody 800 108% 28px/32px ls -0.28px rgb(241, 239, 232) tnum
+   .small "So the phone can follow the bar." 104.0,754.0 512.0x22.0 Atkinson Hyperlegible Next 400 100% 15px/22px ls normal rgb(166, 169, 179) tnum
+marks probe (injected build markup):
+   sw 390/390 body rgb(243, 244, 241) chalk #F3F4F1
+   root DIV.jset try-app 0.0,0.0 390.0x844.0
+   demo strip: none
+   .eyebrow "BENCH" 62.0,24.0 44.1x16.0 Anybody 700 88% 13px/16px ls 1.17px rgb(241, 239, 232) tnum
+   .sheet-title "Tap the end of the bar on your screen." 24.0,728.0 342.0x64.0 Anybody 800 108% 28px/32px ls -0.28px rgb(241, 239, 232) tnum
+   .small "So the phone can follow the bar." 24.0,798.0 342.0x22.0 Atkinson Hyperlegible Next 400 100% 15px/22px ls normal rgb(166, 169, 179) tnum
+no "Film again" to reach camera denied from
+== /demo 200 https://first-meet-web-staging.onrender.com/demo
+== after Try training: https://first-meet-web-staging.onrender.com/today
+== /me 200 https://first-meet-web-staging.onrender.com/me
+== after Jump: https://first-meet-web-staging.onrender.com/today
+today: WEEK 8 · SESSION A Today: Goblet squat and Overhead press About 40 minutes. Goblet squat 2 × 8 + a last set · 25 lb Overhead press 2 × 8 + a last set · 15 lb One-arm dumbbell row 2 × 10 Start session 
+== after Start session: https://first-meet-web-staging.onrender.com/session/0198882c-a078-443f-b32b-bbdbfefb0111
+-- today-home-w8 390 light
+   sw 390/390 body rgb(243, 244, 241) chalk #F3F4F1
+   root MAIN.app-main sess-main 0.0,0.0 390.0x619.0
+   demo strip: none
+   .eyebrow "1 OF 3" 20.0,24.0 350.0x16.0 Anybody 700 88% 13px/16px ls 1.17px rgb(74, 78, 89) tnum
+   .eyebrow "" 40.0,295.0 98.0x96.0 Anybody 700 88% 13px/16px ls 1.17px rgb(74, 78, 89) tnum
+   .eyebrow "" 146.0,295.0 98.0x96.0 Anybody 700 88% 13px/16px ls 1.17px rgb(74, 78, 89) tnum
+   .eyebrow "" 252.0,295.0 98.0x96.0 Anybody 700 88% 13px/16px ls 1.17px rgb(74, 78, 89) tnum
+   .page-title "Goblet squat" 20.0,48.0 350.0x44.0 Anybody 800 100% 40px/44px ls -0.4px rgb(22, 24, 31) tnum
+   .small "One 25 lb dumbbell" 20.0,196.0 350.0x22.0 Atkinson Hyperlegible Next 400 100% 15px/22px ls normal rgb(74, 78, 89) tnum
+   .strong "How to do it" 40.0,262.0 310.0x25.0 Atkinson Hyperlegible Next 700 100% 17px/25px ls normal rgb(22, 24, 31) tnum
+   .weight-xl "25lb" 20.0,116.0 350.0x72.0 Anybody 900 118% 64px/60px ls -1.28px rgb(22, 24, 31) tnum
+   card "How to do it" 20.0,242.0 350.0x73.0 bg rgb(255, 255, 255) ring rgb(211, 214, 209) 0px 0px 0px 1px border 0px r 4px pad 20px
+   set-btn "1 Set 1: 8 reps" 20.0,339.0 350.0x56.0 ring rgb(211, 214, 209) 0px 0px 0px 1px 17px rgb(22, 24, 31) done false dis false box 32.0,350.0 34.0x34.0 rgb(231, 233, 229)
+   set-btn "2 Set 2: 8 reps" 20.0,403.0 350.0x56.0 ring rgb(211, 214, 209) 0px 0px 0px 1px 17px rgb(22, 24, 31) done false dis true box 32.0,414.0 34.0x34.0 rgb(231, 233, 229)
+   set-btn "3 Set 3: as many as you can" 20.0,467.0 350.0x56.0 ring rgb(211, 214, 209) 0px 0px 0px 1px 17px rgb(22, 24, 31) done false dis true box 32.0,478.0 34.0x34.0 rgb(231, 233, 229)
+   howto 40.0,295.0 310.0x202.0 frames 40.0,399.0 98.0x98.0 ; 146.0,399.0 98.0x98.0 ; 252.0,399.0 98.0x98.0 eyebrows "" 40.0,295.0 98.0x96.0 ; "" 146.0,295.0 98.0x96.0 ; "" 252.0,295.0 98.0x96.0
+     svg bg rgb(243, 244, 241) fig rgb(22, 24, 31) 2px cap square join miter ve non-scaling-stroke floor rgb(211, 214, 209) 1px y 108 cue rgb(98, 103, 114) 1.5px dash 4px, 4px cues/frame 0,1,0 head r 7
+-- offer-home 390 light
+   sw 390/390 body rgb(243, 244, 241) chalk #F3F4F1
+   root MAIN.app-main sess-main 0.0,0.0 390.0x553.0
+   demo strip: none
+   .eyebrow "TODAY’S JUDGED LIFT · GOBLET SQUAT" 20.0,24.0 350.0x16.0 Anybody 700 88% 13px/16px ls 1.17px rgb(74, 78, 89) tnum
+   .sheet-title "Film your last goblet squat set?" 20.0,64.0 350.0x64.0 Anybody 800 108% 28px/32px ls -0.28px rgb(22, 24, 31) tnum
+   .body-l "Your phone judges every rep, like on meet day. Film today, o" 20.0,152.0 350.0x104.0 Atkinson Hyperlegible Next 400 100% 18px/26px ls normal rgb(22, 24, 31) tnum
+   .link "Film a different lift" 20.0,280.0 147.8x24.0 Atkinson Hyperlegible Next 600 100% 17px/24px ls normal rgb(22, 24, 31) ul 1.5px off 4px tnum
+   btn "Film my set" 20.0,329.0 350.0x64.0 bg rgb(22, 24, 31) fg rgb(243, 244, 241) ring none r 4px 800 20px op 1 dis false
+   btn "Not today" 20.0,401.0 350.0x56.0 bg rgb(231, 233, 229) fg rgb(22, 24, 31) ring rgb(22, 24, 31) 0px 0px 0px 1.5px inset r 4px 800 19px op 1 dis false
+home stage: SQUAT 25 lb REP 1 SQUAT! HEAD HIPS KNEES FEET REC 0:10 Done
+-- home-stage 320 light
+   sw 320/320 body rgb(243, 244, 241) chalk #F3F4F1
+   root DIV.jset try-app 0.0,0.0 320.0x568.0
+   WIDE BUTTON.btn ghost jset-stop r=336.0
+   SPILL DIV.stage recording 336>320 "SQUAT 25 lb REP 1 SQUAT! HEAD HIPS KNEES FEET REC 0:11 Done"
+   demo strip: none
+   .eyebrow "SQUAT" 62.0,35.0 42.9x16.0 Anybody 700 88% 13px/16px ls 1.17px rgb(241, 239, 232) tnum
+   btn "Done" 16.0,488.0 320.0x56.0 bg rgba(0, 0, 0, 0) fg rgb(22, 24, 31) ring rgb(22, 24, 31) 0px 0px 0px 1.5px inset r 4px 800 19px op 1 dis false
+   BANG SQUAT!
+-- home-stage 390 light
+   sw 390/390 body rgb(243, 244, 241) chalk #F3F4F1
+   root DIV.jset try-app 0.0,0.0 390.0x844.0
+   demo strip: none
+   .eyebrow "SQUAT" 62.0,35.0 42.9x16.0 Anybody 700 88% 13px/16px ls 1.17px rgb(241, 239, 232) tnum
+   BANG RACK!
+-- home-stage 1280 light
+   sw 1280/1280 body rgb(243, 244, 241) chalk #F3F4F1
+   root DIV.jset try-app 0.0,0.0 1280.0x800.0
+   demo strip: none
+   .eyebrow "SQUAT" 142.0,71.0 42.9x16.0 Anybody 700 88% 13px/16px ls 1.17px rgb(241, 239, 232) tnum
+   BANG RACK!
+-- home-result 390 light
+   sw 390/390 body rgb(243, 244, 241) chalk #F3F4F1
+   root DIV.jset try-app jset-done 0.0,0.0 390.0x844.0
+   demo strip: none
+   .eyebrow "SQUAT" 62.0,-313.0 42.9x16.0 Anybody 700 88% 13px/16px ls 1.17px rgb(241, 239, 232) tnum
+   .sheet-title "1 of 1 reps with white lights." 16.0,587.0 358.0x64.0 Anybody 800 108% 28px/32px ls -0.28px rgb(22, 24, 31) tnum
+   .body "All white." 16.0,659.0 358.0x25.0 Atkinson Hyperlegible Next 400 100% 17px/25px ls normal rgb(22, 24, 31) tnum
+   .link "Keep this clip" 16.0,716.0 107.1x24.0 Atkinson Hyperlegible Next 600 100% 17px/24px ls normal rgb(22, 24, 31) ul 1.5px off 4px tnum
+   btn "Done" 16.0,756.0 358.0x56.0 bg rgba(0, 0, 0, 0) fg rgb(22, 24, 31) ring rgb(22, 24, 31) 0px 0px 0px 1.5px inset r 4px 800 19px op 1 dis false
+   lamps 1: mini-lamp white 16.0,555.0 12.0x12.0 rgb(255, 244, 216)
+-- home-result 390 dark
+   sw 390/390 body rgb(14, 15, 20) chalk #0E0F14
+   root DIV.jset try-app jset-done 0.0,0.0 390.0x844.0
+   demo strip: none
+   .eyebrow "SQUAT" 62.0,-313.0 42.9x16.0 Anybody 700 88% 13px/16px ls 1.17px rgb(241, 239, 232) tnum
+   .sheet-title "1 of 1 reps with white lights." 16.0,587.0 358.0x64.0 Anybody 800 108% 28px/32px ls -0.28px rgb(241, 239, 232) tnum
+   .body "All white." 16.0,659.0 358.0x25.0 Atkinson Hyperlegible Next 400 100% 17px/25px ls normal rgb(241, 239, 232) tnum
+   .link "Keep this clip" 16.0,716.0 107.1x24.0 Atkinson Hyperlegible Next 600 100% 17px/24px ls normal rgb(241, 239, 232) ul 1.5px off 4px tnum
+   btn "Done" 16.0,756.0 358.0x56.0 bg rgba(0, 0, 0, 0) fg rgb(241, 239, 232) ring rgb(241, 239, 232) 0px 0px 0px 1.5px inset r 4px 800 19px op 1 dis false
+   lamps 1: mini-lamp white 16.0,555.0 12.0x12.0 rgb(255, 244, 216)
