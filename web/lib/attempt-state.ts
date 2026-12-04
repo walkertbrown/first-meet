@@ -43,10 +43,11 @@ export async function attemptState(db: Db, id: string, lifterId: string, withWai
   const [a] = await db.select().from(attempts).where(eq(attempts.id, id));
   if (!a) return { status: 404, error: 'no such attempt' };
   if (a.lifterId !== lifterId) return { status: 403, error: 'not your attempt' };
-  const m = (a.measures ?? {}) as { red_rep?: number; referee_unavailable?: boolean; spot_check?: { undone?: string; replaced?: string } };
+  const m = (a.measures ?? {}) as { red_rep?: number; referee_unavailable?: boolean; bar_lost?: boolean; spot_check?: { undone?: string; replaced?: string } };
   // 3.4d step 7: the bot couldn't look, so three whites. The attempt keeps no reason (a white has
   // none); the doubt is in its measures, and her screen shows it as `referee_unavailable`.
-  const reason = a.call === 'white' && m.referee_unavailable === true ? 'referee_unavailable' : a.reason;
+  // A (3.4d step 11, item 9): a lost-track bench never went to the bot; three whites, shown as `bar_lost`.
+  const reason = a.call !== 'white' ? a.reason : m.referee_unavailable === true ? 'referee_unavailable' : m.bar_lost === true ? 'bar_lost' : a.reason;
   return {
     status: 200,
     attempt: {

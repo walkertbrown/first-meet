@@ -8,11 +8,13 @@
 //     --frames <recut.py --out folder> --out tests/referee-bot/results/run-1.json [--holdout | --all] [--test red_white_white] [--only ID,...]
 // Run 1 skips the held-back attempts (holdout.json); --holdout runs only them; --all (the final runs) runs the whole set.
 // --test fakes only Anthropic's answers (lamps.ts's staging test answers), so the whole path runs with no key and no cost.
+// A (item 9, Walker, Dec 3): a bench whose bar track was lost (`press_late_why: lost`) is white by rule, never sent, as
+// in the product (bot.ts's lostTrack); its row says `by_rule: 'lost_track'` and has no calls.
 import { createHash } from 'node:crypto';
 import { readFileSync, writeFileSync, mkdirSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { execSync } from 'node:child_process';
-import { attemptWords, buildPrefix, makeClient } from '../../web/lib/referee/bot';
+import { attemptWords, buildPrefix, lostTrack, makeClient } from '../../web/lib/referee/bot';
 import { askLamps, lampAsker, MODEL, TEST_ANSWERS, type TestAnswers } from '../../web/lib/referee/lamps';
 import { refereeReasons } from '../../web/lib/reason-words';
 import { callOf } from '../../web/lib/lights';
@@ -58,6 +60,13 @@ async function main() {
     if (only ? !only.includes(a.id) : !all && holdout.includes(a.id) !== heldBack) continue;
     const got = frames.attempts[a.id];
     if (!got) throw new Error(`${a.id}: not in frames.json`);
+    if (lostTrack(a.command_times)) {
+      const white = ['white', 'white', 'white'] as const;
+      rows.push({ id: a.id, group: a.group, key: a.call, held_back: holdout.includes(a.id), eye_pause_s: a.eye_pause_s ?? null, frames: got.frames.length,
+        by_rule: 'lost_track', lights: [...white], call: 'white', cost_usd: 0, calls: [] });
+      console.log(`${a.id} (${a.call}): white by rule (lost track), not sent`);
+      continue;
+    }
     // the store the prefix reads: recut.py's JPEGs, each checked against its hash
     const store = {
       get: async (key: string) => {
@@ -98,7 +107,7 @@ async function main() {
   mkdirSync(dirname(outPath), { recursive: true });
   writeFileSync(outPath, JSON.stringify({
     calls_sha256: sha(setRaw), prompt_sha256: sha(readFileSync(join(__dirname, '../../web/lib/referee/prompt.md'))),
-    model: MODEL, test, runs: all ? 'all' : heldBack ? 'held_back' : only ? 'only' : 'run_1', commit, at: new Date().toISOString(),
+    model: MODEL, test, lost_track: 'white_by_rule', runs: all ? 'all' : heldBack ? 'held_back' : only ? 'only' : 'run_1', commit, at: new Date().toISOString(),
     cost_usd: +rows.reduce((s, r) => s + r.cost_usd, 0).toFixed(4), attempts: rows,
   }, null, 1));
 }

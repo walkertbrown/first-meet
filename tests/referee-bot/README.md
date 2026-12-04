@@ -266,6 +266,12 @@ python3 tests/referee-bot/score.py --set tests/referee-bot/calls.json --pauses r
 
 `CLIPS` holds `meet/<clip>.mp4`, `bench/<id>.webm` and `press/<id>.webm`, the paths in `calls.json`.
 
+**A (item 9, Walker's pick, Dec 3).** As in the product (bot.ts's `lostTrack`), a bench whose bar track was lost
+(`press_late_why: lost`) never goes to the bot: run.ts writes it as three whites by rule (`by_rule: lost_track`, no
+calls, $0) and the results file says `lost_track: white_by_rule`. score.py counts those rows as whites in every white
+and red line, so a lost-track sure red counts as missed, and in no lamps-sure, time or cache line. Its extra line checks
+that every lost-track bench, and nothing else, was white by rule. The finals are scored against "safe to switch on".
+
 ## The lines (step 11)
 
 Scored against the by-eye calls, where "either" agrees with anything. A failed attempt (no three

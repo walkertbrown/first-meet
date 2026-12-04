@@ -257,3 +257,44 @@ class SafeToSwitchOn(unittest.TestCase):
 
 if __name__ == '__main__':
     unittest.main()
+
+
+def by_rule(id_):
+    return {'id': id_, 'group': 'g', 'key': '?', 'by_rule': 'lost_track', 'lights': list(W), 'call': 'white', 'cost_usd': 0, 'calls': []}
+
+
+class RuleA(unittest.TestCase):
+    """Item 9 (Walker's A, Dec 3): lost-track benches white by rule, never sent, scored against "safe to switch on"."""
+    LINE = 'A: no lost-track bench sent to the bot, and nothing else kept from it'
+
+    def rows(self):
+        return [dict(r) for r in GOOD if r['id'] not in ('p1', 'lw')] + [by_rule('p1'), by_rule('lw')]
+
+    def safe_a(self, rows):
+        by = {a['id']: a for a in SET}
+        for r in rows:
+            r['key'] = by[r['id']]['call']
+        return {name: ok for name, ok, _ in score.safe_lines(rows, by, 'run', True)}
+
+    def test_by_rule_whites_ask_no_lamp_and_count_as_whites(self):
+        rows = self.rows()
+        got = self.safe_a(rows)
+        self.assertTrue(all(got.values()), got)
+        by = {a['id']: a for a in SET}
+        out, _ = score.lines(rows, by, 'run', True)
+        detail = {name: d for name, _, d in out}
+        # the lost-track sure red counts as missed; lamps and times are only the asked attempts'
+        self.assertIn('3 of 4', detail['majority red on 80% of sure reds'])
+        self.assertIn('of 21', detail['80% of lamps sure'])
+        self.assertIn('over 7 of 7', detail['median time to three lamps under 2 minutes'])
+
+    def test_a_lost_track_bench_sent_or_another_kept_back_fails_the_rule(self):
+        rows = self.rows()
+        rows[-1] = row('lw', W)
+        self.assertFalse(self.safe_a(rows)[self.LINE])
+        rows = self.rows()
+        rows[0] = by_rule('w1')
+        self.assertFalse(self.safe_a(rows)[self.LINE])
+
+    def test_the_rule_line_is_only_for_a_results_file_run_under_a(self):
+        self.assertNotIn(self.LINE, safe([dict(r) for r in GOOD]))

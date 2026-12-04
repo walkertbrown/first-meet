@@ -8,7 +8,7 @@
 // attempt on this device (`fm-bot-lit-<attempt>` in sessionStorage). Otherwise lit and settled.
 import { useEffect, useRef, useState } from 'react';
 import { reasonEyebrow, REASON_EYEBROW } from '@/lib/reason-words';
-import { UNAVAILABLE_SMALL } from '@/lib/referee/words';
+import { BAR_LOST_SMALL, UNAVAILABLE_SMALL } from '@/lib/referee/words';
 import { thock } from '@/lib/stage/thock';
 import type { BotLamp, BotSide } from '@/lib/referee/bot-view';
 
@@ -92,7 +92,7 @@ export function BotBoard({ attemptId, side, play = false, looking }: {
             );
           })}
         </ul>
-        {side.state === 'decided' && side.unavailable && lit === 3 && <p className="small bot-unavailable">{UNAVAILABLE_SMALL}</p>}
+        {side.state === 'decided' && side.unavailable && lit === 3 && <p className="small bot-unavailable">{side.barLost ? BAR_LOST_SMALL : UNAVAILABLE_SMALL}</p>}
       </div>
       <p className="sr" aria-live="polite">{said}</p>
     </>

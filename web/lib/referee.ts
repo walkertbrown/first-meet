@@ -140,7 +140,7 @@ export async function changeLights(db: Db, attemptId: string, refereeId: string,
       then jsonb_set(${was}, '{spot_check,replaced}', to_jsonb(${new Date().toISOString()}::text)) else ${was} end)`;
     const [u] = await tx.update(attempts).set({
       call, lights, reason, refereeId,
-      measures: sql`(${marked} - 'light_reasons' - 'red_rep' - 'referee_unavailable') || ${JSON.stringify({ referee_changed: true, ...(anyRed ? { light_reasons: reasons } : {}), ...(home && anyRed ? { red_rep: input.rep } : {}) })}::jsonb`,
+      measures: sql`(${marked} - 'light_reasons' - 'red_rep' - 'referee_unavailable' - 'bar_lost') || ${JSON.stringify({ referee_changed: true, ...(anyRed ? { light_reasons: reasons } : {}), ...(home && anyRed ? { red_rep: input.rep } : {}) })}::jsonb`,
     }).where(and(eq(attempts.id, attemptId), eq(attempts.status, 'judged'))).returning();
     if (!u) return null;
     await tx.insert(reviews).values({ attemptId, refereeId, lights, reason: reason ?? attemptReason(lights, reasons), note: input.note?.slice(0, 500) ?? null, kind: 'close_call' });

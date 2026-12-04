@@ -73,7 +73,7 @@ export function decidedText(d: Date, now = new Date()) {
 export type BotLamp = { light: Light; reason: ReasonCode | null; rep: number | null; note: string | null };
 export type BotSide =
   | { state: 'deciding' }
-  | { state: 'decided'; lamps: BotLamp[]; unavailable: boolean };
+  | { state: 'decided'; lamps: BotLamp[]; unavailable: boolean; barLost?: boolean };
 export type BotFrame = { n: number; tMs: number; key: string; command: string | null; judged: boolean };
 
 const LAMP_ORDER = ['left', 'head', 'right'] as const;
@@ -105,7 +105,9 @@ export async function botSide(db: Db, attemptId: string) {
 
 export function sideOf(review: { lights: Light[] | null; lampNotes: (string | null)[] | null; reason: string | null }, answers: unknown[] | null, m: Record<string, unknown> | null): BotSide {
   const unavailable = review.reason === 'referee_unavailable' || m?.referee_unavailable === true;
-  if (unavailable) return { state: 'decided', unavailable: true, lamps: [0, 1, 2].map(() => ({ light: 'white' as Light, reason: null, rep: null, note: null })) };
+  // A: a lost-track bench was white by rule, never sent (3.4d step 11, item 9)
+  const barLost = review.reason === 'bar_lost' || m?.bar_lost === true;
+  if (unavailable || barLost) return { state: 'decided', unavailable: true, ...(barLost && !unavailable ? { barLost: true } : {}), lamps: [0, 1, 2].map(() => ({ light: 'white' as Light, reason: null, rep: null, note: null })) };
   const lights = review.lights ?? ['white', 'white', 'white'];
   const byLamp = new Map<string, LampAnswer>();
   for (const x of answers ?? []) {

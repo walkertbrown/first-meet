@@ -80,8 +80,29 @@ const fast = (test: string | null) => (test === 'errors_30m' ? FAST_CLOCK : 1);
  * A test answer goes to the next close call or bench (3.4d step 14): the first to come in once it
  * was set, never one already waiting from before (on staging, old close calls wait for the test referee).
  */
+/**
+ * A (3.4d step 11, item 9; Walker, Dec 3): a bench whose bar track was lost never goes to the bot. The phone marks it on
+ * the late Press! (`press_late_why: lost`, 3.4b). All five wrong red lamps on the lost-track whites in run 1 again came
+ * back sure, so this is a routing rule, not words.
+ */
+export const lostTrack = (ct: Record<string, unknown> | null | undefined) => ct?.press_late_why === 'lost';
+const NOT_LOST = sql`coalesce(a.command_times ->> 'press_late_why', '') <> 'lost'`;
+
+/** With the bot on, a lost-track bench gets three whites by rule, with no referee job: "The bar was hard to follow…". */
+export async function landBarLost(db: Db): Promise<string[]> {
+  const rows = await db.execute<{ id: string }>(sql`
+    select a.id from ${attempts} a join ${meets} m on m.id = a.meet_id
+    where a.status = 'close_call' and m.kind <> 'sample' and not ${NOT_LOST}
+      and not exists (select 1 from ${refereeJobs} j where j.attempt_id = a.id and j.kind = 'lamps')
+    order by coalesce(a.judged_at, a.uploaded_at, a.created_at) asc limit 20`);
+  const landed: string[] = [];
+  for (const r of rows) if (await land(db, r.id, ['white', 'white', 'white'], [null, null, null], null, null, { bar_lost: true })) landed.push(r.id);
+  return landed;
+}
+
 export async function enqueue(db: Db, env: Record<string, string | undefined> = process.env): Promise<string[]> {
   const on = botOn(env);
+  if (on) await landBarLost(db);
   // the spot check's test answer is for the next spot-check job, never a close call
   const pending = await pendingTestAnswers(db, env);
   const test = pending === SPOT_TEST ? null : pending;
@@ -94,6 +115,7 @@ export async function enqueue(db: Db, env: Record<string, string | undefined> = 
     from ${attempts} a join ${meets} m on m.id = a.meet_id
     where a.status = 'close_call' and m.kind <> 'sample'
       and not exists (select 1 from ${refereeJobs} j where j.attempt_id = a.id and j.kind = 'lamps')
+      and ${NOT_LOST}
       ${on ? sql`` : sql`and ${came} >= ${since}`}
     order by ${came} asc
     limit ${on ? 20 : 1}`);
@@ -387,17 +409,17 @@ export async function doubt(db: Db, jobId: string, reason: DoubtReason, workerId
   if (!j?.attemptId) return false;
   await logEvent(db, 'referee_bot_doubt', { job_id: jobId, reason }, j.attemptId);
   console.log(JSON.stringify({ msg: 'referee bot doubt', job_id: jobId, reason }));
-  await land(db, j, ['white', 'white', 'white'], [null, null, null], null, null, { referee_unavailable: true, referee_doubt: reason });
+  await land(db, j.attemptId, ['white', 'white', 'white'], [null, null, null], null, null, { referee_unavailable: true, referee_doubt: reason });
   return true;
 }
 
 /** The lights land as a referee's do (step 5), from the bot: `by_bot`, the lamp notes, no referee. */
-async function land(db: Db, j: JobRow, lights: Light[], reasons: (string | null)[], rep: number | null, notes: (string | null)[] | null, extra: Record<string, unknown> = {}) {
-  const attemptId = j.attemptId!;
+async function land(db: Db, attemptId: string, lights: Light[], reasons: (string | null)[], rep: number | null, notes: (string | null)[] | null, extra: Record<string, unknown> = {}) {
   const call = callOf(lights);
   const anyRed = lights.includes('red');
   const reason = call === 'red' ? attemptReason(lights, reasons) : null;
   const unavailable = extra.referee_unavailable === true;
+  const barLost = extra.bar_lost === true;
   const saved = await db.transaction(async tx => {
     const [a] = await tx.select({ reason: attempts.reason, lifterId: attempts.lifterId, judgedAt: attempts.judgedAt, repsDeclared: attempts.repsDeclared })
       .from(attempts).where(eq(attempts.id, attemptId));
@@ -411,12 +433,12 @@ async function land(db: Db, j: JobRow, lights: Light[], reasons: (string | null)
     if (!u) return null;
     await tx.insert(reviews).values({
       attemptId, refereeId: null, lights, kind: 'close_call', byBot: true, lampNotes: notes,
-      reason: unavailable ? 'referee_unavailable' : reason ?? attemptReason(lights, reasons),
+      reason: unavailable ? 'referee_unavailable' : barLost ? 'bar_lost' : reason ?? attemptReason(lights, reasons),
     });
     return a;
   });
   if (!saved) return false;
-  await logEvent(db, 'referee_saved', { call, bot: true, doubt: unavailable || undefined, waited_s: saved.judgedAt ? Math.round((Date.now() - new Date(saved.judgedAt).getTime()) / 1000) : null }, attemptId);
+  await logEvent(db, 'referee_saved', { call, bot: true, doubt: unavailable || undefined, bar_lost: barLost || undefined, waited_s: saved.judgedAt ? Math.round((Date.now() - new Date(saved.judgedAt).getTime()) / 1000) : null }, attemptId);
   await publish(db, { kind: 'attempt', attempt_id: attemptId, lifter_id: saved.lifterId, status: 'judged' });
   // the bot's lights can give her a total or a bomb-out, as a referee's do: her clip is queued then (3.9 step 6)
   await clipAfterLights(db, attemptId);
@@ -567,7 +589,7 @@ async function finish(db: Db, j: JobRow, workerId: string, lamps: LampResult[], 
     .where(and(eq(refereeJobs.id, j.id), eq(refereeJobs.workerId, workerId), eq(refereeJobs.status, 'running'))).returning();
   if (!done) return 'gone' as const;
   await logEvent(db, 'referee_bot_lights', { job_id: j.id, lights, ms, sure: lamps.filter(l => l.answer.sure).length }, j.attemptId);
-  await land(db, done, lights, reasons, rep, lamps.map(l => l.answer.note));
+  if (done.attemptId) await land(db, done.attemptId, lights, reasons, rep, lamps.map(l => l.answer.note));
   return 'done' as const;
 }
 

@@ -9,6 +9,9 @@ export const botOn = (env: Record<string, string | undefined> = process.env) => 
 /** 3.4d step 7: what a lift the referee bot couldn't look at shows under its three whites. */
 export const UNAVAILABLE_SMALL = "The referee bot couldn't look at this one, so it counts.";
 
+/** 3.4d step 11, item 9 (Walker's A, Dec 3): a bench whose bar track was lost never goes to the bot. */
+export const BAR_LOST_SMALL = 'The bar was hard to follow in this video, so it counts.';
+
 const PERSON = {
   closeBody: 'A referee is looking at this one, usually within 15 minutes. You can take your next attempt while you wait.',
   benchTitle: 'To a referee',

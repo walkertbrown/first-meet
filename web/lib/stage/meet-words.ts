@@ -3,7 +3,7 @@
 import type { VoidWhy } from '@/lib/judge/bar-caller';
 import type { LampState } from '@/components/lamps';
 import { REASON_EYEBROW, reasonEyebrow, reasonSentence, spotSentence, type ReasonCode } from '@/lib/reason-words';
-import { refereeWords, UNAVAILABLE_SMALL } from '@/lib/referee/words';
+import { BAR_LOST_SMALL, refereeWords, UNAVAILABLE_SMALL } from '@/lib/referee/words';
 
 export const MEET_WORDS = {
   soft: { barbell: 'Bar is loaded.', home: 'Weights ready.' },
@@ -97,7 +97,8 @@ export function meetResult(a: { call: 'white' | 'red' | 'close' | null; lights: 
     // 5.34 (#home-press A): the Home overhead press has its own good-lift sentence
     const body = a.reps_declared ? (lift === 'bench' ? HOME_PRESS_WHITE : `All ${a.reps_declared} reps counted. A referee would pass that.`) : (WHITE_SENTENCE[lift] ?? WHITE_SENTENCE.squat);
     // 3.4d step 7: the referee bot couldn't run, so three whites with an honest line
-    return { title: 'Good lift', body, small: a.reason === 'referee_unavailable' ? UNAVAILABLE_SMALL : split, lamps };
+    // and A: a bench whose bar track was lost never went to the bot (3.4d step 11, item 9)
+    return { title: 'Good lift', body, small: a.reason === 'referee_unavailable' ? UNAVAILABLE_SMALL : a.reason === 'bar_lost' ? BAR_LOST_SMALL : split, lamps };
   }
   const code = (a.reason && a.reason in REASON_EYEBROW ? a.reason : 'depth') as ReasonCode;
   const home = !!a.reps_declared;

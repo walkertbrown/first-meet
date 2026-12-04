@@ -18,7 +18,7 @@ import { botQueue, botQueueLine, botSide } from '../../web/lib/referee/bot-view'
 import { changeLights } from '../../web/lib/referee';
 import { attemptState } from '../../web/lib/attempt-state';
 import { meetResult } from '../../web/lib/stage/meet-words';
-import { UNAVAILABLE_SMALL } from '../../web/lib/referee/words';
+import { BAR_LOST_SMALL, UNAVAILABLE_SMALL } from '../../web/lib/referee/words';
 import { lifters, meets } from '../../web/db/schema';
 import { freshDb, MemStore, seed, URL_ } from './setup';
 
@@ -121,6 +121,35 @@ describe.skipIf(!URL_)('the referee bot', () => {
     expect(await job(made[0])).toMatchObject({ attemptId: a1, status: 'waiting_frames', testAnswers: 'red_white_white' });
     expect(await enqueue(db, STAGING)).toEqual([]);
     expect((await db.select().from(refereeJobs).where(eq(refereeJobs.attemptId, a2)))).toHaveLength(0);
+  });
+
+  it('A (3.4d step 11, item 9): a lost-track bench never makes a referee job; with the bot on it is three whites by rule', async () => {
+    // off: a test answer goes to the next bench that isn't lost, and the lost one waits for a person
+    await setSetting(db, TEST_ANSWERS_KEY, 'red_white_white');
+    const lost = await closeCall('bench');
+    await db.update(attempts).set({ commandTimes: { loaded: 200, start: 1000, press_late: 3294, rack: 4397, press_late_why: 'lost' } as unknown as Record<string, number> })
+      .where(eq(attempts.id, lost));
+    const be = await closeCall('bench');
+    const made = await enqueue(db, STAGING);
+    expect(made).toHaveLength(1);
+    expect(await job(made[0])).toMatchObject({ attemptId: be });
+    expect(await attempt(lost)).toMatchObject({ status: 'close_call' });
+    // on, with a key: still no job for it, and it lands white with A's line
+    expect(await enqueue(db, { REFEREE_BOT: 'on', ANTHROPIC_API_KEY: 'test-only' })).toEqual([]);
+    expect(await db.select().from(refereeJobs).where(eq(refereeJobs.attemptId, lost))).toHaveLength(0);
+    const a = await attempt(lost);
+    expect(a).toMatchObject({ status: 'judged', call: 'white', lights: ['white', 'white', 'white'], reason: null });
+    expect(a.measures).toMatchObject({ referee: true, bar_lost: true });
+    expect(a.measures).not.toHaveProperty('referee_unavailable');
+    const [r] = await db.select().from(reviews).where(eq(reviews.attemptId, lost));
+    expect(r).toMatchObject({ reason: 'bar_lost', refereeId: null, kind: 'close_call' });
+    const st = await attemptState(db, lost, a.lifterId);
+    const s = (st as Extract<typeof st, { status: 200 }>).attempt;
+    expect(s).toMatchObject({ call: 'white', reason: 'bar_lost' });
+    expect(meetResult(s)).toMatchObject({ title: 'Good lift', small: BAR_LOST_SMALL });
+    expect(BAR_LOST_SMALL).toBe('The bar was hard to follow in this video, so it counts.');
+    const side = await botSide(db, lost);
+    expect(side?.side).toMatchObject({ state: 'decided', unavailable: true, barLost: true });
   });
 
   it('with REFEREE_BOT on, every close call and bench gets a job; with no key each is doubt at once: three whites', async () => {

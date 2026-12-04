@@ -12,6 +12,10 @@ alone, and the lamps that differ between the two are counted.
 Every group is scored twice: on step 11's lines, and on "safe to switch on" (3.4d step 11, Run 1 again's miss, item
 7: no majority red on any sure white, half the sure reds caught). Exit code 0 if every line passes, 3 if only "safe to
 switch on" passes, 1 if that fails too.
+
+A results file run under A (item 9, Walker's pick, Dec 3) says `lost_track: white_by_rule`: every lost-track bench is
+three whites by rule and never sent. Those rows count as whites in every white and red line (so a lost-track sure red
+counts as missed), and in no lamps-sure, time or cache line, since no lamp was asked. One more line checks the rule held.
 """
 import argparse
 import hashlib
@@ -84,10 +88,25 @@ def cache_ok(row):
     return True, ''
 
 
-def lines(rows, set_by_id, label):
+def by_rule(r):
+    return r.get('by_rule') == 'lost_track'
+
+
+def rule_line(rows, set_by_id):
+    """A (item 9): every lost-track bench white by rule with no call, and no other attempt kept from the bot."""
+    sent_lost = [r['id'] for r in rows if bench(set_by_id[r['id']]) and lost(set_by_id[r['id']])
+                 and (not by_rule(r) or r.get('calls') or r.get('lights') != ['white'] * 3)]
+    kept = [r['id'] for r in rows if by_rule(r) and not (bench(set_by_id[r['id']]) and lost(set_by_id[r['id']]))]
+    n = sum(1 for r in rows if by_rule(r))
+    return ('A: no lost-track bench sent to the bot, and nothing else kept from it', not sent_lost and not kept,
+            f'{n} white by rule; sent: {", ".join(sent_lost) or "none"}; kept back wrongly: {", ".join(kept) or "none"}')
+
+
+def lines(rows, set_by_id, label, rule_a=False):
     """Every line of step 11 on these rows. Returns (results, notes): results is [(name, passed, detail)]."""
     out = []
     notes = []
+    asked = [r for r in rows if not by_rule(r)]  # A's by-rule whites asked no lamp
     sure = [r for r in rows if r['key'] != 'either']
     call = {r['id']: r.get('call') for r in rows}  # None on a failed attempt (no three lamps)
 
@@ -130,20 +149,20 @@ def lines(rows, set_by_id, label):
     out.append(('85% of attempts agree', len(agree) >= 0.85 * len(rows), f'{len(agree)} of {len(rows)} ({100 * len(agree) / max(1, len(rows)):.1f}%)'))
 
     # 4. at least 80% of lamps sure (a failed attempt's three lamps count as not sure)
-    lamps = [a for r in rows for a in (r.get('answers') or [])]
-    n_lamps = 3 * len(rows)
+    lamps = [a for r in asked for a in (r.get('answers') or [])]
+    n_lamps = 3 * len(asked)
     sure_lamps = sum(1 for a in lamps if a.get('sure') is True)
     out.append(('80% of lamps sure', sure_lamps >= 0.8 * n_lamps, f'{sure_lamps} of {n_lamps} ({100 * sure_lamps / max(1, n_lamps):.1f}%)'))
 
     # 5. median time from frames ready to three lamps under 2 minutes
-    times = [r['ms'] for r in rows if 'ms' in r]
+    times = [r['ms'] for r in asked if 'ms' in r]
     med = statistics.median(times) if times else math.inf
-    out.append(('median time to three lamps under 2 minutes', len(times) == len(rows) and med < MEDIAN_LIMIT_MS,
-                f'median {med / 1000:.1f} s over {len(times)} of {len(rows)}'))
+    out.append(('median time to three lamps under 2 minutes', len(times) == len(asked) and med < MEDIAN_LIMIT_MS,
+                f'median {med / 1000:.1f} s over {len(times)} of {len(asked)}'))
 
     # 6. the cache works on every attempt
     bad = []
-    for r in rows:
+    for r in asked:
         ok, why = cache_ok(r)
         if not ok:
             bad.append(f'{r["id"]} ({why})')
@@ -163,6 +182,8 @@ def lines(rows, set_by_id, label):
     leaks = [r['id'] for r in rows if (lost(set_by_id[r['id']]) or pause_lost(set_by_id[r['id']]))
              and any(m.startswith(LOST_FORBIDDEN) for m in r.get('measured') or [])]
     out.append(('no pause figure or sinking line on a lost bar', not leaks, f'{len(leaks)}: {", ".join(leaks) or "none"}'))
+    if rule_a:
+        out.append(rule_line(rows, set_by_id))
 
     # 3.4d step 11, item 108: "Press! inside a stuck stretch" counts like any bench, and the results name it
     for r in rows:
@@ -180,11 +201,11 @@ def lines(rows, set_by_id, label):
 
 # 3.4d step 11, Run 1 again's miss, item 7: the lines of "safe to switch on" it shares with step 11's
 SAFE_SHARED = ('80% of lamps sure', 'median time to three lamps under 2 minutes', 'the cache works on every attempt',
-               'cost written matches the tokens')
+               'cost written matches the tokens', 'A: no lost-track bench sent to the bot, and nothing else kept from it')
 EITHER_NAMED_S = 0.4
 
 
-def safe_lines(rows, set_by_id, label):
+def safe_lines(rows, set_by_id, label, rule_a=False):
     """"Safe to switch on" (3.4d step 11, Run 1 again's miss, item 7), on these rows. Returns [(name, passed, detail)].
 
     No majority red on any sure white (none allowed, held back or not), and none on a lost-track white; a majority red
@@ -205,7 +226,7 @@ def safe_lines(rows, set_by_id, label):
         got = [r for r in rs if call[r['id']] == 'red']
         need = math.ceil(0.5 * len(rs))
         out.append((name, len(got) >= need, f'{len(got)} of {len(rs)} (need {need}); missed: {", ".join(r["id"] for r in rs if call[r["id"]] != "red") or "none"}'))
-    shared, _ = lines(rows, set_by_id, label)
+    shared, _ = lines(rows, set_by_id, label, rule_a)
     out.extend(x for x in shared if x[0] in SAFE_SHARED)
     return out
 
@@ -309,8 +330,11 @@ def main():
         groups = [('whole set' if final else 'run', counted)]
         if final:
             groups.append(('held back', [r for r in counted if r['id'] in held]))
+        rule_a = res.get('lost_track') == 'white_by_rule'
+        if rule_a:
+            print('   (A, item 9: lost-track benches white by rule, never sent)')
         for label, rs in groups:
-            res_lines, notes = lines(rs, set_by_id, label)
+            res_lines, notes = lines(rs, set_by_id, label, rule_a)
             print(f'   -- {label}: {len(rs)} attempts')
             for name, ok, detail in res_lines:
                 print(f'   {"pass" if ok else "FAIL"}  {name}: {detail}')
@@ -318,7 +342,7 @@ def main():
             for n in notes:
                 print(f'   note: {n}')
             print(f'   -- {label}, "safe to switch on"')
-            for name, ok, detail in safe_lines(rs, set_by_id, label):
+            for name, ok, detail in safe_lines(rs, set_by_id, label, rule_a):
                 print(f'   {"pass" if ok else "FAIL"}  {name}: {detail}')
                 safe &= ok
             named = named_red_lamps(rs, set_by_id)
