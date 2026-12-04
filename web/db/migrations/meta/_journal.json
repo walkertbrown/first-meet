@@ -127,6 +127,13 @@
       "when": 1796345259742,
       "tag": "0017_sets_once",
       "breakpoints": true
+    },
+    {
+      "idx": 18,
+      "version": "7",
+      "when": 1796360344185,
+      "tag": "0018_sessions_open_once",
+      "breakpoints": true
     }
   ]
 }

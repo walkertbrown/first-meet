@@ -2,14 +2,14 @@
 //   {op: 'set', movement, setNo, kind, weight, repsTarget, repsDone, feel?}  a set done (or corrected)
 //   {op: 'feel', movement, feel}                                           "How did that feel?"
 //   {op: 'skip_film'}                                                      "Not today" (5.17)
-//   {op: 'judged', movement, weight, lights}                               a judged set's lights; answers its id,
+//   {op: 'judged', movement, lights}                                       a judged set's lights (the weight is the plan's); answers its id,
 //                                                                          allWhite, and raised/cap/capWeight
 //   {op: 'clip', judged_id, type}                                          "Keep this clip": a signed PUT link
 //   {op: 'clip_done', judged_id, type}                                     the clip is up: kept on the judged set
 //   {op: 'finish', hurt}                                                   "Finish session"
 import { db, hasDb } from '@/db';
 import type { RepLight } from '@/db/schema';
-import { HURTS, finishSession, keepJudgedClip, logFeel, logSet, ownJudged, ownSession, parseSet, saveJudged, skipFilm } from '@/lib/training';
+import { HURTS, checkSet, finishSession, judgedTarget, keepJudgedClip, loadTraining, logFeel, logSet, ownJudged, ownSession, parseSet, saveJudged, skipFilm } from '@/lib/training';
 import { extOf, hasR2, keys, r2 } from '@/lib/r2';
 import { trainingLifter } from '@/lib/training-http';
 import type { Feel, Hurt } from '@/lib/program';
@@ -45,7 +45,10 @@ export async function POST(req: Request, { params }: { params: Promise<{ id: str
   if (late) return bad('that session is closed', 409);
   switch (b.op) {
     case 'set': {
-      const s = parseSet(b);
+      // the weight is the program's, never the phone's (NerdCider, phase 7, item 1)
+      const parsed = parseSet(b);
+      const t = parsed && await loadTraining(db(), l.id);
+      const s = parsed && t ? checkSet(t, row, parsed) : null;
       if (!s) return bad('that set doesn’t look right');
       await logSet(db(), row.id, s);
       return Response.json({ ok: true });
@@ -62,8 +65,11 @@ export async function POST(req: Request, { params }: { params: Promise<{ id: str
     case 'judged': {
       const lights = parseLights(b.lights);
       if (!lights || !lights.length || typeof b.movement !== 'string') return bad('no lights to save');
-      const w = typeof b.weight === 'number' ? b.weight : null;
-      const j = await saveJudged(db(), l.id, row.id, { movement: b.movement, weight: w, lights });
+      // today's judged lift at the weight the program set, whatever the phone says (item 1)
+      const t = await loadTraining(db(), l.id);
+      const want = t && judgedTarget(t, row, b.movement);
+      if (!want || lights.length > want.most) return bad('that isn’t today’s judged set');
+      const j = await saveJudged(db(), l.id, row.id, { movement: want.movement, weight: want.weight, lights });
       return Response.json({ ok: true, id: j.id, allWhite: j.allWhite, raised: j.raised, cap: j.cap, capWeight: j.capWeight });
     }
     case 'clip':

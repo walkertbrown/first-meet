@@ -8,10 +8,11 @@ import type { RepLight } from '@/db/schema';
 import { easternDay } from '@/lib/next-block';
 import { demoMeet, newCornerToken, cleanCardName, DEMO_HOME_WEIGHTS, DEMO_CAPS } from '@/lib/demo';
 import {
-  DAYS, blockStartFor, blockWeek, dayOn, meetPlan, nextDay, planSession, runScript,
+  DAYS, blockStartFor, blockWeek, dayOn, finderNext, finderStart, meetPlan, nextDay, planSession, runScript,
   type Day, type DoneSession, type Feel, type Hurt, type JudgedRow, type LoggedRow, type Profile, type SessionPlan, type SetKind,
 } from '@/lib/program';
 import { LIFTS, type Units } from '@/lib/meet';
+import program from '../../content/program.json';
 import type { Lift } from '@/db/schema';
 
 export type LifterRow = typeof lifters.$inferSelect;
@@ -108,8 +109,12 @@ function nextSessionDay(t: Training, week: number, today: string, days: number[]
 export async function startSession(db: Db, t: Training, week: number, day: Day, now = new Date()) {
   const open = t.rows.find(r => !r.doneAt && r.week === week && r.day === day);
   if (open) return open;
-  const [row] = await db.insert(sessions).values({ lifterId: t.lifter.id, week, day, scheduledFor: easternDay(now), startedAt: now }).returning();
-  return row;
+  // two starts at once: the unique index (0018) lets one in, and the other opens that one
+  const [row] = await db.insert(sessions).values({ lifterId: t.lifter.id, week, day, scheduledFor: easternDay(now), startedAt: now })
+    .onConflictDoNothing({ target: [sessions.lifterId, sessions.week, sessions.day], where: sql`done_at is null` }).returning();
+  if (row) return row;
+  const [won] = await db.select().from(sessions).where(and(eq(sessions.lifterId, t.lifter.id), eq(sessions.week, week), eq(sessions.day, day), isNull(sessions.doneAt)));
+  return won;
 }
 
 /** The plan for a session row: from what she'd done before it started. */
@@ -132,6 +137,51 @@ export function parseSet(b: Record<string, unknown>): SetInput | null {
     movement, setNo, kind: b.kind, weight: num(b.weight, 0, 2000), repsTarget: num(b.repsTarget, 0, 50),
     repsDone: num(b.repsDone, 0, 50), feel: isFeel(b.feel) ? b.feel : null,
   };
+}
+
+/**
+ * The server's own say on a set (NerdCider, phase 7 check, item 1): the weight comes from the program,
+ * never from the phone, since logged and judged sets feed her cap (3.8) and her next weights (4.3).
+ * A set of a movement that isn't in this session, a set number past the plan, or a finder set the
+ * finder wouldn't give is refused (null). The weight is the plan's for that set; a finder set's is
+ * the finder's from her earlier answers this session; "Too heavy to start" is the finder's start.
+ */
+export function checkSet(t: Training, row: SessionRow, s: SetInput): SetInput | null {
+  const plan = planFor(t, row);
+  if (!plan) return null;
+  let m = plan.moves.find(x => x.movement === s.movement);
+  // 4.4 step 7: a Barbell deadlift on dumbbells can try the bar at the finder's start again
+  if (!m && s.movement === 'deadlift') {
+    const dbs = plan.moves.find(x => x.barRetry && x.lift === 'deadlift');
+    const start = dbs && finderStart(t.profile, 'deadlift');
+    if (dbs && start != null) m = { ...dbs, movement: 'deadlift', finder: true, barRetry: false, sets: [{ kind: 'finder', reps: program.finder.reps, weight: start }] };
+  }
+  if (!m) return null;
+  if (m.finder) {
+    if (s.kind === 'too_heavy') return s.setNo === 1 ? { ...s, weight: m.sets[0].weight, repsDone: 0 } : null;
+    if (s.kind !== 'finder' || !m.lift) return null;
+    const earlier = (t.setsBySession.get(row.id) ?? [])
+      .filter(r => r.movement === s.movement && r.kind === 'finder' && r.setNo < s.setNo)
+      .sort((a, b) => a.setNo - b.setNo);
+    if (earlier.length !== s.setNo - 1) return null;
+    const w = s.setNo === 1 ? m.sets[0].weight : finderNext(t.profile, m.lift, earlier.map(r => ({ weight: r.weight, feel: r.feel })));
+    if (w === null) return null;
+    return { ...s, weight: w, repsDone: s.repsDone === null ? null : Math.min(s.repsDone, program.finder.reps) };
+  }
+  const want = m.sets[s.setNo - 1];
+  if (!want || s.kind !== want.kind) return null;
+  const most = want.kind === 'last' || want.reps === null ? 20 : want.reps;
+  return { ...s, weight: want.weight, repsTarget: want.reps, repsDone: s.repsDone === null ? null : Math.min(s.repsDone, most) };
+}
+
+/** A judged set's movement and weight, from the session's plan (5.17): today's judged lift, at the weight
+ *  of its last set; null when that movement isn't today's judged lift. */
+export function judgedTarget(t: Training, row: SessionRow, movement: string): { movement: string; weight: number | null; most: number } | null {
+  const plan = planFor(t, row);
+  const m = plan?.judged ? plan.moves.find(x => x.lift === plan.judged && !x.finder) : null;
+  if (!m || m.movement !== movement) return null;
+  const last = m.sets[m.sets.length - 1];
+  return { movement: m.movement, weight: last.weight, most: last.reps ?? 20 };
 }
 
 /** A session she can still log to: hers, and not finished more than a day ago. */

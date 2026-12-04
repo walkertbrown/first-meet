@@ -112,7 +112,11 @@ export const sessions = pgTable('sessions', {
   doneAt: at('done_at'),
   hurt: text('hurt').$type<'none' | 'knee' | 'back' | 'shoulder' | 'hip_or_wrist' | 'other'>(),
   skippedFilm: boolean('skipped_film').notNull().default(false),
-}, t => [index('sessions_lifter').on(t.lifterId, t.week, t.day)]);
+}, t => [
+  index('sessions_lifter').on(t.lifterId, t.week, t.day),
+  // one open session per day: two "Start session" taps at once made two (NerdCider, phase 7, item 3)
+  uniqueIndex('sessions_open_once').on(t.lifterId, t.week, t.day).where(sql`done_at is null`),
+]);
 
 export const sets = pgTable('sets', {
   id: id(),

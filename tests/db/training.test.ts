@@ -4,8 +4,8 @@ import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { eq } from 'drizzle-orm';
 import type { Db } from '../../web/db';
 import { sessions, sets } from '../../web/db/schema';
-import { meetPlan } from '../../web/lib/program';
-import { finishSession, jumpToWeek, loadTraining, logSet, saveJudged, startSession, startTrainingDemo, todayPlace } from '../../web/lib/training';
+import { finderNext, meetPlan } from '../../web/lib/program';
+import { checkSet, finishSession, judgedTarget, jumpToWeek, loadTraining, logSet, planFor, saveJudged, startSession, startTrainingDemo, todayPlace } from '../../web/lib/training';
 import { freshDb, URL_ } from './setup';
 
 describe.skipIf(!URL_)('training store', () => {
@@ -80,5 +80,53 @@ describe.skipIf(!URL_)('training store', () => {
       expect([plan.squat.cap, plan.bench.cap, plan.deadlift.cap]).toEqual(caps);
       expect([plan.squat.opener, plan.bench.opener, plan.deadlift.opener]).toEqual(openers);
     }
+  });
+  it('the server sets the weight from the program, never the phone (NerdCider, phase 7, item 1)', async () => {
+    const now = new Date('2026-12-03T20:00:00Z');
+    const l = await startTrainingDemo(db, { cardName: 'Bo' }, now);
+    await jumpToWeek(db, (await loadTraining(db, l.id))!, 5, now);
+    let t = (await loadTraining(db, l.id))!;
+    const s = await startSession(db, t, 5, 'A', now);
+    t = (await loadTraining(db, l.id))!;
+    const row = t.rows.find(r => r.id === s.id)!;
+    const squat = planFor(t, row)!.moves.find(m => m.movement === 'squat')!;
+    const want = squat.sets.at(-1)!.weight;
+    // the judged set: today's judged lift at its last set's weight; anything else is refused
+    expect(judgedTarget(t, row, 'squat')).toEqual({ movement: 'squat', weight: want, most: squat.sets.at(-1)!.reps });
+    expect(judgedTarget(t, row, 'zz_not_a_lift')).toBeNull();
+    expect(judgedTarget(t, row, 'bench')).toBeNull();
+    // a logged set: a made-up 2000 becomes the plan's weight; past the plan, another kind or movement: refused
+    const set = { movement: 'squat', setNo: 1, kind: squat.sets[0].kind, weight: 2000, repsTarget: 50, repsDone: 50 };
+    expect(checkSet(t, row, set)).toMatchObject({ weight: squat.sets[0].weight, repsTarget: squat.sets[0].reps, repsDone: squat.sets[0].reps });
+    expect(checkSet(t, row, { ...set, setNo: squat.sets.length + 1 })).toBeNull();
+    expect(checkSet(t, row, { ...set, kind: 'finder' })).toBeNull();
+    expect(checkSet(t, row, { ...set, movement: 'zz_not_a_lift' })).toBeNull();
+  });
+
+  it('a finder set\'s weight is the finder\'s from her answers this session (item 1)', async () => {
+    const now = new Date('2026-12-03T20:00:00Z');
+    const l = await startTrainingDemo(db, { cardName: 'Cid' }, now);
+    let t = (await loadTraining(db, l.id))!;
+    const s = await startSession(db, t, 1, 'A', now);
+    t = (await loadTraining(db, l.id))!;
+    const row = t.rows.find(r => r.id === s.id)!;
+    const start = planFor(t, row)!.moves.find(m => m.movement === 'squat')!.sets[0].weight;
+    const f = { movement: 'squat', setNo: 1, kind: 'finder' as const, weight: 999, repsTarget: 8, repsDone: 8, feel: 'easy' as const };
+    expect(checkSet(t, row, f)).toMatchObject({ weight: start });
+    expect(checkSet(t, row, { ...f, setNo: 2 })).toBeNull(); // no set 1 yet
+    await logSet(db, s.id, checkSet(t, row, f)!);
+    t = (await loadTraining(db, l.id))!;
+    const next = finderNext(t.profile, 'squat', [{ weight: start, feel: 'easy' }]);
+    expect(next).not.toBeNull();
+    expect(checkSet(t, row, { ...f, setNo: 2, weight: 5 })).toMatchObject({ weight: next });
+  });
+
+  it('two "Start session" taps at once open one session (item 3)', async () => {
+    const now = new Date('2026-12-03T20:00:00Z');
+    const l = await startTrainingDemo(db, { cardName: 'Dee' }, now);
+    const t = (await loadTraining(db, l.id))!;
+    const [a, b, c] = await Promise.all([startSession(db, t, 1, 'A', now), startSession(db, t, 1, 'A', now), startSession(db, t, 1, 'A', now)]);
+    expect(new Set([a.id, b.id, c.id]).size).toBe(1);
+    expect(await db.select().from(sessions).where(eq(sessions.lifterId, l.id))).toHaveLength(1);
   });
 });
