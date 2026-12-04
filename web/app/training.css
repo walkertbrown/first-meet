@@ -94,7 +94,10 @@
 .jset.jset-done { background: var(--chalk); overflow-y: auto; }
 .jset-slow { position: absolute; left: 16px; right: 16px; bottom: 96px; z-index: 4; color: var(--stage-ink-2); text-align: center; }
 /* an open Home set (weeks 8–11): "Done" in the thumb zone, under the commands */
-.jset-stop { position: absolute; left: 16px; right: 16px; bottom: max(24px, env(safe-area-inset-bottom)); z-index: 5; }
+.jset-stop { position: absolute; left: 16px; right: 16px; width: auto; bottom: max(24px, env(safe-area-inset-bottom)); z-index: 5; }
+.btn.ghost.jset-stop, .btn.ghost.jset-stop:hover, .btn.ghost.jset-stop:active { color: var(--stage-ink); background: rgb(10 11 14 / .35); box-shadow: inset 0 0 0 1.5px var(--stage-ink); }
+/* the stage ghost (LookieBot, phase 7 look check, drift 3): inside the gutters, REC clear above it */
+.stage:has(.jset-stop) .rec { bottom: calc(max(24px, env(safe-area-inset-bottom)) + 72px); }
 .jset-norep { position: absolute; inset: auto 0 0; z-index: 6; display: flex; flex-direction: column; gap: 12px; padding: 24px 16px max(24px, env(safe-area-inset-bottom)); background: var(--chalk); border-radius: 12px 12px 0 0; }
 .jset-norep .body { margin: 0; }
 .jset-msg { display: flex; flex-direction: column; gap: 16px; }

@@ -30,6 +30,8 @@
 /* ---------- The stage over the panel ---------- */
 .try-app { height: var(--vh); background: var(--chalk); }
 .try-stagecol { height: 100%; display: flex; flex-direction: column; }
+/* the judged set's result hides the stage (LookieBot, phase 7 look check, drift 1) */
+.try-stagecol[hidden] { display: none; }
 .try-stagecol .stage { flex: 1; min-height: 0; container-type: size; }
 /* A stage wider than tall (a phone on its side, look 4a): the command also fits the height. */
 @container (orientation: landscape) {
