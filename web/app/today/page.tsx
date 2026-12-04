@@ -6,7 +6,7 @@ import { AppFrame } from '@/components/app-frame';
 import { LiftIcon } from '@/components/chrome';
 import { longDayWords } from '@/lib/join';
 import { easternDay } from '@/lib/next-block';
-import { recipeFor } from '@/lib/recipes';
+import { COMING_SOON, todayRecipe } from '@/lib/recipes';
 import { currentViewer } from '@/lib/roles';
 import { flightWeek, loadTraining, meetOf, meetWeekend, todayPlace } from '@/lib/training';
 import { TODAY_WORDS as W, SESSION_WORDS, moveIcon, moveName, setsLine } from '@/lib/training-words';
@@ -33,7 +33,8 @@ export default async function TodayPage() {
   if (place.kind === 'after' || (weekend && today >= weekend.opens && today <= weekend.closes)) redirect('/platform');
   const week = place.kind === 'session' || place.kind === 'rest' ? place.week : 12;
   const flight = await flightWeek(db(), t.lifter, week, now);
-  const recipe = recipeFor(Math.max(1, Math.min(12, week)));
+  const todays = todayRecipe(Math.max(1, Math.min(12, week)));
+  const recipe = todays?.recipe;
   const p = t.profile;
 
   return (
@@ -116,9 +117,10 @@ export default async function TodayPage() {
         <section className="card recipe-mini" aria-label="This week’s recipe">
           <p className="eyebrow">{`WEEK ${recipe.week} RECIPE`}</p>
           <p className="strong">{recipe.dish}</p>
-          <p className="hangul small" lang="ko">{recipe.hangul}</p>
+          {recipe.hangul && <p className="hangul small" lang="ko">{recipe.hangul}</p>}
           <p className="small">{W.recipeProtein(recipe.protein_g)}</p>
           <Link className="link" href={`/recipes/${recipe.week}`}>{W.openRecipe}</Link>
+          {todays?.comingSoon && <p className="small">{COMING_SOON.under}</p>}
         </section>
       )}
     </AppFrame>
