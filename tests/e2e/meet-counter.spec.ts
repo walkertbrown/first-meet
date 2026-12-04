@@ -2,8 +2,9 @@
 // words, out of the HUD. LookieBot's done, at "20 / 20", at six sizes: one line at 44 px; 16 px under the command's
 // line box (at least 12 px from its text); over no HUD text, control, REC or the credit; the label column, the X and
 // the sound toggle as they are with no counter; no tick with motion off.
-// The demo's sample declares 10 reps, so its counter shows while the sample lifts. Once it shows, the footage is
-// paused so the stage holds still while it's measured at each size.
+// The counter is a Home lift's (meet-attempt.tsx: home && reps declared), so the demo card picks Home; a sample
+// standing in for a Home attempt is judged on the clip's reps (1, content/samples), so it shows "n / 1" while the
+// sample lifts. Once it shows, the footage is paused so the stage holds still while it's measured at each size.
 import { expect, test } from './fixtures';
 
 // [width, height, least gap from the command's text]. At 1280x800 the command is at its 112 px cap, and its text box
@@ -15,6 +16,7 @@ test('the meet\'s counter at "20 / 20" sits centred under the command words and 
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto('/demo');
   await page.getByLabel('Name on your card').fill('Maria Delgado-Okafor');
+  await page.getByRole('radio', { name: 'Home' }).check();
   await page.getByRole('button', { name: 'Start the demo meet' }).click();
   // the welcome sheet opens over the platform: wait for it, then close it (a click before hydration does nothing)
   await expect(page).toHaveURL(/\/platform\?welcome=1$/, { timeout: 30_000 });
@@ -34,7 +36,7 @@ test('the meet\'s counter at "20 / 20" sits centred under the command words and 
   const counter = page.locator('.stage > .meet-reps');
   await expect(counter).toBeVisible({ timeout: 60_000 });
   await expect(page.locator('.meet-hud .meet-reps')).toHaveCount(0);
-  await expect(counter).toHaveText(/^\d+ \/ 10$/);
+  await expect(counter).toHaveText(/^\d+ \/ \d+$/);
   // hold the stage still: pause the footage, and keep a copy of the counter set to the widest count
   await page.evaluate(() => {
     document.querySelectorAll('video').forEach(v => v.pause());
