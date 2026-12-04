@@ -23,7 +23,7 @@ const MAX_PARTS = Math.ceil(MAX_CLIP_BYTES / PART_BYTES); // a 90 s Home attempt
 // would throw on it (a 500).
 const noAttempt = () => ({ status: 404, error: 'no such attempt' }) as Fail;
 async function own(db: Db, attemptId: string, lifterId: string) {
-  if (!/^[0-9a-f-]{36}$/i.test(attemptId)) return noAttempt();
+  if (!/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(attemptId)) return noAttempt();
   const [a] = await db.select().from(attempts).where(and(eq(attempts.id, attemptId)));
   if (!a || a.lifterId !== lifterId) return noAttempt();
   return a;

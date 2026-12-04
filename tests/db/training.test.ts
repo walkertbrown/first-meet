@@ -4,8 +4,8 @@ import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { eq } from 'drizzle-orm';
 import type { Db } from '../../web/db';
 import { sessions, sets } from '../../web/db/schema';
-import { finderNext, meetPlan } from '../../web/lib/program';
-import { checkSet, finishSession, judgedCount, keepJudgedClip, markClipOfferSwept, offerJudgedClip, staleClipOffers, judgedTarget, jumpToWeek, loadTraining, logSet, planFor, saveJudged, startSession, startTrainingDemo, todayPlace } from '../../web/lib/training';
+import { finderNext, finderStart, meetPlan } from '../../web/lib/program';
+import { checkSet, finishSession, ownJudged, ownSession, parseSet, judgedCount, keepJudgedClip, markClipOfferSwept, offerJudgedClip, staleClipOffers, judgedTarget, jumpToWeek, loadTraining, logSet, planFor, saveJudged, startSession, startTrainingDemo, todayPlace } from '../../web/lib/training';
 import { freshDb, URL_ } from './setup';
 
 describe.skipIf(!URL_)('training store', () => {
@@ -144,6 +144,70 @@ describe.skipIf(!URL_)('training store', () => {
     await logSet(db, s.id, checkSet(t, row, { movement: 'deadlift', setNo: 1, kind: dl.sets[0].kind, weight: null, repsTarget: null, repsDone: 5 })!);
     t = (await loadTraining(db, l.id))!;
     expect(checkSet(t, row, th)).toBeNull();
+  });
+
+  it('the bar retry is reached from the dumbbell deadlift, and pulling it puts her deadlift back on the bar (3ad5be0 fail 1)', async () => {
+    const now = new Date('2026-12-03T20:00:00Z');
+    const l = await startTrainingDemo(db, { cardName: 'Fay' }, now);
+    await jumpToWeek(db, (await loadTraining(db, l.id))!, 5, now);
+    let t = (await loadTraining(db, l.id))!;
+    // day B has the deadlift: "Too heavy to start" puts her on dumbbells
+    let s = await startSession(db, t, 5, 'B', now);
+    t = (await loadTraining(db, l.id))!;
+    let row = t.rows.find(r => r.id === s.id)!;
+    const th = checkSet(t, row, { movement: 'deadlift', setNo: 1, kind: 'too_heavy', weight: null, repsTarget: null, repsDone: null })!;
+    expect(th).not.toBeNull();
+    await logSet(db, s.id, th);
+    await finishSession(db, s.id, 'none', now);
+    // the next deadlift session: the dumbbell deadlift, which offers the bar retry
+    t = (await loadTraining(db, l.id))!;
+    s = await startSession(db, t, 6, 'B', now);
+    t = (await loadTraining(db, l.id))!;
+    row = t.rows.find(r => r.id === s.id)!;
+    const dbs = planFor(t, row)!.moves.find(m => m.barRetry)!;
+    expect(dbs.movement).toBe('db_deadlift');
+    expect(dbs.lift).toBeNull();
+    const start = finderStart(t.profile, 'deadlift');
+    expect(start).toBe(95);
+    // the server takes the retry's set at the finder's start, whatever the phone says
+    const retry = { movement: 'deadlift', setNo: 1, kind: 'finder' as const, weight: 500, repsTarget: 8, repsDone: 8, feel: 'right' as const };
+    expect(checkSet(t, row, retry)).toMatchObject({ weight: 95, repsDone: 8 });
+    await logSet(db, s.id, checkSet(t, row, retry)!);
+    await finishSession(db, s.id, 'none', now);
+    t = (await loadTraining(db, l.id))!;
+    s = await startSession(db, t, 7, 'B', now);
+    t = (await loadTraining(db, l.id))!;
+    row = t.rows.find(r => r.id === s.id)!;
+    const dl = planFor(t, row)!.moves.find(m => m.lift === 'deadlift')!;
+    expect(dl.movement).toBe('deadlift');
+    expect(dl.barRetry).toBeFalsy();
+  });
+
+  it('"Too heavy to start" is the deadlift\'s only: a squat or bench finder refuses it (3ad5be0 fail 3)', async () => {
+    const now = new Date('2026-12-03T20:00:00Z');
+    const l = await startTrainingDemo(db, { cardName: 'Gia' }, now);
+    let t = (await loadTraining(db, l.id))!;
+    const s = await startSession(db, t, 1, 'A', now);
+    t = (await loadTraining(db, l.id))!;
+    const row = t.rows.find(r => r.id === s.id)!;
+    expect(planFor(t, row)!.moves.find(m => m.movement === 'squat')!.finder).toBe(true);
+    for (const movement of ['squat', 'bench'])
+      expect(checkSet(t, row, { movement, setNo: 1, kind: 'too_heavy', weight: null, repsTarget: null, repsDone: null })).toBeNull();
+  });
+
+  it('crafted input is refused before the database: fractional reps, ids of dashes (3ad5be0 fail 2)', async () => {
+    const base = { movement: 'squat', setNo: 1, kind: 'work' };
+    expect(parseSet({ ...base, repsDone: 2.5 })).toBeNull();
+    expect(parseSet({ ...base, repsTarget: 0.5 })).toBeNull();
+    expect(parseSet({ ...base, setNo: 1.5 })).toBeNull();
+    expect(parseSet({ ...base, repsDone: 5 })).toMatchObject({ repsDone: 5 });
+    expect(parseSet({ ...base, repsDone: null })).toMatchObject({ repsDone: null });
+    expect(parseSet({ ...base, weight: 62.5 })).toMatchObject({ weight: 62.5 });
+    const l = await startTrainingDemo(db, { cardName: 'Hal' });
+    const dashes = '-'.repeat(36);
+    expect(await ownSession(db, l.id, dashes)).toBeNull();
+    expect(await ownSession(db, l.id, 'g'.repeat(8) + '-0000-0000-0000-000000000000')).toBeNull();
+    expect(await ownJudged(db, l.id, '00000000-0000-0000-0000-000000000000', dashes)).toBeNull();
   });
 
   it('two "Start session" taps at once open one session (item 3)', async () => {

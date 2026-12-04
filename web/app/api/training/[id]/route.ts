@@ -110,6 +110,9 @@ export async function POST(req: Request, { params }: { params: Promise<{ id: str
       if (!h) return bad('the clip didn’t arrive', 409);
       if (h.bytes > CLIP_MAX_BYTES) { await r2().remove(key); return bad('that clip is too big to keep', 413); }
       await keepJudgedClip(db(), j.id, key);
+      // a kept clip switched to the other type: the one it replaces goes now, so no copy of her video is left
+      // behind (third fail's rulings; the privacy page)
+      if (j.clipKey && j.clipKey !== key) await r2().remove(j.clipKey);
       return Response.json({ ok: true });
     }
     case 'finish': {

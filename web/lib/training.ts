@@ -1,6 +1,6 @@
 // Training's data (plan 4, 5.15–5.19): her logged sessions read into web/lib/program.ts's shapes,
 // and the writes a session makes (start, each set, the feel, the hurt answer, the judged set).
-import { and, asc, eq, inArray, isNotNull, isNull, lt, sql } from 'drizzle-orm';
+import { and, asc, desc, eq, inArray, isNotNull, isNull, lt, sql } from 'drizzle-orm';
 import type { Db } from '@/db';
 import { cheers, judgedSets, lifters, meets, sessions, sets } from '@/db/schema';
 import type { CheerKind } from '@/lib/cheer-words';
@@ -114,7 +114,13 @@ export async function startSession(db: Db, t: Training, week: number, day: Day, 
     .onConflictDoNothing({ target: [sessions.lifterId, sessions.week, sessions.day], where: sql`done_at is null` }).returning();
   if (row) return row;
   const [won] = await db.select().from(sessions).where(and(eq(sessions.lifterId, t.lifter.id), eq(sessions.week, week), eq(sessions.day, day), isNull(sessions.doneAt)));
-  return won;
+  if (won) return won;
+  // the winner finished between the insert and the select: it's still the session (its page goes to Session done),
+  // never a 500 (third fail's rulings)
+  const [latest] = await db.select().from(sessions).where(and(eq(sessions.lifterId, t.lifter.id), eq(sessions.week, week), eq(sessions.day, day)))
+    .orderBy(desc(sessions.startedAt)).limit(1);
+  if (!latest) throw new Error('start_session: the conflicting row is gone'); // a row conflicted, so one exists
+  return latest;
 }
 
 /** The plan for a session row: from what she'd done before it started. */
@@ -128,15 +134,17 @@ export type SetInput = { movement: string; setNo: number; kind: SetKind; weight:
 const isSetKind = (k: unknown): k is SetKind => typeof k === 'string' && ['work', 'workup', 'last', 'finder', 'too_heavy'].includes(k);
 const isFeel = (f: unknown): f is Feel => f === 'easy' || f === 'right' || f === 'hard';
 const num = (v: unknown, lo: number, hi: number) => (typeof v === 'number' && Number.isFinite(v) && v >= lo && v <= hi ? v : null);
+/** A count (set number, reps): a whole number, since its column is a smallint (NerdCider, 3ad5be0 fail 2) */
+const whole = (v: unknown, lo: number, hi: number) => (Number.isInteger(v) ? num(v, lo, hi) : null);
 
 export function parseSet(b: Record<string, unknown>): SetInput | null {
   const movement = typeof b.movement === 'string' && /^[a-z_]{2,24}$/.test(b.movement) ? b.movement : null;
-  const setNo = num(b.setNo, 1, 20);
+  const setNo = whole(b.setNo, 1, 20);
   if (!movement || setNo === null || !isSetKind(b.kind)) return null;
-  return {
-    movement, setNo, kind: b.kind, weight: num(b.weight, 0, 2000), repsTarget: num(b.repsTarget, 0, 50),
-    repsDone: num(b.repsDone, 0, 50), feel: isFeel(b.feel) ? b.feel : null,
-  };
+  // reps given but not a whole number from 0 to 50: refused, not dropped
+  const repsDone = whole(b.repsDone, 0, 50), repsTarget = whole(b.repsTarget, 0, 50);
+  if ((b.repsDone != null && repsDone === null) || (b.repsTarget != null && repsTarget === null)) return null;
+  return { movement, setNo, kind: b.kind, weight: num(b.weight, 0, 2000), repsTarget, repsDone, feel: isFeel(b.feel) ? b.feel : null };
 }
 
 /**
@@ -152,13 +160,19 @@ export function checkSet(t: Training, row: SessionRow, s: SetInput): SetInput | 
   let m = plan.moves.find(x => x.movement === s.movement);
   // 4.4 step 7: a Barbell deadlift on dumbbells can try the bar at the finder's start again
   if (!m && s.movement === 'deadlift') {
-    const dbs = plan.moves.find(x => x.barRetry && x.lift === 'deadlift');
+    // the dumbbell deadlift move has lift null (it isn't the competition lift), so it's found by barRetry alone
+    // (NerdCider, 3ad5be0 fail 1)
+    const dbs = plan.moves.find(x => x.barRetry);
     const start = dbs && finderStart(t.profile, 'deadlift');
-    if (dbs && start != null) m = { ...dbs, movement: 'deadlift', finder: true, barRetry: false, sets: [{ kind: 'finder', reps: program.finder.reps, weight: start }] };
+    if (dbs && start != null) m = { ...dbs, movement: 'deadlift', lift: 'deadlift', finder: true, barRetry: false, sets: [{ kind: 'finder', reps: program.finder.reps, weight: start }] };
   }
   if (!m) return null;
   if (m.finder) {
-    if (s.kind === 'too_heavy') return s.setNo === 1 ? { ...s, weight: m.sets[0].weight, repsDone: 0 } : null;
+    // "Too heavy to start" is only the Barbell deadlift's (4.4 step 7): on any other lift it's refused (3ad5be0 fail 3)
+    if (s.kind === 'too_heavy') {
+      const ok = s.setNo === 1 && m.lift === 'deadlift' && t.profile.division === 'barbell' && plan.week < 12;
+      return ok ? { ...s, weight: m.sets[0].weight, repsDone: 0 } : null;
+    }
     if (s.kind !== 'finder' || !m.lift) return null;
     const earlier = (t.setsBySession.get(row.id) ?? [])
       .filter(r => r.movement === s.movement && r.kind === 'finder' && r.setNo < s.setNo)
@@ -171,6 +185,7 @@ export function checkSet(t: Training, row: SessionRow, s: SetInput): SetInput | 
   // Q6 (ruled Dec 3, 11:50 PM): on the bar, "Too heavy to start" takes her back to dumbbells, before her first deadlift set
   if (s.kind === 'too_heavy') {
     const any = (t.setsBySession.get(row.id) ?? []).some(r => r.movement === 'deadlift');
+    // a lightened session's one set (Q2) keeps it: on a day that hurts it's her honest way out (Playner, Dec 4)
     return m.movement === 'deadlift' && t.profile.division === 'barbell' && plan.week < 12 && s.setNo === 1 && !any
       ? { ...s, weight: m.sets[0].weight, repsTarget: null, repsDone: 0 } : null;
   }
@@ -192,7 +207,7 @@ export function judgedTarget(t: Training, row: SessionRow, movement: string): { 
 
 /** A session she can still log to: hers, and not finished more than a day ago. */
 export async function ownSession(db: Db, lifterId: string, sessionId: string) {
-  if (!/^[0-9a-f-]{36}$/.test(sessionId)) return null;
+  if (!/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/.test(sessionId)) return null;
   const [row] = await db.select().from(sessions).where(and(eq(sessions.id, sessionId), eq(sessions.lifterId, lifterId)));
   return row ?? null;
 }
@@ -241,7 +256,7 @@ export async function saveJudged(db: Db, lifterId: string, sessionId: string, j:
 
 /** "Keep this clip" (3.10): the judged set, if it's hers. */
 export async function ownJudged(db: Db, lifterId: string, sessionId: string, judgedId: unknown) {
-  if (typeof judgedId !== 'string' || !/^[0-9a-f-]{36}$/.test(judgedId)) return null;
+  if (typeof judgedId !== 'string' || !/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/.test(judgedId)) return null;
   const [row] = await db.select().from(judgedSets).where(and(eq(judgedSets.id, judgedId), eq(judgedSets.lifterId, lifterId), eq(judgedSets.sessionId, sessionId)));
   return row ?? null;
 }

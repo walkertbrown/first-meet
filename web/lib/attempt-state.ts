@@ -39,7 +39,7 @@ export type AttemptState = {
 const WAITING = ['queued', 'judging'];
 
 export async function attemptState(db: Db, id: string, lifterId: string, withWait = false): Promise<{ status: 200; attempt: AttemptState } | { status: 403 | 404; error: string }> {
-  if (!/^[0-9a-f-]{36}$/i.test(id)) return { status: 404, error: 'no such attempt' };
+  if (!/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(id)) return { status: 404, error: 'no such attempt' };
   const [a] = await db.select().from(attempts).where(eq(attempts.id, id));
   if (!a) return { status: 404, error: 'no such attempt' };
   if (a.lifterId !== lifterId) return { status: 403, error: 'not your attempt' };
@@ -153,7 +153,7 @@ export type JudgedFrame = { clip_url: string; ms: number; p: Pt[]; side: Side };
  */
 export async function judgedFrame(db: Db, store: Pick<R2, 'signedGet' | 'getJson'>, id: string, lifterId: string):
   Promise<{ status: 200; frame: JudgedFrame } | { status: 403 | 404; error: string }> {
-  if (!/^[0-9a-f-]{36}$/i.test(id)) return { status: 404, error: 'no such attempt' };
+  if (!/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(id)) return { status: 404, error: 'no such attempt' };
   const [a] = await db.select().from(attempts).where(eq(attempts.id, id));
   if (!a) return { status: 404, error: 'no such attempt' };
   if (a.lifterId !== lifterId) return { status: 403, error: 'not your attempt' };
@@ -180,7 +180,7 @@ export type HeldFrame = { clip_url: string; ms: number | null };
  */
 export async function heldFrame(db: Db, store: Pick<R2, 'signedGet'>, id: string, lifterId: string):
   Promise<{ status: 200; frame: HeldFrame } | { status: 403 | 404; error: string }> {
-  if (!/^[0-9a-f-]{36}$/i.test(id)) return { status: 404, error: 'no such attempt' };
+  if (!/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(id)) return { status: 404, error: 'no such attempt' };
   const [a] = await db.select().from(attempts).where(eq(attempts.id, id));
   if (!a) return { status: 404, error: 'no such attempt' };
   if (a.lifterId !== lifterId) return { status: 403, error: 'not your attempt' };

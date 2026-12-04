@@ -38,7 +38,7 @@ export default async function SessionPage({ params, searchParams }: { params: Pr
     key: contentKey(p.division, m.movement),
     howto: howTo(p.division, m.movement, m.movement === 'overhead_press' && pressesBell(p.owned)),
     howtoKey: contentKey(p.division, m.movement),
-    barRetryAt: m.barRetry && m.lift ? finderStart(p, m.lift) : null,
+    barRetryAt: m.barRetry ? finderStart(p, 'deadlift') : null, // the dumbbell deadlift has lift null (3ad5be0 fail 1)
   }));
   return (
     <main className="app-main sess-main">
