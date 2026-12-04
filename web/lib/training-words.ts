@@ -62,7 +62,8 @@ export const warmupText = (k: string) => MOVES[k]?.text ?? '';
 
 export const TODAY_WORDS = {
   eyebrow: (w: number, d: Day) => `WEEK ${w} · SESSION ${d}`,
-  title: (a: string, b: string | undefined) => (b ? `Today: ${a} and ${b}` : `Today: ${a}`),
+  /** "Today: <first main lift> and <second>"; week 12 names every lift that day (The Playner, Dec 4) */
+  title: (names: string[]) => `Today: ${names.length > 1 ? `${names.slice(0, -1).join(', ')} and ${names.at(-1)}` : (names[0] ?? '')}`,
   minutes: (n: number) => `About ${n} minutes.`,
   start: 'Start session',
   resume: 'Back to my session',
@@ -86,16 +87,19 @@ export const SESSION_WORDS = {
   of: (n: number, m: number) => `${n} OF ${m}`,
   howTo: 'How to do it',
   setButton: (k: number, reps: number | null) => (reps === null ? `Set ${k}: as many as you can` : `Set ${k}: ${reps} reps`),
-  lastSetHelp: (max: number) => `As many good reps as you can, up to ${max}. Stop a rep short of failing.`,
+  lastSetHelp: 'Last set: as many good reps as you can. Stop when you could still do 2 more.',
   howMany: 'How many did you do?',
   rest: (s: number, clock: string) => `Rest about ${s >= 120 ? `${s / 60} min` : `${s} s`}. ${clock}`,
   feelQ: 'How did that feel?',
   feels: { easy: 'Easy', right: 'Just right', hard: 'Hard' },
   finderQ: 'Could you do 3 more?',
   finders: { easy: 'Easily', right: 'Maybe', hard: 'No' },
-  finderSet: (k: number, w: string) => `Set ${k} · 8 reps at ${w}`,
+  finderSet: (k: number, reps: number) => `Set ${k}: ${reps} reps`,
   tooHeavy: 'Too heavy to start',
-  tooHeavyNote: 'Dumbbell deadlifts for now. You can try the bar again any session.',
+  /** 4.4 step 7 (CT-ITEM-10; phase 7's note, item 6): in kg, 95 reads 40 kg */
+  tooHeavyNote: (u: 'lb' | 'kg') => `We’ll switch you to the bar once you can pull ${u === 'kg' ? '40 kg' : '95'} for 8. Try it any session.`,
+  /** NerdCider's Q6, ruled Dec 3, 11:50 PM: after "Maybe" or "No" on the bar retry */
+  barNow: (u: 'lb' | 'kg') => `You pulled ${u === 'kg' ? '40 kg' : '95'} for 8, so your deadlift is on the bar now. Too heavy? Tap “Too heavy to start” any time.`,
   tryBar: (w: string) => `Try the bar at ${w}`,
   tempo: 'Lower for a slow count of 3.',
   next: 'Next',

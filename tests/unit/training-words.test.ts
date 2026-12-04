@@ -1,7 +1,7 @@
 // The judged set's result lines (5.17, look 5.14c §2): whites, the all-white line with the raised cap, and the
 // bench's marks with the referee line.
 import { describe, expect, it } from 'vitest';
-import { JUDGED_WORDS, judgedLines } from '@/lib/training-words';
+import { JUDGED_WORDS, SESSION_WORDS, TODAY_WORDS, judgedLines } from '@/lib/training-words';
 
 const base = { division: 'barbell' as const, bench: false, units: 'lb', raised: null };
 
@@ -33,5 +33,24 @@ describe('the judged set’s ruled words (5.17, Dec 3)', () => {
     expect([JUDGED_WORDS.keeping, JUDGED_WORDS.kept, JUDGED_WORDS.keepFailed, JUDGED_WORDS.noRep]).toEqual([
       'Keeping your clip…', 'Clip kept.', 'Couldn’t keep the clip. Check your connection and try again.', 'We didn’t see a rep. Try again when you’re ready.',
     ]);
+  });
+});
+
+describe('session words NerdCider flagged at df4db00 (items 5, 6; Q6; The Playner\'s notes, Dec 4)', () => {
+  it('the last set says 4.3\'s words', () => {
+    expect(SESSION_WORDS.lastSetHelp).toBe('Last set: as many good reps as you can. Stop when you could still do 2 more.');
+  });
+  it('the too-heavy note and the bar retry line, 95 or 40 kg', () => {
+    expect(SESSION_WORDS.tooHeavyNote('lb')).toBe('We’ll switch you to the bar once you can pull 95 for 8. Try it any session.');
+    expect(SESSION_WORDS.tooHeavyNote('kg')).toBe('We’ll switch you to the bar once you can pull 40 kg for 8. Try it any session.');
+    expect(SESSION_WORDS.barNow('lb')).toBe('You pulled 95 for 8, so your deadlift is on the bar now. Too heavy? Tap “Too heavy to start” any time.');
+    expect(SESSION_WORDS.barNow('kg')).toMatch(/^You pulled 40 kg for 8,/);
+  });
+  it('finder sets are "Set <k>: <reps> reps"', () => {
+    expect(SESSION_WORDS.finderSet(2, 8)).toBe('Set 2: 8 reps');
+  });
+  it('Today\'s title: two lifts, or every lift in week 12', () => {
+    expect(TODAY_WORDS.title(['Squat', 'Bench press'])).toBe('Today: Squat and Bench press');
+    expect(TODAY_WORDS.title(['Squat', 'Bench press', 'Deadlift'])).toBe('Today: Squat, Bench press and Deadlift');
   });
 });

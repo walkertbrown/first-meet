@@ -44,7 +44,7 @@ export default async function TodayPage() {
           <section className="stack-16" aria-labelledby="today-title">
             <div className="head">
               <p className="eyebrow">{W.eyebrow(place.week, place.day)}</p>
-              <h1 className="page-title" id="today-title">{W.title(moveName(p.division, mains[0]?.movement ?? ''), mains[1] && moveName(p.division, mains[1].movement))}</h1>
+              <h1 className="page-title" id="today-title">{W.title(mains.slice(0, place.plan.week >= 12 ? mains.length : 2).map(m => moveName(p.division, m.movement)))}</h1>
               <p className="body-l">{W.minutes(place.plan.minutes)}</p>
             </div>
             <ul className="moves" data-test="today-moves">

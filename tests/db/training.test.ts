@@ -121,6 +121,31 @@ describe.skipIf(!URL_)('training store', () => {
     expect(checkSet(t, row, { ...f, setNo: 2, weight: 5 })).toMatchObject({ weight: next });
   });
 
+  it('on the bar, "Too heavy to start" goes back to dumbbells before her first deadlift set, weeks 1–11 (Q6)', async () => {
+    const now = new Date('2026-12-03T20:00:00Z');
+    const l = await startTrainingDemo(db, { cardName: 'Dee' }, now);
+    await jumpToWeek(db, (await loadTraining(db, l.id))!, 5, now);
+    let t = (await loadTraining(db, l.id))!;
+    expect(t.profile.division).toBe('barbell');
+    let day: 'A' | 'B' = 'A';
+    let s = await startSession(db, t, 5, day, now);
+    t = (await loadTraining(db, l.id))!;
+    let row = t.rows.find(r => r.id === s.id)!;
+    if (!planFor(t, row)!.moves.some(m => m.movement === 'deadlift')) {
+      day = 'B'; s = await startSession(db, t, 5, day, now); t = (await loadTraining(db, l.id))!; row = t.rows.find(r => r.id === s.id)!;
+    }
+    const dl = planFor(t, row)!.moves.find(m => m.movement === 'deadlift')!;
+    expect(dl.finder).toBeFalsy();
+    const th = { movement: 'deadlift', setNo: 1, kind: 'too_heavy' as const, weight: 3, repsTarget: 8, repsDone: 8 };
+    expect(checkSet(t, row, th)).toMatchObject({ weight: dl.sets[0].weight, repsDone: 0 });
+    expect(checkSet(t, row, { ...th, setNo: 2 })).toBeNull();
+    expect(checkSet(t, row, { ...th, movement: 'squat' })).toBeNull();
+    // once a deadlift set is in, it's too late this session
+    await logSet(db, s.id, checkSet(t, row, { movement: 'deadlift', setNo: 1, kind: dl.sets[0].kind, weight: null, repsTarget: null, repsDone: 5 })!);
+    t = (await loadTraining(db, l.id))!;
+    expect(checkSet(t, row, th)).toBeNull();
+  });
+
   it('two "Start session" taps at once open one session (item 3)', async () => {
     const now = new Date('2026-12-03T20:00:00Z');
     const l = await startTrainingDemo(db, { cardName: 'Dee' }, now);

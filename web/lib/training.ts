@@ -168,6 +168,12 @@ export function checkSet(t: Training, row: SessionRow, s: SetInput): SetInput | 
     if (w === null) return null;
     return { ...s, weight: w, repsDone: s.repsDone === null ? null : Math.min(s.repsDone, program.finder.reps) };
   }
+  // Q6 (ruled Dec 3, 11:50 PM): on the bar, "Too heavy to start" takes her back to dumbbells, before her first deadlift set
+  if (s.kind === 'too_heavy') {
+    const any = (t.setsBySession.get(row.id) ?? []).some(r => r.movement === 'deadlift');
+    return m.movement === 'deadlift' && t.profile.division === 'barbell' && plan.week < 12 && s.setNo === 1 && !any
+      ? { ...s, weight: m.sets[0].weight, repsTarget: null, repsDone: 0 } : null;
+  }
   const want = m.sets[s.setNo - 1];
   if (!want || s.kind !== want.kind) return null;
   const most = want.kind === 'last' || want.reps === null ? 20 : want.reps;

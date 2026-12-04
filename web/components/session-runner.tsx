@@ -17,7 +17,6 @@ export type RunnerMove = PlannedMove & { name: string; icon: LiftIconName | null
 
 const WARMUPS = ['march', 'chair_squat', 'hip_hinge', 'arm_circles', 'light_sets'];
 const HURTS: Hurt[] = ['none', 'knee', 'back', 'shoulder', 'hip_or_wrist', 'other'];
-const LIFT_WORD: Record<Lift, string> = { squat: 'squat', bench: 'bench', deadlift: 'deadlift' };
 const clock = (s: number) => `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`;
 
 type Step = { kind: 'warmup' } | { kind: 'move'; i: number } | { kind: 'hurt' } | { kind: 'sentence' };
@@ -132,11 +131,11 @@ export function SessionRunner(props: {
 
   return (
     <MoveScreen
-      key={m.movement} ref_={top} m={m} n={step.i + 1} of={moves.length} p={p} logged={logged} err={err}
+      key={m.movement} ref_={top} m={m} n={step.i + 1} of={moves.length} p={p} logged={logged} err={err} week={props.week}
       saveSet={saveSet}
       saveFeel={feel => post({ op: 'feel', movement: m.movement, feel })}
       offer={offerHere ? {
-        lift: filmLift!, others: mainLifts.filter(l => l !== filmLift && !moves.slice(0, step.i).some(x => x.lift === l)),
+        lift: filmLift!, nameOf: l => moves.find(x => x.lift === l && !x.finder)?.name ?? l, others: mainLifts.filter(l => l !== filmLift && !moves.slice(0, step.i).some(x => x.lift === l)),
         firstAllWhite: props.week >= 8 && props.week <= 11 && !props.allWhiteYet[filmLift!],
         film: () => setFilming(true),
         notToday: async () => { setFilmLift(null); await post({ op: 'skip_film' }); },
@@ -153,10 +152,10 @@ function doneWith(m: PlannedMove, logged: Logged[]) {
   return mine.length >= m.sets.length && mine.some(l => l.feel !== null);
 }
 
-type Offer = { lift: Lift; others: Lift[]; firstAllWhite: boolean; film: () => void; notToday: () => void; move: (l: Lift) => void };
+type Offer = { lift: Lift; others: Lift[]; nameOf: (l: Lift) => string; firstAllWhite: boolean; film: () => void; notToday: () => void; move: (l: Lift) => void };
 
-function MoveScreen({ m: planned, n, of, p, logged, err, saveSet, saveFeel, offer, onNext, ref_ }: {
-  m: RunnerMove; n: number; of: number; p: Profile; logged: Logged[]; err: string | null;
+function MoveScreen({ m: planned, n, of, p, logged, err, week, saveSet, saveFeel, offer, onNext, ref_ }: {
+  m: RunnerMove; n: number; of: number; p: Profile; logged: Logged[]; err: string | null; week: number;
   saveSet: (s: Logged, target: number | null) => Promise<boolean>; saveFeel: (f: Feel) => Promise<unknown>;
   offer: Offer | null; onNext: () => void; ref_: React.RefObject<HTMLDivElement | null>;
 }) {
@@ -177,6 +176,8 @@ function MoveScreen({ m: planned, n, of, p, logged, err, saveSet, saveFeel, offe
   const weight = current?.weight ?? null;
   const finderDone = m.finder && (tooHeavy || (finderRows.length > 0 && finderRows.at(-1)!.feel !== null && (finderRows.at(-1)!.feel !== 'easy' || finderNextW === null)));
   const allDone = !m.finder && doneCount >= sets.length;
+  // Q6: she pulled the bar retry's 8, so her deadlift is on the bar, whatever she answers
+  const barNow = retryBar && finderRows[0]?.weight === planned.barRetryAt && (finderRows[0]?.repsDone ?? 0) >= 8 && (finderRows[0]?.feel === 'right' || finderRows[0]?.feel === 'hard');
   const feel = mine.find(l => l.feel)?.feel ?? null;
   const [restFrom, setRestFrom] = useState<number | null>(null);
   const [now, setNow] = useState(Date.now());
@@ -220,7 +221,7 @@ function MoveScreen({ m: planned, n, of, p, logged, err, saveSet, saveFeel, offe
         </p>
         {otherList ? (
           <div className="choice-btns">
-            {offer.others.map(l => <button key={l} className="choice-btn" onClick={() => { setOtherList(false); offer.move(l); }}>{LIFT_WORD[l]}</button>)}
+            {offer.others.map(l => <button key={l} className="choice-btn" onClick={() => { setOtherList(false); offer.move(l); }}>{offer.nameOf(l)}</button>)}
           </div>
         ) : offer.others.length > 0 && (
           <p><button className="link" onClick={() => setOtherList(true)}>Film a different lift</button></p>
@@ -252,7 +253,7 @@ function MoveScreen({ m: planned, n, of, p, logged, err, saveSet, saveFeel, offe
         </div>
       )}
       {m.tempo && <p className="body-l">{W.tempo}</p>}
-      {tooHeavy && <p className="body-l">{W.tooHeavyNote}</p>}
+      {tooHeavy && <p className="body-l">{W.tooHeavyNote(unit)}</p>}
       {m.howto.length > 0 && (
         <details className="card">
           <summary className="strong howto-head">{W.howTo}</summary>
@@ -268,7 +269,7 @@ function MoveScreen({ m: planned, n, of, p, logged, err, saveSet, saveFeel, offe
           {sets.map((s, k) => {
             const done = mine.find(l => l.setNo === k + 1 && l.kind !== 'too_heavy');
             const reachable = k <= doneCount;
-            const label = m.finder ? W.finderSet(k + 1, weightWords(s.weight, unit)) : s.kind === 'workup' ? `Warm-up triple: ${weightWords(s.weight, unit)}` : W.setButton(k + 1, s.reps);
+            const label = m.finder ? W.finderSet(k + 1, s.reps ?? 8) : s.kind === 'workup' ? `Warm-up triple: ${weightWords(s.weight, unit)}` : W.setButton(k + 1, s.reps);
             return (
               <li key={k}>
                 <button
@@ -284,14 +285,16 @@ function MoveScreen({ m: planned, n, of, p, logged, err, saveSet, saveFeel, offe
           })}
         </ul>
       )}
-      {m.finder && m.lift === 'deadlift' && p.division === 'barbell' && finderRows.length === 0 && !tooHeavy && (
+      {/* "Too heavy to start": the finder's way out, and after the bar retry her way back to dumbbells any session
+          before her first deadlift set (NerdCider's Q6, ruled Dec 3, 11:50 PM) */}
+      {m.lift === 'deadlift' && m.movement === 'deadlift' && p.division === 'barbell' && week < 12 && mine.length === 0 && (
         <button className="btn ghost" onClick={async () => { await saveSet({ movement: m.movement, setNo: 1, kind: 'too_heavy', weight: m.sets[0].weight, repsDone: 0, feel: null }, null); }}>{W.tooHeavy}</button>
       )}
 
       {picker && (
         <div className="card stack-8" role="dialog" aria-labelledby="howmany">
           <p className="strong" id="howmany">{W.howMany}</p>
-          {picker.kind === 'last' && <p className="small">{W.lastSetHelp(20)}</p>}
+          {picker.kind === 'last' && <p className="small">{W.lastSetHelp}</p>}
           <div className="reps-pick">
             {Array.from({ length: picker.max + 1 }, (_, r) => r).filter(r => picker.kind !== 'last' || r > 0).map(r => (
               <button key={r} onClick={async () => {
@@ -305,13 +308,15 @@ function MoveScreen({ m: planned, n, of, p, logged, err, saveSet, saveFeel, offe
 
       {restFrom !== null && !allDone && !finderDone && <p className="small rest-line" aria-live="off">{W.rest(m.restS, clock(Math.max(0, Math.floor((now - restFrom) / 1000))))}</p>}
 
+      {barNow && <p className="small">{W.barNow(unit)}</p>}
       {m.finder && finderRows.length > 0 && finderRows.at(-1)!.feel === null && !tooHeavy && (
         <Choices q={W.finderQ} words={W.finders} value={null} onPick={async f => {
           const r = finderRows.at(-1)!;
           await saveSet({ ...r, feel: f as Feel }, 8);
         }} />
       )}
-      {allDone && (
+      {/* 4.5: "How did that feel?" for the main lifts only (The Playner, Dec 4) */}
+      {allDone && m.lift && (
         <Choices q={W.feelQ} words={W.feels} value={feel} onPick={async f => {
           const r = mine.at(-1)!;
           if (await saveSet({ ...r, feel: f as Feel }, sets[r.setNo - 1]?.reps ?? null)) await saveFeel(f as Feel);
@@ -319,7 +324,7 @@ function MoveScreen({ m: planned, n, of, p, logged, err, saveSet, saveFeel, offe
       )}
       {err && <p className="small err" role="alert">{err}</p>}
 
-      {(finderDone || (allDone && feel)) && (
+      {(finderDone || tooHeavy || (allDone && (feel || !m.lift))) && (
         <div className="primary-zone sess-zone"><button className="btn" onClick={onNext}>{W.next}</button></div>
       )}
     </div>
