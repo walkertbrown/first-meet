@@ -149,14 +149,9 @@ export const ME_WORDS = {
 
 /** The judged set (5.17): the stage's words and the result. Lights per rep, or the Barbell bench's marks. */
 export const JUDGED_WORDS = {
-  findSpot: 'Find your spot',
   /** Home weeks 8–11's open last set: the HUD counts her reps */
   repHud: (n: number) => `REP ${n}`,
   done: 'Done',
-  looking: 'The judge is looking',
-  noRep: 'We didn’t see a rep. Film it again, or log the set yourself.',
-  filmAgain: 'Film again',
-  logIt: 'Log it myself',
   whites: (k: number, n: number) => `${k} of ${n} reps with white lights.`,
   allWhite: 'All white.',
   allWhiteBarbell: (w: string) => `All white. You can lift up to ${w} on meet day.`,
@@ -165,13 +160,12 @@ export const JUDGED_WORDS = {
   allBack: 'Every rep back up.',
   allBackCap: (w: string) => `Every rep back up. You can bench up to ${w} on meet day.`,
   benchSmall: 'Your phone calls the bench and counts your reps. At the meet, the referee bot judges every bench.',
-  repLabel: (k: number, call: 'white' | 'red' | 'close') => `Rep ${k}, ${call === 'white' ? 'white' : call === 'red' ? 'red' : 'too close to call'}`,
+  lampsLabel: (n: number) => `${n === 1 ? 'Your rep' : `Your ${n} reps`}, left to right`,
+  repLabel: (k: number, call: 'white' | 'red' | 'close') => `Rep ${k}, ${call === 'white' ? 'white light' : call === 'red' ? 'red light' : 'too close to call'}`,
   markLabel: (k: number, up: boolean) => `Rep ${k}, ${up ? 'back up' : 'not back up'}`,
   keep: 'Keep this clip',
-  keeping: 'Keeping your clip',
+  // asked of The Playner (Dec 4): the plan has no words for a kept clip's sending, sent or failed state
   kept: 'Clip kept',
-  keepFailed: 'That clip didn’t send. Tap to try again.',
-  saveFailed: 'That didn’t save. Check your connection and tap Done again.',
 };
 
 /**

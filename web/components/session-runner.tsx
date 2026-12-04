@@ -24,7 +24,7 @@ type Step = { kind: 'warmup' } | { kind: 'move'; i: number } | { kind: 'hurt' } 
 
 export function SessionRunner(props: {
   id: string; profile: Profile; week: number; day: Day; judged: Lift | null; moves: RunnerMove[]; logged: Logged[];
-  filmDone: boolean; allWhiteYet: Record<string, boolean>; demo: boolean;
+  filmDone: boolean; allWhiteYet: Record<string, boolean>; demo: boolean; voicePack?: string;
 }) {
   const { id, profile: p, moves } = props;
   const router = useRouter();
@@ -112,12 +112,12 @@ export function SessionRunner(props: {
       <div className="sess" ref={top} tabIndex={-1}>
         <JudgedSet
           sessionId={id} lift={m.lift} movement={m.movement} division={p.division} units={p.units} week={props.week}
-          weight={lastSet.weight} reps={lastSet.reps} demo={props.demo}
+          weight={lastSet.weight} reps={lastSet.reps} demo={props.demo} voicePack={props.voicePack}
           onDone={async lights => {
             setFilming(false); setFilmLift(null);
             if (lights) {
               const k = m.sets.length;
-              await saveSet({ movement: m.movement, setNo: k, kind: lastSet.kind, weight: lastSet.weight, repsDone: lights.filter(l => l.call === 'white').length || lights.length, feel: null }, lastSet.reps);
+              await saveSet({ movement: m.movement, setNo: k, kind: lastSet.kind, weight: lastSet.weight, repsDone: lights.length, feel: null }, lastSet.reps);
             }
           }}
         />

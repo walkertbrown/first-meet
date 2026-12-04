@@ -6,6 +6,7 @@ import { currentViewer } from '@/lib/roles';
 import { loadTraining, planFor } from '@/lib/training';
 import { contentKey, howTo, moveIcon, moveName } from '@/lib/training-words';
 import { finderStart } from '@/lib/program';
+import '../../try.css';
 import '../../training.css';
 
 // A session (plan 5.16): the warm-up, one screen per movement, then "Anything hurt?".
@@ -41,7 +42,7 @@ export default async function SessionPage({ params }: { params: Promise<{ id: st
     <main className="app-main sess-main">
       <SessionRunner
         id={id} profile={p} week={plan.week} day={plan.day} judged={plan.judged} moves={moves} logged={logged}
-        filmDone={judgedAlready || row.skippedFilm} allWhiteYet={allWhiteYet} demo={t.lifter.isDemo}
+        filmDone={judgedAlready || row.skippedFilm} allWhiteYet={allWhiteYet} demo={t.lifter.isDemo} voicePack={process.env.VOICE_PACK || 'team'}
       />
     </main>
   );
