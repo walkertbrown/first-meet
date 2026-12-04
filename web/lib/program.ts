@@ -8,7 +8,7 @@
 // (4.6 "Knee"), `floor_press` (4.6 "Shoulder") and `db_deadlift` (4.4 "Too heavy to start");
 // the accessories are `row`, `split_squat` and `glute_bridge`.
 import program from '../../content/program.json';
-import type { HomeWeight, Lift, RepLight } from '@/db/schema';
+import type { Carry, HomeWeight, Lift, RepLight } from '@/db/schema';
 import {
   LIFTS, barWeight, barbellCap, barbellOpener, bigStep, homeCap, homeWeightChoices, markLastSets, pressesBell, smallStep,
   type JudgedSet, type LoggedSet, type Units,
@@ -24,7 +24,7 @@ export type Hurt = 'none' | 'knee' | 'back' | 'shoulder' | 'hip_or_wrist' | 'oth
  *  many good reps as she can), a finder set (4.4), or "Too heavy to start". */
 export type SetKind = 'work' | 'workup' | 'last' | 'finder' | 'too_heavy';
 
-export type Profile = { division: 'barbell' | 'home'; units: Units; bar?: number | null; owned: HomeWeight[] };
+export type Profile = { division: 'barbell' | 'home'; units: Units; bar?: number | null; owned: HomeWeight[]; carry?: Carry | null };
 
 /** One logged set, as `sets` stores it. For a finder set, `feel` is her answer to "Could you do
  *  3 more?": easy = "Easily", right = "Maybe", hard = "No". */
@@ -70,6 +70,10 @@ export const deadliftStart = (p: Profile) => {
   return Math.max(s, barOf(p));
 };
 const loadableFloor = (p: Profile, w: number) => Math.max(barOf(p), floorTo(w, program.barbell.loadable[p.units]));
+/** 5.32: a working weight carried into the next block at 90%: down to a loadable bar, or to a weight she owns. */
+export const carriedWeight = (p: Profile, lift: Lift, w: number) => p.division === 'barbell'
+  ? loadableFloor(p, 0.9 * w)
+  : ownedFloor(lift, 0.9 * w, p.owned) ?? usable(lift, p.owned)[0] ?? null;
 
 // ---------- Home: the weights she owns ----------
 
@@ -160,6 +164,9 @@ export const step108 = (p: Profile, lift: Lift, week7: number) => Math.max(
 
 function foldLift(p: Profile, lift: Lift, history: DoneSession[]): LiftState {
   const s = freshState();
+  // 5.32: a next block starts from her carried weight, found, so week 1 has no finder (4.4 step 8 gives it week 2's sets)
+  const c = p.carry?.lifts[lift];
+  if (c && (c.weight !== null || c.dumbbells)) Object.assign(s, { weight: c.weight, reps: c.reps, tempo: c.tempo, dumbbells: c.dumbbells, found: true });
   const hs = [...history].sort(order);
   hs.forEach((sess, i) => {
     const rows = sess.sets.filter(r => r.movement === lift || (lift === 'deadlift' && r.movement === 'db_deadlift'));
@@ -270,12 +277,17 @@ export function meetPlan(p: Profile, history: DoneSession[], judged: JudgedRow[]
   const { judged: js, logged } = trainingAsCapSets(history, judged);
   return Object.fromEntries(LIFTS.map(lift => {
     if (p.division === 'barbell') {
-      const c = barbellCap(lift, js, logged, p.units, barOf(p));
+      let c = barbellCap(lift, js, logged, p.units, barOf(p));
+      // 5.32: her best judged lift from the block before is her cap until she sets a new one
+      const k = p.carry?.caps[lift];
+      if (k && !c.judged) c = { ...c, weight: k.cap, judged: true, at: new Date(k.at) };
       const o = barbellOpener(c.weight, lift, p.units, barOf(p));
       return [lift, { cap: c.weight, capJudged: c.judged, capAt: c.at, weight: o, reps: null, opener: o }];
     }
     const w = homeWeightChoices(lift, js, logged, p.owned).best?.weight ?? usable(lift, p.owned)[0] ?? 0;
-    const c = homeCap(lift, w, js, logged);
+    let c = homeCap(lift, w, js, logged);
+    const k = p.carry?.caps[lift];
+    if (k && !c.judged && k.weight === w) c = { ...c, reps: k.cap, judged: true, at: new Date(k.at) };
     const opener = c.reps >= 2 ? Math.max(1, Math.min(Math.floor(0.9 * c.reps), c.reps - 1)) : 1;
     return [lift, { cap: c.reps, capJudged: c.judged, capAt: c.at, weight: w, reps: c.reps, opener }];
   })) as Record<Lift, MeetPlanLift>;

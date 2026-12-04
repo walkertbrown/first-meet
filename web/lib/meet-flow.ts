@@ -28,15 +28,18 @@ export async function meetAttempts(db: Db, l: Pick<LifterRow, 'id' | 'meetId'>):
 }
 
 /** Her training sets as the cap rules read them (3.8, 3.8a). */
-export async function trainingSets(db: Db, lifterId: string): Promise<{ judged: JudgedSet[]; logged: LoggedSet[] }> {
-  const js = await db.select({ s: judgedSets, week: sessions.week }).from(judgedSets)
-    .leftJoin(sessions, eq(sessions.id, judgedSets.sessionId)).where(eq(judgedSets.lifterId, lifterId));
+export async function trainingSets(db: Db, lifterId: string, since: Date | null = null): Promise<{ judged: JudgedSet[]; logged: LoggedSet[] }> {
+  // a next block (5.32): only what she did since she joined it
+  const js = (await db.select({ s: judgedSets, week: sessions.week }).from(judgedSets)
+    .leftJoin(sessions, eq(sessions.id, judgedSets.sessionId)).where(eq(judgedSets.lifterId, lifterId)))
+    .filter(r => !since || r.s.createdAt >= since);
   const judged: JudgedSet[] = js.map(r => ({
     movement: r.s.movement, weight: r.s.weight ?? 0, reps: r.s.reps, allWhite: r.s.allWhite, lights: r.s.lights,
     week: r.week ?? 0, at: r.s.createdAt,
   }));
-  const ls = await db.select({ s: sets, week: sessions.week, at: sessions.doneAt, startedAt: sessions.startedAt }).from(sets)
-    .innerJoin(sessions, eq(sessions.id, sets.sessionId)).where(eq(sessions.lifterId, lifterId));
+  const ls = (await db.select({ s: sets, week: sessions.week, at: sessions.doneAt, startedAt: sessions.startedAt }).from(sets)
+    .innerJoin(sessions, eq(sessions.id, sets.sessionId)).where(eq(sessions.lifterId, lifterId)))
+    .filter(r => !since || (r.startedAt ?? r.at ?? since) >= since);
   // 3.8a (ruled Dec 3, Q5): every judged last set of weeks 8–11 counts up to its first red rep, not only the week's latest
   const bySession = new Map<string, (typeof ls)[number]['s'][]>();
   for (const r of ls) bySession.set(r.s.sessionId, [...(bySession.get(r.s.sessionId) ?? []), r.s]);
@@ -56,15 +59,19 @@ export async function lifterCaps(db: Db, l: LifterRow): Promise<Record<Lift, Lif
       ? { cap: DEMO_CAPS.home.reps, judged: true, at, weight: l.homeMeetWeights?.[lift] ?? DEMO_CAPS.home.weights[lift], kind: homeKind(lift, DEMO_CAPS.home.weights[lift], l.homeWeights) }
       : { cap: DEMO_CAPS.barbell[lift], judged: true, at, weight: DEMO_CAPS.barbell[lift], kind: null }])) as Record<Lift, LiftCap>;
   }
-  const { judged, logged } = await trainingSets(db, l.id);
+  const { judged, logged } = await trainingSets(db, l.id, l.carry ? new Date(l.carry.since) : null);
   const units = l.units as Units;
   return Object.fromEntries(LIFTS.map(lift => {
+    // 5.32: her best judged lift from the block before is her cap until she sets a new one
+    const k = l.carry?.caps[lift];
     if (l.division === 'barbell') {
       const c = barbellCap(lift, judged, logged, units, l.barWeight ?? barWeight(units));
+      if (k && !c.judged) return [lift, { cap: k.cap, judged: true, at: new Date(k.at), weight: k.cap, kind: null }];
       return [lift, { cap: c.weight, judged: c.judged, at: c.at, weight: c.weight, kind: null }];
     }
-    const w = l.homeMeetWeights?.[lift] ?? homeWeightChoices(lift, judged, logged, l.homeWeights).best?.weight ?? 0;
+    const w = l.homeMeetWeights?.[lift] ?? homeWeightChoices(lift, judged, logged, l.homeWeights).best?.weight ?? k?.weight ?? 0;
     const c = homeCap(lift, w, judged, logged);
+    if (k && !c.judged && k.weight === w) return [lift, { cap: k.cap, judged: true, at: new Date(k.at), weight: w, kind: homeKind(lift, w, l.homeWeights) }];
     return [lift, { cap: c.reps, judged: c.judged, at: c.at, weight: w, kind: homeKind(lift, w, l.homeWeights) }];
   })) as Record<Lift, LiftCap>;
 }

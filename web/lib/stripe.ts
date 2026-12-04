@@ -14,7 +14,7 @@ export type CheckoutSession = {
 };
 
 export interface StripeApi {
-  createCheckout(o: { plan: Plan; email: string; pendingId: string; origin: string }): Promise<{ id: string; url: string }>;
+  createCheckout(o: { plan: Plan; email: string; pendingId: string; origin: string; cancelPath?: string }): Promise<{ id: string; url: string }>;
   getCheckout(id: string): Promise<CheckoutSession | null>;
   /** Idempotent per Checkout Session: a second call returns the same refund. */
   refund(o: { paymentIntent: string; sessionId: string }): Promise<{ ok: true; refundId: string } | { ok: false; error: string }>;
@@ -45,7 +45,7 @@ export function realStripe(key: string, env = process.env): StripeApi {
     return { ok: r.ok, status: r.status, j: j as Record<string, unknown> & { error?: { message?: string } } };
   };
   return {
-    async createCheckout({ plan, email, pendingId, origin }) {
+    async createCheckout({ plan, email, pendingId, origin, cancelPath = '/join/pay?cancelled=1' }) {
       const price = priceFor(plan, env);
       if (!price) throw new Error(`no Stripe price for ${plan}`);
       const r = await call('POST', '/checkout/sessions', {
@@ -57,7 +57,7 @@ export function realStripe(key: string, env = process.env): StripeApi {
         'metadata[plan]': plan,
         'metadata[pending_id]': pendingId,
         success_url: `${origin}/welcome?session_id={CHECKOUT_SESSION_ID}`,
-        cancel_url: `${origin}/join/pay?cancelled=1`,
+        cancel_url: `${origin}${cancelPath}`,
       });
       if (!r.ok) throw new Error(`Stripe checkout ${r.status}: ${r.j.error?.message ?? ''}`);
       return { id: String(r.j.id), url: String(r.j.url) };

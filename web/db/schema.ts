@@ -11,6 +11,14 @@ const at = (name: string) => timestamp(name, { withTimezone: true });
 const createdAt = () => at('created_at').notNull().defaultNow();
 
 export type Lift = 'squat' | 'bench' | 'deadlift';
+/** The next block (5.32): her working weights at 90% and her best judged lifts as caps, from the block before.
+ *  `since` is when she joined it: sessions and judged sets before it belong to the old block. */
+export type Carry = {
+  since: string;
+  fromMeetId: string;
+  lifts: Partial<Record<Lift, { weight: number | null; reps: number; tempo: boolean; dumbbells: boolean }>>;
+  caps: Partial<Record<Lift, { cap: number; at: string; weight?: number }>>;
+};
 export type Division = 'barbell' | 'home';
 export type Light = 'white' | 'red';
 export type RepLight = { call: 'white' | 'red' | 'close'; reason: string | null; frame_ms?: number };
@@ -63,6 +71,7 @@ export const lifters = pgTable('lifters', {
   paidMeetIds: uuid('paid_meet_ids').array().notNull().default(sql`'{}'::uuid[]`),
   seasonPassUntil: date('season_pass_until'),
   freeEntryCredit: boolean('free_entry_credit').notNull().default(false),
+  carry: jsonb('carry').$type<Carry>(),
   clipVisibility: text('clip_visibility').$type<'judges' | 'flight' | 'link'>().notNull().default('judges'),
   cornerToken: text('corner_token').unique(),
   cardToken: text('card_token').unique(),

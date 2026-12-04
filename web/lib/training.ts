@@ -20,7 +20,7 @@ export type SessionRow = typeof sessions.$inferSelect;
 export type SetRow = typeof sets.$inferSelect;
 
 export const profileOf = (l: LifterRow): Profile => ({
-  division: l.division as Profile['division'], units: l.units as Units, bar: l.barWeight, owned: l.homeWeights ?? [],
+  division: l.division as Profile['division'], units: l.units as Units, bar: l.barWeight, owned: l.homeWeights ?? [], carry: l.carry,
 });
 
 const toRow = (s: SetRow): LoggedRow => ({
@@ -42,7 +42,10 @@ export type Training = {
 export async function loadTraining(db: Db, lifterId: string): Promise<Training | null> {
   const [lifter] = await db.select().from(lifters).where(eq(lifters.id, lifterId));
   if (!lifter) return null;
-  const rows = await db.select().from(sessions).where(eq(sessions.lifterId, lifterId)).orderBy(asc(sessions.week), asc(sessions.day), asc(sessions.startedAt));
+  // a next block (5.32): the sessions and judged sets from before she joined it are the old block's
+  const since = lifter.carry ? new Date(lifter.carry.since) : null;
+  const rows = (await db.select().from(sessions).where(eq(sessions.lifterId, lifterId)).orderBy(asc(sessions.week), asc(sessions.day), asc(sessions.startedAt)))
+    .filter(r => !since || (r.startedAt ?? r.doneAt ?? since) >= since);
   const ids = rows.map(r => r.id);
   const all = ids.length ? await db.select().from(sets).where(inArray(sets.sessionId, ids)).orderBy(asc(sets.setNo)) : [];
   const setsBySession = new Map<string, SetRow[]>();
@@ -52,7 +55,8 @@ export async function loadTraining(db: Db, lifterId: string): Promise<Training |
     sets: (setsBySession.get(r.id) ?? []).map(toRow),
   }));
   const weekOf = new Map(rows.map(r => [r.id, r.week]));
-  const js = await db.select().from(judgedSets).where(eq(judgedSets.lifterId, lifterId)).orderBy(asc(judgedSets.createdAt));
+  const js = (await db.select().from(judgedSets).where(eq(judgedSets.lifterId, lifterId)).orderBy(asc(judgedSets.createdAt)))
+    .filter(j => !since || j.createdAt >= since);
   const judged: JudgedRow[] = js.map(j => ({
     movement: j.movement, weight: j.weight ?? 0, reps: j.reps, allWhite: j.allWhite, lights: j.lights,
     week: (j.sessionId && weekOf.get(j.sessionId)) || 0, at: j.createdAt,
@@ -372,7 +376,8 @@ export async function flightWeek(db: Db, l: LifterRow, week: number, now = new D
   const rows = ids.length ? await db.select({ lifterId: sessions.lifterId, day: sessions.day, doneAt: sessions.doneAt }).from(sessions)
     .where(and(inArray(sessions.lifterId, ids), eq(sessions.week, week), isNotNull(sessions.doneAt))) : [];
   return mates.map(m => {
-    const mine = rows.filter(r => r.lifterId === m.id);
+    // a lifter back for a next block (5.32) has the same week numbers from her old block: only this block's count
+    const mine = rows.filter(r => r.lifterId === m.id && (!l.blockStart || !r.doneAt || easternDay(r.doneAt) >= l.blockStart));
     return {
       id: m.id, name: first(m.cardName), you: m.id === l.id,
       done: DAYS.map(d => mine.some(r => r.day === d)),
