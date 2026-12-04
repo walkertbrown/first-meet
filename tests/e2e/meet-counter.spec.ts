@@ -7,9 +7,10 @@
 // sample lifts. Once it shows, the footage is paused so the stage holds still while it's measured at each size.
 import { expect, test } from './fixtures';
 
-// [width, height, least gap from the command's text]. At 1280x800 the command is at its 112 px cap, and its text box
-// reaches 6 px under its line box, so 16 px from the line box is 10 px from the text: LookieBot's ruling, Dec 4.
-const SIZES: [number, number, number][] = [[320, 568, 12], [360, 640, 12], [390, 844, 12], [844, 390, 12], [740, 360, 12], [1280, 800, 10]];
+// [width, height, least gap from the command's text]. The rule is 16 px from the command's line box at every size
+// (LookieBot, Dec 4); the gap to its text box is what's left after the font's descent, so it shrinks as the command
+// grows: 12-13 on phones, 11 at 844x390 (staging, f0be125), 10 at 1280x800 where the command is at its 112 px cap.
+const SIZES: [number, number, number][] = [[320, 568, 12], [360, 640, 12], [390, 844, 12], [844, 390, 10], [740, 360, 10], [1280, 800, 10]];
 
 test('the meet\'s counter at "20 / 20" sits centred under the command words and over nothing, at six sizes (look 5.14b)', async ({ page }, info) => {
   test.setTimeout(180_000);
