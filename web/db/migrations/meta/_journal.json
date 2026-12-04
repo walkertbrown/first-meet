@@ -134,6 +134,13 @@
       "when": 1796360344185,
       "tag": "0018_sessions_open_once",
       "breakpoints": true
+    },
+    {
+      "idx": 19,
+      "version": "7",
+      "when": 1796360521563,
+      "tag": "0019_judged_clip_offered",
+      "breakpoints": true
     }
   ]
 }

@@ -6,6 +6,8 @@ import { AwsClient } from 'aws4fetch';
 export const PART_BYTES = 5 * 1024 * 1024;
 export const GET_LINK_SECONDS = 600;
 const PUT_LINK_SECONDS = 3600;
+/** A kept training clip's link: long enough for 40 MB on a slow phone, short enough to sweep soon after. */
+export const SIZED_PUT_SECONDS = 600;
 /** The waits before R2's second and third tries at a request that got a 5xx or no answer. */
 export const R2_RETRY_MS = [200, 800];
 
@@ -65,6 +67,17 @@ export class R2 {
 
   /** A link that PUTs one object for `seconds` (render_clip's MP4). */
   signedPut(key: string, seconds = PUT_LINK_SECONDS) { return this.presign('PUT', key, seconds); }
+
+  /**
+   * A link that PUTs exactly `bytes` of `type` (a kept training clip, NerdCider's phase 7 item 2): the
+   * Content-Length and Content-Type are signed, so a body of any other size fails its signature.
+   */
+  async signedPutSized(key: string, bytes: number, type: string, seconds = SIZED_PUT_SECONDS) {
+    const u = this.url(key, { 'X-Amz-Expires': String(seconds) });
+    const headers = { 'content-length': String(bytes), 'content-type': type };
+    const signed = await this.aws.sign(u.toString(), { method: 'PUT', headers, aws: { signQuery: true, allHeaders: true } });
+    return signed.url;
+  }
 
   /** Size and type, or null when there's no such object. */
   async head(key: string): Promise<{ bytes: number; type: string | null } | null> {

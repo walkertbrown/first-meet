@@ -1,6 +1,6 @@
 // Training's data (plan 4, 5.15–5.19): her logged sessions read into web/lib/program.ts's shapes,
 // and the writes a session makes (start, each set, the feel, the hurt answer, the judged set).
-import { and, asc, eq, inArray, isNotNull, isNull, sql } from 'drizzle-orm';
+import { and, asc, eq, inArray, isNotNull, isNull, lt, sql } from 'drizzle-orm';
 import type { Db } from '@/db';
 import { cheers, judgedSets, lifters, meets, sessions, sets } from '@/db/schema';
 import type { CheerKind } from '@/lib/cheer-words';
@@ -241,7 +241,31 @@ export async function ownJudged(db: Db, lifterId: string, sessionId: string, jud
 }
 
 export async function keepJudgedClip(db: Db, judgedId: string, clipKey: string) {
-  await db.update(judgedSets).set({ clipKey }).where(eq(judgedSets.id, judgedId));
+  await db.update(judgedSets).set({ clipKey, clipOfferedAt: null }).where(eq(judgedSets.id, judgedId));
+}
+
+/** "Keep this clip" handed out its upload link (item 2's sweep finds it if the clip never comes). */
+export async function offerJudgedClip(db: Db, judgedId: string, now = new Date()) {
+  await db.update(judgedSets).set({ clipOfferedAt: now }).where(eq(judgedSets.id, judgedId));
+}
+
+/** Judged sets whose upload link went out and ran out with no `clip_done` (NerdCider, phase 7, item 2):
+ *  whatever was put at their keys goes, and they're marked swept. */
+export async function staleClipOffers(db: Db, now = new Date(), linkSeconds = 600, limit = 25) {
+  const before = new Date(now.getTime() - (linkSeconds + 300) * 1000);
+  return db.select({ id: judgedSets.id, lifterId: judgedSets.lifterId }).from(judgedSets)
+    .where(and(isNull(judgedSets.clipKey), isNotNull(judgedSets.clipOfferedAt), lt(judgedSets.clipOfferedAt, before)))
+    .limit(limit);
+}
+
+export async function markClipOfferSwept(db: Db, judgedId: string) {
+  await db.update(judgedSets).set({ clipOfferedAt: null }).where(and(eq(judgedSets.id, judgedId), isNull(judgedSets.clipKey)));
+}
+
+/** How many judged sets a session has (a session films one, with "Film again"; item 2 bounds them). */
+export async function judgedCount(db: Db, sessionId: string) {
+  const [r] = await db.select({ n: sql<number>`count(*)::int` }).from(judgedSets).where(eq(judgedSets.sessionId, sessionId));
+  return r?.n ?? 0;
 }
 
 /** "Try training" (phase 7): a demo lifter at week 1, block starting this Monday. */

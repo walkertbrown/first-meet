@@ -4,13 +4,13 @@
 //   {op: 'skip_film'}                                                      "Not today" (5.17)
 //   {op: 'judged', movement, lights}                                       a judged set's lights (the weight is the plan's); answers its id,
 //                                                                          allWhite, and raised/cap/capWeight
-//   {op: 'clip', judged_id, type}                                          "Keep this clip": a signed PUT link
+//   {op: 'clip', judged_id, type, bytes}                                   "Keep this clip": a PUT link for exactly `bytes`
 //   {op: 'clip_done', judged_id, type}                                     the clip is up: kept on the judged set
 //   {op: 'finish', hurt}                                                   "Finish session"
 import { db, hasDb } from '@/db';
 import type { RepLight } from '@/db/schema';
-import { HURTS, checkSet, finishSession, judgedTarget, keepJudgedClip, loadTraining, logFeel, logSet, ownJudged, ownSession, parseSet, saveJudged, skipFilm } from '@/lib/training';
-import { extOf, hasR2, keys, r2 } from '@/lib/r2';
+import { HURTS, checkSet, finishSession, judgedCount, judgedTarget, keepJudgedClip, loadTraining, logFeel, logSet, markClipOfferSwept, offerJudgedClip, ownJudged, ownSession, parseSet, saveJudged, skipFilm, staleClipOffers } from '@/lib/training';
+import { SIZED_PUT_SECONDS, extOf, hasR2, keys, r2 } from '@/lib/r2';
 import { trainingLifter } from '@/lib/training-http';
 import type { Feel, Hurt } from '@/lib/program';
 
@@ -19,7 +19,23 @@ export const dynamic = 'force-dynamic';
 /** A kept training clip's most bytes: 90 s at 2.5 Mbps is about 28 MB. */
 const CLIP_MAX_BYTES = 40 * 1024 * 1024;
 
+/** A session's most judged sets: one filmed set, with room for "Film again" (item 2 bounds the uploads). */
+const JUDGED_PER_SESSION = 10;
+
 const bad = (error: string, status = 422) => Response.json({ error }, { status });
+
+/** Clips whose link ran out with no `clip_done` go (NerdCider, phase 7, item 2). Runs on the clip calls
+ *  and on "Finish session"; a failure here never fails her request. */
+async function sweepClipOffers() {
+  try {
+    for (const j of await staleClipOffers(db(), new Date(), SIZED_PUT_SECONDS)) {
+      for (const ext of ['webm', 'mp4'] as const) await r2().remove(keys.trainingClip(j.lifterId, j.id, ext));
+      await markClipOfferSwept(db(), j.id);
+    }
+  } catch (e) {
+    console.log(JSON.stringify({ msg: 'clip_sweep_failed', error: String(e).slice(0, 200) }));
+  }
+}
 
 function parseLights(v: unknown): RepLight[] | null {
   if (!Array.isArray(v) || v.length > 30) return null;
@@ -69,6 +85,7 @@ export async function POST(req: Request, { params }: { params: Promise<{ id: str
       const t = await loadTraining(db(), l.id);
       const want = t && judgedTarget(t, row, b.movement);
       if (!want || lights.length > want.most) return bad('that isn’t today’s judged set');
+      if (await judgedCount(db(), row.id) >= JUDGED_PER_SESSION) return bad('that’s enough filming for one session', 429);
       const j = await saveJudged(db(), l.id, row.id, { movement: want.movement, weight: want.weight, lights });
       return Response.json({ ok: true, id: j.id, allWhite: j.allWhite, raised: j.raised, cap: j.cap, capWeight: j.capWeight });
     }
@@ -76,11 +93,19 @@ export async function POST(req: Request, { params }: { params: Promise<{ id: str
     case 'clip_done': {
       const j = await ownJudged(db(), l.id, row.id, b.judged_id);
       if (!j) return bad('not your set', 404);
-      const ext = typeof b.type === 'string' ? extOf(b.type) : null;
+      const ext = typeof b.type === 'string' && b.type.length <= 80 ? extOf(b.type) : null;
       if (!ext) return bad('that clip type isn’t one we keep');
       if (!hasR2()) return bad('First Meet is having a moment', 503);
       const key = keys.trainingClip(l.id, j.id, ext);
-      if (b.op === 'clip') return Response.json({ ok: true, url: await r2().signedPut(key) });
+      if (hasR2()) await sweepClipOffers();
+      if (b.op === 'clip') {
+        // the size is said up front and signed into the link, so nothing bigger can be put (item 2)
+        const bytes = typeof b.bytes === 'number' && Number.isInteger(b.bytes) ? b.bytes : 0;
+        if (bytes <= 0) return bad('say how big the clip is');
+        if (bytes > CLIP_MAX_BYTES) return bad('that clip is too big to keep', 413);
+        await offerJudgedClip(db(), j.id);
+        return Response.json({ ok: true, url: await r2().signedPutSized(key, bytes, b.type as string) });
+      }
       const h = await r2().head(key);
       if (!h) return bad('the clip didn’t arrive', 409);
       if (h.bytes > CLIP_MAX_BYTES) { await r2().remove(key); return bad('that clip is too big to keep', 413); }
@@ -91,6 +116,7 @@ export async function POST(req: Request, { params }: { params: Promise<{ id: str
       const h = b.hurt as Hurt;
       if (!HURTS.includes(h)) return bad('choose an answer');
       if (!row.doneAt) await finishSession(db(), row.id, h);
+      if (hasR2()) await sweepClipOffers();
       return Response.json({ ok: true });
     }
     default:

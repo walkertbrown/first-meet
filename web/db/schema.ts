@@ -143,6 +143,8 @@ export const judgedSets = pgTable('judged_sets', {
   lights: jsonb('lights').$type<RepLight[]>().notNull(),
   allWhite: boolean('all_white').notNull(),
   clipKey: text('clip_key'),
+  /** when "Keep this clip" last handed out its upload link; cleared when the clip is kept (item 2's sweep) */
+  clipOfferedAt: at('clip_offered_at'),
   createdAt: createdAt(),
 }, t => [index('judged_sets_lifter').on(t.lifterId, t.movement)]);
 

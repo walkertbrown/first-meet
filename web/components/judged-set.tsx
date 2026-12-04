@@ -358,7 +358,7 @@ export function JudgedSet(props: JudgedSetProps) {
     if (!blob || !judgedId || kept === 'sending' || kept === 'kept') return;
     setKept('sending');
     const type = blob.type || 'video/webm';
-    const link = await post(sessionId, { op: 'clip', judged_id: judgedId, type });
+    const link = await post(sessionId, { op: 'clip', judged_id: judgedId, type, bytes: blob.size });
     const ok = typeof link?.url === 'string' && await fetch(link.url, { method: 'PUT', headers: { 'content-type': type }, body: blob }).then(r => r.ok, () => false);
     const done = ok && await post(sessionId, { op: 'clip_done', judged_id: judgedId, type });
     setKept(done ? 'kept' : 'failed');

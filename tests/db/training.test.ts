@@ -5,7 +5,7 @@ import { eq } from 'drizzle-orm';
 import type { Db } from '../../web/db';
 import { sessions, sets } from '../../web/db/schema';
 import { finderNext, meetPlan } from '../../web/lib/program';
-import { checkSet, finishSession, judgedTarget, jumpToWeek, loadTraining, logSet, planFor, saveJudged, startSession, startTrainingDemo, todayPlace } from '../../web/lib/training';
+import { checkSet, finishSession, judgedCount, keepJudgedClip, markClipOfferSwept, offerJudgedClip, staleClipOffers, judgedTarget, jumpToWeek, loadTraining, logSet, planFor, saveJudged, startSession, startTrainingDemo, todayPlace } from '../../web/lib/training';
 import { freshDb, URL_ } from './setup';
 
 describe.skipIf(!URL_)('training store', () => {
@@ -128,5 +128,25 @@ describe.skipIf(!URL_)('training store', () => {
     const [a, b, c] = await Promise.all([startSession(db, t, 1, 'A', now), startSession(db, t, 1, 'A', now), startSession(db, t, 1, 'A', now)]);
     expect(new Set([a.id, b.id, c.id]).size).toBe(1);
     expect(await db.select().from(sessions).where(eq(sessions.lifterId, l.id))).toHaveLength(1);
+  });
+
+  it('a clip link that runs out with no clip_done is found by the sweep; a kept one isn\'t (item 2)', async () => {
+    const now = new Date('2026-12-03T20:00:00Z');
+    const l = await startTrainingDemo(db, { cardName: 'Eve' }, now);
+    await jumpToWeek(db, (await loadTraining(db, l.id))!, 5, now);
+    const t = (await loadTraining(db, l.id))!;
+    const s = await startSession(db, t, 5, 'A', now);
+    const white = [{ call: 'white' as const, reason: null }];
+    const a = await saveJudged(db, l.id, s.id, { movement: 'squat', weight: 100, lights: white });
+    const b = await saveJudged(db, l.id, s.id, { movement: 'squat', weight: 100, lights: white });
+    expect(await judgedCount(db, s.id)).toBe(2);
+    await offerJudgedClip(db, a.id, now);
+    await offerJudgedClip(db, b.id, now);
+    await keepJudgedClip(db, b.id, 'training/x/b.webm');
+    const mine = async (at: Date) => (await staleClipOffers(db, at, 600, 1000)).filter(x => x.lifterId === l.id).map(x => x.id);
+    expect(await mine(new Date(now.getTime() + 60_000))).toEqual([]); // the link's still good
+    expect(await mine(new Date(now.getTime() + 16 * 60_000))).toEqual([a.id]);
+    await markClipOfferSwept(db, a.id);
+    expect(await mine(new Date(now.getTime() + 16 * 60_000))).toEqual([]);
   });
 });
