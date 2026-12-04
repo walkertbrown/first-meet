@@ -34,6 +34,7 @@ export default async function SessionPage({ params }: { params: Promise<{ id: st
     icon: moveIcon(p.division, m.movement),
     key: contentKey(p.division, m.movement),
     howto: howTo(p.division, m.movement),
+    howtoKey: contentKey(p.division, m.movement),
     barRetryAt: m.barRetry && m.lift ? finderStart(p, m.lift) : null,
   }));
   return (

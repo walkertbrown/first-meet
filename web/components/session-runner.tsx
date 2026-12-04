@@ -6,13 +6,14 @@ import { useRouter } from 'next/navigation';
 import { useEffect, useRef, useState } from 'react';
 import { BarDiagram } from '@/components/bar-diagram';
 import { LiftIcon, type LiftIconName } from '@/components/chrome';
+import { HowTo, MOVEMENTS, WarmupDrawing } from '@/components/howto';
 import { JudgedSet } from '@/components/judged-set';
 import type { Lift } from '@/db/schema';
 import { finderNext, type Day, type Feel, type Hurt, type PlannedMove, type Profile, type SetKind } from '@/lib/program';
 import { SESSION_WORDS as W, loadWords, warmupText, weightWords } from '@/lib/training-words';
 
 export type Logged = { movement: string; setNo: number; kind: SetKind; weight: number | null; repsDone: number | null; feel: Feel | null };
-export type RunnerMove = PlannedMove & { name: string; icon: LiftIconName | null; key: string; howto: string[]; barRetryAt: number | null };
+export type RunnerMove = PlannedMove & { name: string; icon: LiftIconName | null; key: string; howto: string[]; /** movements.json's key, for the three-frame drawing (5.16) */ howtoKey: string; barRetryAt: number | null };
 
 const WARMUPS = ['march', 'chair_squat', 'hip_hinge', 'arm_circles', 'light_sets'];
 const HURTS: Hurt[] = ['none', 'knee', 'back', 'shoulder', 'hip_or_wrist', 'other'];
@@ -61,7 +62,7 @@ export function SessionRunner(props: {
       <div className="sess" ref={top} tabIndex={-1}>
         <h1 className="sheet-title">{W.warmTitle}</h1>
         <ol className="warm-list">
-          {WARMUPS.map(k => <li key={k} className="body-l" data-warmup={k}>{warmupText(k)}</li>)}
+          {WARMUPS.map(k => <li key={k} className="body-l" data-warmup={k}>{MOVEMENTS[k] ? <WarmupDrawing k={k} /> : warmupText(k)}</li>)}
         </ol>
         <div className="primary-zone sess-zone"><button className="btn" onClick={() => setStep({ kind: 'move', i: 0 })}>{W.warmDone}</button></div>
       </div>
@@ -250,7 +251,7 @@ function MoveScreen({ m: planned, n, of, p, logged, err, saveSet, saveFeel, offe
       {m.howto.length > 0 && (
         <details className="card">
           <summary className="strong howto-head">{W.howTo}</summary>
-          <ol className="howto-lines">{m.howto.map(l => <li key={l}>{l}</li>)}</ol>
+          {MOVEMENTS[m.howtoKey] ? <HowTo k={m.howtoKey} /> : <ol className="howto-lines">{m.howto.map(l => <li key={l}>{l}</li>)}</ol>}
         </details>
       )}
       {m.barRetryAt !== null && mine.length === 0 && (
