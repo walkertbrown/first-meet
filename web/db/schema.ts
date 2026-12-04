@@ -58,6 +58,8 @@ export const lifters = pgTable('lifters', {
   meetId: uuid('meet_id').references(() => meets.id),
   flightId: uuid('flight_id').references(() => flights.id),
   blockStart: date('block_start'),
+  /** Her three session days, 0 = Sunday (4.1; changed in Settings, phase 8). Monday first, they are days A, B, C. */
+  sessionDays: smallint('session_days').array().notNull().default(sql`'{1,3,5}'::smallint[]`),
   paidMeetIds: uuid('paid_meet_ids').array().notNull().default(sql`'{}'::uuid[]`),
   seasonPassUntil: date('season_pass_until'),
   freeEntryCredit: boolean('free_entry_credit').notNull().default(false),
@@ -120,8 +122,11 @@ export const sets = pgTable('sets', {
   weight: real('weight'),
   repsTarget: smallint('reps_target'),
   repsDone: smallint('reps_done'),
-  // "feel" lives here, per movement (3.2 sessions)
+  // "feel" lives here, per movement (3.2 sessions). On a finder set (4.4) it is her answer to
+  // "Could you do 3 more?": easy = "Easily", right = "Maybe", hard = "No".
   feel: text('feel').$type<'easy' | 'right' | 'hard'>(),
+  /** web/lib/program.ts SetKind: a working set, a week-11 work-up, the Home last set, a finder set, or "Too heavy to start" */
+  kind: text('kind').$type<'work' | 'workup' | 'last' | 'finder' | 'too_heavy'>().notNull().default('work'),
 });
 
 export const judgedSets = pgTable('judged_sets', {
