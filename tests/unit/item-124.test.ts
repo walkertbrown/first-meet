@@ -20,4 +20,9 @@ describe('CT-ITEM-124', () => {
     expect(css).toContain('.jset .meet-reps { position: absolute; top: calc(100% + 12px); right: 0; transform-origin: top right; }');
     expect(css).not.toMatch(/\.meet-reps \{ font-size: (24|34)px/);
   });
+  it('with motion off the rep counter has no tick (look 5.14b)', () => {
+    const css = src('web/app/stage.css');
+    const at = css.indexOf('@media (prefers-reduced-motion: reduce) { .meet-hud-right .meet-reps { animation: none; } }');
+    expect(at).toBeGreaterThan(css.indexOf('.meet-reps { white-space: nowrap;'));
+  });
 });

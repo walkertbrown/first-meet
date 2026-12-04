@@ -103,6 +103,9 @@
 /* Home's rep counter (look 5.14b): "3 / 8", ticking up on each counted rep. */
 .meet-reps { white-space: nowrap; font-weight: 900; font-stretch: 118%; font-size: 44px; line-height: 44px; color: var(--stage-ink); animation: rep-tick 220ms var(--ease-lamp); }
 @keyframes rep-tick { from { transform: scale(1.18); } to { transform: none; } }
+/* With motion off the number just changes (look 5.14b). Here, after the rule it undoes, and scoped to the HUD so a
+   later copy of the rule in another CSS chunk can't win. */
+@media (prefers-reduced-motion: reduce) { .meet-hud-right .meet-reps { animation: none; } }
 /* CT-ITEM-124 (plan 5.36, look 5.14b, LookieBot Dec 4): on training's stage the rep counter stays 44/44 on one
    line and hangs 12 px under the weight, right-aligned to it, so it takes no width from the top row and is at
    least 16 px from the lift label at every width. The meet's "6 / 8" stays where it is. */
