@@ -81,7 +81,8 @@ test('training: "Done warming up" tapped before the page\'s script loads still m
   // a fresh load with the page's scripts held back: only the server's HTML is there
   let release!: () => void;
   const held = new Promise<void>(r => { release = r; });
-  await page.route('**/_next/static/chunks/**', async route => { await held; await route.continue(); });
+  // a held request the click's navigation cancels is already handled when it's let go (CI, 93b3652)
+  await page.route('**/_next/static/chunks/**', async route => { await held; await route.continue().catch(() => undefined); });
   await page.goto(url, { waitUntil: 'commit' });
   await page.getByRole('link', { name: 'Done warming up' }).click();
   await expect(page).toHaveURL(/\?warm=done$/);
