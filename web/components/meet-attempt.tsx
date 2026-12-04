@@ -1379,7 +1379,6 @@ export function MeetAttempt({ attempt, lifter, because, voicePack, onNext, nextL
             </div>
             <div className="meet-hud-right">
               <div className="meet-hud-weight num">{home ? `${attempt.weight} ${lifter.units}` : `${attempt.weight} ${lifter.units}`}</div>
-              {home && attempt.reps_declared && (phase === 'lifting' || recOn) && <div key={reps} className="meet-reps num" aria-live="polite">{`${reps} / ${attempt.reps_declared}`}</div>}
             </div>
             <button className="close try-sound-toggle" type="button" aria-label={sound ? 'Sound on' : 'Sound off'} aria-pressed={sound} onClick={() => setSound(s => !s)}>
               {sound ? <SpeakerHigh weight="bold" /> : <SpeakerSlash weight="bold" />}
@@ -1391,6 +1390,9 @@ export function MeetAttempt({ attempt, lifter, because, voicePack, onNext, nextL
           <div className="command" aria-live="assertive">
             {command && <span key={command.text} className={`c ${command.kind === 'soft' ? 'soft hold' : 'on'}`}>{command.text}</span>}
           </div>
+          {/* the meet's rep counter sits centred 16 px under the command's line box, out of the HUD, so it takes no
+              width from the label column (look 5.14b, LookieBot Dec 4, CT-ITEM-124) */}
+          {home && attempt.reps_declared && (phase === 'lifting' || recOn) && <div key={reps} className="meet-reps num" aria-live="polite">{`${reps} / ${attempt.reps_declared}`}</div>}
           {/* the weight line sits where the spot line was, 8 px under its 52 px box, and never moves when a spot
               line swaps or wraps: the stack grows upward (plan 5.x stage step 3, look 6 step 2) */}
           <div className={`spotstack${bench ? ' overtap' : ''}`}>

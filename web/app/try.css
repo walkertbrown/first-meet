@@ -35,7 +35,9 @@
 .try-stagecol .stage { flex: 1; min-height: 0; container-type: size; }
 /* A stage wider than tall (a phone on its side, look 4a): the command also fits the height. */
 @container (orientation: landscape) {
-  .command .c:not(.soft) { font-size: clamp(56px, min(calc((100cqw - 40px) / 4.6), 30cqh), 112px); }
+  /* set on the stage's children: a container query can't style the stage itself */
+  .command, .stage > .meet-reps { --cmd-size: clamp(56px, min(calc((100cqw - 40px) / 4.6), 30cqh), 112px); }
+  .command .c:not(.soft) { font-size: var(--cmd-size); }
 }
 
 .footage { position: absolute; overflow: hidden; }

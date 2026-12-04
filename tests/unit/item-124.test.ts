@@ -22,7 +22,24 @@ describe('CT-ITEM-124', () => {
   });
   it('with motion off the rep counter has no tick (look 5.14b)', () => {
     const css = src('web/app/stage.css');
-    const at = css.indexOf('@media (prefers-reduced-motion: reduce) { .meet-hud-right .meet-reps { animation: none; } }');
+    const at = css.indexOf('@media (prefers-reduced-motion: reduce) { .stage .meet-reps { animation: none; } }');
     expect(at).toBeGreaterThan(css.indexOf('.meet-reps { white-space: nowrap;'));
+    expect(css).not.toContain('.meet-hud-right .meet-reps { animation: none; }');
+  });
+  it('the meet\'s counter sits centred under the command words, 16 px under its line box, out of the HUD (look 5.14b, Dec 4)', () => {
+    const tsx = src('web/components/meet-attempt.tsx');
+    const right = tsx.slice(tsx.indexOf('<div className="meet-hud-right">'), tsx.indexOf('try-sound-toggle'));
+    expect(right).not.toContain('meet-reps');
+    const cmd = tsx.indexOf('<div className="command" aria-live="assertive">');
+    const reps = tsx.indexOf('className="meet-reps num"');
+    expect(reps).toBeGreaterThan(cmd);
+    expect(reps).toBeLessThan(tsx.indexOf('<div className={`spotstack'));
+    const css = src('web/app/stage.css');
+    expect(css).toContain('.stage { --cmd-size: clamp(56px, calc((100cqw - 40px) / 4.6), 112px); }');
+    expect(css).toMatch(/\.command \.c \{[^}]*font-size: var\(--cmd-size\); line-height: \.95;/);
+    expect(css).toMatch(/\.stage > \.meet-reps \{ position: absolute; left: 0; right: 0; padding: 0 16px; text-align: center; z-index: 4; pointer-events: none;\s+top: calc\(41% \+ \.475 \* var\(--cmd-size\) \+ 16px\); transform-origin: center top; text-shadow: 0 2px 0 rgb\(0 0 0 \/ \.35\), 0 0 40px rgb\(0 0 0 \/ \.6\); \}/);
+    const tryCss = src('web/app/try.css');
+    expect(tryCss).toContain('.command, .stage > .meet-reps { --cmd-size: clamp(56px, min(calc((100cqw - 40px) / 4.6), 30cqh), 112px); }');
+    expect(tryCss).toContain('.command .c:not(.soft) { font-size: var(--cmd-size); }');
   });
 });
