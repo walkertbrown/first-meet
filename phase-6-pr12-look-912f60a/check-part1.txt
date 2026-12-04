@@ -1,0 +1,42 @@
+== azores first 4 s heights at 390: 52/107 ETPT → 52/107 ?
+   live-time: "Saturday, February 27, at 8 pm Eastern (midnight Saturday night your time)."
+   board-empty: "No totals yet. The platform opens Friday, February 26, at 6 am Eastern (10 am your time)."
+   sweep 320–430: no sideways scroll, no break where it fits
+   live-time night breaks (allowed, wider than line): 320 night 2L need 282.9 col 280.0, 321 night 2L need 282.9 col 281.0, 322 night 2L need 282.9 col 282.0
+   board-empty room>shown: 320(3/4), 321(3/4), 322(3/4) … 430(2/4) (111 widths)
+== auckland first 4 s heights at 390: 52/107 ETPT → 52/107 ?
+   live-time: "Saturday, February 27, at 8 pm Eastern (2 pm Sunday your time)."
+   board-empty: "No totals yet. The platform opens Friday, February 26, at 6 am Eastern (midnight Friday night your time)."
+   sweep 320–430: no sideways scroll, no break where it fits
+   live-time room>shown: 320(2/5), 321(2/5), 322(2/5) … 430(2/3) (111 widths)
+== chicago first 4 s heights at 390: 52/107 ETPT → 52/107 ?
+   live-time: "Saturday, February 27, at 8 pm Eastern (7 pm your time)."
+   board-empty: "No totals yet. The platform opens Friday, February 26, at 6 am Eastern (5 am your time)."
+   sweep 320–430: no sideways scroll, no break where it fits
+   live-time room>shown: 320(2/5), 321(2/5), 322(2/5) … 430(2/3) (111 widths)
+   board-empty room>shown: 320(3/4), 321(3/4), 322(3/4) … 430(2/4) (111 widths)
+== pagopago first 4 s heights at 390: 52/107 ETPT → 52/107 ?
+   live-time: "Saturday, February 27, at 8 pm Eastern (2 pm your time)."
+   board-empty: "No totals yet. The platform opens Friday, February 26, at 6 am Eastern (midnight Thursday night your time)."
+   sweep 320–430: no sideways scroll, no break where it fits
+   live-time room>shown: 320(2/5), 321(2/5), 322(2/5) … 430(2/3) (111 widths)
+== london first 4 s heights at 390: 52/107 ETPT → 52/107 ?
+   live-time: "Saturday, February 27, at 8 pm Eastern (1 am Sunday your time)."
+   board-empty: "No totals yet. The platform opens Friday, February 26, at 6 am Eastern (11 am your time)."
+   sweep 320–430: no sideways scroll, no break where it fits
+   live-time room>shown: 320(2/5), 321(2/5), 322(2/5) … 430(2/3) (111 widths)
+   board-empty room>shown: 320(3/4), 321(3/4), 322(3/4) … 430(2/4) (111 widths)
+== newyork first 4 s heights at 390: 52/107 ETPT
+   live-time: "Saturday, February 27, at 8 pm Eastern · 5 pm Pacific."
+   board-empty: "No totals yet. The platform opens Friday, February 26, at 6 am Eastern."
+   sweep 320–430: no sideways scroll, no break where it fits
+   live-time room>shown: 320(2/5), 321(2/5), 322(2/5) … 430(2/3) (111 widths)
+   board-empty room>shown: 320(2/4), 321(2/4), 322(2/4) … 430(2/4) (111 widths)
+== tokyo first 4 s heights at 390: 52/107 ETPT → 52/107 ?
+   live-time: "Saturday, February 27, at 8 pm Eastern (10 am Sunday your time)."
+   board-empty: "No totals yet. The platform opens Friday, February 26, at 6 am Eastern (8 pm your time)."
+   sweep 320–430: no sideways scroll, no break where it fits
+   live-time room>shown: 320(2/5), 321(2/5), 322(2/5) … 430(2/3) (111 widths)
+   board-empty room>shown: 320(3/4), 321(3/4), 322(3/4) … 430(2/4) (111 widths)
+signin buttons: ["Sign in as the test referee","Sign in as the test admin","Sign in as a test lifter","Sign in as a test lifter in meet week","Sign in as a test lifter in meet week, Home","Sign in as a demo lifter who has totaled","Set the test meet’s flight hour now","Open the test meet’s platform now","Close the test meet’s platform now","Run the clip deadline now","Give the test lifter good bench and deadlift attempts now","Make the test lifter’s next clip re-make fail","Give the test meet five Barbell totals past its clip deadline","Make the test lifter’s next referee frames go over the cap"]
+no lifter sign-in button
