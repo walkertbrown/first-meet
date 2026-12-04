@@ -23,9 +23,13 @@ export const PAUSE_DEFAULT_MIN = 5;
 /** The longest the switch holds: it clears itself, so a test that dies never leaves staging without workers. */
 export const PAUSE_MAX_MIN = 10;
 
-/** Whether this service honours the switch at all: staging's test sign-in on, and not production's service. */
+/**
+ * Whether this service honours the switch at all: staging's test sign-in on, not production's service, and
+ * staging's `LOAD_TEST_WINDOW` setting on (ruled Dec 3, gap 17): it is on only for the load test's window, so the
+ * switch, which has no sign-in of its own, answers 404 the rest of the time.
+ */
 export function pauseHonoured(env: Record<string, string | undefined> = process.env): boolean {
-  return env.STAGING_TEST_SIGNIN === 'on' && env.RENDER_SERVICE_NAME !== PRODUCTION_SERVICE;
+  return env.STAGING_TEST_SIGNIN === 'on' && env.RENDER_SERVICE_NAME !== PRODUCTION_SERVICE && env.LOAD_TEST_WINDOW === 'on';
 }
 
 /** Minutes asked for, as the switch takes them: a whole number from 1 to PAUSE_MAX_MIN, PAUSE_DEFAULT_MIN if unreadable. */

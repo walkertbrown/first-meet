@@ -38,6 +38,7 @@ The PNG answers `X-Card-Kept: 1` when it was already drawn.
 These are Render settings. The load scripts don't change them; Walker or the team makes each change by hand.
 
 - Staging is on Starter (#render-paid), and staging has `STAGING_TEST_SIGNIN=on` (`load-total`, `pause-starts` and `resume-starts` answer 404 anywhere else, and always on production).
+- For the window only, staging has `LOAD_TEST_WINDOW=on` (ruled Dec 3, gap 17). Without it, `pause-starts` and `resume-starts` answer 404 on staging too, and the dispatcher ignores the switch. Set it in the same change as the budgets, and remove it in the change that puts them back.
 - **Budgets swap (plan 2.1):** staging takes production's `RUN_STARTS_PER_MIN=30`, `CPU_PER_MIN=12`. Production takes staging's 10 and 4. Swap them back right after.
 - **Demo cap:** the four parts upload about 1,175 judged attempts (750 + 300 + 125), and the cards part judges none. Staging's `DEMO_RUNS_PER_DAY` is 1,000, so raise it (say to 1,500) for the window, or the last parts get 429s (`fm_demo_cap_429`). Do it in the same change as the budgets, and put it back after. Each load lifter is a new demo lifter, so the per-lifter cap (30) never bites.
 - A web service picks up a changed setting only after a deploy (`POST /v1/services/<id>/deploys`). A restart isn't enough.
@@ -84,13 +85,20 @@ transaction read only and print numbers only, never names, ids or values from th
 
 1. It starts `k6 run failure.js`: 25 attempts a minute for 5 minutes.
 2. After `PAUSE_AT_S` (60 s), when workers are in flight, it runs `node cancel-workers.mjs --pause --minutes 5`:
-   - `POST /api/signin/test who=pause-starts minutes=5` turns on staging's switch. While it is on, the dispatcher's tick still ends leases that ran out and requeues their attempts, but it starts no run of any kind (`blockedBy: 'paused'`). The switch ends by itself after its minutes (10 at most). The dispatcher ignores it on production, without `STAGING_TEST_SIGNIN=on`, and when it is set further ahead than its cap.
+   - `POST /api/signin/test who=pause-starts minutes=5` turns on staging's switch. While it is on, the dispatcher's tick still ends leases that ran out and requeues their attempts, but it starts no run of any kind (`blockedBy: 'paused'`). The switch ends by itself after its minutes (10 at most). The dispatcher ignores it on production, without `STAGING_TEST_SIGNIN=on` or `LOAD_TEST_WINDOW=on`, and when it is set further ahead than its cap.
    - It lists the Workflow's `find_poses` runs that are `pending` or `running` (`GET /v1/task-runs`) and cancels each one (`DELETE /v1/task-runs/<id>`). It prints only the status codes and run ids. It refuses production's Workflow id. `--from db` takes the run ids of the workers the database has alive instead, and `--dry-run` lists without cancelling.
 3. The cancelled workers' leases run out (2 minutes plus the clip's length). On the first expiry their attempts requeue, and a second expiry makes a `judge_unavailable` close call. When the switch ends, new workers start and the queue drains.
 4. When every lifter has her lights or has waited `MAX_WAIT_S`, k6's teardown turns the switch off (`who=resume-starts`) to make sure.
 
 The key goes only from the environment to `cancel-workers.mjs`, and nothing prints it. To stop the failure by
 hand: `curl -X POST -d who=resume-starts $BASE_URL/api/signin/test`.
+
+## After the run
+
+1. Collect every part's numbers (`collect.mjs`, `render-metrics.mjs`) before anything is deleted.
+2. Delete the run's load lifters from staging (ruled Dec 3, gap 16): `DATABASE_URL=<staging> node load/delete-lifters.mjs --run <RUN_ID> --dry-run`, then the same without `--dry-run`. It deletes only demo lifters named `Load <RUN_ID> …`, with every row of theirs, and refuses any schema but `staging`.
+3. In one Render change, put both budgets and `DEMO_RUNS_PER_DAY` back and remove `LOAD_TEST_WINDOW`. Clear the /status message on staging and production.
+4. Mail "budgets back" with the /healthz commit (ruled Dec 3, gap 18).
 
 ## The numbers, and where each comes from
 
@@ -101,7 +109,7 @@ hand: `curl -X POST -d who=resume-starts $BASE_URL/api/signin/test`.
 | 429s | `collect.mjs` `run_start_429` (Render refused a run start), `render-metrics.mjs` `429s answered` (the web service, all of it), k6 `fm_http_429` and `fm_demo_cap_429` |
 | most workers alive | `collect.mjs` `most_workers_alive` (poses and clips apart too) |
 | attempts per worker | `collect.mjs` `attempts_per_poses_worker` |
-| lost attempts (must be 0) | `collect.mjs` `lost`: uploaded and still not judged, a close call or void. `judge_unavailable` is shown beside it. |
+| lost attempts (must be 0) | `collect.mjs` `lost`: uploaded and still not judged, a close call or void. `judge_unavailable` is counted apart, beside it, and does not fail this line (ruled Dec 3, gap 13). When `judge_unavailable_over_5pct` is true for the failure part (over 5% of its uploads), mail The Playner the number. |
 | burst drain (≤ 15 min) | `collect.mjs` `drain_s` for burst: first upload to last call, and only when none is lost |
 | card numbers (item 120) | k6 `fm_card_story_s` (card page opened to her Story shown), `fm_card_total_s`, `fm_cards_kept` of `fm_cards_asked`, `fm_cards_failed`. `collect.mjs --part cards` `clip_runs_failed_on_end_card` (must be 0). |
 | peak memory and CPU against 512 MB | `render-metrics.mjs` |

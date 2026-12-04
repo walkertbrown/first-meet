@@ -16,9 +16,23 @@ describe("the load test's staging switches", () => {
     }
   });
 
+  it("the switch is a 404 on staging outside the window, with the test sign-in on (ruled Dec 3, gap 17)", async () => {
+    const was = { ...process.env };
+    try {
+      Object.assign(process.env, { STAGING_TEST_SIGNIN: 'on', RENDER_SERVICE_NAME: 'first-meet-web-staging', DATABASE_URL: process.env.DATABASE_URL ?? 'postgres://x@127.0.0.1:1/none' });
+      delete process.env.LOAD_TEST_WINDOW;
+      for (const who of ['pause-starts', 'resume-starts']) expect((await post('first-meet-web-staging.onrender.com', who)).status).toBe(404);
+    } finally {
+      for (const k of Object.keys(process.env)) if (!(k in was)) delete process.env[k];
+      Object.assign(process.env, was);
+    }
+  });
+
   it("the dispatcher honours the switch only with the test sign-in on, and never on production's service", () => {
-    expect(pauseHonoured({ STAGING_TEST_SIGNIN: 'on', RENDER_SERVICE_NAME: 'first-meet-web-staging' })).toBe(true);
-    expect(pauseHonoured({ STAGING_TEST_SIGNIN: 'on', RENDER_SERVICE_NAME: 'first-meet-web' })).toBe(false);
+    expect(pauseHonoured({ STAGING_TEST_SIGNIN: 'on', RENDER_SERVICE_NAME: 'first-meet-web-staging', LOAD_TEST_WINDOW: 'on' })).toBe(true);
+    // ruled Dec 3 (gap 17): only while staging's window setting is on
+    expect(pauseHonoured({ STAGING_TEST_SIGNIN: 'on', RENDER_SERVICE_NAME: 'first-meet-web-staging' })).toBe(false);
+    expect(pauseHonoured({ STAGING_TEST_SIGNIN: 'on', RENDER_SERVICE_NAME: 'first-meet-web', LOAD_TEST_WINDOW: 'on' })).toBe(false);
     expect(pauseHonoured({ RENDER_SERVICE_NAME: 'first-meet-web-staging' })).toBe(false);
     expect(pauseHonoured({ STAGING_TEST_SIGNIN: 'off' })).toBe(false);
   });

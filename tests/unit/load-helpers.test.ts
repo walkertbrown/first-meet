@@ -92,6 +92,13 @@ describe('load test helpers', () => {
     const lost = partStats([...rows, { status: 'queued', reason: null, uploaded_at: T(60), judged_at: null }], [], Date.parse(T(300)));
     expect(lost).toMatchObject({ uploaded: 5, lost: 1, drain_s: null, upload_to_lights_median_s: null });
     expect(partStats([{ status: 'declared', reason: null, uploaded_at: null, judged_at: null }], []).uploaded).toBe(0);
+    // ruled Dec 3 (gap 13): judge_unavailable is apart from lost, and flagged over 5% of the uploads
+    const cc = (i: number) => ({ status: 'close_call', reason: i < 2 ? 'judge_unavailable' : 'visibility', uploaded_at: T(i), judged_at: T(i + 30) });
+    const twenty = Array.from({ length: 20 }, (_, i) => (i < 3 ? cc(i) : { status: 'judged', reason: null, uploaded_at: T(i), judged_at: T(i + 30) }));
+    const s20 = partStats(twenty, [], Date.parse(T(300)));
+    expect([s20.lost, s20.judge_unavailable, s20.judge_unavailable_pct, s20.judge_unavailable_over_5pct]).toEqual([0, 2, 10, true]);
+    const s40 = partStats([...twenty, ...twenty.slice(3).map((r, i) => ({ ...r, uploaded_at: T(100 + i) })), ...twenty.slice(3, 6)], [], Date.parse(T(300)));
+    expect([s40.judge_unavailable, s40.judge_unavailable_pct, s40.judge_unavailable_over_5pct]).toEqual([2, 5, false]);
   });
 
   it("workers: the most alive at once, poses and clips apart, and attempts per poses worker", () => {

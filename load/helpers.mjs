@@ -153,6 +153,9 @@ export function partStats(attempts, lights, now = Date.now()) {
     decided: decided.length,
     lost,
     judge_unavailable: unavailable,
+    // ruled Dec 3 (gap 13): counted apart from lost; over 5% of the part's uploads, it goes to The Playner
+    judge_unavailable_pct: up.length ? round1((100 * unavailable) / up.length) : null,
+    judge_unavailable_over_5pct: up.length ? unavailable / up.length > 0.05 : false,
     close_calls: up.filter(a => a.status === 'close_call').length,
     upload_to_lights_median_s: round1(quantile(secs, 0.5)),
     upload_to_lights_p95_s: round1(quantile(secs, 0.95)),

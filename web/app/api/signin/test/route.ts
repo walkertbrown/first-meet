@@ -3,7 +3,7 @@
 // .invalid addresses never get mail.
 import { db, hasDb } from '@/db';
 import { remakeOn } from '@/lib/card/clip-remake';
-import { loadTotalAccount, pauseStarts, resumeStarts } from '@/lib/load-test';
+import { loadTotalAccount, pauseHonoured, pauseStarts, resumeStarts } from '@/lib/load-test';
 import { cookieHeader, encodeSession } from '@/lib/session';
 import { MEET_WEEK_ACCOUNTS, TEST_ACCOUNTS, WINDOW_BUTTONS, testGoodPresses, testGoodSquat, testRemakeFault, testFramesOverCap, demoTotaledAccount, meetWeekAccount, setTestHourNow, testAccount, testMeetWindow, testSigninOn, testSpotScene, TEST_MEET_SLUG, type MeetWeekWho, type TestWho, type WindowButton } from '@/lib/test-signin';
 
@@ -52,6 +52,8 @@ export async function POST(req: Request) {
     return new Response(null, { status: 303, headers: { location: `/host/control?meet=${TEST_MEET_SLUG}` } });
   }
   // phase 9's load test (lib/load-test.ts): the failure part's switch, for `minutes` (1 to 10, 5 if not given)
+  // ruled Dec 3 (gap 17): the switch answers only while staging's LOAD_TEST_WINDOW setting is on
+  if ((who === 'pause-starts' || who === 'resume-starts') && !pauseHonoured()) return new Response('Not found', { status: 404 });
   if (who === 'pause-starts') {
     const until = await pauseStarts(db(), form?.get('minutes'));
     return Response.json({ paused_until: until.toISOString() });
