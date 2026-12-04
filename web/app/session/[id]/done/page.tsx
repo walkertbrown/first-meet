@@ -6,7 +6,7 @@ import { AppFrame } from '@/components/app-frame';
 import { RefreshEvery } from '@/components/refresh-every';
 import { CHEERS } from '@/lib/cheer-words';
 import { currentViewer } from '@/lib/roles';
-import { loadTraining, sessionCheers } from '@/lib/training';
+import { loadTraining, planFor, sessionCheers } from '@/lib/training';
 import { DONE_WORDS as W, moveName, weightWords } from '@/lib/training-words';
 
 // Session done (plan 5.18).
@@ -25,7 +25,10 @@ export default async function SessionDonePage({ params }: { params: Promise<{ id
   if (!row.doneAt) redirect(`/session/${id}`);
   const p = t.profile;
   const sets = (t.setsBySession.get(id) ?? []).filter(s => s.kind !== 'too_heavy');
-  const order = [...new Set(sets.map(s => s.movement))];
+  // item 9: the session's own order (the plan's moves), then anything else she did (the bar retry)
+  const planned = planFor(t, row)?.moves.map(m => m.movement) ?? [];
+  const rank = (mv: string) => (planned.includes(mv) ? planned.indexOf(mv) : planned.length);
+  const order = [...new Set(sets.map(s => s.movement))].sort((a, b) => rank(a) - rank(b));
   const doneAt = row.doneAt;
   const judged = t.judged.filter(j => j.at >= (row.startedAt ?? doneAt) && j.at.getTime() <= doneAt.getTime() + 86_400_000);
   const cheers = await sessionCheers(db(), t.lifter, row);
@@ -49,7 +52,12 @@ export default async function SessionDonePage({ params }: { params: Promise<{ id
         {lines.map(l => (
           <li key={l.mv}>
             <span>{l.text}</span>
-            {l.judged && (
+            {l.judged && p.division === 'barbell' && (l.mv === 'bench' || l.mv === 'floor_press') ? (
+              // item 8, look 5.14c §2's small marks: a judged bench is called on "back up", never lamps (3.4b)
+              <span className="mini-marks" role="img" aria-label={W.marksLabel(l.judged.lights.filter(x => x.call === 'white').length, l.judged.lights.length)}>
+                {l.judged.lights.map((x, i) => <span key={i} className={`mini-mark${x.call === 'white' ? ' up' : ''}`} />)}
+              </span>
+            ) : l.judged && (
               <span className="mini-lamps" role="img" aria-label={`${l.judged.lights.filter(x => x.call === 'white').length} of ${l.judged.lights.length} reps with white lights`}>
                 {l.judged.lights.map((x, i) => <span key={i} className={`mini-lamp${x.call === 'white' ? ' white' : x.call === 'red' ? ' red' : ' ring'}`} />)}
               </span>

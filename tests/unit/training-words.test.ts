@@ -1,7 +1,7 @@
 // The judged set's result lines (5.17, look 5.14c §2): whites, the all-white line with the raised cap, and the
 // bench's marks with the referee line.
 import { describe, expect, it } from 'vitest';
-import { JUDGED_WORDS, SESSION_WORDS, TODAY_WORDS, judgedLines } from '@/lib/training-words';
+import { DONE_WORDS, JUDGED_WORDS, SESSION_WORDS, TODAY_WORDS, judgedLines } from '@/lib/training-words';
 
 const base = { division: 'barbell' as const, bench: false, units: 'lb', raised: null };
 
@@ -53,4 +53,8 @@ describe('session words NerdCider flagged at df4db00 (items 5, 6; Q6; The Playne
     expect(TODAY_WORDS.title(['Squat', 'Bench press'])).toBe('Today: Squat and Bench press');
     expect(TODAY_WORDS.title(['Squat', 'Bench press', 'Deadlift'])).toBe('Today: Squat, Bench press and Deadlift');
   });
+});
+
+it('Session done: a judged bench\'s small marks say how many came back up (item 8, look 5.14c §2)', () => {
+  expect(DONE_WORDS.marksLabel(4, 5)).toBe('4 of 5 reps back up');
 });

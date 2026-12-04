@@ -128,6 +128,8 @@ export const DONE_WORDS = {
   cheers: 'Cheers received',
   cheered: (name: string, cheer: string) => `${name} cheered: ${cheer}`,
   back: 'Back to Today',
+  /** look 5.14c §2, small marks in lists */
+  marksLabel: (up: number, n: number) => `${up} of ${n} ${n === 1 ? 'rep' : 'reps'} back up`,
 };
 
 export const PROGRESS_WORDS = {
