@@ -1,0 +1,31 @@
+== /demo 200 https://first-meet-web-staging.onrender.com/demo
+== after Try training: https://first-meet-web-staging.onrender.com/today
+== /me 200 https://first-meet-web-staging.onrender.com/me
+== after Jump: https://first-meet-web-staging.onrender.com/today
+today: WEEK 8 · SESSION A Today: Goblet squat and Overhead press About 40 minutes. Goblet squat 2 × 8 + a last set · 25 lb Overhead press 2 × 8 + a last set · 15 lb One-arm dumbbell row 2 × 10 Start session 
+== after Start session: https://first-meet-web-staging.onrender.com/session/9072ee25-376f-4a78-9f3c-2df0bc067199
+home stage 320: .jset .meet-hud-weight 180-257 y18 h26 ws=nowrap | .jset .meet-reps 102-257 y48 h44 ws=nowrap | .jset .try-sound-toggle 269-312 y31 h48 ws=normal | .jset .jset-stop 16-304 y488 h56 ws=nowrap | .jset .rec 20-108 y447 h25 ws=normal | sw 320
+home stage 390: .jset .meet-hud-weight 245-322 y18 h26 ws=nowrap | .jset .meet-reps 166-322 y48 h44 ws=nowrap | .jset .try-sound-toggle 334-382 y31 h48 ws=normal | .jset .jset-stop 16-374 y764 h56 ws=nowrap | .jset .rec 20-108 y723 h25 ws=normal | sw 390
+home stage 320: .jset .meet-hud-weight 180-257 y18 h26 ws=nowrap | .jset .meet-reps 102-257 y48 h44 ws=nowrap | .jset .try-sound-toggle 269-312 y31 h48 ws=normal | .jset .jset-stop 16-304 y488 h56 ws=nowrap | .jset .rec 20-108 y447 h25 ws=normal | sw 320
+-- home-result 320 light
+   sw 320/320 body rgb(243, 244, 241) chalk #F3F4F1
+   root DIV.jset try-app jset-done 0.0,0.0 320.0x568.0
+   demo strip: 0.0,0.0 320.0x32.0 "DEMO MEET · NOTHING HERE COUNTS Leave the demo"
+   .sheet-title "1 of 1 reps with white lights." 16.0,80.0 288.0x64.0 Anybody 800 108% 28px/32px ls -0.28px rgb(22, 24, 31) tnum
+   .body "All white." 16.0,152.0 288.0x25.0 Atkinson Hyperlegible Next 400 100% 17px/25px ls normal rgb(22, 24, 31) tnum
+   .link "Keep this clip" 16.0,209.0 107.1x24.0 Atkinson Hyperlegible Next 600 100% 17px/24px ls normal rgb(22, 24, 31) ul 1.5px off 4px tnum
+   btn "Done" 16.0,249.0 288.0x56.0 bg rgba(0, 0, 0, 0) fg rgb(22, 24, 31) ring rgb(22, 24, 31) 0px 0px 0px 1.5px inset r 4px 800 19px op 1 dis false
+   lamps 1: mini-lamp white 16.0,48.0 12.0x12.0 rgb(255, 244, 216)
+   stagecol hidden=true display none 0.0,0.0 0.0x0.0
+   sess focus=false outline none 3px
+-- home-result 390 light
+   sw 390/390 body rgb(243, 244, 241) chalk #F3F4F1
+   root DIV.jset try-app jset-done 0.0,0.0 390.0x844.0
+   demo strip: 0.0,0.0 390.0x32.0 "DEMO MEET · NOTHING HERE COUNTS Leave the demo"
+   .sheet-title "1 of 1 reps with white lights." 16.0,80.0 358.0x64.0 Anybody 800 108% 28px/32px ls -0.28px rgb(22, 24, 31) tnum
+   .body "All white." 16.0,152.0 358.0x25.0 Atkinson Hyperlegible Next 400 100% 17px/25px ls normal rgb(22, 24, 31) tnum
+   .link "Keep this clip" 16.0,209.0 107.1x24.0 Atkinson Hyperlegible Next 600 100% 17px/24px ls normal rgb(22, 24, 31) ul 1.5px off 4px tnum
+   btn "Done" 16.0,249.0 358.0x56.0 bg rgba(0, 0, 0, 0) fg rgb(22, 24, 31) ring rgb(22, 24, 31) 0px 0px 0px 1.5px inset r 4px 800 19px op 1 dis false
+   lamps 1: mini-lamp white 16.0,48.0 12.0x12.0 rgb(255, 244, 216)
+   stagecol hidden=true display none 0.0,0.0 0.0x0.0
+   sess focus=false outline none 3px

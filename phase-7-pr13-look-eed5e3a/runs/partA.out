@@ -1,0 +1,210 @@
+== /demo 200 https://first-meet-web-staging.onrender.com/demo
+== after Try training: https://first-meet-web-staging.onrender.com/today
+== /me 200 https://first-meet-web-staging.onrender.com/me
+== after Jump: https://first-meet-web-staging.onrender.com/today
+== after Start session: https://first-meet-web-staging.onrender.com/session/30fbcf7c-06e2-4790-91fa-e87da5b018b6
+warmup 320 strip: 0,0 320x32 inMain=false eyebrow 230>166 sw=320
+warmup 390 strip: 0,0 390x32 inMain=false eyebrow 230>230 sw=390
+-- sess-warmup 320 light
+   sw 320/320 body rgb(243, 244, 241) chalk #F3F4F1
+   root MAIN.app-main sess-main 0.0,32.0 320.0x1176.0
+   demo strip: 0.0,0.0 320.0x32.0 "DEMO MEET · NOTHING HERE COUNTS Leave the demo"
+   .sheet-title "Warm up" 20.0,56.0 280.0x32.0 Anybody 800 108% 28px/32px ls -0.28px rgb(22, 24, 31) tnum
+   .body-l "March in place, 1 minute." 20.0,112.0 280.0x154.0 Atkinson Hyperlegible Next 400 100% 18px/26px ls normal rgb(22, 24, 31) tnum
+   .body-l "March in place, 1 minute." 20.0,112.0 280.0x26.0 Atkinson Hyperlegible Next 400 100% 18px/26px ls normal rgb(22, 24, 31) tnum
+   btn "Done warming up" 20.0,424.0 280.0x64.0 bg rgb(22, 24, 31) fg rgb(243, 244, 241) ring none r 4px 800 20px op 1 dis undefined
+   howto 20.0,146.0 280.0x120.0 frames 20.0,146.0 120.0x120.0 eyebrows 
+     svg bg rgb(243, 244, 241) fig rgb(22, 24, 31) 2px cap square join miter ve non-scaling-stroke floor rgb(211, 214, 209) 1px y 108 cue none cues/frame 0 head r 7
+   howto 20.0,316.0 280.0x120.0 frames 20.0,316.0 120.0x120.0 ; 156.0,316.0 120.0x120.0 eyebrows 
+     svg bg rgb(243, 244, 241) fig rgb(22, 24, 31) 2px cap square join miter ve non-scaling-stroke floor rgb(211, 214, 209) 1px y 108 cue none cues/frame 0,0 head r 7
+   howto 20.0,486.0 280.0x120.0 frames 20.0,486.0 120.0x120.0 ; 156.0,486.0 120.0x120.0 eyebrows 
+     svg bg rgb(243, 244, 241) fig rgb(22, 24, 31) 2px cap square join miter ve non-scaling-stroke floor rgb(211, 214, 209) 1px y 108 cue none cues/frame 0,0 head r 7
+   warm-line "March in place, 1 minute." body-l tt none Atkinson Hyperlegible Next 400 100% 18px/26px ls normal rgb(22, 24, 31)
+   warm-line "Bodyweight squats to a chair, 10." body-l tt none Atkinson Hyperlegible Next 400 100% 18px/26px ls normal rgb(22, 24, 31)
+   warm-line "Hip hinges with hands on hips, 10." body-l tt none Atkinson Hyperlegible Next 400 100% 18px/26px ls normal rgb(22, 24, 31)
+   warm-line "Arm circles, 10 each way." body-l tt none Atkinson Hyperlegible Next 400 100% 18px/26px ls normal rgb(22, 24, 31)
+   warm-line "Two light sets of the first lift: the bar or the lightest du" body-l tt none Atkinson Hyperlegible Next 400 100% 18px/26px ls normal rgb(22, 24, 31)
+   sess focus=true outline none 3px
+-- sess-warmup 390 light
+   sw 390/390 body rgb(243, 244, 241) chalk #F3F4F1
+   root MAIN.app-main sess-main 0.0,32.0 390.0x1150.0
+   demo strip: 0.0,0.0 390.0x32.0 "DEMO MEET · NOTHING HERE COUNTS Leave the demo"
+   .sheet-title "Warm up" 20.0,56.0 350.0x32.0 Anybody 800 108% 28px/32px ls -0.28px rgb(22, 24, 31) tnum
+   .body-l "March in place, 1 minute." 20.0,112.0 350.0x154.0 Atkinson Hyperlegible Next 400 100% 18px/26px ls normal rgb(22, 24, 31) tnum
+   .body-l "March in place, 1 minute." 20.0,112.0 350.0x26.0 Atkinson Hyperlegible Next 400 100% 18px/26px ls normal rgb(22, 24, 31) tnum
+   btn "Done warming up" 20.0,700.0 350.0x64.0 bg rgb(22, 24, 31) fg rgb(243, 244, 241) ring none r 4px 800 20px op 1 dis undefined
+   howto 20.0,146.0 350.0x120.0 frames 20.0,146.0 120.0x120.0 eyebrows 
+     svg bg rgb(243, 244, 241) fig rgb(22, 24, 31) 2px cap square join miter ve non-scaling-stroke floor rgb(211, 214, 209) 1px y 108 cue none cues/frame 0 head r 7
+   howto 20.0,316.0 350.0x120.0 frames 20.0,316.0 120.0x120.0 ; 156.0,316.0 120.0x120.0 eyebrows 
+     svg bg rgb(243, 244, 241) fig rgb(22, 24, 31) 2px cap square join miter ve non-scaling-stroke floor rgb(211, 214, 209) 1px y 108 cue none cues/frame 0,0 head r 7
+   howto 20.0,486.0 350.0x120.0 frames 20.0,486.0 120.0x120.0 ; 156.0,486.0 120.0x120.0 eyebrows 
+     svg bg rgb(243, 244, 241) fig rgb(22, 24, 31) 2px cap square join miter ve non-scaling-stroke floor rgb(211, 214, 209) 1px y 108 cue none cues/frame 0,0 head r 7
+   warm-line "March in place, 1 minute." body-l tt none Atkinson Hyperlegible Next 400 100% 18px/26px ls normal rgb(22, 24, 31)
+   warm-line "Bodyweight squats to a chair, 10." body-l tt none Atkinson Hyperlegible Next 400 100% 18px/26px ls normal rgb(22, 24, 31)
+   warm-line "Hip hinges with hands on hips, 10." body-l tt none Atkinson Hyperlegible Next 400 100% 18px/26px ls normal rgb(22, 24, 31)
+   warm-line "Arm circles, 10 each way." body-l tt none Atkinson Hyperlegible Next 400 100% 18px/26px ls normal rgb(22, 24, 31)
+   warm-line "Two light sets of the first lift: the bar or the lightest du" body-l tt none Atkinson Hyperlegible Next 400 100% 18px/26px ls normal rgb(22, 24, 31)
+   sess focus=true outline none 3px
+-- sess-warmup 390 dark
+   sw 390/390 body rgb(14, 15, 20) chalk #0E0F14
+   root MAIN.app-main sess-main 0.0,32.0 390.0x1150.0
+   demo strip: 0.0,0.0 390.0x32.0 "DEMO MEET · NOTHING HERE COUNTS Leave the demo"
+   .sheet-title "Warm up" 20.0,56.0 350.0x32.0 Anybody 800 108% 28px/32px ls -0.28px rgb(241, 239, 232) tnum
+   .body-l "March in place, 1 minute." 20.0,112.0 350.0x154.0 Atkinson Hyperlegible Next 400 100% 18px/26px ls normal rgb(241, 239, 232) tnum
+   .body-l "March in place, 1 minute." 20.0,112.0 350.0x26.0 Atkinson Hyperlegible Next 400 100% 18px/26px ls normal rgb(241, 239, 232) tnum
+   btn "Done warming up" 20.0,700.0 350.0x64.0 bg rgb(241, 239, 232) fg rgb(14, 15, 20) ring none r 4px 800 20px op 1 dis undefined
+   howto 20.0,146.0 350.0x120.0 frames 20.0,146.0 120.0x120.0 eyebrows 
+     svg bg rgb(14, 15, 20) fig rgb(241, 239, 232) 2px cap square join miter ve non-scaling-stroke floor rgb(42, 45, 55) 1px y 108 cue none cues/frame 0 head r 7
+   howto 20.0,316.0 350.0x120.0 frames 20.0,316.0 120.0x120.0 ; 156.0,316.0 120.0x120.0 eyebrows 
+     svg bg rgb(14, 15, 20) fig rgb(241, 239, 232) 2px cap square join miter ve non-scaling-stroke floor rgb(42, 45, 55) 1px y 108 cue none cues/frame 0,0 head r 7
+   howto 20.0,486.0 350.0x120.0 frames 20.0,486.0 120.0x120.0 ; 156.0,486.0 120.0x120.0 eyebrows 
+     svg bg rgb(14, 15, 20) fig rgb(241, 239, 232) 2px cap square join miter ve non-scaling-stroke floor rgb(42, 45, 55) 1px y 108 cue none cues/frame 0,0 head r 7
+   warm-line "March in place, 1 minute." body-l tt none Atkinson Hyperlegible Next 400 100% 18px/26px ls normal rgb(241, 239, 232)
+   warm-line "Bodyweight squats to a chair, 10." body-l tt none Atkinson Hyperlegible Next 400 100% 18px/26px ls normal rgb(241, 239, 232)
+   warm-line "Hip hinges with hands on hips, 10." body-l tt none Atkinson Hyperlegible Next 400 100% 18px/26px ls normal rgb(241, 239, 232)
+   warm-line "Arm circles, 10 each way." body-l tt none Atkinson Hyperlegible Next 400 100% 18px/26px ls normal rgb(241, 239, 232)
+   warm-line "Two light sets of the first lift: the bar or the lightest du" body-l tt none Atkinson Hyperlegible Next 400 100% 18px/26px ls normal rgb(241, 239, 232)
+   sess focus=true outline none 3px
+move1 320 strip: 0,0 320x32 inMain=false eyebrow 230>166 sw=320
+move1 390 strip: 0,0 390x32 inMain=false eyebrow 230>230 sw=390
+-- sess-move1 320 light
+   sw 320/320 body rgb(243, 244, 241) chalk #F3F4F1
+   root MAIN.app-main sess-main 0.0,32.0 320.0x703.0
+   demo strip: 0.0,0.0 320.0x32.0 "DEMO MEET · NOTHING HERE COUNTS Leave the demo"
+   .eyebrow "1 OF 3" 20.0,56.0 280.0x16.0 Anybody 700 88% 13px/16px ls 1.17px rgb(74, 78, 89) tnum
+   .eyebrow "" 176.0,411.0 104.0x64.0 Anybody 700 88% 13px/16px ls 1.17px rgb(74, 78, 89) tnum
+   .eyebrow "" 176.0,547.0 104.0x80.0 Anybody 700 88% 13px/16px ls 1.17px rgb(74, 78, 89) tnum
+   .eyebrow "" 176.0,683.0 104.0x32.0 Anybody 700 88% 13px/16px ls 1.17px rgb(74, 78, 89) tnum
+   .page-title "Squat" 20.0,80.0 280.0x44.0 Anybody 800 100% 40px/44px ls -0.4px rgb(22, 24, 31) tnum
+   .small "45 lb bar + a yellow 35 on each side" 20.0,312.0 280.0x22.0 Atkinson Hyperlegible Next 400 100% 15px/22px ls normal rgb(74, 78, 89) tnum
+   .strong "How to do it" 40.0,378.0 240.0x25.0 Atkinson Hyperlegible Next 700 100% 17px/25px ls normal rgb(22, 24, 31) tnum
+   .weight-xl "115lb" 20.0,148.0 280.0x72.0 Anybody 900 118% 64px/60px ls -1.28px rgb(22, 24, 31) tnum
+   card "How to do it" 20.0,358.0 280.0x73.0 bg rgb(255, 255, 255) ring rgb(211, 214, 209) 0px 0px 0px 1px border 0px r 4px pad 20px
+   set-btn "1 Set 1: 5 reps" 20.0,455.0 280.0x56.0 ring rgb(211, 214, 209) 0px 0px 0px 1px 17px rgb(22, 24, 31) done false dis false box 32.0,466.0 34.0x34.0 rgb(231, 233, 229)
+   set-btn "2 Set 2: 5 reps" 20.0,519.0 280.0x56.0 ring rgb(211, 214, 209) 0px 0px 0px 1px 17px rgb(22, 24, 31) done false dis true box 32.0,530.0 34.0x34.0 rgb(231, 233, 229)
+   set-btn "3 Set 3: 5 reps" 20.0,583.0 280.0x56.0 ring rgb(211, 214, 209) 0px 0px 0px 1px 17px rgb(22, 24, 31) done false dis true box 32.0,594.0 34.0x34.0 rgb(231, 233, 229)
+   howto 40.0,411.0 240.0x392.0 frames 40.0,411.0 120.0x120.0 ; 40.0,547.0 120.0x120.0 ; 40.0,683.0 120.0x120.0 eyebrows "" 176.0,411.0 104.0x64.0 ; "" 176.0,547.0 104.0x80.0 ; "" 176.0,683.0 104.0x32.0
+     svg bg rgb(243, 244, 241) fig rgb(22, 24, 31) 2px cap square join miter ve non-scaling-stroke floor rgb(211, 214, 209) 1px y 108 cue rgb(98, 103, 114) 1.5px dash 4px, 4px cues/frame 0,1,0 head r 7
+   sess focus=true outline none 3px
+-- sess-move1 390 light
+   sw 390/390 body rgb(243, 244, 241) chalk #F3F4F1
+   root MAIN.app-main sess-main 0.0,32.0 390.0x703.0
+   demo strip: 0.0,0.0 390.0x32.0 "DEMO MEET · NOTHING HERE COUNTS Leave the demo"
+   .eyebrow "1 OF 3" 20.0,56.0 350.0x16.0 Anybody 700 88% 13px/16px ls 1.17px rgb(74, 78, 89) tnum
+   .eyebrow "" 176.0,411.0 174.0x32.0 Anybody 700 88% 13px/16px ls 1.17px rgb(74, 78, 89) tnum
+   .eyebrow "" 176.0,547.0 174.0x48.0 Anybody 700 88% 13px/16px ls 1.17px rgb(74, 78, 89) tnum
+   .eyebrow "" 176.0,683.0 174.0x16.0 Anybody 700 88% 13px/16px ls 1.17px rgb(74, 78, 89) tnum
+   .page-title "Squat" 20.0,80.0 350.0x44.0 Anybody 800 100% 40px/44px ls -0.4px rgb(22, 24, 31) tnum
+   .small "45 lb bar + a yellow 35 on each side" 20.0,312.0 350.0x22.0 Atkinson Hyperlegible Next 400 100% 15px/22px ls normal rgb(74, 78, 89) tnum
+   .strong "How to do it" 40.0,378.0 310.0x25.0 Atkinson Hyperlegible Next 700 100% 17px/25px ls normal rgb(22, 24, 31) tnum
+   .weight-xl "115lb" 20.0,148.0 350.0x72.0 Anybody 900 118% 64px/60px ls -1.28px rgb(22, 24, 31) tnum
+   card "How to do it" 20.0,358.0 350.0x73.0 bg rgb(255, 255, 255) ring rgb(211, 214, 209) 0px 0px 0px 1px border 0px r 4px pad 20px
+   set-btn "1 Set 1: 5 reps" 20.0,455.0 350.0x56.0 ring rgb(211, 214, 209) 0px 0px 0px 1px 17px rgb(22, 24, 31) done false dis false box 32.0,466.0 34.0x34.0 rgb(231, 233, 229)
+   set-btn "2 Set 2: 5 reps" 20.0,519.0 350.0x56.0 ring rgb(211, 214, 209) 0px 0px 0px 1px 17px rgb(22, 24, 31) done false dis true box 32.0,530.0 34.0x34.0 rgb(231, 233, 229)
+   set-btn "3 Set 3: 5 reps" 20.0,583.0 350.0x56.0 ring rgb(211, 214, 209) 0px 0px 0px 1px 17px rgb(22, 24, 31) done false dis true box 32.0,594.0 34.0x34.0 rgb(231, 233, 229)
+   howto 40.0,411.0 310.0x392.0 frames 40.0,411.0 120.0x120.0 ; 40.0,547.0 120.0x120.0 ; 40.0,683.0 120.0x120.0 eyebrows "" 176.0,411.0 174.0x32.0 ; "" 176.0,547.0 174.0x48.0 ; "" 176.0,683.0 174.0x16.0
+     svg bg rgb(243, 244, 241) fig rgb(22, 24, 31) 2px cap square join miter ve non-scaling-stroke floor rgb(211, 214, 209) 1px y 108 cue rgb(98, 103, 114) 1.5px dash 4px, 4px cues/frame 0,1,0 head r 7
+   sess focus=true outline none 3px
+picker open (Enter): BUTTON. "5" pressed=true ring=rgb(22, 24, 31) 0px 0px 0px 2.5px outline=solid 3px rgb(22, 24, 31) | card=true role=group
+after ArrowLeft: BUTTON. "5" pressed=true ring=rgb(22, 24, 31) 0px 0px 0px 2.5px outline=solid 3px rgb(22, 24, 31) | card=true role=group
+after Shift+Tab: BUTTON. "4" pressed=false ring=rgb(211, 214, 209) 0px 0px 0px 1px outline=solid 3px rgb(22, 24, 31) | card=true role=group
+after Escape: BUTTON.set-btn "5
+Set 1: 5 reps" pressed=null ring=rgb(98, 103, 114) 0px 0px 0px 1.5px outline=solid 3px rgb(22, 24, 31) | card=false role=undefined
+set label after Escape: Set 1: 5 reps, done. Change the reps.
+picker open (tap): BUTTON. "5" pressed=true ring=rgb(22, 24, 31) 0px 0px 0px 2.5px outline=solid 3px rgb(22, 24, 31) | card=true role=group
+after pick 3: BUTTON.set-btn "3
+Set 1: 5 reps" pressed=null ring=rgb(211, 214, 209) 0px 0px 0px 1px outline=none 3px rgb(74, 78, 89) | card=false role=undefined
+set label after pick: Set 1: 3 reps, done. Change the reps.
+offer 320 strip: 0,0 320x32 inMain=false eyebrow 230>166 sw=320
+offer 390 strip: 0,0 390x32 inMain=false eyebrow 230>230 sw=390
+-- offer 320 light
+   sw 320/320 body rgb(243, 244, 241) chalk #F3F4F1
+   root MAIN.app-main sess-main 0.0,32.0 320.0x553.0
+   demo strip: 0.0,0.0 320.0x32.0 "DEMO MEET · NOTHING HERE COUNTS Leave the demo"
+   .eyebrow "TODAY’S JUDGED LIFT · SQUAT" 20.0,56.0 280.0x16.0 Anybody 700 88% 13px/16px ls 1.17px rgb(74, 78, 89) tnum
+   .sheet-title "Film your last squat set?" 20.0,96.0 280.0x64.0 Anybody 800 108% 28px/32px ls -0.28px rgb(22, 24, 31) tnum
+   .body-l "Your phone judges every rep, like on meet day. Film today, o" 20.0,184.0 280.0x104.0 Atkinson Hyperlegible Next 400 100% 18px/26px ls normal rgb(22, 24, 31) tnum
+   .link "Film a different lift" 20.0,312.0 147.8x24.0 Atkinson Hyperlegible Next 600 100% 17px/24px ls normal rgb(22, 24, 31) ul 1.5px off 4px tnum
+   btn "Film my set" 20.0,360.0 280.0x64.0 bg rgb(22, 24, 31) fg rgb(243, 244, 241) ring none r 4px 800 20px op 1 dis false
+   btn "Not today" 20.0,432.0 280.0x56.0 bg rgba(0, 0, 0, 0) fg rgb(22, 24, 31) ring rgb(22, 24, 31) 0px 0px 0px 1.5px inset r 4px 800 19px op 1 dis false
+   sess focus=false outline none 3px
+-- offer 390 light
+   sw 390/390 body rgb(243, 244, 241) chalk #F3F4F1
+   root MAIN.app-main sess-main 0.0,32.0 390.0x553.0
+   demo strip: 0.0,0.0 390.0x32.0 "DEMO MEET · NOTHING HERE COUNTS Leave the demo"
+   .eyebrow "TODAY’S JUDGED LIFT · SQUAT" 20.0,56.0 350.0x16.0 Anybody 700 88% 13px/16px ls 1.17px rgb(74, 78, 89) tnum
+   .sheet-title "Film your last squat set?" 20.0,96.0 350.0x64.0 Anybody 800 108% 28px/32px ls -0.28px rgb(22, 24, 31) tnum
+   .body-l "Your phone judges every rep, like on meet day. Film today, o" 20.0,184.0 350.0x104.0 Atkinson Hyperlegible Next 400 100% 18px/26px ls normal rgb(22, 24, 31) tnum
+   .link "Film a different lift" 20.0,312.0 147.8x24.0 Atkinson Hyperlegible Next 600 100% 17px/24px ls normal rgb(22, 24, 31) ul 1.5px off 4px tnum
+   btn "Film my set" 20.0,361.0 350.0x64.0 bg rgb(22, 24, 31) fg rgb(243, 244, 241) ring none r 4px 800 20px op 1 dis false
+   btn "Not today" 20.0,433.0 350.0x56.0 bg rgba(0, 0, 0, 0) fg rgb(22, 24, 31) ring rgb(22, 24, 31) 0px 0px 0px 1.5px inset r 4px 800 19px op 1 dis false
+   sess focus=false outline none 3px
+-- offer 390 dark
+   sw 390/390 body rgb(14, 15, 20) chalk #0E0F14
+   root MAIN.app-main sess-main 0.0,32.0 390.0x553.0
+   demo strip: 0.0,0.0 390.0x32.0 "DEMO MEET · NOTHING HERE COUNTS Leave the demo"
+   .eyebrow "TODAY’S JUDGED LIFT · SQUAT" 20.0,56.0 350.0x16.0 Anybody 700 88% 13px/16px ls 1.17px rgb(169, 172, 182) tnum
+   .sheet-title "Film your last squat set?" 20.0,96.0 350.0x64.0 Anybody 800 108% 28px/32px ls -0.28px rgb(241, 239, 232) tnum
+   .body-l "Your phone judges every rep, like on meet day. Film today, o" 20.0,184.0 350.0x104.0 Atkinson Hyperlegible Next 400 100% 18px/26px ls normal rgb(241, 239, 232) tnum
+   .link "Film a different lift" 20.0,312.0 147.8x24.0 Atkinson Hyperlegible Next 600 100% 17px/24px ls normal rgb(241, 239, 232) ul 1.5px off 4px tnum
+   btn "Film my set" 20.0,361.0 350.0x64.0 bg rgb(241, 239, 232) fg rgb(14, 15, 20) ring none r 4px 800 20px op 1 dis false
+   btn "Not today" 20.0,433.0 350.0x56.0 bg rgba(0, 0, 0, 0) fg rgb(241, 239, 232) ring rgb(241, 239, 232) 0px 0px 0px 1.5px inset r 4px 800 19px op 1 dis false
+   sess focus=false outline none 3px
+-- offer 1280 light
+   sw 1280/1280 body rgb(243, 244, 241) chalk #F3F4F1
+   root MAIN.app-main sess-main 0.0,32.0 560.0x455.0
+   demo strip: 0.0,0.0 1280.0x32.0 "DEMO MEET · NOTHING HERE COUNTS Leave the demo"
+   .eyebrow "TODAY’S JUDGED LIFT · SQUAT" 40.0,72.0 480.0x16.0 Anybody 700 88% 13px/16px ls 1.17px rgb(74, 78, 89) tnum
+   .sheet-title "Film your last squat set?" 40.0,112.0 480.0x32.0 Anybody 800 108% 28px/32px ls -0.28px rgb(22, 24, 31) tnum
+   .body-l "Your phone judges every rep, like on meet day. Film today, o" 40.0,168.0 480.0x78.0 Atkinson Hyperlegible Next 400 100% 18px/26px ls normal rgb(22, 24, 31) tnum
+   .link "Film a different lift" 40.0,270.0 147.8x24.0 Atkinson Hyperlegible Next 600 100% 17px/24px ls normal rgb(22, 24, 31) ul 1.5px off 4px tnum
+   btn "Film my set" 40.0,319.0 480.0x64.0 bg rgb(22, 24, 31) fg rgb(243, 244, 241) ring none r 4px 800 20px op 1 dis false
+   btn "Not today" 40.0,391.0 480.0x56.0 bg rgba(0, 0, 0, 0) fg rgb(22, 24, 31) ring rgb(22, 24, 31) 0px 0px 0px 1.5px inset r 4px 800 19px op 1 dis false
+   sess focus=false outline none 3px
+stage 390: .jset .hud .eyebrow 62-105 y24 h16 | .jset .meet-hud-weight 225-322 y19 h26 | .jset .meet-reps none | .jset .try-sound-toggle 334-382 y8 h48 | strip 10 | sw 390
+stage 320: .jset .hud .eyebrow 62-105 y24 h16 | .jset .meet-hud-weight 155-252 y19 h26 | .jset .meet-reps none | .jset .try-sound-toggle 264-312 y8 h48 | strip 10 | sw 320
+stage 1280: .jset .hud .eyebrow 142-185 y60 h16 | .jset .meet-hud-weight 475-572 y55 h26 | .jset .meet-reps none | .jset .try-sound-toggle 584-632 y44 h48 | strip 10 | sw 1280
+-- result 320 light
+   sw 320/320 body rgb(243, 244, 241) chalk #F3F4F1
+   root DIV.jset try-app jset-done 0.0,0.0 320.0x568.0
+   demo strip: 0.0,0.0 320.0x32.0 "DEMO MEET · NOTHING HERE COUNTS Leave the demo"
+   .sheet-title "1 of 1 reps with white lights." 16.0,80.0 288.0x64.0 Anybody 800 108% 28px/32px ls -0.28px rgb(22, 24, 31) tnum
+   .body "All white." 16.0,152.0 288.0x25.0 Atkinson Hyperlegible Next 400 100% 17px/25px ls normal rgb(22, 24, 31) tnum
+   .link "Keep this clip" 16.0,209.0 107.1x24.0 Atkinson Hyperlegible Next 600 100% 17px/24px ls normal rgb(22, 24, 31) ul 1.5px off 4px tnum
+   btn "Done" 16.0,249.0 288.0x56.0 bg rgba(0, 0, 0, 0) fg rgb(22, 24, 31) ring rgb(22, 24, 31) 0px 0px 0px 1.5px inset r 4px 800 19px op 1 dis false
+   lamps 1: mini-lamp white 16.0,48.0 12.0x12.0 rgb(255, 244, 216)
+   stagecol hidden=true display none 0.0,0.0 0.0x0.0
+   sess focus=false outline none 3px
+-- result 390 light
+   sw 390/390 body rgb(243, 244, 241) chalk #F3F4F1
+   root DIV.jset try-app jset-done 0.0,0.0 390.0x844.0
+   demo strip: 0.0,0.0 390.0x32.0 "DEMO MEET · NOTHING HERE COUNTS Leave the demo"
+   .sheet-title "1 of 1 reps with white lights." 16.0,80.0 358.0x64.0 Anybody 800 108% 28px/32px ls -0.28px rgb(22, 24, 31) tnum
+   .body "All white." 16.0,152.0 358.0x25.0 Atkinson Hyperlegible Next 400 100% 17px/25px ls normal rgb(22, 24, 31) tnum
+   .link "Keep this clip" 16.0,209.0 107.1x24.0 Atkinson Hyperlegible Next 600 100% 17px/24px ls normal rgb(22, 24, 31) ul 1.5px off 4px tnum
+   btn "Done" 16.0,249.0 358.0x56.0 bg rgba(0, 0, 0, 0) fg rgb(22, 24, 31) ring rgb(22, 24, 31) 0px 0px 0px 1.5px inset r 4px 800 19px op 1 dis false
+   lamps 1: mini-lamp white 16.0,48.0 12.0x12.0 rgb(255, 244, 216)
+   stagecol hidden=true display none 0.0,0.0 0.0x0.0
+   sess focus=false outline none 3px
+-- result 390 dark
+   sw 390/390 body rgb(14, 15, 20) chalk #0E0F14
+   root DIV.jset try-app jset-done 0.0,0.0 390.0x844.0
+   demo strip: 0.0,0.0 390.0x32.0 "DEMO MEET · NOTHING HERE COUNTS Leave the demo"
+   .sheet-title "1 of 1 reps with white lights." 16.0,80.0 358.0x64.0 Anybody 800 108% 28px/32px ls -0.28px rgb(241, 239, 232) tnum
+   .body "All white." 16.0,152.0 358.0x25.0 Atkinson Hyperlegible Next 400 100% 17px/25px ls normal rgb(241, 239, 232) tnum
+   .link "Keep this clip" 16.0,209.0 107.1x24.0 Atkinson Hyperlegible Next 600 100% 17px/24px ls normal rgb(241, 239, 232) ul 1.5px off 4px tnum
+   btn "Done" 16.0,249.0 358.0x56.0 bg rgba(0, 0, 0, 0) fg rgb(241, 239, 232) ring rgb(241, 239, 232) 0px 0px 0px 1.5px inset r 4px 800 19px op 1 dis false
+   lamps 1: mini-lamp white 16.0,48.0 12.0x12.0 rgb(255, 244, 216)
+   stagecol hidden=true display none 0.0,0.0 0.0x0.0
+   sess focus=false outline none 3px
+-- result 1280 light
+   sw 1280/1280 body rgb(243, 244, 241) chalk #F3F4F1
+   root DIV.jset try-app jset-done 0.0,0.0 1280.0x800.0
+   demo strip: 0.0,0.0 1280.0x32.0 "DEMO MEET · NOTHING HERE COUNTS Leave the demo"
+   .sheet-title "1 of 1 reps with white lights." 456.0,80.0 448.0x64.0 Anybody 800 108% 28px/32px ls -0.28px rgb(22, 24, 31) tnum
+   .body "All white." 456.0,152.0 448.0x25.0 Atkinson Hyperlegible Next 400 100% 17px/25px ls normal rgb(22, 24, 31) tnum
+   .link "Keep this clip" 456.0,209.0 107.1x24.0 Atkinson Hyperlegible Next 600 100% 17px/24px ls normal rgb(22, 24, 31) ul 1.5px off 4px tnum
+   btn "Done" 456.0,249.0 448.0x56.0 bg rgba(0, 0, 0, 0) fg rgb(22, 24, 31) ring rgb(22, 24, 31) 0px 0px 0px 1.5px inset r 4px 800 19px op 1 dis false
+   lamps 1: mini-lamp white 456.0,48.0 12.0x12.0 rgb(255, 244, 216)
+   stagecol hidden=true display none 0.0,0.0 0.0x0.0
+   sess focus=false outline none 3px
