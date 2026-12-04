@@ -44,7 +44,8 @@
 .weightline.out { opacity: 0; }
 /* The Barbell bench: the tap's words take the bottom (look 5.14c), so the stack sits above them for the whole attempt */
 .spotstack.overtap { bottom: calc(120px + var(--sa-b)); }
-@media (prefers-reduced-motion: reduce) { .weightline { animation: none; transition: none; } }
+/* motion off (look 6): her "Less motion", or "Follow my phone" with the phone asking for less */
+:root[data-motion="off"] .weightline { animation: none; transition: none; }
 
 .command { position: absolute; left: 0; right: 0; top: 41%; transform: translateY(-50%); z-index: 4; text-align: center; pointer-events: none; padding: 0 16px; }
 .command .c { display: inline-block; font-family: var(--font-display); font-weight: 900; font-stretch: 122%; font-size: var(--cmd-size); line-height: .95; letter-spacing: -.02em; color: var(--stage-ink);
@@ -72,14 +73,16 @@
 .waitline > .wl-in { animation: wl-in 400ms var(--ease-out); }
 @keyframes wl-out { to { opacity: 0; } }
 @keyframes wl-in { from { opacity: 0; } }
-@media (prefers-reduced-motion: reduce) { .waitline > .wl-out { display: none; } .waitline > .wl-in { animation: none; } }
+/* motion off (look 6): her "Less motion", or "Follow my phone" with the phone asking for less */
+:root[data-motion="off"] .waitline > .wl-out { display: none; }
+:root[data-motion="off"] .waitline > .wl-in { animation: none; }
 /* B (look 5.14f): "No referee checked this one, so it counts." in the wait line's place under the lamps,
    fading in over 200 ms, 300 ms after the third lamp settles; at most 560 px, balanced, never cut short */
 /* the no-referee line sits on a dark plate, so it reads over a white wall (LookieBot Dec 4): 5.6:1 or more even over
    white. Its top is 4 px higher than before the plate, so the words stay where they were. */
 .norefline { position: absolute; left: 16px; right: 16px; top: 194px; z-index: 3; margin: 0 auto; max-width: 560px; width: fit-content; padding: 4px 12px; border-radius: 4px; background: rgb(10 11 14 / .66); text-shadow: none; text-align: center; text-wrap: balance; font-size: 15px; line-height: 22px; color: var(--stage-ink); animation: wl-in 200ms var(--ease-out) 300ms backwards; }
 .norefline.now { animation: none; }
-@media (prefers-reduced-motion: reduce) { .norefline { animation: none; } }
+:root[data-motion="off"] .norefline { animation: none; }
 .cliptag { position: absolute; right: 20px; bottom: 18px; z-index: 3; font-family: var(--font-display); font-weight: 700; font-size: 13px; letter-spacing: .09em; text-transform: uppercase; color: var(--stage-ink-2); opacity: 0; transition: opacity 300ms; }
 .cliptag.on { opacity: 1; }
 .credit { position: absolute; left: 20px; bottom: 18px; z-index: 3; font-size: 14px; line-height: 18px; color: rgb(241 239 232 / .7); }
@@ -90,11 +93,10 @@
   .waitline { top: calc(166px + var(--sa-t)); }
   .norefline { top: calc(162px + var(--sa-t)); }
 }
-@media (prefers-reduced-motion: reduce) {
-  .stage.recording .rec b { animation: none; }
-  /* Commands still last 900 ms with motion off: they appear and go, with no scale or fade (look 6). */
-  .command .c.on { animation-name: cmd-still !important; animation-duration: 900ms !important; animation-timing-function: steps(1, end) !important; transform: none; }
-}
+/* motion off (look 6): her "Less motion", or "Follow my phone" with the phone asking for less */
+:root[data-motion="off"] .stage.recording .rec b { animation: none; }
+/* Commands still last 900 ms with motion off: they appear and go, with no scale or fade (look 6). */
+:root[data-motion="off"] .command .c.on { animation-name: cmd-still !important; animation-duration: 900ms !important; animation-timing-function: steps(1, end) !important; transform: none; }
 @keyframes cmd-still { from { opacity: 1; } to { opacity: 0; } }
 
 /* The meet HUD's text, weight and rep counter (look 5.14b), on every stage: the meet's and the judged set's on
@@ -114,7 +116,7 @@
    the clip; the tick grows from its centre top. */
 .stage > .meet-reps { position: absolute; left: 0; right: 0; padding: 0 16px; text-align: center; z-index: 4; pointer-events: none;
   top: calc(41% + .475 * var(--cmd-size) + 16px); transform-origin: center top; text-shadow: 0 2px 0 rgb(0 0 0 / .35), 0 0 40px rgb(0 0 0 / .6); }
-@media (prefers-reduced-motion: reduce) { .stage .meet-reps { animation: none; } }
+:root[data-motion="off"] .stage .meet-reps { animation: none; }
 /* CT-ITEM-124 (plan 5.36, look 5.14b, LookieBot Dec 4): on training's stage the rep counter stays 44/44 on one
    line and hangs 12 px under the weight, right-aligned to it, so it takes no width from the top row and is at
    least 16 px from the lift label at every width. The meet's "6 / 8" stays where it is. */

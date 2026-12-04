@@ -113,7 +113,7 @@ describe.skipIf(!URL_)('reminders (piece 20)', () => {
     expect((await mine(off.id)).map(e => e.kind).sort()).toEqual(['live_hour', 'platform_open']);
   });
 
-  it('results when the board is final: her place, division and age group, and her card; once; only if she totaled', async () => {
+  it('results when the board is final: her place, division and age group, and her card; a bomb-out gets item 128’s email; once; never a demo', async () => {
     await clear();
     const a = await her({ cardName: 'Ana Top' });
     const b = await her({ cardName: 'Bea Next', ageGroup: '40–49' });
@@ -124,14 +124,19 @@ describe.skipIf(!URL_)('reminders (piece 20)', () => {
     };
     await nine(a.id, 200);
     await nine(b.id, 150);
-    await db.insert(attempts).values({ lifterId: c.id, meetId: winter.id, lift: 'squat', number: 1, weight: 100, status: 'judged', call: 'red', judgedAt: new Date('2027-02-26T15:00:00Z') } as typeof attempts.$inferInsert);
-    expect(await queueResults(db, winter, new Date('2027-02-28T15:00:00Z'), ENV)).toBe(2);
+    const d = await her({ cardName: 'Di Demo', isDemo: true });
+    for (const id of [c.id, d.id])
+      await db.insert(attempts).values({ lifterId: id, meetId: winter.id, lift: 'squat', number: 1, weight: 100, status: 'judged', call: 'red', judgedAt: new Date('2027-02-26T15:00:00Z') } as typeof attempts.$inferInsert);
+    expect(await queueResults(db, winter, new Date('2027-02-28T15:00:00Z'), ENV)).toBe(3);
     expect(await queueResults(db, winter, new Date('2027-02-28T15:01:00Z'), ENV)).toBe(0);
     const [ea] = await mine(a.id, 'results');
     const [ana] = await db.select().from(lifters).where(eq(lifters.id, a.id));
     expect(ea).toMatchObject({ subject: 'Your Winter 2027 results', body: `1st in Barbell · Open. Your card: https://fm.test/card/${ana.cardToken}.` });
     expect((await mine(b.id, 'results'))[0].body).toMatch(/^1st in Barbell · 40–49\. Your card: https:\/\/fm\.test\/card\/\S+\.$/);
-    expect(await mine(c.id, 'results')).toHaveLength(0);
+    // item 128: in results' slot, 5.28's words without the lift she missed, a link to her 5.28 page; a demo gets none
+    expect(await mine(c.id, 'results')).toMatchObject([{ subject: 'You finished your first meet',
+      body: 'Bombed out happens to champions. There’s no total this time, but every lift still counts in your training log. Your next meet is free. We’ve added it to your account. Your meet: https://fm.test/platform/total.' }]);
+    expect(await mine(d.id)).toHaveLength(0);
   });
 
   it('after the replay’s, in order, and only while 20 of the day’s limit are unused; sign-in links still go', async () => {
@@ -154,7 +159,7 @@ describe.skipIf(!URL_)('reminders (piece 20)', () => {
     expect(out.slice(6)).toEqual(['platform_open', 'meet_week', 'session_today']);
   });
 
-  it('the unsubscribe link: signed, 60 days, only on the session reminder; turning off changes reminders once', async () => {
+  it('the unsubscribe link: signed, a year, only on the session reminder; turning off changes reminders once', async () => {
     await clear();
     const l = await her();
     const now = Date.parse('2026-12-14T12:00:00Z');
@@ -164,7 +169,8 @@ describe.skipIf(!URL_)('reminders (piece 20)', () => {
     expect(unsubscribeLifter(id, t, s, ENV, now + 1000)).toBe(l.id);
     expect(unsubscribeLifter(id, t, s!.replace(/^./, c => (c === 'a' ? 'b' : 'a')), ENV, now)).toBeNull();
     expect(unsubscribeLifter(id, String(Number(t) + 1), s, ENV, now)).toBeNull();
-    expect(unsubscribeLifter(id, t, s, ENV, now + 61 * 86_400_000)).toBeNull();
+    expect(unsubscribeLifter(id, t, s, ENV, now + 364 * 86_400_000)).toBe(l.id); // a 12-week block and then some
+    expect(unsubscribeLifter(id, t, s, ENV, now + 366 * 86_400_000)).toBeNull();
     expect(unsubscribeLifter(id, t, s, { ...ENV, SESSION_SECRET: 'other' } as NodeJS.ProcessEnv, now)).toBeNull();
     expect(unsubscribeHeaders(l.id, ENV, now)).toEqual({ 'List-Unsubscribe': `<${link.href}>`, 'List-Unsubscribe-Post': 'List-Unsubscribe=One-Click' });
 
@@ -183,13 +189,15 @@ describe.skipIf(!URL_)('reminders (piece 20)', () => {
     expect(await sessionReminder(db, row, new Date('2026-12-16T12:00:00Z'), ENV)).toBeNull();
   });
 
-  it('"Show each email": the six after sign-in, in piece 20’s words', () => {
-    const six = sampleEmails(ENV);
-    expect(six.map(e => e.name)).toEqual(['Your session is today', 'Meet week', 'Platform open', 'Live in an hour', 'Soo moments', 'Results']);
-    expect(six.map(e => e.subject)).toEqual([
-      'Session A today: Squat and Bench press', 'Meet week: choose your openers by Thursday', 'The platform is open',
-      'Soo is live in an hour', 'Soo just read your name', 'Your Winter 2027 results',
+  it('"Show each email": all eight of piece 20, sign-in first, in its words (item 128 included)', () => {
+    const all = sampleEmails(ENV);
+    expect(all.map(e => e.name)).toEqual(['Sign-in', 'Your session is today', 'Meet week', 'Platform open', 'Live in an hour', 'Soo moments', 'Bombed out', 'Results']);
+    expect(all.map(e => e.subject)).toEqual([
+      'Your First Meet sign-in link', 'Session A today: Squat and Bench press', 'Meet week: choose your openers by Thursday', 'The platform is open',
+      'Soo is live in an hour', 'Soo just read your name', 'You finished your first meet', 'Your Winter 2027 results',
     ]);
-    expect(six[5].body).toBe('3rd in Barbell · 40–49. Your card: https://fm.test/card/sample.');
+    expect(all[0].body).toMatch(/^Tap to sign in: https:\/\/fm\.test\/signin\/link\?t=sample\. It works for 15 minutes, once\./);
+    expect(all[6].body).toMatch(/^Bombed out happens to champions\. .* Your meet: https:\/\/fm\.test\/platform\/total\.$/);
+    expect(all[7].body).toBe('3rd in Barbell · 40–49. Your card: https://fm.test/card/sample.');
   });
 });

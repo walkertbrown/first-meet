@@ -1,5 +1,5 @@
 // The session reminder's unsubscribe link (phase 8, RFC 8058; The Playner, Dec 4): signed with
-// SESSION_SECRET, good for 60 days. Only a POST turns reminders off; a GET shows a page with the button.
+// SESSION_SECRET, good for a year (a block runs 12 weeks; The Playner, Dec 4). Only a POST turns reminders off; a GET shows a page with the button.
 import { createHmac, timingSafeEqual } from 'node:crypto';
 import { and, eq } from 'drizzle-orm';
 import type { Db } from '@/db';
@@ -15,8 +15,8 @@ export const UNSUBSCRIBE_WORDS = {
   done: 'Session reminders are off. Turn them back on in Settings.',
 };
 
-/** A session reminder's link lasts 60 days. */
-export const UNSUB_DAYS = 60;
+/** A session reminder's link lasts a year (piece 20; 60 days ran out inside one 12-week block). */
+export const UNSUB_DAYS = 365;
 const sign = (id: string, t: number, secret: string) => createHmac('sha256', secret).update(`unsubscribe.${t}.${id}`).digest('hex');
 
 export function unsubscribeLink(lifterId: string, env = process.env, now = Date.now()): string | null {

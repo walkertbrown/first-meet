@@ -47,9 +47,8 @@
   border: 0; border-radius: 50%; background: rgb(255 255 255 / .12); color: #fff; cursor: pointer; }
 .corner-player-close:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
 
-@media (prefers-reduced-motion: reduce) {
-  .sheet-scrim.leaving, .sheet-scrim.leaving .bottom-sheet { animation: none; }
-}
+/* motion off (look 6): her "Less motion", or "Follow my phone" with the phone asking for less */
+:root[data-motion="off"] .sheet-scrim.leaving, :root[data-motion="off"] .sheet-scrim.leaving .bottom-sheet { animation: none; }
 
 /* item 85 (look 4 "Not judged"): the weight in --ink-3; the line where the lamps would be; no Cheer */
 .corner-row .nj-weight { color: var(--ink-3); }

@@ -182,7 +182,8 @@
 .ops-errors .ops-row > .small:first-child { flex: none; width: 190px; }
 @media (max-width: 640px) { .ops-grid { grid-template-columns: minmax(0, 1fr); } .ops-errors .ops-row { flex-direction: column; gap: 2px; } }
 
-@media (prefers-reduced-motion: reduce) { .mini-lamp.pulse, .mini-lamp.lg { animation: none; } }
+/* motion off (look 6): her "Less motion", or "Follow my phone" with the phone asking for less */
+:root[data-motion="off"] .mini-lamp.pulse, :root[data-motion="off"] .mini-lamp.lg { animation: none; }
 
 /* ---------- The referee bot's lamp board (look 5.14d) ---------- */
 .bot-board { background: var(--stage); border-radius: 4px; padding: 20px; overflow: hidden; }
@@ -270,7 +271,8 @@ span.bot-frame { aspect-ratio: var(--ar, 9 / 16); }
 .spot-weight { line-height: 28px; }
 .spot-hud, .spot-weight { white-space: nowrap; }
 .spot-clip .mini-lamp { justify-self: end; transition: background 180ms var(--ease-lamp), box-shadow 180ms var(--ease-lamp); }
-@media (prefers-reduced-motion: reduce) { .spot-clip .mini-lamp { transition: none; } }
+/* motion off (look 6): her "Less motion", or "Follow my phone" with the phone asking for less */
+:root[data-motion="off"] .spot-clip .mini-lamp { transition: none; }
 @media (max-width: 599px) {
   .spot-clip .spot-hud { font-size: 13px; line-height: 16px; font-stretch: 75%; white-space: normal; }
   .spot-clip figcaption { grid-template-columns: minmax(0, 1fr); row-gap: 4px; }

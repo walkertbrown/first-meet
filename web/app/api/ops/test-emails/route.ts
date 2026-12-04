@@ -1,4 +1,4 @@
-// /ops "Send each email to me" (phase 8, piece 20; The Playner, Dec 4): the six emails, from a made-up
+// /ops "Send each email to me" (phase 8, piece 20; The Playner, Dec 4): all eight emails (sign-in through results), from a made-up
 // lifter, to the signed-in admin's own address, each subject starting "[Test] ". Sent at once, so Resend's
 // accepted ids show on /ops; they count against the day's limit, and it won't start a run that would pass it.
 import { db, hasDb } from '@/db';

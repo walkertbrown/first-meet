@@ -85,6 +85,6 @@ describe('item 76: "Waiting" on the 9-attempt row (5.27, look 4)', async () => {
     const css = readFileSync(new URL('../../web/app/platform.css', import.meta.url), 'utf8');
     expect(css).toMatch(/\.nine\.wait-below \.slot\.waiting \{ flex: 1; \}/);
     expect(css).toMatch(/transition: opacity 200ms linear, height 260ms var\(--ease-out\) 200ms/);
-    expect(css).toMatch(/prefers-reduced-motion: reduce\) \{ \.nine \.grp > \.grp-wait \{ transition: none; \} \}/);
+    expect(css).toMatch(/:root\[data-motion=\"off\"\] \.nine \.grp > \.grp-wait \{ transition: none; \}/);
   });
 });

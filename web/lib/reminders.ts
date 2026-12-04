@@ -3,7 +3,8 @@
 //   - Meet week: Monday of week 12, 9 am.
 //   - The platform is open: Friday 6 am (the meet's opening).
 //   - Soo is live in an hour: Saturday 7 pm (an hour before meet night).
-//   - Results: when "Make the board final" is pressed (5.35), to each woman who totaled.
+//   - Results: when "Make the board final" is pressed (5.35), to each woman who totaled; and "You finished your
+//     first meet" to each woman who bombed out (item 128), in results' slot. Never to a demo lifter.
 // Each is queued once (a key per lifter and day or meet) and sent after the replay's, in the order
 // results, live in an hour, platform open, meet week, session today, and only while 20 of the day's
 // limit are unused, so sign-in links always have room. A session reminder still waiting when its day
@@ -19,6 +20,8 @@ import { appUrl, meetLifters, readoutEmail } from '@/lib/host-data';
 import { easternDay } from '@/lib/next-block';
 import { blockWeek, dayOn } from '@/lib/program';
 import { etWallToUtc } from '@/lib/meet-week-words';
+import { signinBody, SIGNIN_SUBJECT } from '@/lib/auth';
+import { meetTotal } from '@/lib/meet';
 import { loadTraining, todayPlace } from '@/lib/training';
 import { moveName } from '@/lib/training-words';
 
@@ -56,6 +59,11 @@ export const REMINDER_WORDS = {
   liveHour: (link: string) => ({
     subject: 'Soo is live in an hour',
     body: `Meet night starts at 8 pm Eastern. Every woman who totaled is on her screen: ${link}.`,
+  }),
+  /** Item 128: 5.28's words, without naming the lift she missed. */
+  bombed: (link: string) => ({
+    subject: 'You finished your first meet',
+    body: `Bombed out happens to champions. There’s no total this time, but every lift still counts in your training log. Your next meet is free. We’ve added it to your account. Your meet: ${link}.`,
   }),
   results: (meetName: string, place: number, division: 'barbell' | 'home', ageGroup: string, link: string) => ({
     subject: `Your ${meetName} results`,
@@ -131,7 +139,8 @@ export async function queueReminders(db: Db, now = new Date(), env = process.env
   return n;
 }
 
-/** "Make the board final": each real lifter who totaled gets her place and her card. Never twice. */
+/** "Make the board final": each real lifter who totaled gets her place and her card, and each who bombed out gets
+ *  "You finished your first meet" with a link to her 5.28 page (item 128). Never twice. Counts both. */
 export async function queueResults(db: Db, meet: { id: string; name: string }, now = new Date(), env = process.env): Promise<number> {
   const list = await meetLifters(db, meet.id);
   if (!list.length) return 0;
@@ -148,6 +157,11 @@ export async function queueResults(db: Db, meet: { id: string; name: string }, n
       n += await queueOnce(db, { lifterId: l.id, kind: 'results', key: `results:${l.id}:${meet.id}`, ...w, sendAfter: now });
     }
   }
+  for (const l of list) {
+    if (!real.has(l.id) || meetTotal(l.attempts, l.division, true).kind !== 'bombed') continue;
+    const w = REMINDER_WORDS.bombed(`${appUrl(env)}/platform/total`);
+    n += await queueOnce(db, { lifterId: l.id, kind: 'results', key: `bombed:${l.id}:${meet.id}`, ...w, sendAfter: now });
+  }
   return n;
 }
 
@@ -161,16 +175,18 @@ export async function remindersDroppedToday(db: Db, now = new Date()): Promise<n
 
 // ---------- /ops: each email, from a made-up lifter ----------
 
-/** The six emails of piece 20 after sign-in, filled from a made-up lifter, for "Show each email" and "Send each email to me". */
+/** The eight emails of piece 20 (The Playner, Dec 4: sign-in too; item 128's bomb-out), filled from a made-up lifter, for "Show each email" and "Send each email to me". */
 export function sampleEmails(env = process.env): { name: string; subject: string; body: string }[] {
   const site = appUrl(env);
   const at = new Date('2027-02-28T01:12:00Z');
   return [
+    { name: 'Sign-in', subject: SIGNIN_SUBJECT, body: signinBody(`${site}/signin/link?t=sample`) },
     { name: 'Your session is today', ...REMINDER_WORDS.sessionToday('A', ['Squat', 'Bench press'], 40, `${site}/today`) },
     { name: 'Meet week', ...REMINDER_WORDS.meetWeek(weekendText(new Date('2027-02-26T11:00:00Z'), new Date('2027-02-27T23:00:00Z')), `${site}/meet-week`) },
     { name: 'Platform open', ...REMINDER_WORDS.platformOpen('Dana Ruiz') },
     { name: 'Live in an hour', ...REMINDER_WORDS.liveHour(`${site}/live`) },
     { name: 'Soo moments', ...readoutEmail('read', at, `${site}/moment/sample`) },
+    { name: 'Bombed out', ...REMINDER_WORDS.bombed(`${site}/platform/total`) },
     { name: 'Results', ...REMINDER_WORDS.results('Winter 2027', 3, 'barbell', '40–49', `${site}/card/sample`) },
   ];
 }
@@ -178,7 +194,7 @@ export function sampleEmails(env = process.env): { name: string; subject: string
 /** /ops: the last "Send each email to me" run, with Resend's accepted ids. */
 export async function lastTestEmails(db: Db) {
   return db.select({ subject: emails.subject, status: emails.status, providerId: emails.providerId, createdAt: emails.createdAt, error: emails.error })
-    .from(emails).where(eq(emails.kind, 'test')).orderBy(desc(emails.createdAt)).limit(6);
+    .from(emails).where(eq(emails.kind, 'test')).orderBy(desc(emails.createdAt)).limit(8);
 }
 
 let timer: ReturnType<typeof setInterval> | null = null;

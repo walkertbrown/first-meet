@@ -130,7 +130,7 @@ describe('5.30\'s screen, and 5.5\'s card', () => {
     expect(css).toContain('@keyframes card-wait { 0%, 100% { opacity: 1; } 50% { opacity: .6; } }');
     expect(css).toContain('.card-frame.drawing[data-drawn]::before { content: none; }');
     expect(css).toContain('.card-frame.drawing { position: relative; background: transparent; }'); // the dark frame doesn't show through the pulse
-    expect(css).toMatch(/prefers-reduced-motion: reduce\) \{ \.card-frame\.drawing::before \{ animation: none !important; opacity: \.8; \}/);
+    expect(css).toMatch(/:root\[data-motion=\"off\"\] \.card-frame\.drawing::before \{ animation: none !important; opacity: \.8; \}/);
   });
   it('5.5: the story card; "Watch her lift" only when her clip is on her card link', () => {
     expect(renderToStaticMarkup(<WatchHerLift token="AbCdEfGhIjKlMnOp" name="Diane R." clip={false} />)).not.toContain('Watch her lift');

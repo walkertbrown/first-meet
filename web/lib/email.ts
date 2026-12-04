@@ -22,6 +22,8 @@ import { wouldHaveSentOn } from '@/lib/would-have-sent';
 export const scrubLinks = (body: string) => body.replace(/(\/signin\/link\?t=)[A-Za-z0-9_-]+/g, '$1sent');
 
 export const SENDER = 'First Meet <meet@mail.bananafest-destiny.com>';
+/** Item 127: the sending subdomain has no MX record, so every email's replies go to the root domain's forward (#reply-forward). */
+export const REPLY_TO = 'First Meet <meet@bananafest-destiny.com>';
 /** Piece 20's reminders (phase 8, The Playner, Dec 4), after the replay's, in this order. */
 export const REMINDER_KINDS: EmailKind[] = ['results', 'live_hour', 'platform_open', 'meet_week', 'session_today'];
 export const KIND_ORDER: EmailKind[] = ['signin', 'read', 'rollcall', 'replay', ...REMINDER_KINDS];
@@ -53,7 +55,7 @@ export function resendSender(key: string, fetcher: typeof fetch = fetch): Sender
     const r = await fetcher('https://api.resend.com/emails', {
       method: 'POST',
       headers: { authorization: `Bearer ${key}`, 'content-type': 'application/json' },
-      body: JSON.stringify({ from: SENDER, to: [to], subject, text, ...(headers ? { headers } : {}) }),
+      body: JSON.stringify({ from: SENDER, reply_to: REPLY_TO, to: [to], subject, text, ...(headers ? { headers } : {}) }),
     }).catch((e: Error) => ({ ok: false, status: 0, text: async () => e.message }) as unknown as Response);
     const body = await r.text().catch(() => '');
     if (r.ok) {

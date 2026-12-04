@@ -42,6 +42,13 @@ describe.skipIf(!URL_)('the email limit', () => {
     expect(out).toEqual(['signin', 'read', 'rollcall', 'rollcall', 'replay']);
   });
 
+  it('every email names a Reply-To that reaches the team (item 127): the sending subdomain has no MX', async () => {
+    let sent: Record<string, unknown> = {};
+    const fetcher = (async (_u: string, init: RequestInit) => { sent = JSON.parse(String(init.body)); return new Response('{"id":"re_1"}', { status: 200 }); }) as unknown as typeof fetch;
+    expect(await resendSender('re_test', fetcher)({ to: 'a@first-meet.invalid', subject: 's', text: 't' })).toMatchObject({ ok: true });
+    expect(sent).toMatchObject({ from: 'First Meet <meet@mail.bananafest-destiny.com>', reply_to: 'First Meet <meet@bananafest-destiny.com>' });
+  });
+
   it("stops for the day when Resend’s quota is used, before our own count", async () => {
     const l = await her('Bea');
     const at = new Date('2027-03-05T12:00:00Z');

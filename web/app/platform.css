@@ -106,7 +106,8 @@
 .nine .grp > .grp-wait { display: block; height: 0; margin-top: -6px; opacity: 0; overflow: hidden; color: var(--ink-2); white-space: nowrap;
   transition: opacity 200ms linear, height 260ms var(--ease-out) 200ms, margin-top 260ms var(--ease-out) 200ms; }
 .nine .grp > .grp-wait.on { height: 16px; margin-top: -2px; opacity: 1; transition: none; }
-@media (prefers-reduced-motion: reduce) { .nine .grp > .grp-wait { transition: none; } }
+/* motion off (look 6): her "Less motion", or "Follow my phone" with the phone asking for less */
+:root[data-motion="off"] .nine .grp > .grp-wait { transition: none; }
 /* item 85 (look 4 "Not judged"): the empty look with an en dash; NOT JUDGED in --ink-3 where WAITING goes */
 .nine .grp > .grp-wait.nj { color: var(--ink-3); }
 .nine-list .nj-weight { color: var(--ink-3); }
@@ -123,7 +124,8 @@
 .stage.lit .standing-in .meet-stand-in, .stage.lit .standing-in .meet-hud-who,
 .stage.norep .standing-in .meet-stand-in, .stage.norep .standing-in .meet-hud-who { opacity: 0; }
 .settled-open .standing-in .meet-stand-in, .settled-open .standing-in .meet-hud-who { transition: none; }
-@media (prefers-reduced-motion: reduce) { .standing-in .meet-stand-in, .standing-in .meet-hud-who { transition: none; } }
+/* motion off (look 6): her "Less motion", or "Follow my phone" with the phone asking for less */
+:root[data-motion="off"] .standing-in .meet-stand-in, :root[data-motion="off"] .standing-in .meet-hud-who { transition: none; }
 
 /* Bottom sheet (look 5.10) */
 .sheet-scrim { position: fixed; inset: 0; z-index: 50; background: rgb(5 6 10 / .5); display: flex; align-items: flex-end; justify-content: center; animation: scrim-in 320ms var(--ease-out); }
@@ -134,7 +136,8 @@
 .bottom-sheet .try-actions { margin-top: 8px; padding-top: 0; }
 @keyframes sheet-up { from { transform: translateY(100%); } to { transform: none; } }
 @keyframes scrim-in { from { opacity: 0; } to { opacity: 1; } }
-@media (prefers-reduced-motion: reduce) { .sheet-scrim, .bottom-sheet { animation: none; } }
+/* motion off (look 6): her "Less motion", or "Follow my phone" with the phone asking for less */
+:root[data-motion="off"] .sheet-scrim, :root[data-motion="off"] .bottom-sheet { animation: none; }
 /* Look 4a: on a phone on its side the sheet comes in from the right instead: 400 px wide and full height, with
    a 12 px radius on its left corners, the same 480 ms and --ease-sheet. Drawn turned (4b), from her right. */
 :root:has(.try-app.land) .sheet-scrim { align-items: stretch; justify-content: flex-end; }
@@ -230,17 +233,17 @@
 @keyframes lamp-wait { from { background: var(--lamp-off); box-shadow: 0 0 0 1.5px var(--lamp-bezel); } }
 /* a short phone keeps the card whole: one row, then none */
 
-@media (prefers-reduced-motion: reduce) {
-  .cheer-line.leaving { display: none; }
-  .cheer-line.coming, .your-corner.opening, .your-corner.opening .your-corner-in > *, .flight-row.arrive { animation: none; }
-}
+/* motion off (look 6): her "Less motion", or "Follow my phone" with the phone asking for less */
+:root[data-motion="off"] .cheer-line.leaving { display: none; }
+:root[data-motion="off"] .cheer-line.coming, :root[data-motion="off"] .your-corner.opening, :root[data-motion="off"] .your-corner.opening .your-corner-in > *, :root[data-motion="off"] .flight-row.arrive { animation: none; }
 
 /* item 85: a late clip's total (look 4 "A total that changes after its reveal") */
 .meet-total[data-pending] { opacity: 0; }
 .total-late { margin-top: 8px; color: var(--ink-2); }
 .lift-drop { animation: lift-drop 560ms var(--ease-lamp); }
 @keyframes lift-drop { from { transform: translateY(-30px); } to { transform: none; } }
-@media (prefers-reduced-motion: reduce) { .lift-drop { animation: none; } }
+/* motion off (look 6): her "Less motion", or "Follow my phone" with the phone asking for less */
+:root[data-motion="off"] .lift-drop { animation: none; }
 
 /* "YOUR BEST LIFT" on the bomb-out page (5.28, item 101; look 9 "The bomb-out clip"): 32 px under the free-meet
    line, the 9:16 thumbnail 8 px under the Eyebrow (168 × 299 on a phone, 216 × 384 on desktop), left-aligned,
@@ -283,11 +286,10 @@
 .best-actions.opening .best-actions-in { overflow: hidden; }
 .best-actions.opening .btn { animation: fade-in 200ms var(--ease-out) both; }
 @keyframes best-open { from { grid-template-rows: 0fr; margin-top: 0; } to { grid-template-rows: 1fr; margin-top: 16px; } }
-@media (prefers-reduced-motion: reduce) {
-  .best-poster { transition: none; }
-  .best-frame.arrived .best-tag, .best-actions.opening, .best-actions.opening .btn { animation: none; }
-  .best-actions.opening .best-actions-in { overflow: visible; }
-}
+/* motion off (look 6): her "Less motion", or "Follow my phone" with the phone asking for less */
+:root[data-motion="off"] .best-poster { transition: none; }
+:root[data-motion="off"] .best-frame.arrived .best-tag, :root[data-motion="off"] .best-actions.opening, :root[data-motion="off"] .best-actions.opening .btn { animation: none; }
+:root[data-motion="off"] .best-actions.opening .best-actions-in { overflow: visible; }
 
 /* Soo banners (look 5.10, plan 5.29): --stage in both themes, never red */
 .host-sample-link { margin-top: 16px; }
@@ -312,4 +314,6 @@
 .soo-sheet-words.waiting { opacity: 0; }
 .soo-lamps { display: flex; }
 @keyframes soo-down { from { transform: translateY(-104%); } to { transform: none; } }
-@media (prefers-reduced-motion: reduce) { .soo-sheet, .soo-scrim { animation: none; } .soo-sheet-words.fade-in { animation: none; } }
+/* motion off (look 6): her "Less motion", or "Follow my phone" with the phone asking for less */
+:root[data-motion="off"] .soo-sheet, :root[data-motion="off"] .soo-scrim { animation: none; }
+:root[data-motion="off"] .soo-sheet-words.fade-in { animation: none; }

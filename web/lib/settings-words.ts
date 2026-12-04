@@ -30,7 +30,7 @@ export const ME_SETTINGS_WORDS = {
   deleteAccount: 'Cancel and delete my account',
   deleteAccountTitle: 'Delete your account?',
   /** the plan puts the refund address in #price, which has none: flagged to the Playner (Dec 4) */
-  deleteAccountBody: 'Your account, videos and card are deleted. On the board you’ll show as ‘A lifter’. If you paid for a block that hasn’t started, email us for a refund.',
+  deleteAccountBody: 'Your account, videos and card are deleted. On the board you’ll show as ‘A lifter’. If you paid for a block that hasn’t started, email meet@bananafest-destiny.com for a refund.',
   typeDelete: 'Type DELETE to confirm',
   deleteAccountButton: 'Delete my account',
   cancel: 'Cancel',

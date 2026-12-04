@@ -45,7 +45,7 @@ describe('the stage (look 5.14f)', () => {
   });
   it('fades in over 200 ms, 300 ms after the third lamp, at most 560 px and balanced; motion off, at once', () => {
     expect(stageCss).toMatch(/\.norefline \{[^}]*max-width: 560px;[^}]*text-wrap: balance;[^}]*color: var\(--stage-ink\);[^}]*animation: wl-in 200ms var\(--ease-out\) 300ms backwards;/);
-    expect(stageCss).toContain('@media (prefers-reduced-motion: reduce) { .norefline { animation: none; } }');
+    expect(stageCss).toContain(':root[data-motion="off"] .norefline { animation: none; }');
   });
   it('sits on a dark plate, words in stage ink and no shadow, 4 px higher so the words stay put (LookieBot Dec 4)', () => {
     expect(stageCss).toMatch(/\.norefline \{[^}]*top: 194px;[^}]*width: fit-content; padding: 4px 12px; border-radius: 4px; background: rgb\(10 11 14 \/ \.66\); text-shadow: none;/);
@@ -71,7 +71,7 @@ describe('the stage (look 5.14f)', () => {
     expect(meet).toContain('? <><p className="sr">White, white, white.</p><p className="noref-panel">{NO_REFEREE_SMALL}</p></>');
     const tryCss = readFileSync(join(process.cwd(), 'web/app/try.css'), 'utf8');
     expect(tryCss).toContain('.result p.noref-panel { margin-top: 8px; font-size: 15px; line-height: 22px; color: var(--stage-ink-2); transition: opacity 200ms 300ms var(--ease-out); }');
-    expect(tryCss).toContain('@media (prefers-reduced-motion: reduce) { .result p.noref-panel { transition: none; } }');
+    expect(tryCss).toContain(':root[data-motion="off"] .result p.noref-panel { transition: none; }');
     expect(tryCss).toContain('.after.pre { visibility: hidden; animation: none; }');
   });
   it('her clip keeps the judge’s marks grey, not lamp white', () => {

@@ -90,7 +90,7 @@
 /* B, short stage (plan 3.4d): the no-referee sentence in the panel, 8 px under "Good lift", Small 15/22 in --stage-ink-2,
    no plate; it fades as the stage line does, 200 ms from 300 ms after the third lamp (motion off and settled: just there) */
 .result p.noref-panel { margin-top: 8px; font-size: 15px; line-height: 22px; color: var(--stage-ink-2); transition: opacity 200ms 300ms var(--ease-out); }
-@media (prefers-reduced-motion: reduce) { .result p.noref-panel { transition: none; } }
+:root[data-motion="off"] .result p.noref-panel { transition: none; }
 .after { display: flex; flex-direction: column; gap: 16px; animation: after-in 260ms 200ms var(--ease-out) both; }
 /* laid out, unseen, while the lamps light (B, short stage: the panel as it will stand); dropping .pre starts after-in */
 .after.pre { visibility: hidden; animation: none; }
@@ -110,13 +110,12 @@
   .try-stagecol { width: 560px; }
 }
 
-@media (prefers-reduced-motion: reduce) {
-  .result h2, .result p, .result .why, .result p + .why { transition: none; }
-  .after { animation: none; }
-  .try-stagecol .panel { transition: none; }
-  /* the held first frame's dim lifts at once with motion off */
-  .footage .held-dim { transition: none; }
-}
+/* motion off (look 6): her "Less motion", or "Follow my phone" with the phone asking for less */
+:root[data-motion="off"] .result h2, :root[data-motion="off"] .result p, :root[data-motion="off"] .result .why, :root[data-motion="off"] .result p + .why { transition: none; }
+:root[data-motion="off"] .after { animation: none; }
+:root[data-motion="off"] .try-stagecol .panel { transition: none; }
+/* the held first frame's dim lifts at once with motion off */
+:root[data-motion="off"] .footage .held-dim { transition: none; }
 
 /* The result's live region is always there, so the result is announced; empty, it takes no gap. */
 .panel-in > .live:empty { margin-top: -16px; }
@@ -168,10 +167,9 @@
 .void-text { min-height: 0; overflow-y: auto; }
 .void-sheet .try-actions { border-top: 1px solid transparent; }
 .void-sheet.under .try-actions { border-top-color: var(--rule); }
-@media (prefers-reduced-motion: reduce) {
-  .tapwords, .barmark { animation: none; transition: none; }
-  .stage.voided .dim { transition: none; }
-}
+/* motion off (look 6): her "Less motion", or "Follow my phone" with the phone asking for less */
+:root[data-motion="off"] .tapwords, :root[data-motion="off"] .barmark { animation: none; transition: none; }
+:root[data-motion="off"] .stage.voided .dim { transition: none; }
 
 /* ---------- Which way the phone stands (plan 3.10, look 4a and 4b) ---------- */
 /* The turning phone at Find your spot: a 56 x 96 px phone in a 2 px --stage-ink outline, 4 px radius. It
@@ -200,12 +198,11 @@
 /* The motion step (look 4b): one step on --chalk, the lift icon at 32 px, the Body line in ink-2. */
 .motion-step .icon { color: var(--ink); }
 .motion-step .body { color: var(--ink-2); }
-@media (prefers-reduced-motion: reduce) {
-  .turnphone, .turnphone .phone-draw, .stage.turned-once .spotline { animation: none; }
-  .stage.spotting.turned-once:not(.turning) .spotparts { transition: none; }
-  .turnphone .phone-draw { transform: rotate(-90deg); }
-  .turnphone .phone-draw.to-tall { transform: none; }
-}
+/* motion off (look 6): her "Less motion", or "Follow my phone" with the phone asking for less */
+:root[data-motion="off"] .turnphone, :root[data-motion="off"] .turnphone .phone-draw, :root[data-motion="off"] .stage.turned-once .spotline { animation: none; }
+:root[data-motion="off"] .stage.spotting.turned-once:not(.turning) .spotparts { transition: none; }
+:root[data-motion="off"] .turnphone .phone-draw { transform: rotate(-90deg); }
+:root[data-motion="off"] .turnphone .phone-draw.to-tall { transform: none; }
 
 /* ---------- Look 4a: a phone on its side ---------- */
 /* The stage on the left, full screen while she lifts; from the held breath on, the panel is a 340 px
@@ -240,4 +237,5 @@
 .try-app.land .settled-open .hud > :not(.close) { transition: none; }
 /* A 308 px button: the panel's 56 px primary takes the small button's 17 px type, so "Declare your next attempt" fits. */
 .try-app.land .panel-in .btn { font-size: 17px; }
-@media (prefers-reduced-motion: reduce) { .try-app.land .try-stagecol .panel, .try-app.land .hud > :not(.close) { transition: none; } }
+/* motion off (look 6): her "Less motion", or "Follow my phone" with the phone asking for less */
+:root[data-motion="off"] .try-app.land .try-stagecol .panel, :root[data-motion="off"] .try-app.land .hud > :not(.close) { transition: none; }
