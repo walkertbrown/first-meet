@@ -52,6 +52,21 @@ export function countedReps(s: JudgedSet): number {
   return 0;
 }
 
+/**
+ * 3.8a, ruled Dec 3 (Q5): which judged sets are a last set of weeks 8–11, so they count up to their
+ * first red rep. Every one counts, not only the week's latest: a judged set is a last set when its
+ * session has a last set of that lift at its weight, or it has more reps than a working set can.
+ */
+export function markLastSets(judged: JudgedSet[], sessionOf: (j: JudgedSet) => { movement: string; weight: number | null; kind: string }[] | null, maxWorkingReps: number) {
+  for (const j of judged) {
+    if (j.week < 8 || j.week > 11) continue;
+    const rows = sessionOf(j);
+    const last = rows?.some(r => r.kind === 'last' && r.movement === j.movement && r.weight === j.weight) ?? false;
+    j.lastSetOfWeek = last || j.reps > maxWorkingReps;
+  }
+  return judged;
+}
+
 export type HomeCap = { reps: number; weight: number; judged: boolean; at: Date | null };
 
 /** 3.8a: the most counted reps in a judged set at her meet weight (else the most logged), never over 20. */
@@ -73,12 +88,15 @@ export function homeCap(lift: Lift, weight: number, judged: JudgedSet[], logged:
  */
 export function homeLoad(lift: Lift, w: number, kind: HomeWeight['kind'] | undefined): number {
   if (lift === 'squat') return w;
-  if (lift === 'bench') return 2 * w;
+  // the press with no pair is one bell in both hands, counted as that one weight (ruled Dec 3, Q1)
+  if (lift === 'bench') return kind === 'bell' ? w : 2 * w;
   return kind === 'pair' ? 2 * w : w;
 }
-/** The kind of a Home weight she owns (the overhead press is always a pair). */
+/** Whether her overhead press is one bell held in both hands: she owns weights, and no pair (ruled Dec 3, Q1). */
+export const pressesBell = (owned: HomeWeight[]) => owned.length > 0 && !owned.some(o => o.kind === 'pair');
+/** The kind of a Home weight she owns (the overhead press is a pair, or one bell when she owns no pair). */
 export const homeKind = (lift: Lift, w: number, owned: HomeWeight[]): HomeWeight['kind'] =>
-  lift === 'squat' ? 'bell' : lift === 'bench' ? 'pair' : (owned.find(o => o.weight === w)?.kind ?? 'pair');
+  lift === 'squat' ? 'bell' : lift === 'bench' ? (pressesBell(owned) ? 'bell' : 'pair') : (owned.find(o => o.weight === w)?.kind ?? 'pair');
 
 export type HomeWeightChoice = { weight: number; kind: HomeWeight['kind']; capReps: number; score: number; judged: boolean };
 

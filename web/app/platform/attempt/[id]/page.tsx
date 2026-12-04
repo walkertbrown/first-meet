@@ -20,7 +20,7 @@ export default async function AttemptPage({ params }: { params: Promise<{ id: st
   const v = await currentViewer(db());
   if (!v) redirect('/demo');
   const { id } = await params;
-  if (!/^[0-9a-f-]{36}$/i.test(id)) notFound();
+  if (!/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(id)) notFound();
   const [a] = await db().select().from(attempts).where(eq(attempts.id, id));
   if (!a || a.lifterId !== v.id || a.status === 'declared') notFound();
   const [l] = await db().select().from(lifters).where(eq(lifters.id, v.id));

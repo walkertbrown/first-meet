@@ -1,0 +1,45 @@
+{
+  "$comment": "The training program (plan section 4), read by web/lib/program.ts. Written by the First Meet team, not reviewed by a coach. Sets x reps by week; the weights move by feel (4.5). Movement keys: squat, bench and deadlift are the three meet lifts in both divisions (Home shows them as the goblet squat, the overhead press and the deadlift); the rest are accessories or swaps.",
+  "minutes": { "session": 40, "warmup": 5 },
+  "sessionDays": [1, 3, 5],
+  "warmup": ["march", "chair_squat", "hip_hinge", "arm_circles", "light_sets"],
+  "days": {
+    "A": ["squat", "bench", "row"],
+    "B": ["deadlift", "bench", "split_squat"],
+    "C": ["squat", "bench", "glute_bridge"]
+  },
+  "judged": { "A": "squat", "B": "deadlift", "C": "bench" },
+  "accessory": { "sets": 2, "reps": 10 },
+  "restSeconds": { "main": 120, "accessory": 90 },
+  "finder": {
+    "reps": 8,
+    "maxSets": 5,
+    "deadliftStart": { "lb": 95, "kg": 40 }
+  },
+  "barbell": {
+    "weeks": [
+      { "from": 2, "to": 7, "sets": 3, "deadliftSets": 2, "reps": 5 },
+      { "from": 8, "to": 10, "sets": 3, "deadliftSets": 2, "reps": 3, "startPercentOfWeek7": 108 },
+      { "from": 11, "to": 11, "workUpPercents": [80, 90], "sets": 1, "deadliftSets": 1, "reps": 3 },
+      { "from": 12, "to": 12, "sets": 2, "deadliftSets": 2, "reps": 3, "atOpener": true }
+    ],
+    "loadable": { "lb": 5, "kg": 2.5 }
+  },
+  "home": {
+    "weeks": [
+      { "from": 2, "to": 7, "sets": 3, "reps": 8 },
+      { "from": 8, "to": 11, "sets": 2, "maxWorkingReps": 8, "lastSet": true },
+      { "from": 12, "to": 12, "sets": 2, "halfCapReps": true }
+    ],
+    "startReps": 8,
+    "rangeTop": 12,
+    "noHeavierTop": 15,
+    "lastSetMax": 20
+  },
+  "hurt": {
+    "backDrop": 0.2,
+    "otherDrop": 0.1,
+    "floorPressDrop": 0.2,
+    "missedTwiceDrop": 0.1
+  }
+}

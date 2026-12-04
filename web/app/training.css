@@ -1,0 +1,142 @@
+/* Training (plan 5.15–5.19) and the signed-in frame. Look 4's spacing, look 5's parts. */
+.app { min-height: 100dvh; background: var(--chalk); }
+.app-main { max-width: 560px; padding: 24px 20px calc(64px + 32px + env(safe-area-inset-bottom)); display: flex; flex-direction: column; gap: 32px; }
+.tabs { position: fixed; inset: auto 0 0 0; z-index: 20; background: var(--surface); box-shadow: 0 -1px 0 var(--rule); padding-bottom: env(safe-area-inset-bottom); }
+.tabs-mark { display: none; }
+.tabs ul { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(4, 1fr); }
+.tab { position: relative; height: 64px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; color: var(--ink-2); text-decoration: none; }
+.tab[aria-current="page"] { color: var(--ink); }
+.tab[aria-current="page"] .caption { font-weight: 700; }
+.tab[aria-current="page"]::before { content: ''; position: absolute; top: 0; left: 20%; right: 20%; height: 3px; background: var(--ink); }
+.tab:focus-visible { outline: 3px solid var(--focus); outline-offset: -3px; }
+@media (min-width: 1025px) {
+  .app { display: grid; grid-template-columns: 220px minmax(0, 1fr); }
+  .tabs { position: sticky; top: 0; height: 100dvh; inset: auto; box-shadow: 1px 0 0 var(--rule); padding: 24px 0; }
+  .tabs-mark { display: block; padding: 0 20px 24px; }
+  .tabs ul { display: flex; flex-direction: column; }
+  .tab { flex-direction: row; justify-content: flex-start; padding: 0 20px; gap: 12px; height: 56px; }
+  .tab[aria-current="page"]::before { top: 12px; bottom: 12px; left: 0; right: auto; width: 3px; height: auto; }
+  .app-main { padding: 40px; }
+}
+
+.stack-16 { display: flex; flex-direction: column; gap: 16px; }
+.stack-8 { display: flex; flex-direction: column; gap: 8px; }
+.head { display: flex; flex-direction: column; gap: 8px; }
+.moves { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; }
+/* look 5.8: a 24 px icon, 8 px before the name; an accessory keeps the empty slot, so every name starts 32 px in */
+.move-row { display: grid; grid-template-columns: 24px 1fr; gap: 8px; align-items: start; padding: 12px 0; box-shadow: 0 1px 0 var(--rule); }
+.move-row:last-child { box-shadow: none; }
+.move-row .icon-slot { width: 24px; height: 24px; display: grid; place-items: center; color: var(--ink-2); }
+.move-row .num, .set-line { font-variant-numeric: tabular-nums; }
+.primary-zone { position: sticky; bottom: calc(64px + 16px + env(safe-area-inset-bottom)); }
+@media (min-width: 1025px) { .primary-zone { bottom: 24px; } }
+.because { color: var(--ink-2); }
+
+.countdown { display: flex; flex-direction: column; gap: 4px; }
+.fstrip ul { list-style: none; margin: 8px 0 0; padding: 0; display: flex; flex-direction: column; }
+.fstrip li { display: grid; grid-template-columns: 1fr auto; align-items: center; gap: 12px; min-height: 44px; box-shadow: 0 1px 0 var(--rule); }
+.fstrip li:last-child { box-shadow: none; }
+.dots { display: flex; gap: 6px; }
+.dot { width: 12px; height: 12px; border-radius: 3px; box-shadow: inset 0 0 0 1.5px var(--ink-3); }
+.dot.on { background: var(--ink); box-shadow: none; }
+.fstrip .you { color: var(--ink-3); }
+.recipe-mini { display: flex; flex-direction: column; gap: 4px; }
+.recipe-mini a { margin-top: 8px; }
+
+/* a session */
+.sess { display: flex; flex-direction: column; gap: 24px; }
+.sess:focus { outline: none; } /* drift 6: focus moves here on each screen; no ring round the whole screen */
+.weight-xl { font-family: var(--font-display); font-weight: 900; font-stretch: 118%; font-size: 64px; line-height: 60px; letter-spacing: -.02em; font-variant-numeric: tabular-nums; }
+.weight-xl .unit { font-size: 24px; letter-spacing: 0; margin-left: 6px; }
+.set-boxes { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 8px; }
+.set-btn { width: 100%; min-height: 56px; display: grid; grid-template-columns: 34px 1fr; gap: 12px; align-items: center; padding: 0 12px; background: var(--surface); color: var(--ink); border: 0; border-radius: 4px; box-shadow: 0 0 0 1px var(--rule); font: inherit; font-size: 17px; font-weight: 600; text-align: left; cursor: pointer; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; touch-action: manipulation; }
+.set-btn:hover { box-shadow: 0 0 0 1.5px var(--ink-3); }
+.set-btn:focus-visible { outline: 3px solid var(--focus); outline-offset: 3px; }
+.set-box { width: 34px; height: 34px; border-radius: 3px; background: var(--surface-2); display: grid; place-items: center; font-family: var(--font-display); font-weight: 700; font-size: 15px; color: var(--ink-2); }
+.set-btn[data-done="true"] .set-box { background: var(--ink); color: var(--on-ink); }
+.set-btn[data-done="true"] { color: var(--ink-2); }
+.set-btn[disabled] { cursor: default; }
+.rest-line { font-variant-numeric: tabular-nums; color: var(--ink-2); }
+.reps-pick { display: flex; flex-wrap: wrap; gap: 8px; }
+.reps-pick button { min-width: 48px; min-height: 48px; border: 0; border-radius: 4px; background: var(--surface); box-shadow: 0 0 0 1px var(--rule); font: inherit; font-weight: 700; color: var(--ink); cursor: pointer; }
+.reps-pick button:hover { box-shadow: 0 0 0 1.5px var(--ink-3); }
+/* look 5.8: the current count has the picked ring */
+.reps-pick button[aria-pressed="true"] { box-shadow: 0 0 0 2.5px var(--ink); }
+.howto-head { margin-bottom: 8px; }
+.howto-lines { margin: 0; padding-left: 20px; display: flex; flex-direction: column; gap: 4px; }
+.choice-btns { display: flex; flex-direction: column; gap: 8px; }
+.choice-btn { min-height: 56px; padding: 12px 16px; background: var(--surface); color: var(--ink); border: 0; border-radius: 4px; box-shadow: 0 0 0 1px var(--rule); font: inherit; font-size: 17px; font-weight: 600; text-align: left; cursor: pointer; }
+.choice-btn:hover { box-shadow: 0 0 0 1.5px var(--ink-3); }
+.choice-btn[aria-pressed="true"] { box-shadow: 0 0 0 2.5px var(--ink); }
+.choice-btn:focus-visible { outline: 3px solid var(--focus); outline-offset: 3px; }
+.warm-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 16px; }
+.err { color: var(--no-text); }
+
+/* done and progress */
+.lifted { list-style: none; margin: 0; padding: 0; }
+.lifted li { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 12px 0; box-shadow: 0 1px 0 var(--rule); font-variant-numeric: tabular-nums; }
+.lifted .mini-lamps { display: flex; gap: 4px; flex-wrap: wrap; justify-content: flex-end; max-width: 50%; }
+.lift-card { display: flex; flex-direction: column; gap: 12px; }
+.lift-card h2 { display: flex; align-items: center; gap: 8px; margin: 0; font-size: 17px; line-height: 25px; }
+.chart { width: 100%; height: auto; display: block; overflow: visible; }
+.chart .ln { fill: none; stroke: var(--ink); stroke-width: 2; stroke-linejoin: round; stroke-linecap: round; }
+.chart .ax { stroke: var(--rule); stroke-width: 1; }
+.chart .dt { fill: var(--surface); stroke: var(--ink); stroke-width: 2; }
+.chart .dt.white { fill: var(--ink); }
+.chart text { font-size: 12px; fill: var(--ink-3); font-variant-numeric: tabular-nums; }
+.meet-total { font-family: var(--font-display); font-weight: 900; font-stretch: 118%; font-size: 48px; line-height: 48px; letter-spacing: -.02em; font-variant-numeric: tabular-nums; }
+.stepper { display: flex; gap: 8px; align-items: center; }
+.step-btn { width: 48px; height: 48px; display: grid; place-items: center; border: 0; border-radius: 4px; background: var(--surface); color: var(--ink); box-shadow: 0 0 0 1px var(--rule); cursor: pointer; }
+.step-btn:disabled { color: var(--ink-3); cursor: default; }
+.step-btn:focus-visible { outline: 3px solid var(--focus); outline-offset: 3px; }
+.step-n { min-width: 56px; text-align: center; font-family: var(--font-display); font-weight: 800; font-size: 24px; line-height: 28px; font-variant-numeric: tabular-nums; }
+.demo-training { margin-top: 16px; }
+
+/* The judged set (5.17): the stage fills the screen over the session; the result is a page of its own. */
+.jset { position: fixed; inset: 0; z-index: 40; }
+.jset.jset-done { background: var(--chalk); overflow-y: auto; }
+.jset-slow { position: absolute; left: 16px; right: 16px; bottom: 96px; z-index: 4; color: var(--stage-ink-2); text-align: center; }
+/* an open Home set (weeks 8–11): "Done" in the thumb zone, under the commands */
+.jset-stop { position: absolute; left: 16px; right: 16px; width: auto; bottom: max(24px, env(safe-area-inset-bottom)); z-index: 5; }
+.btn.ghost.jset-stop, .btn.ghost.jset-stop:hover, .btn.ghost.jset-stop:active { color: var(--stage-ink); background: rgb(10 11 14 / .35); box-shadow: inset 0 0 0 1.5px var(--stage-ink); }
+/* the stage ghost (LookieBot, phase 7 look check, drift 3): inside the gutters, REC clear above it */
+.stage:has(.jset-stop) .rec { bottom: calc(max(24px, env(safe-area-inset-bottom)) + 72px); }
+.jset-norep { position: absolute; inset: auto 0 0; z-index: 6; display: flex; flex-direction: column; gap: 12px; padding: 24px 16px max(24px, env(safe-area-inset-bottom)); background: var(--chalk); border-radius: 12px 12px 0 0; }
+.jset-norep .body { margin: 0; }
+.jset-msg { display: flex; flex-direction: column; gap: 16px; }
+.jset-result { max-width: 480px; margin: 0 auto; padding: 48px 16px max(32px, env(safe-area-inset-bottom)); display: flex; flex-direction: column; outline: none; }
+.jset-result .jset-line { margin: 20px 0 0; }
+.jset-result .jset-all { margin: 8px 0 0; }
+/* look 5.14c §2: the referee line in --ink-2, 8 px under */
+.jset-result .jset-small { margin: 8px 0 0; color: var(--ink-2); }
+.jset-actions { display: flex; flex-direction: column; align-items: stretch; gap: 16px; margin-top: 32px; }
+.jset-actions .link { align-self: flex-start; }
+/* the row of mini lamps, one per rep; "too close" is an unlit ring */
+.rep-lamps { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 8px; }
+.rep-lamps li { display: block; }
+.mini-lamp.ring { background: transparent; box-shadow: 0 0 0 1.5px var(--ink-3); }
+/* look 5.14c §2: the bench's rep marks, never lamps. 8 × 24 px upright bars, square corners, 6 px apart. Back up: a
+   full --ink fill. Not back up: a 1.5 px --ink-3 outline with only the bottom 8 px filled. The fills rise together
+   from the bottom over 240 ms, no stagger. */
+.rep-marks { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 6px; }
+.rep-mark { position: relative; width: 8px; height: 24px; box-shadow: inset 0 0 0 1.5px var(--ink-3); }
+.rep-mark::after { content: ''; position: absolute; left: 0; right: 0; bottom: 0; height: 8px; background: var(--ink-3); transform-origin: bottom; animation: mark-rise 240ms var(--ease-out) both; }
+.rep-mark.up { box-shadow: none; }
+.rep-mark.up::after { height: 24px; background: var(--ink); }
+@keyframes mark-rise { from { transform: scaleY(0); } to { transform: scaleY(1); } }
+@media (prefers-reduced-motion: reduce) { .rep-mark::after { animation: none; } }
+/* the reason card for the first red (as the meet's) */
+.jset-why { margin-top: 16px; border-radius: 4px; background: var(--surface); box-shadow: 0 0 0 1px var(--rule), inset 5px 0 0 var(--lamp-red); padding: 12px 14px 12px 20px; }
+.jset-why b { display: block; font-family: var(--font-display); font-weight: 800; font-stretch: 110%; font-size: 14px; line-height: 18px; letter-spacing: .1em; text-transform: uppercase; color: var(--no-text); margin-bottom: 2px; }
+.jset-why span { display: block; font-size: 17px; line-height: 25px; }
+.jset-kept:empty { display: none; }
+
+/* Session done: a judged bench's small marks (look 5.14c §2, small marks in lists): 4 × 12 px, 3 px apart, nothing moves */
+.lifted .mini-marks { display: flex; gap: 3px; align-items: center; flex-wrap: wrap; justify-content: flex-end; max-width: 50%; }
+.mini-mark { display: block; width: 4px; height: 12px; box-shadow: inset 0 0 0 1px var(--ink-3); background: linear-gradient(to top, var(--ink-3) 4px, transparent 4px); }
+.mini-mark.up { box-shadow: none; background: var(--ink); }
+
+/* drift 8: movement names in Today's rows */
+.move-row .strong { font-weight: 600; font-size: 16px; line-height: 24px; }
+/* drift 7 (look 5.14a): Me's "Jump to week" is a small ghost, its label Body 17 Strong */
+.jump-btn { font-family: var(--font-text); font-weight: 700; font-size: 17px; line-height: 25px; letter-spacing: 0; }

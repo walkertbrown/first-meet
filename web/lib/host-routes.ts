@@ -13,9 +13,10 @@ const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 const ids = (v: unknown) => (Array.isArray(v) ? v : [v]).filter((x): x is string => typeof x === 'string' && UUID.test(x)).slice(0, 200);
 
 /** The meet and the lifters a desk may write for, or a refusal. */
-async function deskFor(req: Request, sample: boolean): Promise<{ meet: MeetRow; allowed: Set<string> } | Response> {
+async function deskFor(req: Request, sample: boolean, want: string[]): Promise<{ meet: MeetRow; allowed: Set<string> } | Response> {
   if (sample) {
-    const { demo, meetId } = await sampleDeskLifters(db());
+    // only the names this write carries: loading the week's every demo total took the phone past 5 s (CI, Dec 4)
+    const { demo, meetId } = await sampleDeskLifters(db(), new Date(), want);
     const [meet] = meetId ? await db().select().from(meets).where(eq(meets.id, meetId)) : [];
     // a made-up lifter's read is the desk's alone: nothing to record
     if (!meet) return Response.json({ recorded: [] });
@@ -34,7 +35,7 @@ export async function deskPost(req: Request, kind: 'read' | 'rollcall', sample: 
   const body = await req.json().catch(() => null) as { lifter?: unknown; lifters?: unknown } | null;
   if (!body) return Response.json({ error: 'json, please' }, { status: 400 });
   const want = ids(kind === 'read' ? body.lifter : body.lifters);
-  const desk = await deskFor(req, sample);
+  const desk = await deskFor(req, sample, want);
   if (desk instanceof Response) return desk;
   const { meet, allowed } = desk;
   let todo = want.filter(id => allowed.has(id));

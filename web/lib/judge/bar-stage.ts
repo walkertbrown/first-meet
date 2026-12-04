@@ -55,6 +55,8 @@ export class BarStage {
   private caller: BarCaller | null = null;
   private lowSince: number | null = null;
   private stuckSeen = 0;
+  /** A training set's reps (5.17); the meet is one. */
+  reps = 1;
 
   constructor(private dims: { w: number; h: number }, private r: BarRel = BAR_RULES, private track: TrackOpts = BAR_TRACK) {}
 
@@ -72,6 +74,7 @@ export class BarStage {
     const cx = Math.min(1, Math.max(0, x)), cy = Math.min(1, Math.max(0, y));
     this.tracker = new PlateTracker(g, cx, cy, this.track);
     this.caller = new BarCaller({ x: cx, y: cy }, this.dims, this.r);
+    this.caller.reps = this.reps;
     this.plateTap = { x: round4(cx), y: round4(cy), size: this.track.tpl, t: Math.max(0, Math.round(t)) };
     this.state = 'racked'; this.lowSince = null; this.stuckSeen = 0;
     this.path = []; this.cmds = [];

@@ -1,0 +1,91 @@
+{
+  "squat": {
+    "kind": "main",
+    "name": "Squat",
+    "howto": ["Feet shoulder-width, toes out a little.", "Sit back and down until your hips are below your knees.", "Stand all the way up."],
+    "frames": 3
+  },
+  "bench": {
+    "kind": "main",
+    "name": "Bench press",
+    "howto": ["Lie on the bench, feet flat, the bar over your shoulders.", "Lower the bar until it touches your chest.", "Press it up until your arms lock."],
+    "frames": 3
+  },
+  "deadlift": {
+    "kind": "main",
+    "name": "Deadlift",
+    "howto": ["Feet under the bar, hands just outside your legs, back flat.", "Push the floor away, the bar close to your legs.", "Stand tall, then lower it to the floor."],
+    "frames": 3
+  },
+  "goblet_squat": {
+    "kind": "main",
+    "name": "Goblet squat",
+    "howto": ["Hold one weight at your chest, feet shoulder-width.", "Sit back and down until your hips are below your knees.", "Stand all the way up."],
+    "frames": 3
+  },
+  "overhead_press": {
+    "kind": "main",
+    "name": "Overhead press",
+    "howto": ["Dumbbells at your shoulders, palms forward.", "Press both straight up together until your arms lock.", "Hold it still at the top for a moment, then lower."],
+    "bellHowto": ["Hold the bell by its handle with both hands at your chest.", "Press it straight up until your arms lock.", "Hold it still at the top for a moment, then lower."],
+    "frames": 3
+  },
+  "home_deadlift": {
+    "kind": "main",
+    "name": "Deadlift",
+    "howto": ["Hinge at your hips and hold the weight, back flat.", "Push the floor away, the weight close to your legs.", "Stand tall, then lower it back down."],
+    "frames": 3
+  },
+  "db_deadlift": {
+    "kind": "main",
+    "name": "Dumbbell deadlift",
+    "howto": ["A dumbbell in each hand, hinge at your hips, back flat.", "Push the floor away, the dumbbells close to your legs.", "Stand tall, then lower them back down."],
+    "frames": 3
+  },
+  "box_squat": {
+    "kind": "swap",
+    "name": "Box squat",
+    "howto": ["Stand just in front of a chair or box, feet shoulder-width.", "Sit back and down until you touch the box.", "Stand all the way up."],
+    "frames": 3
+  },
+  "goblet_box_squat": {
+    "kind": "swap",
+    "name": "Goblet squat to a box",
+    "howto": ["Hold one weight at your chest, a chair or box behind you.", "Sit back and down until you touch the box.", "Stand all the way up."],
+    "frames": 3
+  },
+  "floor_press": {
+    "kind": "swap",
+    "name": "Floor press",
+    "howto": ["Lie on the floor, knees bent, a dumbbell in each hand at your chest.", "Press straight up until your arms lock.", "Lower until your elbows touch the floor."],
+    "frames": 3
+  },
+  "row": {
+    "kind": "accessory",
+    "name": "Dumbbell row (each arm)",
+    "homeName": "One-arm dumbbell row",
+    "howto": ["One hand on a bench or chair, back flat, arm straight.", "Pull the dumbbell up to your hip.", "Lower it until your arm is straight."],
+    "frames": 3
+  },
+  "split_squat": {
+    "kind": "accessory",
+    "name": "Split squat (each leg)",
+    "howto": ["One foot forward, one foot back, a long step apart.", "Lower your back knee until it nearly touches the floor.", "Push through your front foot to stand back up."],
+    "frames": 3
+  },
+  "glute_bridge": {
+    "kind": "accessory",
+    "name": "Glute bridge",
+    "howto": ["Lie on your back, knees bent, feet flat on the floor.", "Lift your hips until your knees, hips and shoulders line up.", "Lower your hips back to the floor."],
+    "frames": 3
+  },
+  "march": { "kind": "warmup", "text": "March in place, 1 minute.", "frames": 1 },
+  "chair_squat": { "kind": "warmup", "text": "Bodyweight squats to a chair, 10.", "frames": 2 },
+  "hip_hinge": { "kind": "warmup", "text": "Hip hinges with hands on hips, 10.", "frames": 2 },
+  "arm_circles": { "kind": "warmup", "text": "Arm circles, 10 each way.", "frames": 1 },
+  "light_sets": {
+    "kind": "warmup",
+    "text": "Two light sets of the first lift: the bar or the lightest dumbbell, 8 reps, then 5 reps at about half your working weight.",
+    "frames": 2
+  }
+}

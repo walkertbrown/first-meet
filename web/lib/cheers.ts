@@ -35,7 +35,7 @@ export async function herCheers(db: Db, lifterId: string, meetId: string, onlyUn
 
 /** A banner showed these to her. */
 export async function markSeen(db: Db, lifterId: string, ids: string[], now = new Date()) {
-  const ok = ids.filter(id => typeof id === 'string' && /^[0-9a-f-]{36}$/.test(id)).slice(0, 200);
+  const ok = ids.filter(id => typeof id === 'string' && /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/.test(id)).slice(0, 200);
   if (!ok.length) return 0;
   const r = await db.update(cheers).set({ seenAt: now })
     .where(and(eq(cheers.toLifterId, lifterId), inArray(cheers.id, ok), isNull(cheers.seenAt))).returning({ id: cheers.id });
@@ -53,7 +53,7 @@ export async function sendCheer(db: Db, token: string, body: { attempt_id?: unkn
   const name = hasName ? cleanCornerName(body.name) : null;
   if (hasName && !name) return { status: 400, error: 'a first name is letters, spaces, \' and - only, up to 30' };
   if (token === 'demo') return isJuneAttemptId(body.attempt_id) ? { status: 200, kind } : { status: 404, error: 'no such attempt' };
-  if (typeof body.attempt_id !== 'string' || !/^[0-9a-f-]{36}$/.test(body.attempt_id)) return { status: 404, error: 'no such attempt' };
+  if (typeof body.attempt_id !== 'string' || !/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/.test(body.attempt_id)) return { status: 404, error: 'no such attempt' };
   const [l] = await db.select({ id: lifters.id, deletedAt: lifters.deletedAt }).from(lifters).where(eq(lifters.cornerToken, token));
   if (!l || l.deletedAt) return { status: 404, error: 'no such corner' };
   const [a] = await db.select({ id: attempts.id, status: attempts.status }).from(attempts)
@@ -75,7 +75,7 @@ export async function sendFlightCheer(db: Db, from: { id: string; cardName: stri
   const kind = body.kind as CheerKind;
   if (!CHEER_KINDS.includes(kind)) return { status: 400, error: 'which cheer?' };
   if (isDemoFlightId(body.attempt_id)) return from.isDemo ? { status: 200, kind } : { status: 404, error: 'no such attempt' };
-  if (!from.flightId || typeof body.attempt_id !== 'string' || !/^[0-9a-f-]{36}$/.test(body.attempt_id)) return { status: 404, error: 'no such attempt' };
+  if (!from.flightId || typeof body.attempt_id !== 'string' || !/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/.test(body.attempt_id)) return { status: 404, error: 'no such attempt' };
   const [a] = await db.select({ id: attempts.id, status: attempts.status, lifterId: attempts.lifterId, flightId: lifters.flightId })
     .from(attempts).innerJoin(lifters, eq(lifters.id, attempts.lifterId)).where(eq(attempts.id, body.attempt_id));
   if (!a || a.flightId !== from.flightId || a.lifterId === from.id || !SENT_STATUSES.includes(a.status)) return { status: 404, error: 'no such attempt' };

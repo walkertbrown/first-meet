@@ -1,0 +1,1 @@
+ALTER TABLE "judged_sets" ADD COLUMN "clip_offered_at" timestamp with time zone;

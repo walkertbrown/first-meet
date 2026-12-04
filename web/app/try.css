@@ -30,6 +30,8 @@
 /* ---------- The stage over the panel ---------- */
 .try-app { height: var(--vh); background: var(--chalk); }
 .try-stagecol { height: 100%; display: flex; flex-direction: column; }
+/* the judged set's result hides the stage (LookieBot, phase 7 look check, drift 1) */
+.try-stagecol[hidden] { display: none; }
 .try-stagecol .stage { flex: 1; min-height: 0; container-type: size; }
 /* A stage wider than tall (a phone on its side, look 4a): the command also fits the height. */
 @container (orientation: landscape) {
@@ -50,6 +52,8 @@
 .try-stagecol .hud { justify-content: flex-start; align-items: center; gap: 8px; }
 .try-stagecol .hud .close { margin: -10px 0 -10px -10px; color: var(--stage-ink); }
 .try-stagecol .hud .try-sound-toggle { width: 48px; height: 48px; margin: -10px -12px -10px auto; }
+/* look 5.14b: the weight and counter sit top right, next to the sound icon (LookieBot, 3ad5be0) */
+.try-stagecol .hud .meet-hud-right + .try-sound-toggle { margin-left: 4px; }
 .try-what.boxed { padding: 3px 7px; border-radius: 3px; box-shadow: inset 0 0 0 1.5px var(--stage-ink); }
 
 /* A sample's credit (look 7): Caption, stage-ink at 70%, 12 px in, inside the safe areas, for the whole clip. */

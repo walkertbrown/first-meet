@@ -80,4 +80,13 @@ describe('a busy R2 (a 5xx): two more tries for a request that is safe to send a
     await expect(client().startUpload('videos/busy-1-e.webm', 'video/webm')).rejects.toThrow('R2 start upload 503');
     expect(tries('busy-1-e', 'POST')).toBe(1);
   });
+
+  it('a kept training clip\'s link signs its size and type, and runs out in 10 minutes (NerdCider, phase 7, item 2)', async () => {
+    const u = new URL(await client().signedPutSized('training/l/j.webm', 1234, 'video/webm'));
+    expect(u.searchParams.get('X-Amz-SignedHeaders')).toBe('content-length;content-type;host');
+    expect(u.searchParams.get('X-Amz-Expires')).toBe('600');
+    const other = new URL(await client().signedPutSized('training/l/j.webm', 1235, 'video/webm'));
+    // the same key at another size is another signature: a body of any other size doesn't match
+    expect(other.searchParams.get('X-Amz-Signature')).not.toBe(u.searchParams.get('X-Amz-Signature'));
+  });
 });

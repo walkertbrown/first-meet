@@ -15,7 +15,7 @@ import { logEvent } from '@/lib/queue';
 export const voidWhy = (w: unknown): VoidWhy | 'no_start' => (VOID_WHYS.includes(w as VoidWhy) ? (w as VoidWhy) : 'no_start');
 
 export async function lostBarVoid(db: Db, attemptId: string, lifterId: string, why: unknown = null): Promise<{ status: 200 | 403 | 404 | 409; body: Record<string, unknown> }> {
-  if (!/^[0-9a-f-]{36}$/i.test(attemptId)) return { status: 404, body: { error: 'no such attempt' } };
+  if (!/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(attemptId)) return { status: 404, body: { error: 'no such attempt' } };
   const [a] = await db.select().from(attempts).where(eq(attempts.id, attemptId));
   if (!a) return { status: 404, body: { error: 'no such attempt' } };
   if (a.lifterId !== lifterId) return { status: 403, body: { error: 'not your attempt' } };

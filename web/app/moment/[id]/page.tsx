@@ -13,7 +13,7 @@ export const dynamic = 'force-dynamic';
 
 export default async function Moment({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
-  if (!/^[0-9a-f-]{36}$/i.test(id)) notFound();
+  if (!/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(id)) notFound();
   const [row] = await db().select({ r: readouts, m: meets }).from(readouts).innerJoin(meets, eq(meets.id, readouts.meetId)).where(eq(readouts.id, id));
   if (!row || row.m.kind === 'demo') notFound();
   const href = momentHref(row.m, row.r.at);

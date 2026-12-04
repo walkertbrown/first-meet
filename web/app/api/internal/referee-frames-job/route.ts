@@ -11,7 +11,7 @@ export const dynamic = 'force-dynamic';
 export async function POST(req: Request) {
   const body = await signedJson<{ job_id?: string }>(req);
   if (!body) return new Response(null, { status: 401 });
-  if (typeof body.job_id !== 'string' || !/^[0-9a-f-]{36}$/.test(body.job_id)) return new Response(null, { status: 400 });
+  if (typeof body.job_id !== 'string' || !/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/.test(body.job_id)) return new Response(null, { status: 400 });
   const job = await framesJob(db(), r2(), body.job_id);
   if (!job) return new Response(null, { status: 204 });
   return Response.json(job);

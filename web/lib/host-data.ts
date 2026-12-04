@@ -37,9 +37,10 @@ export async function liveMeet(db: Db, now = new Date()): Promise<MeetRow | null
 }
 
 /** Everyone in a meet, with her attempts, as the board and the desk see her. */
-export async function meetLifters(db: Db, meetId: string, opts: { since?: Date } = {}): Promise<(HostLifter & { createdAt: Date })[]> {
+export async function meetLifters(db: Db, meetId: string, opts: { since?: Date; ids?: string[] } = {}): Promise<(HostLifter & { createdAt: Date })[]> {
+  if (opts.ids && !opts.ids.length) return [];
   const people = await db.select().from(lifters).where(and(eq(lifters.meetId, meetId), sql`${lifters.deletedAt} is null`,
-    opts.since ? gte(lifters.createdAt, opts.since) : undefined));
+    opts.since ? gte(lifters.createdAt, opts.since) : undefined, opts.ids ? inArray(lifters.id, opts.ids) : undefined));
   if (!people.length) return [];
   const rows = await db.select().from(attempts).where(and(eq(attempts.meetId, meetId), inArray(attempts.lifterId, people.map(p => p.id))));
   const by = new Map<string, typeof rows>();
@@ -63,14 +64,15 @@ export const DEMO_DESK_DAYS = 7;
 
 /**
  * /host/sample's lifters (5.36): demo lifters who totaled in the last 7 days, newest total first, then the
- * sample meet's made-up lifters. A demo lifter counts once her nine are all judged.
+ * sample meet's made-up lifters. A demo lifter counts once her nine are all judged. With `ids`, only those
+ * of them: the desk's writes check just the names they carry, not every demo total of the week.
  */
-export async function sampleDeskLifters(db: Db, now = new Date()): Promise<{ demo: HostLifter[]; sample: HostLifter[]; meetId: string | null }> {
+export async function sampleDeskLifters(db: Db, now = new Date(), ids?: string[]): Promise<{ demo: HostLifter[]; sample: HostLifter[]; meetId: string | null }> {
   const [m] = await db.select().from(meets).where(eq(meets.slug, DEMO_SLUG));
   let demo: HostLifter[] = [];
   if (m) {
     const since = new Date(now.getTime() - DEMO_DESK_DAYS * 86_400_000);
-    const list = (await meetLifters(db, m.id, { since })).filter(l => !nextSlot(l.attempts) && l.attempts.every(a => a.status === 'judged'));
+    const list = (await meetLifters(db, m.id, { since, ids })).filter(l => !nextSlot(l.attempts) && l.attempts.every(a => a.status === 'judged'));
     // newest first by when she totaled (her last attempt judged), not when she signed up: a demo takes minutes
     const totaled = new Map<string, number>();
     if (list.length) {

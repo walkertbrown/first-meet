@@ -113,6 +113,34 @@
       "when": 1796182123023,
       "tag": "0015_joining",
       "breakpoints": true
+    },
+    {
+      "idx": 16,
+      "version": "7",
+      "when": 1796343273816,
+      "tag": "0016_training",
+      "breakpoints": true
+    },
+    {
+      "idx": 17,
+      "version": "7",
+      "when": 1796345259742,
+      "tag": "0017_sets_once",
+      "breakpoints": true
+    },
+    {
+      "idx": 18,
+      "version": "7",
+      "when": 1796360344185,
+      "tag": "0018_sessions_open_once",
+      "breakpoints": true
+    },
+    {
+      "idx": 19,
+      "version": "7",
+      "when": 1796360521563,
+      "tag": "0019_judged_clip_offered",
+      "breakpoints": true
     }
   ]
 }

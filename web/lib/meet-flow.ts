@@ -6,10 +6,11 @@ import type { Db } from '@/db';
 import { attempts, judgedSets, lifters, meets, sessions, sets, type Lift } from '@/db/schema';
 import {
   LIFTS, barWeight, barbellCap, barbellDeclareChoices, barbellOpener, declareAllowed, homeCap, homeDeclareChoices, homeKind,
-  homeLoad, homeOpener, homeWeightChoices, meetTotal, platformState, slotIndex,
+  homeLoad, homeOpener, homeWeightChoices, markLastSets, meetTotal, platformState, slotIndex,
   type DeclareChoice, type JudgedSet, type LoggedSet, type MeetAttempt, type Slot, type Units,
 } from '@/lib/meet';
 import { DEMO_CAPS, demoCapAt } from '@/lib/demo';
+import { PROGRAM } from '@/lib/program';
 import { meetClosed, runClipDeadline } from '@/lib/meet-window';
 
 export type LifterRow = typeof lifters.$inferSelect;
@@ -34,16 +35,13 @@ export async function trainingSets(db: Db, lifterId: string): Promise<{ judged: 
     movement: r.s.movement, weight: r.s.weight ?? 0, reps: r.s.reps, allWhite: r.s.allWhite, lights: r.s.lights,
     week: r.week ?? 0, at: r.s.createdAt,
   }));
-  // 3.8a counts the last judged set of weeks 8–11 up to its first red rep
-  const last = new Map<string, JudgedSet>();
-  for (const s of judged) {
-    const k = `${s.movement}:${s.week}`;
-    const b = last.get(k);
-    if (!b || s.at > b.at) last.set(k, s);
-  }
-  for (const s of last.values()) s.lastSetOfWeek = true;
   const ls = await db.select({ s: sets, week: sessions.week, at: sessions.doneAt, startedAt: sessions.startedAt }).from(sets)
     .innerJoin(sessions, eq(sessions.id, sets.sessionId)).where(eq(sessions.lifterId, lifterId));
+  // 3.8a (ruled Dec 3, Q5): every judged last set of weeks 8–11 counts up to its first red rep, not only the week's latest
+  const bySession = new Map<string, (typeof ls)[number]['s'][]>();
+  for (const r of ls) bySession.set(r.s.sessionId, [...(bySession.get(r.s.sessionId) ?? []), r.s]);
+  const sessionOfJudged = new Map(judged.map((j, i) => [j, js[i].s.sessionId]));
+  markLastSets(judged, j => { const id = sessionOfJudged.get(j); return id ? bySession.get(id) ?? [] : null; }, PROGRAM.home.weeks[1].maxWorkingReps!);
   const logged: LoggedSet[] = ls.filter(r => r.s.weight !== null && r.s.repsDone !== null && r.s.repsDone > 0).map(r => ({
     movement: r.s.movement, weight: r.s.weight!, reps: r.s.repsDone!, week: r.week, at: r.at ?? r.startedAt ?? new Date(0),
   }));

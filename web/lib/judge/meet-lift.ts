@@ -59,16 +59,17 @@ export class MeetLift {
    * press (3.7). `skipFrameCheck`: the spot is right from the first frame (the tests' clips, as
    * TryALift's). `atTap`: the bench filmed again after a void (look 5.14c): straight to the tap.
    */
-  constructor(d: Dims, readonly lift: MeetLiftName, private opts: { reps?: number | null; rules?: Rules; skipFrameCheck?: boolean; atTap?: boolean } = {}) {
+  constructor(d: Dims, readonly lift: MeetLiftName, private opts: { reps?: number | null; rules?: Rules; skipFrameCheck?: boolean; atTap?: boolean; home?: boolean } = {}) {
     this.rules = opts.rules ?? RULES;
     this.reps = opts.reps ?? 1;
-    const home = !!opts.reps;
+    // `home`: the division, when a Barbell set has reps too (a training set, 5.17); the meet's Barbell attempts are one rep
+    const home = opts.home ?? !!opts.reps;
     // Home's overhead press is filmed front-on, with room above her head (3.4c)
     this.check = new FrameCheck(d, this.rules, home && lift === 'bench' ? 'front' : 'side');
     this.caller = lift === 'squat' ? { kind: 'squat', c: new SquatCaller(d, this.rules, !!opts.skipFrameCheck, this.reps) }
-      : lift === 'deadlift' ? { kind: 'deadlift', c: new DeadliftCaller(d, this.rules, home ? this.reps : 1) }
+      : lift === 'deadlift' ? { kind: 'deadlift', c: new DeadliftCaller(d, this.rules, this.reps) }
       : home ? { kind: 'overhead', c: new OverheadCaller(d, this.rules, { reps: this.reps }) }
-      : { kind: 'bar', c: new BarStage(d) };
+      : { kind: 'bar', c: Object.assign(new BarStage(d), { reps: this.reps }) };
     if (opts.atTap && this.caller.kind === 'bar') this.phase = 'tap';
   }
 
@@ -115,6 +116,7 @@ export class MeetLift {
       if (e.type === 'mark') out.push({ type: 'mark', t: e.t, x: e.x, y: e.y });
       else if (e.type === 'lost') out.push({ type: 'lost', t: e.t });
       else if (e.cmd === 'start') { this.phase = 'lifting'; out.push({ type: 'call', t: e.t, key: 'start', word: 'start' }); }
+      else if (e.cmd === 'rep') { const k = this.caller.kind === 'bar' ? this.caller.c.bar!.repsBack : 0; out.push({ type: 'rep', t: e.t, k, key: `rep_${k}`, down: false }); }
       else if (e.cmd === 'press') out.push({ type: 'call', t: e.t, key: pressKey(1, !!e.late), word: 'press', ...(e.late && e.why ? { why: e.why } : {}), ...(e.held ? { held: true as const } : {}) });
       else { this.phase = 'done'; out.push({ type: 'end', t: e.t, key: 'rack', noRep: !!e.noRep, ...(e.void ? { void: true, voidWhy: e.voidWhy ?? 'no_start_5s' } : {}), ...(e.rackWhy && !e.void ? { rackWhy: e.rackWhy } : {}) }); }
     }

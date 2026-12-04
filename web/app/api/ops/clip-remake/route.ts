@@ -14,7 +14,7 @@ export async function POST(req: Request) {
   if (!hasRole(v, 'admin')) return new Response('Admins only', { status: 403 });
   const form = await req.formData().catch(() => null);
   const id = String(form?.get('attempt') ?? '');
-  if (!/^[0-9a-f-]{36}$/.test(id)) return new Response('Unknown clip', { status: 400 });
+  if (!/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/.test(id)) return new Response('Unknown clip', { status: 400 });
   await retryRemake(db(), id);
   return new Response(null, { status: 303, headers: { location: '/ops' } });
 }

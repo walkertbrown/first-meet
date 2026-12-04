@@ -13,7 +13,7 @@ const none = () => Response.json({ error: 'no such frame' }, { status: 404 });
 
 export async function GET(req: Request, { params }: { params: Promise<{ file: string }> }) {
   const { file } = await params;
-  const m = file.match(/^([0-9a-f-]{36})\.png$/);
+  const m = file.match(/^([0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12})\.png$/);
   const q = new URL(req.url).searchParams;
   if (!m || !endFrameOk(m[1], q.get('t'), q.get('s'), process.env.JUDGE_CALLBACK_SECRET)) return none();
   if (!hasDb()) return Response.json({ error: 'no database' }, { status: 503 });

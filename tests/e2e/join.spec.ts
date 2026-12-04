@@ -111,6 +111,26 @@ test('a later step sends her back to the one she’s on', async ({ page }) => {
   await expect(page).toHaveURL(/\/join$/);
 });
 
+test('5.9 on a slow phone: a name typed before the script loads still clears its error once it does', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto('/join', { waitUntil: 'networkidle' });
+  await page.getByRole('radio', { name: /^Barbell:/ }).check();
+  await page.getByRole('button', { name: 'Next' }).click();
+  await expect(page).toHaveURL(/\/join\/about/);
+  // hold the page's scripts back: the server's ?e= page, typed into before React is there
+  let release!: () => void;
+  const held = new Promise<void>(r => { release = r; });
+  await page.route('**/_next/static/chunks/**', async route => { await held; await route.continue(); });
+  await page.goto('/join/about?e=card_name,email', { waitUntil: 'domcontentloaded' });
+  await expect(page.getByText('Add the name you’d like on your card.')).toBeVisible();
+  await page.getByLabel('Name on your card').fill('Slow Phone');
+  release();
+  await expect(page.getByText('Add the name you’d like on your card.')).toHaveCount(0, { timeout: 15_000 });
+  await expect(page.getByLabel('Name on your card')).toHaveValue('Slow Phone');
+  // the field she didn't touch keeps its error until the next "Next"
+  await expect(page.getByText('That email doesn’t look right. Check it and try again.')).toBeVisible();
+});
+
 test('sign-in: the same "Check your email" for any address, and a used link says so', async ({ page }) => {
   const email = `nobody-${runId()}@first-meet.invalid`;
   await page.goto('/signin');

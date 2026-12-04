@@ -39,8 +39,9 @@ export async function spotDesk(db: Db, env: Record<string, string | undefined> =
   const m = meetId ? (await db.select().from(meets).where(eq(meets.id, meetId)))[0] : await deskMeet(db);
   if (!m) return null;
   // the top 3 is worked out again on every look (3.4d step 8), with the bot's own tick: a row made here
-  // gets its job here (the row's insert is the lock), so a person can decide before the worker's next tick
-  if (m.status !== 'final') await (await import('./bot')).spotTick(db, env);
+  // gets its job here, so a person can decide before the worker's next tick. Under the worker's lock: the
+  // row's insert locks the row, but not the test answer the next row may take
+  if (m.status !== 'final') await (await import('./bot')).spotTickLocked(db, env);
   // what follows is read from one snapshot: her place, the findings and the lights agree, even while a finding lands
   return db.transaction(tx => readDesk(tx as unknown as Db, m, env), { isolationLevel: 'repeatable read', accessMode: 'read only' });
 }

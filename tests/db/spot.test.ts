@@ -8,7 +8,7 @@ import { attempts, lifters, meets, opsSettings, refereeJobs, reviews, spotChecks
 import { LIFTS } from '../../web/lib/meet';
 import { keys } from '../../web/lib/r2';
 import { boardFinalReady } from '../../web/lib/meet-window';
-import { framesJob, framesStarted, lease, runJob, setSetting, spotTick, sweep, takeFrames, takeTestAnswer, TEST_ANSWERS_KEY, type FrameStore } from '../../web/lib/referee/bot';
+import { framesJob, framesStarted, lease, runJob, setSetting, spotTick, spotTickLocked, sweep, BOT_LOCK_KEY, takeFrames, takeTestAnswer, TEST_ANSWERS_KEY, type FrameStore } from '../../web/lib/referee/bot';
 import { changeLights } from '../../web/lib/referee';
 import { decideSpot, landSpot, notSameLifter, spotChecksDone, topThree } from '../../web/lib/referee/spot';
 import { meetLifters } from '../../web/lib/host-data';
@@ -142,6 +142,29 @@ describe.skipIf(!URL_)('spot checks', () => {
     expect(rows.every(Boolean)).toBe(true);
     expect(rows.filter(r => r.jobId)).toHaveLength(1);
     expect((await db.select().from(opsSettings)).find(s => s.key === TEST_ANSWERS_KEY)?.value ?? null).toBeNull();
+  });
+
+  it("the desk's tick takes the worker's lock: the test answer goes to the 1st place, however many look at once (CI, Dec 4)", async () => {
+    await db.delete(opsSettings);
+    const m = await meet('test-answer-first');
+    const ls = [await lifter(m.id, 'Uma', 140), await lifter(m.id, 'Vi', 130), await lifter(m.id, 'Wren', 120)];
+    await setSetting(db, TEST_ANSWERS_KEY, 'spot_weight_1');
+    // while the worker’s tick holds the lock, the desk’s waits (two desks: the pool has four connections)
+    let let_go!: () => void;
+    const held = new Promise<void>(r => { let_go = r; });
+    let locked!: () => void;
+    const isLocked = new Promise<void>(r => { locked = r; });
+    const worker = db.transaction(async tx => { await tx.execute(sql`select pg_advisory_xact_lock(${BOT_LOCK_KEY})`); locked(); await held; });
+    await isLocked;
+    let done = false;
+    const desks = Promise.all(Array.from({ length: 2 }, () => spotTickLocked(db, STAGING))).then(() => { done = true; });
+    await new Promise(r => setTimeout(r, 300));
+    expect(done).toBe(false);
+    expect(await spot(ls[0].id)).toBeUndefined();
+    let_go();
+    await worker; await desks;
+    const rows = await Promise.all(ls.map(l => spot(l.id)));
+    expect(rows.map(r => !!r?.jobId)).toEqual([true, false, false]);
   });
 
   it('taking the test answer: of ten callers at once, one gets it; a different answer is left alone; never on production', async () => {
