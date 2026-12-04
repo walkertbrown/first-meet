@@ -4,6 +4,7 @@
 import { db, hasDb } from '@/db';
 import { clipAfterLights } from '@/lib/card/clip-job';
 import { saveLights, type SaveInput } from '@/lib/referee';
+import { botOn } from '@/lib/referee/words';
 import { sessionFrom } from '@/lib/session';
 
 export const dynamic = 'force-dynamic';
@@ -12,6 +13,8 @@ type Ctx = { params: Promise<{ id: string }> };
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
 export async function POST(req: Request, { params }: Ctx) {
+  // B (3.4d, 5.36): no referee page, and nothing for one to save to
+  if (!botOn()) return Response.json({ error: 'not here' }, { status: 404 });
   if (!hasDb()) return Response.json({ error: 'no database' }, { status: 503 });
   const s = sessionFrom(req);
   if (!s || s.kind !== 'demo') return Response.json({ error: 'demo only' }, { status: 403 });

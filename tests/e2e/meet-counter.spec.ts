@@ -7,7 +7,7 @@
 import { expect, test } from './fixtures';
 
 // [width, height, least gap from the command's text]. At 1280x800 the command is at its 112 px cap, and its text box
-// reaches 6 px under its line box, so 16 px from the line box is 10 px from the text: asked of LookieBot, Dec 4.
+// reaches 6 px under its line box, so 16 px from the line box is 10 px from the text: LookieBot's ruling, Dec 4.
 const SIZES: [number, number, number][] = [[320, 568, 12], [360, 640, 12], [390, 844, 12], [844, 390, 12], [740, 360, 12], [1280, 800, 10]];
 
 test('the meet\'s counter at "20 / 20" sits centred under the command words and over nothing, at six sizes (look 5.14b)', async ({ page }, info) => {
@@ -16,12 +16,15 @@ test('the meet\'s counter at "20 / 20" sits centred under the command words and 
   await page.goto('/demo');
   await page.getByLabel('Name on your card').fill('Maria Delgado-Okafor');
   await page.getByRole('button', { name: 'Start the demo meet' }).click();
-  await expect(page).toHaveURL(/\/platform/, { timeout: 30_000 });
+  // the welcome sheet opens over the platform: wait for it, then close it (a click before hydration does nothing)
+  await expect(page).toHaveURL(/\/platform\?welcome=1$/, { timeout: 30_000 });
   const welcome = page.getByRole('dialog', { name: 'Welcome to the demo meet' });
+  await expect(welcome).toBeVisible();
   await expect(async () => {
     if (await welcome.isVisible()) await welcome.getByRole('button', { name: 'Go to the platform' }).click({ timeout: 2000 });
     await expect(welcome).toBeHidden({ timeout: 2000 });
   }).toPass({ timeout: 30_000 });
+  await expect(page).toHaveURL(/\/platform$/);
   await expect(async () => {
     const btn = page.getByRole('button', { name: 'Use a sample lift instead' });
     if (await btn.isVisible()) await btn.click({ timeout: 2000 });

@@ -5,20 +5,27 @@ import { describe, expect, it } from 'vitest';
 const src = (p: string) => readFileSync(new URL(`../../${p}`, import.meta.url), 'utf8');
 
 describe('CT-ITEM-124', () => {
-  it('under 360 px the demo strip reads "DEMO · NOTHING COUNTS"; screen readers keep the full line', () => {
+  it('below 400 px the demo strip reads "DEMO · NOTHING COUNTS"; screen readers keep the full line', () => {
     const strip = src('web/components/demo-strip.tsx');
-    expect(strip).toContain('<span className="demo-strip-long">DEMO MEET · NOTHING HERE COUNTS</span>');
+    expect(strip).toContain('<span className="demo-strip-long" aria-hidden="true">DEMO MEET · NOTHING HERE COUNTS</span>');
+    expect(strip).toContain('<span className="sr">Demo meet. Nothing here counts.</span>');
     expect(strip).toContain('<span className="demo-strip-short" aria-hidden="true">DEMO · NOTHING COUNTS</span>');
     const css = src('web/app/demo.css');
     expect(css).toMatch(/\.demo-strip-short \{ display: none; \}/);
-    expect(css).toMatch(/@media \(max-width: 359\.98px\) \{\s*\.demo-strip-short \{ display: inline; \}\s*\.demo-strip-long \{ position: absolute;[^}]*clip-path: inset\(50%\)/);
+    expect(css).toMatch(/@media \(max-width: 399\.98px\) \{\s*\.demo-strip-short \{ display: inline; \}\s*\.demo-strip-long \{ position: absolute;[^}]*clip-path: inset\(50%\)/);
   });
 
   it('on training\'s stage the rep counter stays 44/44 and hangs 12 px under the weight (look 5.14b)', () => {
     const css = src('web/app/stage.css');
     expect(css).toContain('.jset .meet-hud-right { position: relative; min-height: 26px; }');
-    expect(css).toContain('.jset .meet-reps { position: absolute; top: calc(100% + 12px); right: 0; transform-origin: top right; }');
+    expect(css).toContain('.jset .meet-hud-right .meet-reps { position: absolute; top: calc(100% + 12px); right: 0; transform-origin: top right; }');
+    expect(css).toContain('.jset .stage > .meet-reps { display: none; }');
     expect(css).not.toMatch(/\.meet-reps \{ font-size: (24|34)px/);
+  });
+  it('in landscape training\'s counter takes the meet\'s place, under the command (look 5.14b, LookieBot Dec 4)', () => {
+    const tsx = src('web/components/judged-set.tsx');
+    expect(tsx.indexOf('className="meet-reps num"', tsx.indexOf('<div className="command"'))).toBeGreaterThan(0);
+    expect(src('web/app/try.css')).toMatch(/@container \(orientation: landscape\) \{[^@]*\.command, \.stage > \.meet-reps \{ --cmd-size:[^@]*\.jset \.stage > \.meet-reps \{ display: block; \}\s*\.jset \.meet-hud-right \.meet-reps \{ display: none; \}/);
   });
   it('with motion off the rep counter has no tick (look 5.14b)', () => {
     const css = src('web/app/stage.css');

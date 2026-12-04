@@ -440,6 +440,12 @@ export function JudgedSet(props: JudgedSetProps) {
           <div className="command" aria-live="assertive">
             {command && <span key={command.text} className={`c ${command.kind === 'soft' ? 'soft hold' : 'on'}`}>{command.text}</span>}
           </div>
+          {/* CT-ITEM-124 (look 5.14b, LookieBot Dec 4): in landscape the counter takes the meet's place, centred under
+              the command; portrait keeps the hung one in the HUD. CSS shows one of the two (display: none hides the
+              other from screen readers too). */}
+          {home && (phase === 'lifting' || recOn) && (
+            <div key={repsSeen} className="meet-reps num" aria-live="polite">{open ? JUDGED_WORDS.repHud(repsSeen) : `${repsSeen} / ${reps}`}</div>
+          )}
           <div className={`spotstack${bench ? ' overtap' : ''}`}>
             {phase === 'spot' && line && !turnShown && <p className="spotline" aria-live="polite">{line}</p>}
           </div>

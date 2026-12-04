@@ -35,7 +35,8 @@ test('the demo meet: the card, a sample lift, and the judge’s lights', async (
   const models: string[] = [];
   page.on('request', r => { if (new URL(r.url()).pathname.startsWith('/models/')) models.push(r.url()); });
   await joinDemo(page);
-  await expect(page.getByText('Demo meet · Nothing here counts', { exact: false })).toBeVisible();
+  // at 390 the strip's short words show (below 400, look 5.14a); the full line is tests/e2e/demo-strip.spec.ts's
+  await expect(page.getByText('DEMO · NOTHING COUNTS', { exact: true })).toBeVisible();
   await expect(page.getByRole('heading', { name: 'SQUAT' })).toBeVisible();
   // a click before the page hydrates does nothing, so click until the stage is up
   await expect(async () => {
@@ -285,10 +286,63 @@ async function liftOneSample(page: Page) {
   }).toPass({ timeout: 30_000 });
   await expect(page.getByRole('heading', { name: LIGHTS })).toBeVisible({ timeout: 5 * 60_000 });
 }
+// The no-referee line on its dark plate (CT-ITEM-123, look's honest light, LookieBot Dec 4): over a white frame and
+// over the dark stage, at 320 (two lines, one plate), 390 and 844, the words are --stage-ink on the plate at their old
+// place (the plate's top 4 px higher, its padding 4 px), no shadow, the plate 4 px or more clear of the lamps.
+async function checkNoRefPlate(page: Page, info: import('@playwright/test').TestInfo) {
+  const size = page.viewportSize()!;
+  for (const white of [false, true]) {
+    for (const w of [320, 390, 844]) {
+      await page.setViewportSize({ width: w, height: w > 600 ? 390 : 844 });
+      await page.waitForTimeout(300);
+      const r = await page.evaluate(wh => {
+        const stage = document.querySelector('.stage') as HTMLElement;
+        stage.querySelector('[data-test="white"]')?.remove();
+        if (wh) {
+          const f = stage.querySelector('.footage') as HTMLElement;
+          const sheet = document.createElement('div'); sheet.dataset.test = 'white';
+          sheet.style.cssText = 'position:absolute;inset:0;background:#fff;z-index:2';
+          f.after(sheet);
+        }
+        const p = stage.querySelector('.norefline') as HTMLElement;
+        const cs = getComputedStyle(p);
+        const rg = document.createRange(); rg.selectNodeContents(p);
+        const lines = new Set(Array.from(rg.getClientRects()).map(x => Math.round(x.top))).size;
+        const plate = p.getBoundingClientRect();
+        const lamps = Array.from(stage.querySelectorAll('.lamps .lamp')).map(l => l.getBoundingClientRect());
+        const clear = Math.min(...lamps.map(l => Math.max(plate.top - l.bottom, l.top - plate.bottom, plate.left - l.right, l.left - plate.right)));
+        const ink = getComputedStyle(stage).getPropertyValue('--stage-ink').trim();
+        const probe = document.createElement('span'); probe.style.color = ink; stage.append(probe);
+        const inkRgb = getComputedStyle(probe).color; probe.remove();
+        return { bg: cs.backgroundColor, color: cs.color, inkRgb, shadow: cs.textShadow, padding: cs.padding, radius: cs.borderRadius,
+          fontSize: cs.fontSize, lines, top: cs.top, plateInStage: plate.left >= stage.getBoundingClientRect().left && plate.right <= stage.getBoundingClientRect().right,
+          narrowerThanStage: plate.width < stage.clientWidth, clear: Math.floor(clear) };
+      }, white);
+      await page.screenshot({ path: info.outputPath(`noref-plate-${white ? 'white' : 'dark'}-${w}.png`) });
+      console.log('noref plate', white ? 'white' : 'dark', w, JSON.stringify(r));
+      const at = `${white ? 'over white' : 'over the stage'} at ${w}`;
+      expect(r.bg, at).toBe('rgba(10, 11, 14, 0.66)');
+      expect(r.color, at).toBe(r.inkRgb);
+      expect(r.shadow, at).toBe('none');
+      expect(r.padding, at).toBe('4px 12px');
+      expect(r.radius, at).toBe('4px');
+      expect(r.fontSize, at).toBe('15px');
+      if (w !== 390) expect(r.lines, at).toBe(w === 320 ? 2 : 1);
+      // the platform's 222 (on its side 88) before the plate, less the plate's 4 px padding
+      expect(r.top, at).toBe(w > 600 ? '84px' : '218px');
+      expect(r.plateInStage, at).toBe(true);
+      expect(r.narrowerThanStage, at).toBe(true);
+      expect(r.clear, at).toBeGreaterThanOrEqual(4);
+    }
+  }
+  await page.evaluate(() => document.querySelector('[data-test="white"]')?.remove());
+  await page.setViewportSize(size);
+}
+
 // B (3.4d step 11 item 9; 5.36 under B): the demo's close call counts as soon as the judge is done. Three whites
 // light one by one, then "Good lift" with "No referee checked this one, so it counts."; no "Close call", no link to a
 // referee's page. Reopened, it's settled and still the sample; then Bench press 1.
-test('under B the demo\'s close call (squat 3) counts: the lamps, then "Good lift" and the no-referee line, then Bench press 1', async ({ page }) => {
+test('under B the demo\'s close call (squat 3) counts: the lamps, then "Good lift" and the no-referee line, then Bench press 1', async ({ page }, info) => {
   test.setTimeout(20 * 60_000);
   await joinDemo(page);
   // the squat's samples cycle good, no lift, close call, so squat 3 is the close call
@@ -311,11 +365,15 @@ test('under B the demo\'s close call (squat 3) counts: the lamps, then "Good lif
     new MutationObserver(rec).observe(document.body, { subtree: true, childList: true, attributes: true, characterData: true });
     rec();
   });
+  // the close call's attempt, from the stage's own calls, for the typed referee URL below
+  const ids: string[] = [];
+  page.on('request', r => { const m = r.url().match(/\/api\/attempts\/([0-9a-f-]{36})/); if (m) ids.push(m[1]); });
   await liftOneSample(page);
   await expect(page.locator('.result.on h2', { hasText: 'Good lift' })).toBeVisible();
   await expect(page.locator('.stage .lamps .lamp.white')).toHaveCount(3);
   await expect(page.getByText(NO_REFEREE_SMALL, { exact: true })).toBeVisible();
   await expect(page.getByRole('link', { name: /referee/i })).toHaveCount(0);
+  await checkNoRefPlate(page, info);
   const seen = await page.evaluate(() => (window as unknown as { __lights: { lit: number; title: string | null; on: boolean }[] }).__lights);
   expect(seen.some(x => x.lit === 1), 'the first lamp lit on its own').toBe(true);
   expect(seen.filter(x => x.lit < 3 && x.on && x.title === 'Good lift'), 'no "Good lift" before the last lamp').toEqual([]);
@@ -329,6 +387,13 @@ test('under B the demo\'s close call (squat 3) counts: the lamps, then "Good lif
   await expect(page.locator('.stage .credit')).toHaveText(/\S/);
   await page.getByRole('button', { name: /^(Declare your next attempt|Next: Bench press)$/ }).click();
   await expect(page.getByRole('article', { name: /^Bench press, Attempt 1 of 3/i })).toBeVisible({ timeout: 30_000 });
+  // no referee page under B, even typed: 404 with "Not here" (3.4d's 5.36 line, NerdCider Dec 4), and nothing to save to
+  const closeId = ids.at(-1);
+  expect(closeId, 'the close call\'s attempt id').toBeTruthy();
+  const r = await page.goto(`/referee/demo/${closeId}`);
+  expect(r!.status()).toBe(404);
+  await expect(page.getByRole('heading', { name: 'Not here' })).toBeVisible();
+  expect((await page.request.post(`/api/referee/demo/${closeId}`, { data: { lights: ['white', 'white', 'white'] } })).status()).toBe(404);
 });
 
 // Item 95 (3.4, piece 6): a sample's frozen frame is its saved one (samples.json), from "Sending to the

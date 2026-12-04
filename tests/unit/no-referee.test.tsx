@@ -44,8 +44,15 @@ describe('the stage (look 5.14f)', () => {
     expect(meet).toContain('if (res.noReferee) setNoRefLine(true);');
   });
   it('fades in over 200 ms, 300 ms after the third lamp, at most 560 px and balanced; motion off, at once', () => {
-    expect(stageCss).toMatch(/\.norefline \{[^}]*max-width: 560px;[^}]*text-wrap: balance;[^}]*color: var\(--stage-ink-2\);[^}]*animation: wl-in 200ms var\(--ease-out\) 300ms backwards;/);
+    expect(stageCss).toMatch(/\.norefline \{[^}]*max-width: 560px;[^}]*text-wrap: balance;[^}]*color: var\(--stage-ink\);[^}]*animation: wl-in 200ms var\(--ease-out\) 300ms backwards;/);
     expect(stageCss).toContain('@media (prefers-reduced-motion: reduce) { .norefline { animation: none; } }');
+  });
+  it('sits on a dark plate, words in stage ink and no shadow, 4 px higher so the words stay put (LookieBot Dec 4)', () => {
+    expect(stageCss).toMatch(/\.norefline \{[^}]*top: 194px;[^}]*width: fit-content; padding: 4px 12px; border-radius: 4px; background: rgb\(10 11 14 \/ \.66\); text-shadow: none;/);
+    expect(stageCss).toContain('.norefline { top: calc(162px + var(--sa-t)); }');
+    const platformCss = readFileSync(join(process.cwd(), 'web/app/platform.css'), 'utf8');
+    expect(platformCss).toContain('.meet-app .norefline { top: 218px; pointer-events: none; }');
+    expect(readFileSync(join(process.cwd(), 'web/app/try.css'), 'utf8')).toContain('.try-app.land .norefline { top: 84px; }');
   });
   it('her clip keeps the judge’s marks grey, not lamp white', () => {
     expect(meet).toContain("const colour = phase === 'close' || noRefLine ? 'var(--stage-ink-2)'");
