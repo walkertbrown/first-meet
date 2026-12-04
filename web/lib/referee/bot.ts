@@ -72,6 +72,13 @@ export async function pendingTestAnswers(db: Db, env: Record<string, string | un
   return (TEST_ANSWERS as readonly string[]).includes(v ?? '') ? (v as TestAnswers) : null;
 }
 
+/** Uses up the pending test answer if it is `want`, in one statement: true for the one caller that got it. */
+export async function takeTestAnswer(db: Db, want: TestAnswers, env: Record<string, string | undefined> = process.env): Promise<boolean> {
+  if (!testAnswersAllowed(env)) return false;
+  const gone = await db.delete(opsSettings).where(and(eq(opsSettings.key, TEST_ANSWERS_KEY), eq(opsSettings.value, want))).returning({ key: opsSettings.key });
+  return gone.length > 0;
+}
+
 const fast = (test: string | null) => (test === 'errors_30m' ? FAST_CLOCK : 1);
 
 /**
@@ -662,8 +669,7 @@ export async function spotTick(db: Db, env: Record<string, string | undefined> =
     made.push(...await syncSpotChecks(db, m, {
       env,
       hasKey: hasKey(env),
-      test: async () => (await pendingTestAnswers(db, env)) === SPOT_TEST,
-      useTest: () => setSetting(db, TEST_ANSWERS_KEY, null),
+      takeTest: () => takeTestAnswer(db, SPOT_TEST, env),
       doubt: (d, id) => doubt(d, id, 'no_key'),
     }));
   }

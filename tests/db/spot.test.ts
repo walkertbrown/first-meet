@@ -8,12 +8,13 @@ import { attempts, lifters, meets, opsSettings, refereeJobs, reviews, spotChecks
 import { LIFTS } from '../../web/lib/meet';
 import { keys } from '../../web/lib/r2';
 import { boardFinalReady } from '../../web/lib/meet-window';
-import { framesJob, framesStarted, lease, runJob, setSetting, spotTick, sweep, takeFrames, TEST_ANSWERS_KEY, type FrameStore } from '../../web/lib/referee/bot';
+import { framesJob, framesStarted, lease, runJob, setSetting, spotTick, sweep, takeFrames, takeTestAnswer, TEST_ANSWERS_KEY, type FrameStore } from '../../web/lib/referee/bot';
 import { changeLights } from '../../web/lib/referee';
 import { decideSpot, landSpot, notSameLifter, spotChecksDone, topThree } from '../../web/lib/referee/spot';
 import { meetLifters } from '../../web/lib/host-data';
 import { resultsLines, spotChangedLine } from '../../web/lib/referee/spot';
 import { spotDesk } from '../../web/lib/referee/spot-desk';
+import { PRODUCTION_SERVICE } from '../../web/lib/test-signin';
 import { freshDb, MemStore, URL_ } from './setup';
 
 class FramesStore extends MemStore implements FrameStore {
@@ -129,6 +130,30 @@ describe.skipIf(!URL_)('spot checks', () => {
     expect((back.measures as { spot_check: { undone?: string } }).spot_check.undone).toBeTruthy();
     await db.update(meets).set({ status: 'final' }).where(eq(meets.id, m.id));
     expect(await decideSpot(db, bea.id, null, { outcome: 'problem', problems: [{ kind: 'weight_not_visible', attemptId: a.id }] })).toBe('final');
+  });
+
+  it("one test answer sends one lifter to the bot, even when the desk's page and the worker's tick run at once (CI, Dec 3)", async () => {
+    await db.delete(opsSettings);
+    const m = await meet('test-answer-race');
+    const ls = [await lifter(m.id, 'Rae', 140), await lifter(m.id, 'Sol', 130), await lifter(m.id, 'Tam', 120)];
+    await setSetting(db, TEST_ANSWERS_KEY, 'spot_weight_1');
+    await Promise.all(Array.from({ length: 6 }, () => spotTick(db, STAGING)));
+    const rows = await Promise.all(ls.map(l => spot(l.id)));
+    expect(rows.every(Boolean)).toBe(true);
+    expect(rows.filter(r => r.jobId)).toHaveLength(1);
+    expect((await db.select().from(opsSettings)).find(s => s.key === TEST_ANSWERS_KEY)?.value ?? null).toBeNull();
+  });
+
+  it('taking the test answer: of ten callers at once, one gets it; a different answer is left alone; never on production', async () => {
+    await db.delete(opsSettings);
+    await setSetting(db, TEST_ANSWERS_KEY, 'spot_weight_1');
+    const got = await Promise.all(Array.from({ length: 10 }, () => takeTestAnswer(db, 'spot_weight_1', STAGING)));
+    expect(got.filter(Boolean)).toHaveLength(1);
+    await setSetting(db, TEST_ANSWERS_KEY, 'errors_30m');
+    expect(await takeTestAnswer(db, 'spot_weight_1', STAGING)).toBe(false);
+    expect(await takeTestAnswer(db, 'errors_30m', { ...STAGING, RENDER_SERVICE_NAME: PRODUCTION_SERVICE })).toBe(false);
+    expect((await db.select().from(opsSettings)).find(s => s.key === TEST_ANSWERS_KEY)?.value).toBe('errors_30m');
+    await db.delete(opsSettings);
   });
 
   it("phase 5's done: her red bombs her out, the 4th moves in and gets a check, she stays on the desk, and Checked puts her back", async () => {
