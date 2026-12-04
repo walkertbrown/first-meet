@@ -91,13 +91,15 @@ export function HowTo({ k }: { k: string }) {
 }
 
 /** A warm-up's drawing: one frame, or two for a there-and-back, under its line. */
-export function WarmupDrawing({ k }: { k: string }) {
+export function WarmupDrawing({ k, barbell = false }: { k: string; barbell?: boolean }) {
   const m = MOVEMENTS[k];
-  const frames = FRAMES[k];
+  // LookieBot's minor 1: Barbell's light sets are drawn with the bar, not a dumbbell
+  const frames = (barbell && FRAMES[`${k}_barbell`]) || FRAMES[k];
   if (!m || !('text' in m) || !frames) return null;
   return (
     <figure className="howto-warmup">
-      <figcaption><p className="eyebrow">{m.text}</p></figcaption>
+      {/* item 10 (look.md, type: sentences use sentence case; capitals are only for the HUD, eyebrows and lift names) */}
+      <figcaption><p className="body-l">{m.text}</p></figcaption>
       <div className="howto">
         {frames.slice(0, m.frames).map((f, i) => <HowToFrame key={i} frame={f} />)}
       </div>

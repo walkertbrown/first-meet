@@ -16,7 +16,7 @@ export function JumpStepper({ start }: { start: number }) {
         <output className="step-n" aria-live="polite">{n}</output>
         <button type="button" className="step-btn" aria-label="Later week" disabled={n >= 12} onClick={() => setN(n + 1)}><Plus size={20} weight="bold" /></button>
       </div>
-      <button className="btn" type="submit" aria-busy={busy}>{busy ? W.jumping : W.jump(n)}</button>
+      <button className="btn ghost small jump-btn" type="submit" aria-busy={busy}>{busy ? W.jumping : W.jump(n)}</button>
     </form>
   );
 }

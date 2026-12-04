@@ -45,6 +45,7 @@
 
 /* a session */
 .sess { display: flex; flex-direction: column; gap: 24px; }
+.sess:focus { outline: none; } /* drift 6: focus moves here on each screen; no ring round the whole screen */
 .weight-xl { font-family: var(--font-display); font-weight: 900; font-stretch: 118%; font-size: 64px; line-height: 60px; letter-spacing: -.02em; font-variant-numeric: tabular-nums; }
 .weight-xl .unit { font-size: 24px; letter-spacing: 0; margin-left: 6px; }
 .set-boxes { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 8px; }
@@ -74,7 +75,7 @@
 .lifted li { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 12px 0; box-shadow: 0 1px 0 var(--rule); font-variant-numeric: tabular-nums; }
 .lifted .mini-lamps { display: flex; gap: 4px; flex-wrap: wrap; justify-content: flex-end; max-width: 50%; }
 .lift-card { display: flex; flex-direction: column; gap: 12px; }
-.lift-card h2 { display: flex; align-items: center; gap: 8px; margin: 0; }
+.lift-card h2 { display: flex; align-items: center; gap: 8px; margin: 0; font-size: 17px; line-height: 25px; }
 .chart { width: 100%; height: auto; display: block; overflow: visible; }
 .chart .ln { fill: none; stroke: var(--ink); stroke-width: 2; stroke-linejoin: round; stroke-linecap: round; }
 .chart .ax { stroke: var(--rule); stroke-width: 1; }
@@ -86,7 +87,7 @@
 .step-btn { width: 48px; height: 48px; display: grid; place-items: center; border: 0; border-radius: 4px; background: var(--surface); color: var(--ink); box-shadow: 0 0 0 1px var(--rule); cursor: pointer; }
 .step-btn:disabled { color: var(--ink-3); cursor: default; }
 .step-btn:focus-visible { outline: 3px solid var(--focus); outline-offset: 3px; }
-.step-n { min-width: 56px; text-align: center; font-family: var(--font-display); font-weight: 900; font-size: 32px; font-variant-numeric: tabular-nums; }
+.step-n { min-width: 56px; text-align: center; font-family: var(--font-display); font-weight: 800; font-size: 24px; line-height: 28px; font-variant-numeric: tabular-nums; }
 .demo-training { margin-top: 16px; }
 
 /* The judged set (5.17): the stage fills the screen over the session; the result is a page of its own. */
@@ -132,3 +133,8 @@
 .lifted .mini-marks { display: flex; gap: 3px; align-items: center; flex-wrap: wrap; justify-content: flex-end; max-width: 50%; }
 .mini-mark { display: block; width: 4px; height: 12px; box-shadow: inset 0 0 0 1px var(--ink-3); background: linear-gradient(to top, var(--ink-3) 4px, transparent 4px); }
 .mini-mark.up { box-shadow: none; background: var(--ink); }
+
+/* drift 8: movement names in Today's rows */
+.move-row .strong { font-weight: 600; font-size: 16px; line-height: 24px; }
+/* drift 7 (look 5.14a): Me's "Jump to week" is a small ghost, its label Body 17 Strong */
+.jump-btn { font-family: var(--font-text); font-weight: 700; font-size: 17px; line-height: 25px; letter-spacing: 0; }

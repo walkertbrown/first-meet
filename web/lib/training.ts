@@ -80,7 +80,7 @@ export function todayPlace(t: Training, now = new Date()): TodayPlace {
   const weekday = new Date(`${today}T00:00:00Z`).getUTCDay();
   const nd = nextDay(week, t.history);
   const sessionToday = t.lifter.isDemo || dayOn(weekday, days) !== null;
-  if (week === 12 && !nd && !t.lifter.isDemo) return { kind: 'meet_week' };
+  if (week === 12 && !nd) return { kind: 'meet_week' };
   if (nd && sessionToday && !doneToday) {
     const plan = planSession(t.profile, t.history, t.judged, week, nd);
     if (plan) {

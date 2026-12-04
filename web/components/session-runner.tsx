@@ -63,7 +63,7 @@ export function SessionRunner(props: {
       <div className="sess" ref={top} tabIndex={-1}>
         <h1 className="sheet-title">{W.warmTitle}</h1>
         <ol className="warm-list">
-          {WARMUPS.map(k => <li key={k} className="body-l" data-warmup={k}>{MOVEMENTS[k] ? <WarmupDrawing k={k} /> : warmupText(k)}</li>)}
+          {WARMUPS.map(k => <li key={k} className="body-l" data-warmup={k}>{MOVEMENTS[k] ? <WarmupDrawing k={k} barbell={p.division === 'barbell'} /> : warmupText(k)}</li>)}
         </ol>
         <div className="primary-zone sess-zone">
           {/* a link, so a tap before the script loads still moves on: the server renders the first lift (item 4) */}
@@ -318,7 +318,7 @@ function MoveScreen({ m: planned, n, of, p, logged, err, week, saveSet, saveFeel
         }} />
       )}
       {/* 4.5: "How did that feel?" for the main lifts only (The Playner, Dec 4) */}
-      {allDone && m.lift && (
+      {allDone && m.lift && !m.unfound && (
         <Choices q={W.feelQ} words={W.feels} value={feel} onPick={async f => {
           const r = mine.at(-1)!;
           if (await saveSet({ ...r, feel: f as Feel }, sets[r.setNo - 1]?.reps ?? null)) await saveFeel(f as Feel);
@@ -326,7 +326,7 @@ function MoveScreen({ m: planned, n, of, p, logged, err, week, saveSet, saveFeel
       )}
       {err && <p className="small err" role="alert">{err}</p>}
 
-      {(finderDone || tooHeavy || (allDone && (feel || !m.lift))) && (
+      {(finderDone || tooHeavy || (allDone && (feel || !m.lift || m.unfound))) && (
         <div className="primary-zone sess-zone"><button className="btn" onClick={onNext}>{W.next}</button></div>
       )}
     </div>

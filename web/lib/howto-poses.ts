@@ -396,8 +396,8 @@ function armCirclesFrames(): Frame[] {
   return [frame(f, { cues: [{ from: p(20), via: p(80), to: p(140) }] })];
 }
 
-function lightSetsFrames(): Frame[] {
-  const g = gobletFrames(false);
+function lightSetsFrames(barbell = false): Frame[] {
+  const g = barbell ? squatFrames(false) : gobletFrames(false);
   return [g[0], { ...g[1], cues: [] }];
 }
 
@@ -420,4 +420,5 @@ export const FRAMES: Record<string, Frame[]> = {
   hip_hinge: hipHingeFrames(),
   arm_circles: armCirclesFrames(),
   light_sets: lightSetsFrames(),
+  light_sets_barbell: lightSetsFrames(true),
 };

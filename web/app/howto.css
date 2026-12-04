@@ -4,7 +4,7 @@
 .howto-step { display: flex; flex-direction: column; gap: 8px; min-width: 0; }
 .howto-step .eyebrow { margin: 0; flex: 1 1 auto; overflow-wrap: anywhere; hyphens: auto; }
 .howto-warmup { margin: 0; display: flex; flex-direction: column; gap: 8px; }
-.howto-warmup figcaption .eyebrow { margin: 0; }
+.howto-warmup figcaption p { margin: 0; }
 .howto-svg { display: block; width: 100%; max-width: 200px; height: auto; aspect-ratio: 1; background: var(--chalk); }
 .howto-svg * { vector-effect: non-scaling-stroke; }
 .howto-fig { fill: none; stroke: var(--ink); stroke-width: 2; stroke-linecap: square; stroke-linejoin: miter; }
@@ -14,3 +14,13 @@
 .howto-floor { stroke: var(--rule); stroke-width: 1; }
 .howto-cue { fill: none; stroke: var(--ink-3); stroke-width: 1.5; stroke-dasharray: 4 4; }
 .howto-cue-head { fill: none; stroke: var(--ink-3); stroke-width: 1.5; stroke-linecap: square; stroke-linejoin: miter; }
+
+/* Phones (look 7, How-to drawings): each step is a row, the 120 px frame, 16 px, then its words */
+@media (max-width: 639px) {
+  .howto { grid-template-columns: minmax(0, 1fr); gap: 16px; }
+  .howto-step { display: grid; grid-template-columns: 120px minmax(0, 1fr); column-gap: 16px; align-items: start; }
+  .howto-step .howto-svg { grid-column: 1; grid-row: 1; width: 120px; }
+  .howto-step .eyebrow { grid-column: 2; grid-row: 1; }
+  .howto-warmup .howto { grid-template-columns: repeat(auto-fill, 120px); gap: 16px; }
+  .howto-warmup .howto-svg { width: 120px; }
+}

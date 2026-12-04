@@ -58,3 +58,12 @@ describe('session words NerdCider flagged at df4db00 (items 5, 6; Q6; The Playne
 it('Session done: a judged bench\'s small marks say how many came back up (item 8, look 5.14c §2)', () => {
   expect(DONE_WORDS.marksLabel(4, 5)).toBe('4 of 5 reps back up');
 });
+
+describe('bell how-to (Q1)', () => {
+  it('gives the bell words to a Home lifter pressing one bell, and the pair words otherwise', async () => {
+    const { howTo } = await import('@/lib/training-words');
+    expect(howTo('home', 'overhead_press', true)[0]).toMatch(/bell by its handle/);
+    expect(howTo('home', 'overhead_press', false)[0]).toMatch(/Dumbbells at your shoulders/);
+    expect(howTo('barbell', 'overhead_press', true)).toEqual(howTo('barbell', 'overhead_press', false));
+  });
+});

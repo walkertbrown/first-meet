@@ -75,7 +75,7 @@ describe('HowTo and WarmupDrawing', () => {
       expect(svgs(html), k).toBe(MOVEMENTS[k].frames);
       expect(svgs(html), k).toBeGreaterThanOrEqual(1);
       expect(svgs(html), k).toBeLessThanOrEqual(2);
-      expect(html, k).toContain(`<p class="eyebrow">${(MOVEMENTS[k] as { text: string }).text}</p>`);
+      expect(html, k).toContain(`<p class="body-l">${(MOVEMENTS[k] as { text: string }).text}</p>`);
     }
   });
 

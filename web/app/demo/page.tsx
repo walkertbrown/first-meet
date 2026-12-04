@@ -36,7 +36,7 @@ export default function DemoPage() {
           <button className="btn" type="submit">Start the demo meet</button>
           <div className="demo-training stack-8">
             <p className="eyebrow">OR SEE THE TRAINING</p>
-            <p className="body-l">Start at week 1 with a made-up lifter. You can jump to any week from Me.</p>
+            <p className="body">Start at week 1 with a made-up lifter. You can jump to any week from Me.</p>
             <button className="btn ghost" type="submit" formAction="/api/training/demo">Try training</button>
           </div>
         </form>

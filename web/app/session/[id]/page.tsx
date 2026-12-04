@@ -2,10 +2,12 @@ import type { Metadata } from 'next';
 import { notFound, redirect } from 'next/navigation';
 import { db, hasDb } from '@/db';
 import { SessionRunner, type Logged } from '@/components/session-runner';
+import { DemoStrip } from '@/components/demo-strip';
 import { currentViewer } from '@/lib/roles';
 import { loadTraining, planFor } from '@/lib/training';
 import { contentKey, howTo, moveIcon, moveName } from '@/lib/training-words';
 import { finderStart } from '@/lib/program';
+import { pressesBell } from '@/lib/meet';
 import '../../try.css';
 import '../../training.css';
 
@@ -34,12 +36,13 @@ export default async function SessionPage({ params, searchParams }: { params: Pr
     name: moveName(p.division, m.movement),
     icon: moveIcon(p.division, m.movement),
     key: contentKey(p.division, m.movement),
-    howto: howTo(p.division, m.movement),
+    howto: howTo(p.division, m.movement, m.movement === 'overhead_press' && pressesBell(p.owned)),
     howtoKey: contentKey(p.division, m.movement),
     barRetryAt: m.barRetry && m.lift ? finderStart(p, m.lift) : null,
   }));
   return (
     <main className="app-main sess-main">
+      {t.lifter.isDemo && <DemoStrip />}
       <SessionRunner
         id={id} profile={p} week={plan.week} day={plan.day} judged={plan.judged} moves={moves} logged={logged}
         warmedUp={(await searchParams).warm === 'done'} filmDone={judgedAlready || row.skippedFilm} allWhiteYet={allWhiteYet} demo={t.lifter.isDemo} voicePack={process.env.VOICE_PACK || 'team'}

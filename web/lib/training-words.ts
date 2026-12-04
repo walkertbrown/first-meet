@@ -57,7 +57,11 @@ export function loadWords(p: Profile, m: PlannedMove, w: number): string {
   return loadingLine('barbell', w, p.units);
 }
 
-export const howTo = (division: Profile['division'], movement: string) => MOVES[contentKey(division, movement)]?.howto ?? [];
+/** The how-to lines. A Home lifter who presses one kettlebell gets the bell's words (Q1, ruled Dec 4); the drawings stay the pair's. */
+export const howTo = (division: Profile['division'], movement: string, bell = false) => {
+  const m = MOVES[contentKey(division, movement)] as { howto?: string[]; bellHowto?: string[] } | undefined;
+  return (bell && division === 'home' && m?.bellHowto) || m?.howto || [];
+};
 export const warmupText = (k: string) => MOVES[k]?.text ?? '';
 
 export const TODAY_WORDS = {

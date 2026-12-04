@@ -9,7 +9,7 @@ import {
   LIFTS, barWeight, barbellOpenerChoices, homeOpenerChoices, homeWeightChoices,
   type HomeWeightChoice, type Units,
 } from '@/lib/meet';
-import { MEET_WEEK_SLOTS, SLOT_COUNT, flightWinner, hourSetAt, inMeetWeek, slotOf, slotStart } from '@/lib/meet-week-words';
+import { MEET_WEEK_SLOTS, SLOT_COUNT, flightWinner, hourSetAt, inMeetWeek, slotOf, slotStart, weekTwelveMonday } from '@/lib/meet-week-words';
 import { type LifterRow, lifterCaps, meetAttempts, trainingSets } from '@/lib/meet-flow';
 import { newCornerToken } from '@/lib/demo';
 
@@ -53,7 +53,18 @@ export type MeetWeekPlace =
 export async function meetWeekPlace(db: Db, l: LifterRow, now = new Date()): Promise<MeetWeekPlace> {
   if (!l.meetId) return { kind: 'not-yet' };
   const [m] = await db.select().from(meets).where(eq(meets.id, l.meetId));
-  if (!m || m.kind === 'demo' || !m.opensAt) return { kind: 'not-yet' };
+  if (!m) return { kind: 'not-yet' };
+  if (m.kind === 'demo') {
+    // The demo jumps to week 12, so its meet week shows too (Playner, Dec 4): a demo lifter's
+    // "weekend" is the Saturday of her own week 12. She has no flight; nothing here counts.
+    if (!l.isDemo || !l.blockStart) return { kind: 'not-yet' };
+    const sat = new Date(Date.parse(`${weekTwelveMonday(l.blockStart)}T00:00:00Z`) + 5 * 86_400_000).toISOString().slice(0, 10);
+    // (a jump can land her on week 12's Sunday: her week then runs a day on, so the page never vanishes under her)
+    const opensAt = new Date(Math.max(Date.parse(`${sat}T13:00:00Z`), now.getTime() + 86_400_000));
+    if (!inMeetWeek(l.blockStart, opensAt, now)) return { kind: 'not-yet' };
+    return { kind: 'week', view: await meetWeekView(db, { ...l, flightId: null }, { ...m, opensAt }, now) };
+  }
+  if (!m.opensAt) return { kind: 'not-yet' };
   if (now >= m.opensAt) return { kind: 'weekend' };
   const blockStart = l.blockStart ?? m.blockStartsOn;
   if (!inMeetWeek(blockStart, m.opensAt, now)) return { kind: 'not-yet' };
