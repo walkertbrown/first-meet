@@ -27,6 +27,7 @@
     "kind": "main",
     "name": "Overhead press",
     "howto": ["Dumbbells at your shoulders, palms forward.", "Press both straight up together until your arms lock.", "Hold it still at the top for a moment, then lower."],
+    "bellHowto": ["Hold the bell by its handle with both hands at your chest.", "Press it straight up until your arms lock.", "Hold it still at the top for a moment, then lower."],
     "frames": 3
   },
   "home_deadlift": {

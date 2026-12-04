@@ -33,10 +33,13 @@ export function progressOf(p: Profile, history: DoneSession[], judged: JudgedRow
         if (at.length) reps.push({ week: w, y: Math.max(...at), dot });
       } else weights.push({ week: w, y, dot });
     }
-    const whites = judged.filter(j => j.movement === lift && j.allWhite);
-    const score = (j: JudgedRow) => (p.division === 'home' ? j.weight * j.reps : j.weight);
-    const b = whites.reduce<JudgedRow | null>((x, j) => (!x || score(j) >= score(x) ? j : x), null);
-    return { lift, plan, weights, reps, best: b && { weight: b.weight, reps: b.reps, at: b.at } };
+    // her best judged set is the one her cap and opener come from, on the same date (3.8, 3.8a; 5.36's demo)
+    const best = plan.capJudged && plan.capAt
+      ? p.division === 'home'
+        ? { weight: plan.weight, reps: plan.cap, at: plan.capAt }
+        : { weight: plan.cap, reps: judged.find(j => j.movement === lift && j.weight === plan.cap && j.at.getTime() === plan.capAt!.getTime())?.reps ?? 3, at: plan.capAt }
+      : null;
+    return { lift, plan, weights, reps, best };
   });
   const total = p.division === 'barbell'
     ? lifts.reduce((n, l) => n + l.plan.cap, 0)

@@ -10,7 +10,7 @@
 import program from '../../content/program.json';
 import type { HomeWeight, Lift, RepLight } from '@/db/schema';
 import {
-  LIFTS, barWeight, barbellCap, barbellOpener, bigStep, homeCap, homeWeightChoices, smallStep,
+  LIFTS, barWeight, barbellCap, barbellOpener, bigStep, homeCap, homeWeightChoices, markLastSets, pressesBell, smallStep,
   type JudgedSet, type LoggedSet, type Units,
 } from '@/lib/meet';
 
@@ -49,6 +49,9 @@ export type PlannedMove = {
   tempo?: boolean;
   /** Barbell deadlift on dumbbells (4.4 step 7): she can try the bar at the finder's start again */
   barRetry?: boolean;
+  /** a lift not found yet, in a session a hurt answer lightens (ruled Dec 3, Q2): one set of 8 at the
+   *  finder's start, no "Could you do 3 more?" and no "How did that feel?"; nothing is set from it */
+  unfound?: boolean;
   /** why the weight or the movement changed from her last answer (4.6) */
   because?: 'knee' | 'back' | 'back_twice' | 'shoulder' | 'hip_or_wrist' | 'other' | 'missed_twice';
 };
@@ -71,9 +74,11 @@ const loadableFloor = (p: Profile, w: number) => Math.max(barOf(p), floorTo(w, p
 // ---------- Home: the weights she owns ----------
 
 /** The weights she can use for a lift (3.3): any weight for the goblet squat and the deadlift; a
- *  pair for the overhead press. Lightest first. */
+ *  pair for the overhead press, or her bells (one held in both hands) when she owns no pair
+ *  (ruled Dec 3, Q1). Lightest first. */
 export function usable(lift: Lift, owned: HomeWeight[]): number[] {
-  const ws = owned.filter(o => lift !== 'bench' || o.kind === 'pair').map(o => o.weight);
+  const bell = pressesBell(owned);
+  const ws = owned.filter(o => lift !== 'bench' || o.kind === 'pair' || bell).map(o => o.weight);
   return [...new Set(ws)].sort((a, b) => a - b);
 }
 export const nextOwned = (lift: Lift, w: number, owned: HomeWeight[]) => usable(lift, owned).find(x => x > w + 1e-9) ?? null;
@@ -83,9 +88,10 @@ export function ownedFloor(lift: Lift, w: number, owned: HomeWeight[]): number |
   if (!u.length) return null;
   return [...u].reverse().find(x => x <= w + 1e-9) ?? u[0];
 }
+/** The pairs she owns, lightest first: the floor press is always a pair (4.6). */
+const pairs = (owned: HomeWeight[]) => [...new Set(owned.filter(o => o.kind === 'pair').map(o => o.weight))].sort((a, b) => a - b);
 /** Pairs only, at or under `w` per hand; null when she has none that light (4.6's floor press). */
-const pairAtOrUnder = (w: number, owned: HomeWeight[]) =>
-  [...usable('bench', owned)].reverse().find(x => x <= w + 1e-9) ?? null;
+const pairAtOrUnder = (w: number, owned: HomeWeight[]) => [...pairs(owned)].reverse().find(x => x <= w + 1e-9) ?? null;
 
 // ---------- the week's sets × reps ----------
 
@@ -144,9 +150,13 @@ function lightened(prevHurt: Hurt | null | undefined, lift: Lift): boolean {
   return prevHurt === 'hip_or_wrist' || prevHurt === 'other';
 }
 
-/** The 108% step (4.5): weeks 8–10 start at 108% of her week-7 weight, rounded down to the lift's small step. */
-export const step108 = (p: Profile, lift: Lift, week7: number) =>
-  Math.max(barOf(p), floorTo((program.barbell.weeks[1].startPercentOfWeek7! / 100) * week7, smallStep(lift, p.units)));
+/** The 108% step (4.5, ruled Dec 3, Q4): weeks 8–10 start at 108% of her week-7 weight, rounded down to a
+ *  loadable weight (5 lb, 2.5 kg), and never less than week 7's weight plus one small step. */
+export const step108 = (p: Profile, lift: Lift, week7: number) => Math.max(
+  barOf(p),
+  round(week7 + smallStep(lift, p.units)),
+  floorTo((program.barbell.weeks[1].startPercentOfWeek7! / 100) * week7, program.barbell.loadable[p.units]),
+);
 
 function foldLift(p: Profile, lift: Lift, history: DoneSession[]): LiftState {
   const s = freshState();
@@ -162,6 +172,8 @@ function foldLift(p: Profile, lift: Lift, history: DoneSession[]): LiftState {
       return;
     }
     if (sess.week >= 12 || s.dumbbells) return;
+    // a lift not found yet did one set of 8 in a session a hurt answer lightened: nothing is set (ruled Dec 3, Q2)
+    if (!s.found) return;
     const work = rows.filter(r => r.kind === 'work' && r.movement === lift);
     if (!work.length) return;
     if (s.weight === null) s.weight = work[0].weight;
@@ -242,13 +254,12 @@ export function trainingAsCapSets(history: DoneSession[], judged: JudgedRow[]): 
     }
   }
   const js: JudgedSet[] = judged.map(j => ({ ...j }));
-  const last = new Map<string, JudgedSet>();
-  for (const j of js) {
-    const k = `${j.movement}:${j.week}`;
-    const b = last.get(k);
-    if (!b || j.at > b.at) last.set(k, j);
-  }
-  for (const j of last.values()) j.lastSetOfWeek = true;
+  // 3.8a (ruled Dec 3, Q5): every judged last set of weeks 8–11 counts up to its first red rep. A judged
+  // set belongs to the first session of its week done at or after it.
+  const sessionOf = (j: JudgedSet) => history
+    .filter(s => s.week === j.week && s.doneAt.getTime() >= j.at.getTime())
+    .reduce<DoneSession | null>((b, s) => (!b || s.doneAt < b.doneAt ? s : b), null)?.sets ?? null;
+  markLastSets(js, sessionOf, program.home.weeks[1].maxWorkingReps!);
   return { judged: js, logged };
 }
 
@@ -278,19 +289,21 @@ const ordinal = (week: number, day: Day) => (week - 1) * DAYS.length + dayIndex(
 
 /** 4.6: what the hurt answers before this session change. `hs` is every session done, in order;
  *  `week`/`day` is the session being planned. "That week" (Shoulder; Lower back twice) is her next
- *  three sessions after the answer; another such answer in that time starts three more. A session
- *  planned further ahead than her next one counts the sessions between as done. */
+ *  three sessions after the answer; any hurt answer in that time (anything but "No, all good") starts
+ *  three more for every window that's open (ruled Dec 3, Q3). A session planned further ahead than her
+ *  next one counts the sessions between as done. */
 function hurtEffects(hs: DoneSession[], week: number, day: Day) {
   const prev = hs[hs.length - 1];
   const ahead = prev ? Math.max(1, ordinal(week, day) - ordinal(prev.week, prev.day)) : 1;
-  // sessions still covered after each answer; an answer given inside a window of its own kind starts three more
+  // sessions still covered after each answer; any hurt answer inside an open window starts three more of it
   let shoulderLeft = 0, backLeft = 0;
   hs.forEach((s, i) => {
     const inShoulder = shoulderLeft > 0, inBack = backLeft > 0;
     if (inShoulder) shoulderLeft--;
     if (inBack) backLeft--;
-    if (s.hurt === 'shoulder') shoulderLeft = THAT_WEEK_SESSIONS;
-    if (s.hurt === 'back' && (hs[i - 1]?.hurt === 'back' || inBack)) backLeft = THAT_WEEK_SESSIONS;
+    const hurt = !!s.hurt && s.hurt !== 'none';
+    if (s.hurt === 'shoulder' || (hurt && inShoulder)) shoulderLeft = THAT_WEEK_SESSIONS;
+    if ((s.hurt === 'back' && hs[i - 1]?.hurt === 'back') || (hurt && inBack)) backLeft = THAT_WEEK_SESSIONS;
   });
   // the sessions between her next one and the planned one use up the window too
   const shoulderWeek = shoulderLeft - (ahead - 1) > 0;
@@ -311,7 +324,7 @@ const accessory = (movement: string): PlannedMove => ({
 
 /**
  * Session `day` of week `week` (4.2, 4.3), from her answers so far. Week 12 has Monday only (A):
- * two sets at each opener; B and C are rest (null).
+ * two sets at each opener, with 4.6's swaps and cuts (ruled Dec 3, item 11); B and C are rest (null).
  */
 export function planSession(p: Profile, history: DoneSession[], judged: JudgedRow[], week: number, day: Day): SessionPlan | null {
   if (week >= 12 && day !== 'A') return null;
@@ -326,7 +339,10 @@ export function planSession(p: Profile, history: DoneSession[], judged: JudgedRo
     for (const lift of LIFTS) {
       const m = plan[lift];
       const reps = p.division === 'barbell' ? program.barbell.weeks[3].reps : Math.max(1, Math.floor(m.cap / 2));
-      moves.push({ movement: lift, lift, ...main, sets: [0, 1].map(() => ({ kind: 'work' as const, reps, weight: p.division === 'barbell' ? m.opener : m.weight })) });
+      const w = p.division === 'barbell' ? m.opener : m.weight;
+      const build = (x: number | null): PlannedMove => ({ movement: lift, lift, ...main, sets: [0, 1].map(() => ({ kind: 'work' as const, reps, weight: x })) });
+      const mv = hurtMove(p, lift, fx, w, w, build);
+      if (mv) moves.push(mv);
     }
     return { week, day, moves, judged: judgedLift(day, moves, fx.shoulderWeek), minutes: program.minutes.session };
   }
@@ -335,43 +351,76 @@ export function planSession(p: Profile, history: DoneSession[], judged: JudgedRo
     if (!(LIFTS as string[]).includes(key)) { moves.push(accessory(key)); continue; }
     const lift = key as Lift;
     const st = states[lift];
-    // week 1, or a lift she hasn't found yet: the finder (4.4)
+    // week 1, or a lift she hasn't found yet: the finder (4.4), or one plain set when a hurt answer lightens today (Q2)
     if (!st.found) {
+      const one = unfoundMove(p, lift, fx);
+      if (one !== undefined) { if (one) moves.push(one); continue; }
       const w = finderStart(p, lift);
       moves.push({ movement: lift, lift, ...main, finder: true, sets: [{ kind: 'finder', reps: program.finder.reps, weight: w }] });
       continue;
     }
-    // 4.6 swaps first: they change the movement for that session or that week
-    if (lift === 'bench' && fx.shoulderWeek) {
-      const pressed = st.weight ?? 0;
-      const perHand = p.division === 'barbell' ? pressed * (1 - program.hurt.floorPressDrop) / 2 : pressed * (1 - program.hurt.floorPressDrop);
-      const w = pairAtOrUnder(perHand, p.owned);
-      if (w !== null) moves.push({ ...movesFor(p, lift, week, st, w), movement: 'floor_press', lift: null, because: 'shoulder' });
-      continue;
-    }
-    if (lift === 'deadlift' && fx.backTwiceWeek) { moves.push({ ...accessory('glute_bridge'), because: 'back_twice' }); continue; }
-    if (lift === 'deadlift' && st.dumbbells) {
+    if (lift === 'deadlift' && st.dumbbells && !fx.backTwiceWeek) {
       moves.push({ ...movesFor(p, lift, week, st, null), movement: 'db_deadlift', lift: null, barRetry: true });
       continue;
     }
     // 4.4 step 8: a later week-1 session with this lift's weight found does week 2's sets
     const wk = week === 1 ? 2 : week;
-    let w = plannedWeight(p, lift, wk, st);
-    let because: PlannedMove['because'];
-    if (fx.back && (lift === 'squat' || lift === 'deadlift')) { w = lighter(p, lift, w, program.hurt.backDrop); because = 'back'; }
-    else if (fx.other) { w = lighter(p, lift, w, program.hurt.otherDrop); because = fx.other; }
-    const m = movesFor(p, lift, wk, st, w);
-    if (because) m.because = because;
-    if (lift === 'squat' && fx.knee) { m.movement = 'box_squat'; m.lift = null; m.because = 'knee'; }
-    moves.push(m);
+    const mv = hurtMove(p, lift, fx, plannedWeight(p, lift, wk, st), st.weight ?? 0, (x, floorPress) => movesFor(p, lift, wk, st, x, floorPress));
+    if (mv) moves.push(mv);
   }
   return { week, day, moves, judged: week === 1 ? null : judgedLift(day, moves, fx.shoulderWeek), minutes: program.minutes.session };
+}
+
+type HurtFx = ReturnType<typeof hurtEffects>;
+
+/**
+ * 4.6's swaps and cuts on a lift's sets at weight `w`: the shoulder's floor press (from `pressed`, 20% less,
+ * split across a pair she owns, else left out: null), the glute bridge in a "lower back twice" week, -20%
+ * for the lower back, -10% for hip, wrist or something else, and the box for a knee.
+ */
+function hurtMove(p: Profile, lift: Lift, fx: HurtFx, w: number | null, pressed: number, build: (w: number | null, floorPress?: boolean) => PlannedMove): PlannedMove | null {
+  if (lift === 'bench' && fx.shoulderWeek) {
+    const less = pressed * (1 - program.hurt.floorPressDrop);
+    const x = pairAtOrUnder(p.division === 'barbell' ? less / 2 : less, p.owned);
+    return x === null ? null : { ...build(x, true), movement: 'floor_press', lift: null, because: 'shoulder' };
+  }
+  if (lift === 'deadlift' && fx.backTwiceWeek) return { ...accessory('glute_bridge'), because: 'back_twice' };
+  let because: PlannedMove['because'];
+  if (fx.back && (lift === 'squat' || lift === 'deadlift')) { w = lighter(p, lift, w, program.hurt.backDrop); because = 'back'; }
+  else if (fx.other) { w = lighter(p, lift, w, program.hurt.otherDrop); because = fx.other; }
+  const m = build(w);
+  if (because) m.because = because;
+  if (lift === 'squat' && fx.knee) { m.movement = 'box_squat'; m.lift = null; m.because = 'knee'; }
+  return m;
+}
+
+/**
+ * Ruled Dec 3 (Q2): a lift not found yet, in a session a hurt answer lightens, does one set of 8 at the
+ * finder's start, and nothing is set. Knee: to the box. Lower back: the deadlift's place goes to the
+ * glute bridge; the squat's set is at the start (the bar). Shoulder: the floor press at her lightest
+ * pair, or left out (null). Hip, wrist or something else: at the start. Undefined when today isn't
+ * lightened for this lift, so its finder runs.
+ */
+function unfoundMove(p: Profile, lift: Lift, fx: HurtFx): PlannedMove | null | undefined {
+  const one = (movement: string, l: Lift | null, weight: number | null, because: NonNullable<PlannedMove['because']>): PlannedMove => ({
+    movement, lift: l, restS: program.restSeconds.main, unfound: true, because,
+    sets: [{ kind: 'work', reps: program.finder.reps, weight }],
+  });
+  if (lift === 'bench' && fx.shoulderWeek) {
+    const x = pairs(p.owned)[0];
+    return x === undefined ? null : one('floor_press', null, x, 'shoulder');
+  }
+  if (lift === 'deadlift' && (fx.back || fx.backTwiceWeek)) return { ...accessory('glute_bridge'), because: fx.back ? 'back' : 'back_twice' };
+  if (lift === 'squat' && fx.knee) return one('box_squat', null, finderStart(p, lift), 'knee');
+  if (lift === 'squat' && fx.back) return one(lift, lift, finderStart(p, lift), 'back');
+  if (fx.other) return one(lift, lift, finderStart(p, lift), fx.other);
+  return undefined;
 }
 
 /** 4.7: the day's judged lift (A squat, B deadlift, C the press), when it's in today's session;
  *  in a shoulder week, day C judges the squat. */
 function judgedLift(day: Day, moves: PlannedMove[], shoulderWeek: boolean): Lift | null {
-  const has = (l: Lift) => moves.some(m => m.lift === l && !m.finder);
+  const has = (l: Lift) => moves.some(m => m.lift === l && !m.finder && !m.unfound);
   let want = program.judged[day] as Lift;
   if (want === 'bench' && shoulderWeek) want = 'squat';
   if (has(want)) return want;
@@ -389,14 +438,16 @@ function plannedWeight(p: Profile, lift: Lift, week: number, st: LiftState): num
   return st.weight;
 }
 
-/** The sets for a main lift this week at weight `w` (4.2, 4.3). */
-function movesFor(p: Profile, lift: Lift, week: number, st: LiftState, w: number | null): PlannedMove {
+/** The sets for a main lift this week at weight `w` (4.2, 4.3). A floor press's week-11 work-ups are pairs
+ *  she owns at or under their percent, never heavier than its working sets, and never the bar (item 12). */
+function movesFor(p: Profile, lift: Lift, week: number, st: LiftState, w: number | null, floorPress = false): PlannedMove {
   const base = { movement: lift as string, lift: lift as Lift | null, restS: program.restSeconds.main };
   if (p.division === 'barbell') {
     const bw = barbellWeek(Math.max(2, week))!;
     const n = lift === 'deadlift' ? bw.deadliftSets : bw.sets;
     const sets: PlannedSet[] = [];
-    for (const pct of bw.workUpPercents ?? []) sets.push({ kind: 'workup', reps: bw.reps, weight: w === null ? null : loadableFloor(p, (w * pct) / 100) });
+    const workUp = (x: number, pct: number) => (floorPress ? Math.min(x, pairAtOrUnder((x * pct) / 100, p.owned) ?? x) : loadableFloor(p, (x * pct) / 100));
+    for (const pct of bw.workUpPercents ?? []) sets.push({ kind: 'workup', reps: bw.reps, weight: w === null ? null : workUp(w, pct) });
     for (let i = 0; i < n; i++) sets.push({ kind: 'work', reps: bw.reps, weight: w });
     return { ...base, sets };
   }
@@ -499,7 +550,7 @@ export function runScript(p: Profile, script: Script, from: number, to: number, 
           sets.push(...rows);
           continue;
         }
-        const feel = script.capAt && m.lift && holds(p, m.lift, week, m, script.capAt[m.lift]) ? 'hard' : script.feel;
+        const feel = m.unfound ? null : script.capAt && m.lift && holds(p, m.lift, week, m, script.capAt[m.lift]) ? 'hard' : script.feel;
         m.sets.forEach((s, k) => sets.push({
           movement: m.movement, setNo: k + 1, kind: s.kind, weight: s.weight,
           repsTarget: s.reps, repsDone: s.reps ?? script.lastSetReps, feel,

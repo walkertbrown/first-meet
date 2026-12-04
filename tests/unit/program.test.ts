@@ -3,9 +3,11 @@
 // The expected weights are written out by hand from section 4, not computed by the code under test.
 import { describe, expect, it } from 'vitest';
 import {
-  blockStartFor, blockWeek, dayOn, finderNext, finderResult, meetPlan, nextDay, planSession, runScript,
-  type Day, type DoneSession, type Profile, type SessionPlan,
+  blockStartFor, blockWeek, dayOn, finderNext, finderResult, meetPlan, nextDay, planSession, runScript, step108,
+  trainingAsCapSets, usable, type Day, type DoneSession, type JudgedRow, type Profile, type SessionPlan,
 } from '@/lib/program';
+import { homeCap, homeKind, homeLoad } from '@/lib/meet';
+import { progressOf } from '@/lib/progress';
 
 const at = (week: number, day: Day) => new Date(Date.UTC(2026, 11, 7 + (week - 1) * 7 + { A: 0, B: 2, C: 4 }[day], 23));
 const fresh = { history: [] as DoneSession[], judged: [] };
@@ -47,28 +49,39 @@ describe('Barbell, 12 weeks, every answer "Just right"', () => {
     expect(r['deadlift@2B']).toEqual([5, 5]);
   });
 
-  it('weeks 8–10 start at 108% of week 7, rounded down, as triples; then a small step each time', () => {
-    // squat 185 × 1.08 = 199.8 → 190; bench 150 × 1.08 = 162 → 160; deadlift 165 × 1.08 = 178.2 → 170
-    expect([8, 9, 10].flatMap(k => [w[`squat@${k}A`], w[`squat@${k}C`]])).toEqual([190, 200, 210, 220, 230, 240]);
+  it('weeks 8–10 start at 108% of week 7, rounded down to a loadable weight, as triples; then a small step each time', () => {
+    // ruled Dec 3 (Q4): down to 5 lb steps, never under week 7 plus a small step.
+    // squat 185 × 1.08 = 199.8 → 195; bench 150 × 1.08 = 162 → 160; deadlift 165 × 1.08 = 178.2 → 175
+    expect([8, 9, 10].flatMap(k => [w[`squat@${k}A`], w[`squat@${k}C`]])).toEqual([195, 205, 215, 225, 235, 245]);
     expect([8, 9, 10].flatMap(k => [w[`bench@${k}A`], w[`bench@${k}B`], w[`bench@${k}C`]])).toEqual([160, 165, 170, 175, 180, 185, 190, 195, 200]);
-    expect([8, 9, 10].map(k => w[`deadlift@${k}B`])).toEqual([170, 180, 190]);
+    expect([8, 9, 10].map(k => w[`deadlift@${k}B`])).toEqual([175, 185, 195]);
     expect(reps(run.plans)['squat@8A']).toEqual([3, 3, 3]);
     expect(reps(run.plans)['deadlift@8B']).toEqual([3, 3]);
   });
 
   it('week 11 works up to a heavy triple, then 1 × 3 at it', () => {
-    expect([w['squat@11A'], w['squat@11C'], w['bench@11A'], w['bench@11B'], w['bench@11C'], w['deadlift@11B']]).toEqual([250, 260, 205, 210, 215, 200]);
+    expect([w['squat@11A'], w['squat@11C'], w['bench@11A'], w['bench@11B'], w['bench@11C'], w['deadlift@11B']]).toEqual([255, 265, 205, 210, 215, 205]);
     const a = run.plans.find(x => x.week === 11 && x.day === 'A')!.moves[0];
-    expect(a.sets).toEqual([{ kind: 'workup', reps: 3, weight: 200 }, { kind: 'workup', reps: 3, weight: 225 }, { kind: 'work', reps: 3, weight: 250 }]);
+    // 255 × 80% = 204 → 200; × 90% = 229.5 → 225
+    expect(a.sets).toEqual([{ kind: 'workup', reps: 3, weight: 200 }, { kind: 'workup', reps: 3, weight: 225 }, { kind: 'work', reps: 3, weight: 255 }]);
   });
 
   it('week 12 is Monday only: 2 × 3 at each opener (90% of her cap, rounded down)', () => {
     const wk12 = run.plans.filter(x => x.week === 12);
     expect(wk12.map(x => x.day)).toEqual(['A']);
-    // caps: her best logged triples, 260 / 215 / 200 → openers 230 / 190 / 180
+    // caps: her best logged triples, 265 / 215 / 205 → openers 238.5 → 230, 193.5 → 190, 184.5 → 180
     expect(wk12[0].moves.map(m => [m.movement, m.sets.map(s => `${s.reps}×${s.weight}`)])).toEqual([
       ['squat', ['3×230', '3×230']], ['bench', ['3×190', '3×190']], ['deadlift', ['3×180', '3×180']],
     ]);
+  });
+
+  it('108% in kg (Q4): down to 2.5 kg, never under week 7 plus a small step', () => {
+    const kg: Profile = { division: 'barbell', units: 'kg', bar: 20, owned: [] };
+    expect(step108(kg, 'bench', 60)).toBe(62.5); // 64.8 → 62.5
+    expect(step108(kg, 'squat', 60)).toBe(65); // 64.8 → 62.5, but week 7 + 5 is 65
+    expect(step108(kg, 'squat', 100)).toBe(107.5); // 108 → 107.5, over week 7 + 5
+    expect(step108(kg, 'squat', 200)).toBe(215); // 216 → 215
+    expect(step108(p, 'bench', 45)).toBe(50); // 48.6 → 45, but week 7 + 5 is 50
   });
 
   it('kg: the steps are 5 and 2.5', () => {
@@ -298,6 +311,33 @@ describe("the demo history lands on 5.36's caps", () => {
     expect(planSession(p, run.history, run.judged, 12, 'A')!.moves.map(m => m.sets[0].weight)).toEqual([100, 65, 120]);
   });
 
+  it("Progress's best judged set is the one the opener line cites: same weight, same date, at or under the caps", () => {
+    const p: Profile = { division: 'barbell', units: 'lb', bar: 45, owned: [] };
+    const capAt = { squat: 115, bench: 75, deadlift: 135 };
+    const run = runScript(p, { finder: ['easy', 'easy', 'right'], feel: 'right', lastSetReps: 10, judge: true, capAt }, 1, 11, fresh, at);
+    const prog = progressOf(p, run.history, run.judged);
+    for (const l of prog.lifts) {
+      expect(l.best).not.toBeNull();
+      expect(l.best!.weight).toBe(l.plan.cap);
+      expect(l.best!.at.getTime()).toBe(l.plan.capAt!.getTime());
+      expect(l.best!.weight).toBeLessThanOrEqual(capAt[l.lift]);
+    }
+    // the squat held at 115 for weeks: the best is the first all-white 115, the date the cap comes from
+    const first115 = run.judged.filter(j => j.movement === 'squat' && j.weight === 115 && j.allWhite).sort((a, b) => a.at.getTime() - b.at.getTime())[0];
+    expect(prog.lifts[0].best!.at.getTime()).toBe(first115.at.getTime());
+    // and week 12, run, doesn't move it: its sets are at the openers
+    const wk12 = runScript(p, { finder: [], feel: 'right', lastSetReps: 10, judge: true, capAt }, 12, 12, run, at);
+    expect(progressOf(p, wk12.history, wk12.judged).lifts[0].best!.at.getTime()).toBe(first115.at.getTime());
+  });
+
+  it('Home: the best judged set is her cap at her meet weight, on its date', () => {
+    const owned = [{ weight: 25, kind: 'bell' as const }, { weight: 15, kind: 'pair' as const }, { weight: 20, kind: 'pair' as const }];
+    const p: Profile = { division: 'home', units: 'lb', owned };
+    const run = runScript(p, { finder: ['easy', 'easy', 'right'], feel: 'right', lastSetReps: 12, judge: true, capAt: { squat: 25, bench: 15, deadlift: 20 } }, 1, 11, fresh, at);
+    const prog = progressOf(p, run.history, run.judged);
+    expect(prog.lifts.map(l => [l.best!.weight, l.best!.reps, l.best!.at.getTime()])).toEqual(prog.lifts.map(l => [l.plan.weight, l.plan.cap, l.plan.capAt!.getTime()]));
+  });
+
   it('Home', () => {
     const owned = [{ weight: 25, kind: 'bell' as const }, { weight: 15, kind: 'pair' as const }, { weight: 20, kind: 'pair' as const }];
     const p: Profile = { division: 'home', units: 'lb', owned };
@@ -306,5 +346,160 @@ describe("the demo history lands on 5.36's caps", () => {
     expect([plan.squat.weight, plan.bench.weight, plan.deadlift.weight]).toEqual([25, 15, 20]);
     expect([plan.squat.cap, plan.bench.cap, plan.deadlift.cap]).toEqual([12, 12, 12]);
     expect([plan.squat.opener, plan.bench.opener, plan.deadlift.opener]).toEqual([10, 10, 10]);
+  });
+});
+
+// NerdCider's phase 7 probe (df4db00), Q1–Q5 and items 11–12, as The Playner ruled them (Dec 3, 11:20 PM)
+describe('phase 7 rulings', () => {
+  const bb: Profile = { division: 'barbell', units: 'lb', bar: 45, owned: [{ weight: 25, kind: 'pair' }, { weight: 35, kind: 'pair' }] };
+  const base = runScript(bb, { finder: ['easy', 'easy', 'right'], feel: 'right', lastSetReps: 0 }, 1, 3, fresh, at);
+  const copy = (h: DoneSession[]) => h.map(s => ({ ...s }));
+  const done = (h: DoneSession[], week: number, day: Day, hurt: DoneSession['hurt'] = 'none') => h.push({ week, day, doneAt: at(week, day), hurt, sets: [] });
+  const pressIs = (h: DoneSession[], week: number, day: Day) => planSession(bb, h, [], week, day)!.moves.find(m => m.movement === 'floor_press' || m.movement === 'bench')!.movement;
+
+  it('Q1: with one bell and no pair, the overhead press is the bell in both hands, counted as that one weight', () => {
+    const p: Profile = { division: 'home', units: 'lb', owned: [{ weight: 25, kind: 'bell' }, { weight: 35, kind: 'bell' }] };
+    expect(usable('bench', p.owned)).toEqual([25, 35]);
+    const a = planSession(p, [], [], 1, 'A')!;
+    expect(a.moves[1]).toMatchObject({ movement: 'bench', finder: true, sets: [{ weight: 25 }] });
+    const run = runScript(p, { finder: ['easy', 'right'], feel: 'right', lastSetReps: 10 }, 1, 2, fresh, at);
+    expect(run.plans.find(x => x.week === 2 && x.day === 'A')!.moves[1]).toMatchObject({ movement: 'bench', sets: [{ weight: 35 }, { weight: 35 }, { weight: 35 }] });
+    expect(homeKind('bench', 35, p.owned)).toBe('bell');
+    expect(homeLoad('bench', 35, 'bell')).toBe(35);
+    // with a pair, the press stays on pairs, counted as both
+    const mixed = [{ weight: 25, kind: 'bell' as const }, { weight: 15, kind: 'pair' as const }];
+    expect(usable('bench', mixed)).toEqual([15]);
+    expect(homeKind('bench', 15, mixed)).toBe('pair');
+    expect(homeLoad('bench', 15, 'pair')).toBe(30);
+    // a bell-only lifter's shoulder week: no pair for the floor press, so it's left out
+    const h = run.history.map(s => ({ ...s }));
+    h[h.length - 1] = { ...h[h.length - 1], hurt: 'shoulder' };
+    expect(planSession(p, h, [], 3, 'A')!.moves.map(m => m.movement)).toEqual(['squat', 'row']);
+  });
+
+  describe('Q2: a lift not found yet, in a session a hurt answer lightens', () => {
+    // week 1 A done (squat and bench found), answered at A; B has the deadlift's first time
+    const wk1a = () => copy(base.history.filter(s => s.week === 1 && s.day === 'A'));
+    const withHurtAt1A = (hurt: DoneSession['hurt']) => { const h = wk1a(); h[0] = { ...h[0], hurt }; return h; };
+
+    it('Lower back: the deadlift\'s place goes to the glute bridge; its finder runs at its next session that isn\'t lightened', () => {
+      const b = planSession(bb, withHurtAt1A('back'), [], 1, 'B')!;
+      expect(b.moves[0]).toMatchObject({ movement: 'glute_bridge', because: 'back' });
+      expect(b.moves.some(m => m.finder)).toBe(false);
+      // B done with the glute bridge; the deadlift's next session (2B) runs the finder at 95
+      const run = runScript(bb, { finder: ['easy', 'right'], feel: 'right', lastSetReps: 0 }, 1, 2, { history: withHurtAt1A('back'), judged: [] }, at);
+      expect(run.plans.find(x => x.week === 2 && x.day === 'B')!.moves[0]).toMatchObject({ movement: 'deadlift', finder: true, sets: [{ weight: 95, reps: 8 }] });
+    });
+
+    it('Lower back: the squat\'s one set is at the bar, with no question, and nothing is set', () => {
+      // squat not found yet: 1A had only the bench; 1B answered "Lower back"
+      const h: DoneSession[] = [
+        { week: 1, day: 'A', doneAt: at(1, 'A'), hurt: 'none', sets: [{ movement: 'bench', setNo: 1, kind: 'finder', weight: 45, repsTarget: 8, repsDone: 8, feel: 'right' }] },
+        { week: 1, day: 'B', doneAt: at(1, 'B'), hurt: 'back', sets: [] },
+      ];
+      const c = planSession(bb, h, [], 1, 'C')!;
+      expect(c.moves[0]).toMatchObject({ movement: 'squat', lift: 'squat', unfound: true, because: 'back', sets: [{ kind: 'work', reps: 8, weight: 45 }] });
+      expect(c.moves[0].finder).toBeUndefined();
+      // she does it; the squat's finder runs at its next session, from the bar
+      const run = runScript(bb, { finder: ['easy', 'right'], feel: 'easy', lastSetReps: 0 }, 1, 2, { history: h, judged: [] }, at);
+      const logged = run.history.find(s => s.week === 1 && s.day === 'C')!.sets.find(r => r.movement === 'squat')!;
+      expect(logged).toMatchObject({ kind: 'work', weight: 45, repsDone: 8, feel: null });
+      expect(run.plans.find(x => x.week === 2 && x.day === 'A')!.moves[0]).toMatchObject({ movement: 'squat', finder: true, sets: [{ weight: 45 }] });
+    });
+
+    it('Knee: the set is to the box', () => {
+      const h: DoneSession[] = [{ week: 1, day: 'A', doneAt: at(1, 'A'), hurt: 'knee', sets: [] }];
+      const c = planSession(bb, h, [], 1, 'C')!;
+      expect(c.moves[0]).toMatchObject({ movement: 'box_squat', lift: null, unfound: true, because: 'knee', sets: [{ reps: 8, weight: 45 }] });
+      // the bench isn't lightened by a knee: its finder runs
+      expect(c.moves[1]).toMatchObject({ movement: 'bench', finder: true });
+    });
+
+    it('Shoulder: the floor press at her lightest pair, or left out', () => {
+      const h: DoneSession[] = [{ week: 1, day: 'A', doneAt: at(1, 'A'), hurt: 'shoulder', sets: [] }];
+      expect(planSession(bb, h, [], 1, 'B')!.moves[1]).toMatchObject({ movement: 'floor_press', lift: null, unfound: true, because: 'shoulder', sets: [{ reps: 8, weight: 25 }] });
+      expect(planSession({ ...bb, owned: [] }, h, [], 1, 'B')!.moves.map(m => m.movement)).toEqual(['deadlift', 'split_squat']);
+    });
+
+    it('Hip, wrist or something else: one set at the finder\'s start; never judged', () => {
+      const h: DoneSession[] = [{ week: 1, day: 'A', doneAt: at(1, 'A'), hurt: 'other', sets: [] }];
+      const b = planSession(bb, h, [], 1, 'B')!;
+      expect(b.moves[0]).toMatchObject({ movement: 'deadlift', unfound: true, because: 'other', sets: [{ reps: 8, weight: 95 }] });
+      // a week-2 session with only unfound lifts judges nothing
+      const h2: DoneSession[] = [{ week: 2, day: 'A', doneAt: at(2, 'A'), hurt: 'other', sets: [] }];
+      expect(planSession(bb, h2, [], 2, 'B')!.judged).toBeNull();
+    });
+  });
+
+  it('Q3: any hurt answer inside a window starts three more for every open window', () => {
+    // "Knee" at 4C inside the shoulder window from 4B: the floor press stays for 5A, 5B and 5C; 6A is the bench
+    const h = copy(base.history);
+    done(h, 4, 'A'); done(h, 4, 'B', 'shoulder'); done(h, 4, 'C', 'knee');
+    expect((['5A', '5B', '5C', '6A'] as const).map(k => pressIs(h, Number(k[0]), k[1] as Day))).toEqual(['floor_press', 'floor_press', 'floor_press', 'bench']);
+    // the knee still swaps the next squat to the box
+    expect(planSession(bb, h, [], 5, 'A')!.moves[0].movement).toBe('box_squat');
+    // "Something else" inside the "lower back twice" window keeps the glute bridge three more
+    const b = copy(base.history);
+    b[b.length - 1] = { ...b[b.length - 1], hurt: 'back' };
+    done(b, 4, 'A', 'back'); done(b, 4, 'B'); done(b, 4, 'C', 'other'); done(b, 5, 'A');
+    expect(planSession(bb, b, [], 5, 'B')!.moves[0]).toMatchObject({ movement: 'glute_bridge', because: 'back_twice' });
+    // "No, all good" doesn't
+    const n = copy(base.history);
+    done(n, 4, 'A'); done(n, 4, 'B', 'shoulder'); done(n, 4, 'C', 'none');
+    expect((['5A', '5B', '5C'] as const).map(k => pressIs(n, Number(k[0]), k[1] as Day))).toEqual(['floor_press', 'floor_press', 'bench']);
+  });
+
+  it('Q5: a Home cap is the most counted reps in any judged last set at that weight, not the week\'s latest', () => {
+    const owned = [{ weight: 25, kind: 'bell' as const }, { weight: 20, kind: 'pair' as const }];
+    const whites = (n: number, redAt?: number) => Array.from({ length: n }, (_, k) => (k === redAt ? { call: 'red' as const, reason: 'depth' } : { call: 'white' as const, reason: null }));
+    const sess = (day: Day, reps: number): DoneSession => ({ week: 9, day, doneAt: at(9, day), hurt: 'none', sets: [
+      { movement: 'squat', setNo: 1, kind: 'work', weight: 25, repsTarget: 8, repsDone: 8, feel: 'right' },
+      { movement: 'squat', setNo: 2, kind: 'work', weight: 25, repsTarget: 8, repsDone: 8, feel: 'right' },
+      { movement: 'squat', setNo: 3, kind: 'last', weight: 25, repsTarget: null, repsDone: reps, feel: 'right' },
+    ] });
+    // A's last set: 14 reps, a red 14th → 13 counted. C's last set later that week: 10, all white
+    const history = [sess('A', 14), sess('C', 10)];
+    const judged: JudgedRow[] = [
+      { movement: 'squat', weight: 25, reps: 14, allWhite: false, lights: whites(14, 13), week: 9, at: at(9, 'A') },
+      { movement: 'squat', weight: 25, reps: 10, allWhite: true, lights: whites(10), week: 9, at: at(9, 'C') },
+    ];
+    const { judged: js, logged } = trainingAsCapSets(history, judged);
+    expect(homeCap('squat', 25, js, logged).reps).toBe(13);
+    expect(meetPlan({ division: 'home', units: 'lb', owned }, history, judged).squat.cap).toBe(13);
+  });
+
+  it('item 11: week 12 keeps 4.6\'s swaps and cuts; the openers are unchanged', () => {
+    const p: Profile = { ...bb };
+    const run = runScript(p, { finder: ['easy', 'easy', 'right'], feel: 'right', lastSetReps: 0, judge: true, capAt: { squat: 115, bench: 75, deadlift: 135 } }, 1, 11, fresh, at);
+    const plain = planSession(p, run.history, run.judged, 12, 'A')!;
+    expect(plain.moves.map(m => [m.movement, m.sets[0].weight])).toEqual([['squat', 100], ['bench', 65], ['deadlift', 120]]);
+    const last = (hurt: DoneSession['hurt']) => { const h = copy(run.history); h[h.length - 1] = { ...h[h.length - 1], hurt }; return h; };
+    // Lower back at 11C: squat and deadlift −20% (100 → 80; 120 → 96 → 95)
+    expect(planSession(p, last('back'), run.judged, 12, 'A')!.moves.map(m => [m.movement, m.sets[0].weight, m.because ?? null])).toEqual([['squat', 80, 'back'], ['bench', 65, null], ['deadlift', 95, 'back']]);
+    // Knee: the box, same weight
+    expect(planSession(p, last('knee'), run.judged, 12, 'A')!.moves[0]).toMatchObject({ movement: 'box_squat', because: 'knee', sets: [{ reps: 3, weight: 100 }, { reps: 3, weight: 100 }] });
+    // Shoulder: the floor press, 65 × 0.8 / 2 = 26 → her 25s
+    expect(planSession(p, last('shoulder'), run.judged, 12, 'A')!.moves[1]).toMatchObject({ movement: 'floor_press', lift: null, sets: [{ reps: 3, weight: 25 }, { reps: 3, weight: 25 }] });
+    // Hip or wrist: −10% (90, 55 (58.5), 105 (108))
+    expect(planSession(p, last('hip_or_wrist'), run.judged, 12, 'A')!.moves.map(m => m.sets[0].weight)).toEqual([90, 55, 105]);
+    // the openers themselves don't move
+    expect(meetPlan(p, last('back'), run.judged).squat.opener).toBe(100);
+  });
+
+  it('item 12: the week 11 floor press warms up from its own weight, never heavier than its working sets', () => {
+    const p: Profile = { ...bb, owned: [{ weight: 15, kind: 'pair' }, { weight: 20, kind: 'pair' }, { weight: 25, kind: 'pair' }] };
+    const run = runScript(p, { finder: ['easy', 'easy', 'right'], feel: 'right', lastSetReps: 0 }, 1, 10, fresh, at);
+    const h = copy(run.history);
+    h[h.length - 1] = { ...h[h.length - 1], hurt: 'shoulder' };
+    const fp = planSession(p, h, [], 11, 'A')!.moves.find(m => m.movement === 'floor_press')!;
+    const work = fp.sets.filter(s => s.kind === 'work').map(s => s.weight!);
+    const ups = fp.sets.filter(s => s.kind === 'workup').map(s => s.weight!);
+    expect(work).toEqual([25]);
+    // 25 × 80% = 20 → her 20s; 25 × 90% = 22.5 → her 20s; never the 45 lb bar
+    expect(ups).toEqual([20, 20]);
+    // with nothing lighter than the working pair, the work-up is at it
+    const only25 = { ...p, owned: [{ weight: 25, kind: 'pair' as const }] };
+    const fp2 = planSession(only25, h, [], 11, 'A')!.moves.find(m => m.movement === 'floor_press')!;
+    expect(fp2.sets.map(s => s.weight)).toEqual([25, 25, 25]);
   });
 });
