@@ -13,6 +13,8 @@ export const R2_RETRY_MS = [200, 800];
 
 type Env = { R2_ACCOUNT_ID?: string; R2_ACCESS_KEY_ID?: string; R2_SECRET_ACCESS_KEY?: string; R2_BUCKET?: string; R2_PREFIX?: string; R2_ENDPOINT?: string };
 
+const unxml = (s: string) => s.replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&quot;/g, '"').replace(/&apos;/g, "'").replace(/&amp;/g, '&');
+
 export class R2 {
   private aws: AwsClient;
   readonly base: string;
@@ -118,6 +120,25 @@ export class R2 {
     const src = `/${this.base.split('/').pop()}/${this.full(from).split('/').map(encodeURIComponent).join('/')}`;
     const res = await this.call('PUT', to, { headers: { 'x-amz-copy-source': src } });
     if (!res.ok) throw new Error(`R2 copy ${res.status}`);
+  }
+
+  /** Every key under a prefix (ListObjectsV2), without the environment's prefix: "Delete my videos" (3.10). */
+  async list(prefix: string): Promise<string[]> {
+    const out: string[] = [];
+    let token: string | null = null;
+    do {
+      const u = new URL(this.base);
+      u.searchParams.set('list-type', '2');
+      u.searchParams.set('prefix', this.full(prefix));
+      if (token) u.searchParams.set('continuation-token', token);
+      const signed = await this.aws.sign(u.toString(), { method: 'GET' });
+      const res = await fetch(signed.url, { method: 'GET', headers: signed.headers });
+      if (!res.ok) throw new Error(`R2 LIST ${res.status}`);
+      const xml = await res.text();
+      for (const m of xml.matchAll(/<Key>([^<]+)<\/Key>/g)) out.push(unxml(m[1]).slice(this.prefix.length));
+      token = /<IsTruncated>true<\/IsTruncated>/.test(xml) ? unxml(/<NextContinuationToken>([^<]+)</.exec(xml)?.[1] ?? '') || null : null;
+    } while (token);
+    return out;
   }
 
   async remove(key: string) {

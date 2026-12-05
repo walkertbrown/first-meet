@@ -217,7 +217,7 @@ export function FlightPicker(f: NonNullable<MeetWeekProps['flight']>) {
   };
 
   return (
-    <section className="mw-block" aria-labelledby="mw-flight">
+    <section className="mw-block" id="flight-time" aria-labelledby="mw-flight">
       <h2 className="sheet-title" id="mw-flight">{MEET_WEEK_WORDS.flightTitle}</h2>
       <p className="body">{MEET_WEEK_WORDS.flightBody}</p>
       {f.open ? (

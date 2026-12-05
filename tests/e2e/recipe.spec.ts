@@ -30,6 +30,30 @@ test('the landing card opens week 1\'s recipe, with Soo’s video in a 9:16 fram
   expect((await page.content()).toLowerCase()).not.toMatch(/calor|kcal/);
 });
 
+// Piece 19's "every embed plays": each week's page has its own embed, YouTube's player loads in it with no
+// error, and pressing play starts it. YouTube may play an ad first; either way the player leaves "unstarted".
+for (const week of Array.from({ length: 12 }, (_, i) => i + 1)) {
+  test(`week ${week}'s recipe page has its card, and Soo’s video plays in it`, async ({ page }) => {
+    const res = await page.goto(`/recipes/${week}`);
+    expect(res?.status()).toBe(200);
+    await expect(page.getByText(`This week’s recipe · Week ${week}`, { exact: false })).toBeVisible();
+    await expect(page.getByText('protein a serving · serves', { exact: false })).toBeVisible();
+    const src = await page.locator('.recipe-video iframe').getAttribute('src');
+    expect(src).toMatch(/^https:\/\/www\.youtube-nocookie\.com\/embed\/[A-Za-z0-9_-]{11}$/);
+    const frame = page.frameLocator('.recipe-video iframe');
+    const player = frame.locator('#movie_player');
+    await expect(player).toBeVisible({ timeout: 30_000 });
+    await expect(frame.locator('.ytp-error')).toHaveCount(0);
+    await page.locator('.recipe-video iframe').click(); // a real tap on the frame's centre, as she would
+    await expect(async () => {
+      const cls = (await player.getAttribute('class')) ?? '';
+      expect(cls).not.toContain('unstarted-mode');
+      expect(cls).not.toContain('ytp-embed-error');
+    }).toPass({ timeout: 30_000 });
+    await expect(frame.locator('.ytp-error')).toHaveCount(0);
+  });
+}
+
 test('a week with no recipe is a 404', async ({ page }) => {
   const res = await page.goto('/recipes/13');
   expect(res?.status()).toBe(404);
@@ -79,8 +103,9 @@ test('the recipe page’s eyebrow and Small line keep their sizes inside the pag
   await expect(page.getByRole('listitem').first()).toHaveCSS('font-size', '17px');
 });
 
-// /privacy was here until phase 6 made it a page (5.38); /rules/nope is a path under a page that exists
-for (const path of ['/does-not-exist', '/recipes/2', '/rules/nope']) {
+// /privacy was here until phase 6 made it a page (5.38), and /recipes/2 until phase 8 brought weeks 2–12;
+// /rules/nope is a path under a page that exists
+for (const path of ['/does-not-exist', '/recipes/0', '/rules/nope']) {
   test(`a page that doesn’t exist is 3.11's "Not here", in the site’s frame (${path})`, async ({ page }) => {
     const res = await page.goto(path);
     expect(res?.status()).toBe(404);

@@ -8,7 +8,7 @@ export function RecipeCard({ r }: { r: Recipe }) {
       <div className="obangsaek" aria-hidden="true"><i /><i /><i /><i /><i /></div>
       <p className="eyebrow">This week’s recipe</p>
       <h2 className="sheet-title">
-        {r.dish} <span className="hangul" lang="ko">{r.hangul}</span>
+        {r.dish}{r.hangul && <> <span className="hangul" lang="ko">{r.hangul}</span></>}
       </h2>
       <p className="body">{r.protein_g} g protein a serving</p>
       <Link className="link" href={`/recipes/${r.week}`}>Open recipe</Link>

@@ -13,7 +13,8 @@
 .card-frame.drawing img { position: relative; }
 .card-frame.drawing[data-drawn]::before { content: none; }
 @keyframes card-wait { 0%, 100% { opacity: 1; } 50% { opacity: .6; } }
-@media (prefers-reduced-motion: reduce) { .card-frame.drawing::before { animation: none !important; opacity: .8; } }
+/* motion off (look 6): her "Less motion", or "Follow my phone" with the phone asking for less */
+:root[data-motion="off"] .card-frame.drawing::before { animation: none !important; opacity: .8; }
 .card-making { display: grid; place-items: center; padding: 24px; text-align: center; }
 .card-making p { color: #F1EFE8; margin: 0; }
 /* Her card page's column is a flex column with a 16 px gap (try.css), so a margin here adds to 16: -4px reads as 12 px. */

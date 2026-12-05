@@ -205,7 +205,9 @@ jobs:
     # Only on a pull request: it needs staging's clip runs and test meet.
     name: Item 119 on staging (Chromium)
     needs: [check, e2e]
-    if: ${{ !cancelled() && needs.check.result == 'success' && github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository }}
+    # Only once its own e2e job ran (passed or failed), so staging is on this commit. A concurrency group keeps one
+    # pending job: another PR's staging job can cancel this run's waiting e2e, and then nothing moves staging here.
+    if: ${{ !cancelled() && needs.check.result == 'success' && (needs.e2e.result == 'success' || needs.e2e.result == 'failure') && github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository }}
     runs-on: ubuntu-latest
     timeout-minutes: 50
     concurrency:

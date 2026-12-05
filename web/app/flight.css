@@ -1,0 +1,11 @@
+/* Flight (plan 5.21; look 5.8): rows at least 48 px with a 1 px rule; initials in a 4 px square. */
+.flight-mates { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; }
+.mate-row { display: flex; align-items: center; gap: 12px; min-height: 48px; padding: 8px 0; box-shadow: 0 1px 0 var(--rule); flex-wrap: wrap; }
+.mate-row .initials { flex: none; width: 36px; height: 36px; border-radius: 4px; display: grid; place-items: center;
+  background: var(--surface-2); color: var(--ink); font: 600 14px/1 var(--font-text); letter-spacing: 0.02em; }
+.mate-who { flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+.mate-who .strong { font: 600 16px/22px var(--font-text); overflow-wrap: anywhere; }
+.mate-who .small { color: var(--ink-2); }
+.mate-row .nine { flex-basis: 100%; }
+.cheers-list { list-style: none; margin: 0; padding: 0; }
+.cheers-list li { min-height: 44px; display: flex; align-items: center; box-shadow: 0 1px 0 var(--rule); }

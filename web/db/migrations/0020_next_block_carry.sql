@@ -1,0 +1,1 @@
+ALTER TABLE "lifters" ADD COLUMN "carry" jsonb;

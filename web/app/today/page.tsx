@@ -3,11 +3,16 @@ import Link from 'next/link';
 import { redirect } from 'next/navigation';
 import { db, hasDb } from '@/db';
 import { AppFrame } from '@/components/app-frame';
+import { PrefsSync } from '@/components/prefs-sync';
 import { LiftIcon } from '@/components/chrome';
 import { longDayWords } from '@/lib/join';
 import { easternDay } from '@/lib/next-block';
-import { recipeFor } from '@/lib/recipes';
+import { COMING_SOON, todayRecipe } from '@/lib/recipes';
 import { currentViewer } from '@/lib/roles';
+import { PAY_WORDS } from '@/lib/join-words';
+import { stripeTestMode } from '@/lib/stripe';
+import { nextBlockFor } from '@/lib/next-block-join';
+import { platformView } from '@/lib/platform-view';
 import { flightWeek, loadTraining, meetOf, meetWeekend, todayPlace } from '@/lib/training';
 import { TODAY_WORDS as W, SESSION_WORDS, moveIcon, moveName, setsLine } from '@/lib/training-words';
 
@@ -18,7 +23,8 @@ export const metadata: Metadata = { title: 'Today', robots: { index: false } };
 
 const daysBetween = (a: string, b: string) => Math.round((Date.parse(`${b}T00:00:00Z`) - Date.parse(`${a}T00:00:00Z`)) / 86_400_000);
 
-export default async function TodayPage() {
+export default async function TodayPage({ searchParams }: { searchParams: Promise<{ e?: string }> }) {
+  const { e } = await searchParams;
   if (!hasDb()) redirect('/demo');
   const v = await currentViewer(db());
   if (!v) redirect('/signin');
@@ -30,14 +36,37 @@ export default async function TodayPage() {
   const place = todayPlace(t, now);
   const meet = await meetOf(db(), t.lifter);
   const weekend = meetWeekend(t.lifter, meet);
-  if (place.kind === 'after' || (weekend && today >= weekend.opens && today <= weekend.closes)) redirect('/platform');
+  const inWeekend = !!weekend && today >= weekend.opens && today <= weekend.closes;
+  // 5.32: from the Monday after her meet (a demo lifter: once her demo meet is done), the next block's card
+  const demoDone = t.lifter.isDemo && !!meet && (place.kind === 'after' || place.kind === 'meet_week' || inWeekend)
+    && (await platformView(db(), t.lifter, meet, now)).kind === 'done';
+  const next = place.kind === 'after' || demoDone ? await nextBlockFor(db(), t.lifter, now, demoDone) : null;
+  if (next) return (
+    <AppFrame tab="today" demo={t.lifter.isDemo}>
+      <PrefsSync prefs={{ motion: t.lifter.motion, theme: t.lifter.theme, sound: t.lifter.sound }} />
+      <section className="stack-16" aria-labelledby="next-title" data-test="next-block">
+        <div className="head">
+          <h1 className="page-title" id="next-title">{next.title}</h1>
+          <p className="body-l">{next.body}</p>
+        </div>
+        {next.how === 'demo'
+          ? <div className="primary-zone"><Link className="btn" href="/join">{next.primary}</Link></div>
+          : <form method="post" action="/api/next-block" className="primary-zone"><button className="btn" type="submit">{next.primary}</button></form>}
+        {next.how === 'pay' && stripeTestMode() && <p className="small" data-test="test-mode">{PAY_WORDS.testMode}</p>}
+        {e === 'stripe' && <p className="field-error" role="alert">{PAY_WORDS.failed}</p>}
+      </section>
+    </AppFrame>
+  );
+  if (place.kind === 'after' || inWeekend) redirect('/platform');
   const week = place.kind === 'session' || place.kind === 'rest' ? place.week : 12;
   const flight = await flightWeek(db(), t.lifter, week, now);
-  const recipe = recipeFor(Math.max(1, Math.min(12, week)));
+  const todays = todayRecipe(Math.max(1, Math.min(12, week)));
+  const recipe = todays?.recipe;
   const p = t.profile;
 
   return (
     <AppFrame tab="today" demo={t.lifter.isDemo}>
+      <PrefsSync prefs={{ motion: t.lifter.motion, theme: t.lifter.theme, sound: t.lifter.sound }} />
       {place.kind === 'session' && (() => {
         const mains = place.plan.moves.filter(m => m.lift || m.movement.includes('squat') || m.movement.includes('press') || m.movement.includes('deadlift'));
         return (
@@ -116,9 +145,10 @@ export default async function TodayPage() {
         <section className="card recipe-mini" aria-label="This week’s recipe">
           <p className="eyebrow">{`WEEK ${recipe.week} RECIPE`}</p>
           <p className="strong">{recipe.dish}</p>
-          <p className="hangul small" lang="ko">{recipe.hangul}</p>
+          {recipe.hangul && <p className="hangul small" lang="ko">{recipe.hangul}</p>}
           <p className="small">{W.recipeProtein(recipe.protein_g)}</p>
           <Link className="link" href={`/recipes/${recipe.week}`}>{W.openRecipe}</Link>
+          {todays?.comingSoon && <p className="small">{COMING_SOON.under}</p>}
         </section>
       )}
     </AppFrame>

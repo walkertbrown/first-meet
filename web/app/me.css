@@ -1,0 +1,22 @@
+/* Me / Settings (plan 5.22) */
+.me-fields { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; }
+.me-fields > li { border-bottom: 1px solid var(--rule); }
+.me-fields > li:last-child { border-bottom: 0; }
+.me-fields .field { padding: 12px 0; }
+.me-field { display: flex; flex-direction: column; align-items: flex-start; gap: 2px; width: 100%; min-height: 56px; padding: 10px 0;
+  background: none; border: 0; color: var(--ink); text-align: left; cursor: pointer; font: inherit; }
+.me-field .small { color: var(--ink-2); }
+.me-field .body { overflow-wrap: anywhere; }
+.me-field:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
+.me-switch { justify-content: space-between; width: 100%; }
+.me-days { border: 0; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 8px; }
+.me-days legend { padding: 0; margin-bottom: 8px; }
+.me-day-row { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 4px; }
+.me-day-row .toggle { min-height: 48px; font-size: 14px; }
+.me-day-row .toggle:has(input:focus-visible) { outline: 3px solid var(--focus); outline-offset: 2px; }
+.me-note:empty { display: none; }
+.me-end { display: flex; flex-direction: column; align-items: flex-start; }
+.me-end .try-actions { width: 100%; }
+.me-end .link, .me-end form .link { min-height: 44px; }
+.segments:disabled { opacity: .55; }
+.segments:disabled label { cursor: not-allowed; }

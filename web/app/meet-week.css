@@ -24,7 +24,8 @@
 .mw-other-words { color: var(--ink); font-weight: 400; }
 .mw-caret { flex: none; color: var(--ink-2); transition: transform 200ms var(--ease-out); }
 .mw-other[open] .mw-caret { transform: rotate(90deg); }
-@media (prefers-reduced-motion: reduce) { .mw-caret { transition: none; } }
+/* motion off (look 6): her "Less motion", or "Follow my phone" with the phone asking for less */
+:root[data-motion="off"] .mw-caret { transition: none; }
 .mw-other-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; }
 .mw-other-list li { display: flex; flex-direction: column; gap: 2px; padding: 12px 0; border-bottom: 1px solid var(--rule); }
 .mw-other-list li:last-child { border-bottom: 0; }

@@ -40,7 +40,7 @@ describe('item 91 (2): the lamps never land on words (look 5.14a)', () => {
   });
   it('at once with motion off, or when a decided attempt reopens settled', () => {
     expect(css).toContain('.settled-open .standing-in .meet-stand-in, .settled-open .standing-in .meet-hud-who { transition: none; }');
-    expect(css).toMatch(/prefers-reduced-motion: reduce\) \{ \.standing-in \.meet-stand-in, \.standing-in \.meet-hud-who \{ transition: none; \} \}/);
+    expect(css).toMatch(/:root\[data-motion=\"off\"\] \.standing-in \.meet-stand-in, :root\[data-motion=\"off\"\] \.standing-in \.meet-hud-who \{ transition: none; \}/);
   });
 });
 

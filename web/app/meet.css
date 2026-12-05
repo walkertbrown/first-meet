@@ -44,15 +44,15 @@
   .b-more dt { font-family: var(--font-display); font-weight: 700; font-stretch: 88%; font-size: 13px; letter-spacing: .09em; text-transform: uppercase; color: var(--ink-2); }
   .b-more dd { margin: 2px 0 0; display: flex; flex-direction: column; gap: 4px; }
 }
-@media (prefers-reduced-motion: reduce) {
-  .board tr.arrive > td, .mini-lamp.lights-in { animation: none; }
-}
+/* motion off (look 6): her "Less motion", or "Follow my phone" with the phone asking for less */
+:root[data-motion="off"] .board tr.arrive > td, :root[data-motion="off"] .mini-lamp.lights-in { animation: none; }
 
 /* ---------- the ticker (5.6) ---------- */
 .ticker { list-style: none; margin: 8px 0 0; padding: 0; border-top: 1px solid var(--rule); }
 .ticker li { display: flex; align-items: center; gap: 12px; min-height: 44px; border-bottom: 1px solid var(--rule); font-family: var(--font-display); font-weight: 600; font-stretch: 75%; font-size: 17px; letter-spacing: .01em; }
 .ticker li:first-child { animation: row-in 260ms var(--ease-out) both; }
-@media (prefers-reduced-motion: reduce) { .ticker li:first-child { animation: none; } }
+/* motion off (look 6): her "Less motion", or "Follow my phone" with the phone asking for less */
+:root[data-motion="off"] .ticker li:first-child { animation: none; }
 
 /* ---------- the host desk (look 5.12): a 1920 x 1080 canvas, scaled ---------- */
 .desk-box { position: relative; width: 100%; aspect-ratio: 16 / 9; overflow: hidden; background: var(--stage); }
@@ -92,9 +92,8 @@
 .roll-name { font-family: var(--font-display); font-weight: 700; font-stretch: 75%; font-size: 40px; line-height: 48px; }
 .roll-age { font-size: 28px; color: var(--stage-ink-2); }
 .roll-total { font-weight: 800; font-stretch: 105%; font-size: 40px; }
-@media (prefers-reduced-motion: reduce) {
-  .desk-card, .desk-card.leaving, .desk-said { animation-duration: 1ms; }
-}
+/* motion off (look 6): her "Less motion", or "Follow my phone" with the phone asking for less */
+:root[data-motion="off"] .desk-card, :root[data-motion="off"] .desk-card.leaving, :root[data-motion="off"] .desk-said { animation-duration: 1ms; }
 /* the live desk (5.35): Soo's bar just above the band, the keys under it at the bottom right */
 .desk { --band: 96px; }
 .desk:has(.roll-band.two) { --band: 192px; }

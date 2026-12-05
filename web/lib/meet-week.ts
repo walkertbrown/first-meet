@@ -124,7 +124,7 @@ export async function openerViews(db: Db, l: LifterRow): Promise<OpenerView[]> {
       return { lift, division: 'barbell' as const, cap: c.cap, judged: c.judged, choices, picked: a?.weight ?? choices[0], saved: !!a, locked: !!a && a.status !== 'declared' };
     });
   }
-  const { judged, logged } = await trainingSets(db, l.id);
+  const { judged, logged } = await trainingSets(db, l.id, l.carry ? new Date(l.carry.since) : null);
   return LIFTS.map(lift => {
     const { choices, best } = homeWeightChoices(lift, judged, logged, l.homeWeights);
     const a = firstOf(lift);

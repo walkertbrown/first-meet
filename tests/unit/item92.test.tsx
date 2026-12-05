@@ -42,6 +42,6 @@ describe('item 92: "Other hours" opens (look 5.9)', async () => {
     expect(css).toMatch(/\.mw-other \{ margin-top: 4px; \}/);
     expect(css).toMatch(/\.mw-caret \{[^}]*transition: transform 200ms var\(--ease-out\)/);
     expect(css).toMatch(/\.mw-other\[open\] \.mw-caret \{ transform: rotate\(90deg\); \}/);
-    expect(css).toMatch(/prefers-reduced-motion: reduce\) \{ \.mw-caret \{ transition: none; \} \}/);
+    expect(css).toMatch(/:root\[data-motion=\"off\"\] \.mw-caret \{ transition: none; \}/);
   });
 });

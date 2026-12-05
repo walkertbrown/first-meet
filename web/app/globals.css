@@ -86,7 +86,9 @@ html.rot[data-turn="-90"] body { transform: translate(-50%, -50%) rotate(-90deg)
 html.rot-out body { opacity: 0; transition: opacity 120ms var(--ease-out); }
 html.rot-in body { animation: rot-in 200ms var(--ease-out); }
 @keyframes rot-in { from { opacity: 0; } }
-@media (prefers-reduced-motion: reduce) { html.rot-out body { transition: none; } html.rot-in body { animation: none; } }
+/* motion off (look 6): her "Less motion", or "Follow my phone" with the phone asking for less */
+:root[data-motion="off"].rot-out body { transition: none; }
+:root[data-motion="off"].rot-in body { animation: none; }
 html { -webkit-text-size-adjust: 100%; }
 body {
   background: var(--chalk);
@@ -195,7 +197,8 @@ h1, h2, h3, p, ul, ol { margin: 0; }
 .mini-lamp.red { background: var(--lamp-red); box-shadow: 0 0 0 1.5px var(--lamp-bezel), 0 0 6px 1px rgb(var(--lamp-red-glow) / .5); }
 .mini-lamp.pulse { animation: mini-pulse 2400ms var(--ease-in-out) infinite; }
 @keyframes mini-pulse { 0%, 100% { box-shadow: 0 0 0 1.5px var(--lamp-bezel); } 50% { box-shadow: 0 0 0 1.5px #4A4E5A, 0 0 0 3px rgb(255 255 255 / .12); } }
-@media (prefers-reduced-motion: reduce) { .mini-lamp.pulse { animation: none; } }
+/* motion off (look 6): her "Less motion", or "Follow my phone" with the phone asking for less */
+:root[data-motion="off"] .mini-lamp.pulse { animation: none; }
 @keyframes pulse {
   0%, 100% { box-shadow: 0 0 0 5px var(--lamp-bezel), 0 0 0 6px rgb(255 255 255 / .06), inset 0 2px 6px rgb(0 0 0 / .6); }
   50% { box-shadow: 0 0 0 5px #4A4E5A, 0 0 0 6px rgb(255 255 255 / .16), inset 0 2px 6px rgb(0 0 0 / .6); }
@@ -205,15 +208,18 @@ h1, h2, h3, p, ul, ol { margin: 0; }
 [data-early-held] { opacity: .85; }
 
 /* ---------- Motion off (look 6) ---------- */
-@media (prefers-reduced-motion: reduce) {
-  *, *::before, *::after { transition-duration: 0ms !important; animation-duration: 0ms !important; animation-iteration-count: 1 !important; }
-  .lamp.white::after, .lamp.red::after { animation: none; opacity: .75; transform: none; }
-}
+/* Motion off (5.22): data-motion on <html> is always set, by the head script (layout.tsx) and applyPrefs: "off" for
+   her "Less motion", or "Follow my phone" with the phone asking for less (kept up to date when the phone changes);
+   "on" otherwise. Every motion-off rule in every stylesheet is written for :root[data-motion="off"], never the
+   media query, so "Full" is full on any phone and "Less motion" is less on any phone. */
+:root[data-motion="off"] *, :root[data-motion="off"] *::before, :root[data-motion="off"] *::after { transition-duration: 0ms !important; animation-duration: 0ms !important; animation-iteration-count: 1 !important; scroll-behavior: auto !important; }
+:root[data-motion="off"] .lamp.white::after, :root[data-motion="off"] .lamp.red::after { animation: none; opacity: .75; transform: none; }
 
 /* a 200 ms fade (look 5.10's crossfades) */
 .fade-in { animation: fade-in 200ms var(--ease-out); }
 @keyframes fade-in { from { opacity: 0; } to { opacity: 1; } }
-@media (prefers-reduced-motion: reduce) { .fade-in { animation: none; } }
+/* motion off (look 6): her "Less motion", or "Follow my phone" with the phone asking for less */
+:root[data-motion="off"] .fade-in { animation: none; }
 
 /* Banner (look 5.10): referee lights in */
 .banner { position: fixed; z-index: 100; top: calc(12px + var(--sa-t)); left: 12px; right: 12px; max-width: 536px; margin: 0 auto;
@@ -223,7 +229,8 @@ h1, h2, h3, p, ul, ol { margin: 0; }
 .banner-more { display: block; color: var(--ink-2); }
 .banner-after { color: var(--ink-2); }
 @keyframes banner-in { from { transform: translateY(-140%); } to { transform: none; } }
-@media (prefers-reduced-motion: reduce) { .banner { animation: none; } }
+/* motion off (look 6): her "Less motion", or "Follow my phone" with the phone asking for less */
+:root[data-motion="off"] .banner { animation: none; }
 /* A banner is above everything, sheets included (look 5.10, item 92): the page, the scrim, the sheet,
    then the banner, the highest layer the page has. An open sheet's top edge stays under its bottom edge. */
 :root:has(.banner) .bottom-sheet { max-height: calc(var(--vh) - var(--banner-bottom, 24px) - 8px); }

@@ -4,6 +4,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { waitingParts, type HerCheer, type Part } from '@/lib/cheer-words';
 import { keepFocus, useBannerRoom } from '@/components/banner-layer';
+import { lessMotion } from '@/lib/prefs';
 
 export type Corner = { line: Part[]; count: string };
 export type Shown<L> = { kind: 'lights'; b: L; k: number } | { kind: 'cheer'; list: HerCheer[]; k: number };
@@ -129,7 +130,7 @@ export function YourCorner({ corner }: { corner: Corner | null }) {
 export function TotalCheers({ initial }: { initial: Corner | null }) {
   const [revealed, setRevealed] = useState(false);
   useEffect(() => {
-    const off = typeof matchMedia !== 'undefined' && matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const off = lessMotion();
     const t = setTimeout(() => setRevealed(true), off ? 0 : 520);
     return () => clearTimeout(t);
   }, []);

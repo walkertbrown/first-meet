@@ -5,6 +5,7 @@
 // The viewport units and safe areas the layout uses come from --vw, --vh and --sa-*, swapped here.
 import { useEffect, useState } from 'react';
 import { drawnInsets } from './orient';
+import { lessMotion } from '@/lib/prefs';
 
 export type Turn = 0 | 90 | -90;
 
@@ -36,7 +37,7 @@ export function useDrawnTurn(target: Turn, hold: boolean): Turn {
   useEffect(() => {
     if (hold || target === shown) return;
     const root = document.documentElement;
-    const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const reduced = lessMotion();
     if (reduced) { setShown(target); return; }
     root.classList.add('rot-out');
     const t = setTimeout(() => { root.classList.remove('rot-out'); setShown(target); }, SWAP_OUT_MS);

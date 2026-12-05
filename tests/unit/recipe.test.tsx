@@ -3,8 +3,8 @@
 import { describe, expect, it } from 'vitest';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { RecipeCard } from '../../web/components/recipe-card';
-import { RecipeBody } from '../../web/components/recipe-page';
-import { RECIPES, landingRecipe, recipeFor } from '../../web/lib/recipes';
+import { RecipeBody, RecipeComingSoon } from '../../web/components/recipe-page';
+import { BLOCK_WEEKS, RECIPES, landingRecipe, recipeFor, todayRecipe } from '../../web/lib/recipes';
 import type { Recipe } from '../../web/lib/recipes';
 
 const card: Recipe = {
@@ -40,7 +40,10 @@ describe('content/recipes.json', () => {
   it('every card is whole, with a known frame shape and no calories', () => {
     expect(RECIPES.length).toBeGreaterThan(0);
     for (const r of RECIPES) {
-      expect(r.dish && r.hangul && r.video_id && r.video_title && r.vegetarian, `week ${r.week}`).toBeTruthy();
+      expect(r.dish && r.video_id && r.video_title && r.vegetarian, `week ${r.week}`).toBeTruthy();
+      expect(typeof r.hangul).toBe('string');
+      // the Playner's text, with its apostrophes made curly
+      expect(JSON.stringify([r.dish, r.ingredients, r.vegetarian]), `week ${r.week}`).not.toContain("'");
       expect(r.video_id, `week ${r.week}`).toMatch(/^[A-Za-z0-9_-]{11}$/);
       expect(['short', 'wide']).toContain(r.video_shape);
       expect(r.protein_g).toBeGreaterThan(0);
@@ -52,10 +55,44 @@ describe('content/recipes.json', () => {
   it('weeks are numbered 1 up, once each', () => {
     expect(RECIPES.map(r => r.week)).toEqual(RECIPES.map((_, i) => i + 1));
   });
+  it('all 12 weeks are in (piece 19), from playner/recipes.md', () => {
+    expect(RECIPES.map(r => r.week)).toEqual(BLOCK_WEEKS);
+    expect(recipeFor(11)).toMatchObject({ dish: 'Pan-fried tofu with dipping sauce', hangul: '', video_id: 'id5F_5C7WqI', video_shape: 'short' });
+    expect(recipeFor(12)).toMatchObject({ hangul: '된장찌개', video_id: 'ceZUlUAwB94', video_shape: 'wide', serves: 3 });
+  });
+  it('weeks 2, 5 and 7 aren’t Korean dishes, so they have no Hangul; the rest do', () => {
+    for (const r of RECIPES) expect(!!r.hangul, `week ${r.week}`).toBe(![2, 5, 7, 11].includes(r.week));
+  });
   it('week 1 is Soo’s kimchi jjigae, a Short, 20 g a serving for 2', () => {
     expect(recipeFor(1)).toMatchObject({
       dish: 'Kimchi jjigae', hangul: '김치찌개', video_id: 'MhksN_jTEMo', video_shape: 'short', protein_g: 20, serves: 2,
     });
+  });
+});
+
+describe('a card with no Hangul', () => {
+  const plain = { ...card, hangul: '' };
+  it('shows the dish alone, with no empty Korean span, on the page and the card', () => {
+    for (const html of [renderToStaticMarkup(<RecipeBody r={plain} />), renderToStaticMarkup(<RecipeCard r={plain} />)]) {
+      expect(html).toContain('Test dish');
+      expect(html).not.toContain('lang="ko"');
+    }
+  });
+});
+
+describe('a week whose card is late (5.20, ruled Dec 4)', () => {
+  it('its page has its own eyebrow, "coming soon" and a link to week 1, and no other week’s recipe', () => {
+    const html = renderToStaticMarkup(<RecipeComingSoon week={9} />);
+    expect(html).toContain('This week’s recipe · Week 9');
+    expect(html).toContain('This week’s recipe is coming soon.');
+    expect(html).toContain('href="/recipes/1">See week 1’s recipe');
+    expect(html).not.toContain('Kimchi');
+  });
+  it('today’s card is that week’s own card when it’s in', () => {
+    expect(todayRecipe(4)).toEqual({ recipe: recipeFor(4), comingSoon: false });
+  });
+  it('today’s card for a week with no card is week 1’s, marked coming soon', () => {
+    expect(todayRecipe(13)).toEqual({ recipe: recipeFor(1), comingSoon: true });
   });
 });
 

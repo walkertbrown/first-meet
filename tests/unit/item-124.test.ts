@@ -29,7 +29,7 @@ describe('CT-ITEM-124', () => {
   });
   it('with motion off the rep counter has no tick (look 5.14b)', () => {
     const css = src('web/app/stage.css');
-    const at = css.indexOf('@media (prefers-reduced-motion: reduce) { .stage .meet-reps { animation: none; } }');
+    const at = css.indexOf(':root[data-motion="off"] .stage .meet-reps { animation: none; }');
     expect(at).toBeGreaterThan(css.indexOf('.meet-reps { white-space: nowrap;'));
     expect(css).not.toContain('.meet-hud-right .meet-reps { animation: none; }');
   });

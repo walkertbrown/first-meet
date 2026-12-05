@@ -41,7 +41,7 @@ describe('the weight line', () => {
     expect(css).toContain('.weightline { max-width: 560px; width: 100%; margin: 0 auto; text-wrap: balance; text-align: center; font-size: 17px; line-height: 25px; color: var(--stage-ink);');
     expect(css).toContain('animation: tw-in 200ms var(--ease-out); transition: opacity 160ms var(--ease-out); }');
     expect(css).toContain('.weightline.out { opacity: 0; }');
-    expect(css).toContain('@media (prefers-reduced-motion: reduce) { .weightline { animation: none; transition: none; } }');
+    expect(css).toContain(':root[data-motion="off"] .weightline { animation: none; transition: none; }');
     expect(css).not.toMatch(/\.weightline[^}]*(--no-|--red|font-weight: [6-9])/);
   });
 });

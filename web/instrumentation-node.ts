@@ -5,6 +5,7 @@ import { db } from '@/db';
 import { budgetsFromEnv, startDispatcher } from '@/lib/dispatcher';
 import { dayLimit, startMailer } from '@/lib/email';
 import { hasR2, r2 } from '@/lib/r2';
+import { startReminders } from '@/lib/reminders';
 import { botOn, startRefereeBot, testAnswersAllowed } from '@/lib/referee/bot';
 
 export function start() {
@@ -17,6 +18,8 @@ export function start() {
   // Email (plan 2): with no RESEND_API_KEY it logs each one instead (MAILER=off stops it)
   if (process.env.MAILER !== 'off') {
     startMailer(db());
+    // piece 20's reminders (phase 8): queued each minute, sent by the mailer after everything else
+    if (process.env.REMINDERS !== 'off') startReminders(db());
     console.log(JSON.stringify({ msg: 'mailer started', resend: !!process.env.RESEND_API_KEY, day_limit: dayLimit() }));
   }
   if (!process.env.RENDER_API_KEY || !process.env.JUDGE_WORKFLOW_SLUG) return;

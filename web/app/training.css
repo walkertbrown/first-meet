@@ -124,7 +124,8 @@
 .rep-mark.up { box-shadow: none; }
 .rep-mark.up::after { height: 24px; background: var(--ink); }
 @keyframes mark-rise { from { transform: scaleY(0); } to { transform: scaleY(1); } }
-@media (prefers-reduced-motion: reduce) { .rep-mark::after { animation: none; } }
+/* motion off (look 6): her "Less motion", or "Follow my phone" with the phone asking for less */
+:root[data-motion="off"] .rep-mark::after { animation: none; }
 /* the reason card for the first red (as the meet's) */
 .jset-why { margin-top: 16px; border-radius: 4px; background: var(--surface); box-shadow: 0 0 0 1px var(--rule), inset 5px 0 0 var(--lamp-red); padding: 12px 14px 12px 20px; }
 .jset-why b { display: block; font-family: var(--font-display); font-weight: 800; font-stretch: 110%; font-size: 14px; line-height: 18px; letter-spacing: .1em; text-transform: uppercase; color: var(--no-text); margin-bottom: 2px; }

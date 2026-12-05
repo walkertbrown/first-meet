@@ -8,6 +8,7 @@
 import { and, asc, desc, eq, isNull, sql } from 'drizzle-orm';
 import type { Db } from '@/db';
 import { checkouts, events, flights, lifters, meets, type Division, type HomeWeight } from '@/db/schema';
+import { carryFor, dropOpenSessions } from '@/lib/carry';
 import { newCornerToken } from '@/lib/demo';
 import { easternDay } from '@/lib/next-block';
 import { readSigned, signValue } from '@/lib/session';
@@ -332,8 +333,14 @@ export async function activateCheckout(
     if (existing) {
       alreadyIn = existing.paidMeetIds.includes(meet.id) || (!!existing.seasonPassUntil && existing.seasonPassUntil >= meetDay);
       if (!alreadyIn) {
+        // 5.32: a lifter coming back from a block carries her weights and caps over
+        const next = !!existing.meetId && existing.meetId !== meet.id && !!existing.blockStart;
+        const carry = next ? await carryFor(tx, existing, now) : existing.carry;
+        if (next) await dropOpenSessions(tx, existing.id);
         const flightId = await placeInFlight(tx, meet.id, existing.division, blockStart);
         await tx.update(lifters).set({
+          carry, ...(next ? { homeMeetWeights: null } : {}),
+          ...(existing.id === p.id ? { joinEmail: null, joinMeetId: null } : {}),
           ...(c.plan === 'season' ? { seasonPassUntil: yearAfter(now) } : {}),
           paidMeetIds: c.plan === 'block' ? sql`array_append(${lifters.paidMeetIds}, ${meet.id}::uuid)` : existing.paidMeetIds,
           meetId: meet.id, flightId, blockStart,

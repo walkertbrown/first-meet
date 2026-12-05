@@ -1,5 +1,5 @@
 {
-  "$comment": "Plan 5.20: the weekly recipe cards, written by The Playner in playner/recipes.md and pasted here as given. Weeks 2-12 come before phase 8.",
+  "$comment": "Plan 5.20: the weekly recipe cards, written by The Playner in playner/recipes.md and pasted here as given (all 12 weeks, Dec 4). Straight apostrophes in the dish, ingredients and vegetarian line are made curly; hangul is empty for a dish that isn't Korean.",
   "weeks": [
     {
       "week": 1,
@@ -19,6 +19,264 @@
         "2 scallions"
       ],
       "vegetarian": "It’s already vegan, the way Soo makes it: she uses vegan kimchi, and olive oil in place of pork belly."
+    },
+    {
+      "week": 2,
+      "dish": "Tofu scramble",
+      "hangul": "",
+      "video_id": "3O4djfyIfPk",
+      "video_title": "How I get all the PROTEIN I need on a VEGAN diet!",
+      "video_shape": "short",
+      "protein_g": 24,
+      "serves": 2,
+      "ingredients": [
+        "1 block organic soft tofu (14 oz / 396 g)",
+        "1 tbsp coconut oil",
+        "1/2 cup shelled edamame, frozen (75 g)",
+        "2 tbsp hemp seeds (20 g)",
+        "2 tbsp nutritional yeast",
+        "1 tbsp coconut aminos",
+        "1/2 tsp garlic powder",
+        "1/4 tsp black pepper",
+        "1 pinch black salt (kala namak)",
+        "1/2 cup frozen chopped scallion and jalapeño",
+        "1 tbsp roasted sesame seeds",
+        "vegan kimchi, to serve (about 100 g)"
+      ],
+      "vegetarian": "It’s already vegan, the way Soo makes it: the protein is tofu, edamame, hemp seeds and nutritional yeast, and black salt gives it the eggy taste."
+    },
+    {
+      "week": 3,
+      "dish": "Samgyeopsal ssam",
+      "hangul": "삼겹살 쌈",
+      "video_id": "elIQpnYY6yA",
+      "video_title": "14 Years VEGAN, First Time Eating Korean BBQ at home (pork) #recipe | PART 1",
+      "video_shape": "short",
+      "protein_g": 29,
+      "serves": 2,
+      "ingredients": [
+        "1 lb thin-sliced pork belly (454 g)",
+        "2 tbsp doenjang (soybean paste)",
+        "1/2 tsp garlic powder",
+        "2 tbsp sesame oil (1 for the ssamjang, 1 for dipping)",
+        "1 tbsp sesame seeds",
+        "1 tsp Yondu",
+        "1 pinch salt, for dipping",
+        "1 head green leaf lettuce (about 150 g)",
+        "10 sesame (perilla) leaves",
+        "4 Korean green chili peppers (gochu)",
+        "8 cloves raw garlic",
+        "2 bowls cooked short-grain rice (about 420 g)",
+        "scallion kimchi (pa kimchi), to wrap with"
+      ],
+      "vegetarian": "Swap the pork belly for a block of firm tofu sliced thin and pan-fried until golden; her ssamjang is already the vegan one she made for 14 years, so use a vegan kimchi."
+    },
+    {
+      "week": 4,
+      "dish": "Kimchi mandu",
+      "hangul": "김치만두",
+      "video_id": "87nKuzx2fpc",
+      "video_title": "🧑🏻‍🍳 RECIPE MUKBANG •  Korean Dumpling MANDU • Athletic Greens",
+      "video_shape": "wide",
+      "protein_g": 28,
+      "serves": 4,
+      "ingredients": [
+        "2 blocks firm tofu (14 oz / 396 g each)",
+        "2 cups sour vegan kimchi, chopped fine (about 300 g)",
+        "1 bunch chives, chopped (about 50 g)",
+        "1 tbsp sesame seeds",
+        "1 tsp garlic powder",
+        "1 tbsp sesame oil",
+        "1 tbsp Yondu",
+        "1 pack king-size dumpling wrappers (wang mandu pi), about 24",
+        "water, to seal and to boil"
+      ],
+      "vegetarian": "It’s already vegan, the way Soo makes it, with vegan kimchi and tofu; some dumpling wrappers contain egg, so check the pack if that matters to you."
+    },
+    {
+      "week": 5,
+      "dish": "Soy-sauce spaghetti with tempeh",
+      "hangul": "",
+      "video_id": "eaIwat49e4k",
+      "video_title": "ASIA on every dish!",
+      "video_shape": "short",
+      "protein_g": 31,
+      "serves": 3,
+      "ingredients": [
+        "8 oz whole grain spaghetti (227 g)",
+        "1 package tempeh, sliced (8 oz / 227 g)",
+        "3 tbsp tamari",
+        "1 red bell pepper, sliced",
+        "1 carrot, cut in thin strips with a peeler",
+        "1 cup green beans, cut (about 100 g)",
+        "1 tbsp agave",
+        "1/4 tsp black pepper",
+        "1/2 tsp garlic powder",
+        "1 tbsp sesame oil",
+        "1 tbsp sesame seeds",
+        "1 handful cilantro",
+        "Sriracha, to taste"
+      ],
+      "vegetarian": "It’s already vegan, the way Soo makes it: the protein is tempeh and whole grain pasta."
+    },
+    {
+      "week": 6,
+      "dish": "Seasoned soft tofu",
+      "hangul": "양념 순두부",
+      "video_id": "9cJ1WQl-VeU",
+      "video_title": "[Cooking Mukbang] Easiest tofu recipe *only 3 ingredients | Vegan soon tofu soup ( 양념 순두부) AG1 🥰",
+      "video_shape": "wide",
+      "protein_g": 36,
+      "serves": 1,
+      "ingredients": [
+        "1 block soft tofu (14 oz / 396 g)",
+        "water, just to cover",
+        "3 tbsp soy sauce",
+        "1 tbsp sesame seeds",
+        "2 scallions, or a handful of cilantro",
+        "1 tsp sesame oil",
+        "1 tsp Yondu",
+        "1 tsp garlic paste",
+        "1 tsp chili oil",
+        "vegan kimchi, to serve (about 100 g)"
+      ],
+      "vegetarian": "It’s already vegan, the way Soo makes it, with vegan kimchi on the side."
+    },
+    {
+      "week": 7,
+      "dish": "BBQ tofu and green beans",
+      "hangul": "",
+      "video_id": "P8ZFQ5qd1nw",
+      "video_title": "ASIAN BBQ TOFU & STRINGBEANS • Mukbang & Recipe",
+      "video_shape": "wide",
+      "protein_g": 20,
+      "serves": 2,
+      "ingredients": [
+        "1 lb green beans, trimmed (454 g)",
+        "1/4 cup water",
+        "1 tbsp oil",
+        "1 package pressed tofu cutlets, sliced thin (8 oz / 227 g)",
+        "1 tbsp minced garlic",
+        "1/4 tsp black pepper",
+        "3 tbsp barbecue sauce",
+        "1 tbsp vegetarian mushroom oyster sauce",
+        "1 tsp gochugaru (Korean hot pepper flakes)",
+        "1/2 tsp sesame oil",
+        "2 scallions, chopped",
+        "1 tbsp sesame seeds"
+      ],
+      "vegetarian": "It’s already vegetarian, the way Soo makes it: the tofu is the protein, and she uses a vegetarian mushroom oyster sauce in place of the oyster kind."
+    },
+    {
+      "week": 8,
+      "dish": "Dubu kimchi",
+      "hangul": "두부김치",
+      "video_id": "mQ87pli_FjQ",
+      "video_title": "TOFU AND KIMCHI • VEGAN • Mukbang & Recipe",
+      "video_shape": "wide",
+      "protein_g": 27,
+      "serves": 3,
+      "ingredients": [
+        "2 blocks organic firm tofu (14 oz / 396 g each)",
+        "1 tsp olive oil, wiped on the pan",
+        "2 cups sour vegan kimchi (about 300 g)",
+        "2 tbsp low-sodium tamari",
+        "1 tbsp any sweetener",
+        "1/2 tsp gochugaru",
+        "1 tbsp sesame seeds"
+      ],
+      "vegetarian": "It’s already vegan, the way Soo makes it: her mother-in-law’s kimchi is vegan, and she sweetens the dip with a bee-free honey."
+    },
+    {
+      "week": 9,
+      "dish": "Mapo tofu",
+      "hangul": "마파두부",
+      "video_id": "ByJMRh4K4vs",
+      "video_title": "INSTANT MAPO TOFU • Mukbang & Recipe",
+      "video_shape": "wide",
+      "protein_g": 28,
+      "serves": 2,
+      "ingredients": [
+        "2 pouches House Foods Mabo Tofu sauce, hot",
+        "2 tbsp water, in place of oil",
+        "1 bag precut broccoli florets (12 oz / 340 g)",
+        "1 block organic tofu, cut in small cubes (14 oz / 396 g)",
+        "1 tbsp sesame seeds",
+        "2 bowls cooked rice, with a little barley (about 300 g)",
+        "her mother-in-law’s kimchi, to serve (about 100 g)"
+      ],
+      "vegetarian": "It’s vegetarian the way Soo makes it, with broccoli in place of the ground meat the box asks for; she reads the sauce as vegan, but check the box."
+    },
+    {
+      "week": 10,
+      "dish": "Tofu kimchi salad",
+      "hangul": "두부김치 샐러드",
+      "video_id": "F7GtpRZSf7I",
+      "video_title": "TOFU KIMCHI SALAD Mukbang & Recipe (두부김치 샐러드)",
+      "video_shape": "wide",
+      "protein_g": 23,
+      "serves": 2,
+      "ingredients": [
+        "1 large head romaine lettuce, cut (about 300 g)",
+        "1 block firm tofu, cut in small cubes (14 oz / 396 g)",
+        "1 cup sour vegan kimchi, cut bite-size (about 150 g)",
+        "2 tbsp pine nuts",
+        "1 tbsp sesame seeds",
+        "For the dressing: 1 tsp white miso",
+        "1 tsp soy sauce",
+        "juice of half an orange",
+        "1 tsp coconut nectar",
+        "1/4 tsp garlic powder"
+      ],
+      "vegetarian": "It’s already vegan, the way Soo makes it: the protein is raw tofu, and she uses her mother-in-law’s vegan kimchi."
+    },
+    {
+      "week": 11,
+      "dish": "Pan-fried tofu with dipping sauce",
+      "hangul": "",
+      "video_id": "id5F_5C7WqI",
+      "video_title": "Cooking TOFU isn't that hard!",
+      "video_shape": "short",
+      "protein_g": 21,
+      "serves": 2,
+      "ingredients": [
+        "1 block organic extra-firm tofu (14 oz / 397 g), cut into slabs",
+        "1 tbsp coconut oil (or any oil)",
+        "For the dipping sauce: 2 tbsp liquid aminos (or soy sauce)",
+        "1 tbsp maple syrup",
+        "1 tsp toasted sesame oil",
+        "1 tbsp sesame seeds",
+        "1 green chili pepper, sliced thin"
+      ],
+      "vegetarian": "It’s already vegan, the way Soo makes it: the protein is the tofu."
+    },
+    {
+      "week": 12,
+      "dish": "Doenjang jjigae with multigrain bean rice",
+      "hangul": "된장찌개",
+      "video_id": "ceZUlUAwB94",
+      "video_title": "Back in My Korean Kitchen Again.. 🥰 Korean Table (밥상)",
+      "video_shape": "wide",
+      "protein_g": 21,
+      "serves": 3,
+      "ingredients": [
+        "For the rice (makes 4 bowls: 3 tonight, 1 for tomorrow): 1/2 cup medium-grain white rice",
+        "1 cup sweet brown rice",
+        "1/4 cup dry soybeans",
+        "1/4 cup dry black beans",
+        "1/4 cup farro",
+        "2 tbsp amaranth",
+        "For the stew: 1/2 block firm tofu (7 oz / 198 g), cubed",
+        "2 white mushrooms",
+        "1 onion",
+        "1/2 zucchini, bite size",
+        "2 tbsp doenjang (Korean soybean paste)",
+        "1 tsp garlic puree",
+        "1 tsp Yondu",
+        "Water: fill the pot halfway, then top it up to thin the paste",
+        "To finish: 1/2 tsp gochugaru (or sliced jalapeño or cheongyang chili)"
+      ],
+      "vegetarian": "It’s already vegan, the way Soo makes it: she says so in the video, and the protein is the tofu and the beans in the rice."
     }
   ]
 }
