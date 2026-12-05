@@ -170,6 +170,7 @@
 .ops-row dt { font-size: 15px; line-height: 22px; color: var(--ink-2); }
 .ops-row dd { margin: 0; font-weight: 800; font-stretch: 105%; font-size: 20px; line-height: 24px; text-align: right; white-space: nowrap; }
 .ops-row dd.ops-over { color: var(--no-text); font-weight: 700; }
+.ops-row.ops-line dd { font-weight: 400; font-stretch: 100%; font-size: 17px; line-height: 25px; text-align: left; white-space: normal; color: var(--ink); }
 .ops-errors { grid-column: 1 / -1; }
 .ops-choice { display: flex; flex-direction: column; gap: 12px; }
 .ops-choice fieldset { margin: 0; padding: 0; border: 0; display: flex; flex-direction: column; }

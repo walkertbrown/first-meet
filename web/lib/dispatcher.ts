@@ -74,6 +74,8 @@ export type TickResult = {
   clipStarted: string[]; clipExpired: string[];
   /** referee jobs whose `referee_frames` run started */
   framesStarted: string[];
+  /** B: close calls let through this tick, three whites, `no_referee` */
+  letThrough?: string[];
   blockedBy?: 'run_starts' | 'cpu' | 'workers_max' | 'backoff';
 };
 
@@ -94,6 +96,8 @@ export async function tick(db: Db, runner: Runner, budgets: Budgets, now = () =>
     out.requeued = leases.requeued;
     out.closeCalls = leases.closeCalls;
     out.clipExpired = await expireClipLeases(txDb);
+    // B (3.4d step 11 item 9): close calls made in this transaction, or left from before, get three whites
+    out.letThrough = await (await import('@/lib/referee/no-referee')).letThroughWaiting(txDb);
 
     // No longer alive: seen more than 60 s ago while holding nothing (3.9 step 4).
     await tx.execute(sql`

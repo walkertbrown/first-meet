@@ -3,7 +3,7 @@
 import type { VoidWhy } from '@/lib/judge/bar-caller';
 import type { LampState } from '@/components/lamps';
 import { REASON_EYEBROW, reasonEyebrow, reasonSentence, spotSentence, type ReasonCode } from '@/lib/reason-words';
-import { refereeWords, UNAVAILABLE_SMALL } from '@/lib/referee/words';
+import { NO_REFEREE_SMALL, refereeWords, UNAVAILABLE_SMALL } from '@/lib/referee/words';
 import { keep, midnight } from '@/lib/own-time';
 
 export const MEET_WORDS = {
@@ -69,6 +69,8 @@ export type MeetResult = {
   title: 'Good lift' | 'No lift' | 'Close call' | 'To a referee' | 'To the referee bot';
   /** Every Barbell bench (3.4b): "To a referee" or "To the referee bot". */
   bench?: boolean;
+  /** B (3.4d step 11 item 9): let through with no referee. On the stage its Small sits under the lamps, not in the panel (look 5.14f). */
+  noReferee?: boolean;
   body?: string;
   small?: string;
   reason?: { eyebrow: string; text: string };
@@ -104,6 +106,8 @@ export function meetResult(a: { call: 'white' | 'red' | 'close' | null; lights: 
     // 5.34 (#home-press A): the Home overhead press has its own good-lift sentence
     const body = a.reps_declared ? (lift === 'bench' ? HOME_PRESS_WHITE : `All ${a.reps_declared} reps counted. A referee would pass that.`) : (WHITE_SENTENCE[lift] ?? WHITE_SENTENCE.squat);
     // 3.4d step 7: the referee bot couldn't run, so three whites with an honest line
+    // B: nothing waits for a referee, so a close call or bench counts, and says so (3.4d step 11 item 9)
+    if (a.reason === 'no_referee') return { title: 'Good lift', body, small: NO_REFEREE_SMALL, noReferee: true, lamps };
     return { title: 'Good lift', body, small: a.reason === 'referee_unavailable' ? UNAVAILABLE_SMALL : split, lamps };
   }
   const code = (a.reason && a.reason in REASON_EYEBROW ? a.reason : 'depth') as ReasonCode;

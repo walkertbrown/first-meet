@@ -43,9 +43,12 @@ test('Play runs the 90 seconds through every chapter to the end actions', async 
   await expect(page.locator('.ticker li').first()).toBeVisible();
 
   await page.clock.runFor(23_000);
-  await expect(page.locator('.scene')).toContainText('The referee bot is looking at this one');
-  await page.clock.runFor(6_000);
-  await expect(page.locator('.scene')).toContainText('2 white lights and 1 red: good lift.');
+  // B (3.4d step 11 item 9, 5.4): the close call pulses with "Too close to call", then three whites and the line
+  await expect(page.locator('.scene')).toContainText('Too close to call');
+  await expect(page.locator('.scene')).not.toContainText('referee bot');
+  await page.clock.runFor(7_000);
+  await expect(page.locator('.scene')).toContainText('No referee checked this one, so it counts.');
+  await expect(page.locator('.scene').getByRole('img', { name: 'Referee lights: three white lights, good lift' })).toBeVisible();
 
   await page.clock.runFor(50_000);
   await expect(page.locator('.replay-time')).toHaveText('1:30 / 1:30');

@@ -127,7 +127,8 @@ export async function changeLights(db: Db, attemptId: string, refereeId: string,
   const c = await closeCall(db, attemptId);
   if (!c || c.meetKind === 'demo') return { status: 404 as const, error: 'no such attempt' };
   const m = c.a.measures as Record<string, unknown> | null;
-  if (c.a.status !== 'judged' || !m?.referee_bot) return { status: 409 as const, error: 'not the referee bot’s lights' };
+  // the bot's lights, or B's three whites (3.4d step 11 item 9)
+  if (c.a.status !== 'judged' || !(m?.referee_bot || m?.no_referee)) return { status: 409 as const, error: 'not the referee bot’s lights' };
   const [meet] = await db.select({ status: meets.status }).from(meets).where(eq(meets.id, c.a.meetId));
   if (meet?.status === 'final') return { status: 409 as const, error: 'the board is final' };
   const v = checkLights(input, c.a.repsDeclared);
@@ -140,7 +141,7 @@ export async function changeLights(db: Db, attemptId: string, refereeId: string,
       then jsonb_set(${was}, '{spot_check,replaced}', to_jsonb(${new Date().toISOString()}::text)) else ${was} end)`;
     const [u] = await tx.update(attempts).set({
       call, lights, reason, refereeId,
-      measures: sql`(${marked} - 'light_reasons' - 'red_rep' - 'referee_unavailable') || ${JSON.stringify({ referee_changed: true, ...(anyRed ? { light_reasons: reasons } : {}), ...(home && anyRed ? { red_rep: input.rep } : {}) })}::jsonb`,
+      measures: sql`(${marked} - 'light_reasons' - 'red_rep' - 'referee_unavailable' - 'no_referee') || ${JSON.stringify({ referee_changed: true, ...(anyRed ? { light_reasons: reasons } : {}), ...(home && anyRed ? { red_rep: input.rep } : {}) })}::jsonb`,
     }).where(and(eq(attempts.id, attemptId), eq(attempts.status, 'judged'))).returning();
     if (!u) return null;
     await tx.insert(reviews).values({ attemptId, refereeId, lights, reason: reason ?? attemptReason(lights, reasons), note: input.note?.slice(0, 500) ?? null, kind: 'close_call' });

@@ -12,6 +12,11 @@ import { attemptUploaded } from '../../web/lib/uploads';
 import samples from '../../content/samples/samples.json';
 import { freshDb, MemStore, seed, URL_ } from './setup';
 
+// B (3.4d step 11 item 9, CT-ITEM-123): with the bot off, a close call is let through at once:
+// three whites, reason no_referee, and the judge's own reason kept in measures.close_reason
+const LET = (close_reason: string, measures: Record<string, unknown> = {}) =>
+  ({ status: 'judged', call: 'white', reason: 'no_referee', lights: ['white', 'white', 'white'], measures: { no_referee: true, close_reason, ...measures } });
+
 type Raw = { w: number; h: number; duration: number; frames: Frame[] };
 const racked: Raw = JSON.parse(readFileSync(join(__dirname, '../clips/poses/racked-squats-side.json'), 'utf8'));
 const v0 = judgeClip(racked.frames, racked, 'squat');
@@ -69,7 +74,7 @@ describe.skipIf(!URL_)('the judge queue', () => {
     await takePoses(db, store, { attempt_id: id, worker_id: w, pass: 1, ...dims, frames: racked.frames });
     await takePoses(db, store, { attempt_id: id, worker_id: w, pass: 2, ...dims, frames: racked.frames });
     const [a] = await db.select().from(attempts).where(eq(attempts.id, id));
-    expect(a).toMatchObject({ status: 'close_call', call: 'close', reason: 'command_times', lights: null });
+    expect(a).toMatchObject(LET('command_times'));
   });
 
   it('a command time past the longest clip: a close call at once, with no judge run and no long lease', async () => {
@@ -77,7 +82,7 @@ describe.skipIf(!URL_)('the judge queue', () => {
     const up = await markUploaded(db, store, id, { loaded: 0, squat: 1800, rack: 1e12 });
     expect(up.status).toBe(200);
     const [a] = await db.select().from(attempts).where(eq(attempts.id, id));
-    expect(a).toMatchObject({ status: 'close_call', call: 'close', reason: 'command_times', lights: null, measures: { command_times: 'outside_clip' } });
+    expect(a).toMatchObject(LET('command_times', { command_times: 'outside_clip' }));
     expect(await db.select().from(judgeQueue).where(eq(judgeQueue.attemptId, id))).toHaveLength(0);
     // and the lease never runs past the longest clip, whatever the times say
     expect(clipSecondsOf({ loaded: 0, squat: 1e12 })).toBe(91.5);
@@ -124,7 +129,7 @@ describe.skipIf(!URL_)('the judge queue', () => {
       const server = serverOf(tr.pts);
       expect(await takeBar(db, store, { attempt_id: id, worker_id: w, ...dims, path: server, commit: 'abc1234' })).toEqual({ status: 200, call: 'close' });
       const [a] = await db.select().from(attempts).where(eq(attempts.id, id));
-      expect(a).toMatchObject({ status: 'close_call', reason: 'bench_referee', barKey: `bar/${id}.json`, barServerKey: `bar/${id}-server.json` });
+      expect(a).toMatchObject({ ...LET('bench_referee'), barKey: `bar/${id}.json`, barServerKey: `bar/${id}-server.json` });
       // measured on the phone's path, not the server's
       const phonePts = tr.pts.map(([t, x, y, sc]) => [t, x, y, sc < 0.4 ? 0 : sc]);
       expect(store.objects.get(`bar/${id}.json`)).toMatchObject({ source: 'phone', cadence: 'frame', path: phonePts, stuck: [], sent: sent(tr.pts) });
@@ -145,7 +150,7 @@ describe.skipIf(!URL_)('the judge queue', () => {
       await claimNext(db, store, w);
       expect(await takeBar(db, store, { attempt_id: id, worker_id: w, ...dims, path: tr.pts })).toEqual({ status: 200, call: 'close' });
       const [a] = await db.select().from(attempts).where(eq(attempts.id, id));
-      expect(a).toMatchObject({ reason: 'bench_referee', barKey: `bar/${id}-server.json`, barServerKey: `bar/${id}-server.json`, shadowLights: null });
+      expect(a).toMatchObject({ ...LET('bench_referee'), barKey: `bar/${id}-server.json`, barServerKey: `bar/${id}-server.json`, shadowLights: null });
       expect(a.measures).toMatchObject({ bar_path: 'none', bar_path_problem: 'missing', bar_cadence: 'refresh' });
       expect((a.measures as Record<string, unknown>).pause_s).toBeUndefined();
       expect(store.objects.get(`bar/${id}.json`)).toMatchObject({ sent: null, cadence: 'refresh' });
@@ -209,7 +214,7 @@ describe.skipIf(!URL_)('the judge queue', () => {
       expect(await takeBar(db, store, { ...post!, worker_id: 'w-other' })).toMatchObject({ status: 409 });
       expect(await takeBar(db, store, post!)).toEqual({ status: 200, call: 'close' });
       const [a] = await db.select().from(attempts).where(eq(attempts.id, id));
-      expect(a).toMatchObject({ status: 'close_call', call: 'close', reason: 'bench_referee', lights: null, barKey: `bar/${id}-server.json`, shadowLights: null });
+      expect(a).toMatchObject({ ...LET('bench_referee'), barKey: `bar/${id}-server.json`, shadowLights: null });
       expect(a.measures).toMatchObject({ bar_path: 'none', commit: 'abc1234', stuck: [] });
       expect(store.objects.get(`bar/${id}-server.json`)).toMatchObject({ source: 'server', tap, path: tr.pts, stuck: [] });
       expect(await db.select().from(judgeQueue).where(eq(judgeQueue.attemptId, id))).toHaveLength(0);
@@ -251,7 +256,7 @@ describe.skipIf(!URL_)('the judge queue', () => {
       await claimNext(db, store, w);
       await takeBar(db, store, { attempt_id: id, worker_id: w, ...dims, path: tr.pts });
       const [a] = await db.select().from(attempts).where(eq(attempts.id, id));
-      expect(a).toMatchObject({ status: 'close_call', reason: 'command_times', shadowLights: null, measures: { command_times: 'out_of_order' } });
+      expect(a).toMatchObject({ ...LET('command_times', { command_times: 'out_of_order' }), shadowLights: null });
     });
 
     it('no plate_tap: nothing to follow, so straight to a referee with no worker run', async () => {
@@ -260,7 +265,7 @@ describe.skipIf(!URL_)('the judge queue', () => {
       delete noTap.plate_tap;
       await markUploaded(db, store, id, noTap);
       const [a] = await db.select().from(attempts).where(eq(attempts.id, id));
-      expect(a).toMatchObject({ status: 'close_call', call: 'close', reason: 'bench_referee', measures: { plate_tap: 'missing' } });
+      expect(a).toMatchObject(LET('bench_referee', { plate_tap: 'missing' }));
       expect(await db.select().from(judgeQueue).where(eq(judgeQueue.attemptId, id))).toHaveLength(0);
     });
 
@@ -274,8 +279,8 @@ describe.skipIf(!URL_)('the judge queue', () => {
       await takePoses(db, store, { attempt_id: id, worker_id: w, pass: 1, ...d, frames: racked.frames });
       await takePoses(db, store, { attempt_id: id, worker_id: w, pass: 2, ...d, frames: racked.frames });
       const [a] = await db.select().from(attempts).where(eq(attempts.id, id));
-      expect(a).toMatchObject({ status: 'close_call', call: 'close', lights: null });
-      expect(['bench_referee', 'visibility', 'command_times', 'judge_unavailable']).toContain(a.reason);
+      expect(a).toMatchObject({ status: 'judged', call: 'white', reason: 'no_referee', lights: ['white', 'white', 'white'] });
+      expect(['bench_referee', 'visibility', 'command_times', 'judge_unavailable']).toContain((a.measures as { close_reason: string }).close_reason);
     });
 
     it('parseBar refuses a path that is not [t, x, y, score] points', () => {
@@ -295,7 +300,7 @@ describe.skipIf(!URL_)('the judge queue', () => {
     expect(await workerFailed(db, bad, 'w-someone-else', 'no')).toBe(false);
     expect(await workerFailed(db, bad, w, 'InvalidDataError: no frames')).toBe(true);
     const [cc] = await db.select().from(attempts).where(eq(attempts.id, bad));
-    expect(cc).toMatchObject({ status: 'close_call', call: 'close', reason: 'judge_unavailable', lights: null });
+    expect(cc).toMatchObject(LET('judge_unavailable'));
     const [ev] = await db.select().from(events).where(sql`${events.kind} = 'close_call' and ${events.attemptId} = ${bad}`);
     expect(ev.detail).toMatchObject({ reason: 'judge_unavailable', why: 'InvalidDataError: no frames', worker_id: w });
     // saying it twice changes nothing, and the same worker goes on to the next

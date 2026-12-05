@@ -26,7 +26,7 @@ export default async function Page() {
   const budgets = budgetsFromEnv();
   const n = await opsNumbers(db(), budgets);
   const bot = await botOps(db());
-  const sections = [...opsSections(n, budgets), { eyebrow: 'REFEREE BOT', rows: botRows(bot) }];
+  const sections = [...opsSections(n, budgets, bot.on), { eyebrow: 'REFEREE BOT', rows: botRows(bot) }];
   const botLine = notRunningLine(bot);
   // The Playner, Nov 28: at the day's limit, say so, with the count not sent
   const mailLine = await emailLimitLine(db());
@@ -59,7 +59,10 @@ export default async function Page() {
             <section key={s.eyebrow} className="ops-section" aria-labelledby={`ops-${s.eyebrow.replace(/\W+/g, '-')}`}>
               <h2 className="eyebrow" id={`ops-${s.eyebrow.replace(/\W+/g, '-')}`}>{s.eyebrow}</h2>
               <dl>
-                {s.rows.map(r => (
+                {s.rows.map(r => r.line ? (
+                  // B: Body in --ink, no badge and no colour (look 5.14f)
+                  <div key={r.label} className="ops-row ops-line"><dd className="body">{r.label}</dd></div>
+                ) : (
                   <div key={r.label} className="ops-row">
                     <dt>{r.label}</dt>
                     <dd className={r.over ? 'num ops-over' : 'num'}>{r.value}{r.over ? ' over' : null}</dd>

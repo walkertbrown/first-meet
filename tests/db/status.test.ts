@@ -12,15 +12,17 @@ describe.skipIf(!URL_)('platformStatus', () => {
   afterAll(async () => drop?.());
 
   it('three rows; recording turns to trouble past 5% failed, with at least 3', async () => {
-    let s = await platformStatus(db);
+    // B (3.4d step 11 item 9): with the bot off, no "Referee bot" row
+    expect((await platformStatus(db)).rows.map(r => r.label)).toEqual(['Lifting and recording', 'Judging']);
+    let s = await platformStatus(db, undefined, true);
     expect(s.rows.map(r => r.label)).toEqual(['Lifting and recording', 'Judging', 'Referee bot']);
     expect(s.rows[0]).toMatchObject({ value: 'Normal', ok: true });
     await db.execute(sql`insert into events (kind, detail) select 'upload_started', '{}'::jsonb from generate_series(1, 20)`);
     await db.execute(sql`insert into events (kind, detail) select 'upload_failed', '{}'::jsonb from generate_series(1, 2)`);
-    s = await platformStatus(db);
+    s = await platformStatus(db, undefined, true);
     expect(s.rows[0].value).toBe('Normal');
     await db.execute(sql`insert into events (kind, detail) values ('upload_refused', '{}'::jsonb)`);
-    s = await platformStatus(db);
+    s = await platformStatus(db, undefined, true);
     expect(s.rows[0]).toMatchObject({ value: 'Having trouble', ok: false });
     expect(s.rows[2].value).toMatch(/^\d[\d,]* waiting · about \d+ minutes?$/);
   });

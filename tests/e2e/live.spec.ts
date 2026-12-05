@@ -143,11 +143,13 @@ test('meet control is for the host and admins', async ({ page }) => {
   expect([401, 403]).toContain(post.status());
 });
 
-test('/status: three rows with their lamps, never red, and when it was updated', async ({ page }) => {
+test('/status: under B two rows with their lamps (no referee bot row), never red, and when it was updated', async ({ page }) => {
   await page.goto('/status');
   await expect(page.getByRole('heading', { name: 'Platform status' })).toBeVisible();
-  for (const r of ['Lifting and recording', 'Judging', 'Referee bot']) await expect(page.getByText(r, { exact: true })).toBeVisible();
-  await expect(page.locator('.status-rows .mini-lamp')).toHaveCount(3);
+  // B (3.4d step 11 item 9): the bot is off, nothing waits, so its row goes
+  for (const r of ['Lifting and recording', 'Judging']) await expect(page.getByText(r, { exact: true })).toBeVisible();
+  await expect(page.getByText('Referee bot', { exact: true })).toHaveCount(0);
+  await expect(page.locator('.status-rows .mini-lamp')).toHaveCount(2);
   await expect(page.locator('.status-rows .mini-lamp.red')).toHaveCount(0);
   await expect(page.getByText(/^Updated \d+ seconds? ago\.$/)).toBeVisible();
 });

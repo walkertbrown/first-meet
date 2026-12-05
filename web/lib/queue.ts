@@ -33,6 +33,16 @@ export async function publish(db: Db, e: LiveEvent) {
   await db.execute(sql`select pg_notify(${LIVE_CHANNEL}, ${JSON.stringify(e)})`);
 }
 
+/**
+ * A close call made: with B in force (3.4d step 11 item 9) it's let through at once, three whites, and
+ * she hears "judged"; otherwise it waits for a referee, as before. Loaded when called: no-referee uses this file.
+ */
+async function closeCallMade(db: Db, attemptId: string, lifterId: string) {
+  const { afterCloseCall } = await import('@/lib/referee/no-referee');
+  if (await afterCloseCall(db, attemptId)) return;
+  await publish(db, { kind: 'attempt', attempt_id: attemptId, lifter_id: lifterId, status: 'close_call' });
+}
+
 export async function logEvent(db: Db, kind: string, detail: Record<string, unknown> = {}, attemptId: string | null = null) {
   await db.insert(events).values({ kind, attemptId, detail });
 }
@@ -94,6 +104,11 @@ export async function markUploaded(db: Db, store: Store, attemptId: string, comm
     await logEvent(db, 'uploaded', { bytes: head.bytes, type: head.type }, attemptId);
     if (outside) await logEvent(db, 'close_call', { reason: 'command_times', command_times: 'outside_clip' }, attemptId);
     if (noTap) await logEvent(db, 'close_call', { reason: 'bench_referee', plate_tap: 'missing' }, attemptId);
+    if (status === 'close_call') {
+      await closeCallMade(db, attemptId, a.lifterId);
+      const [now] = await db.select().from(attempts).where(eq(attempts.id, attemptId));
+      return { status: 200 as const, attempt: now ?? updated };
+    }
     await publish(db, { kind: 'attempt', attempt_id: attemptId, lifter_id: a.lifterId, status });
   }
   return { status: 200 as const, attempt: updated ?? a };
@@ -226,7 +241,8 @@ export async function takePoses(db: Db, store: Store, p: PosesPost):
     worker_id: p.worker_id, demo: a.isSampleClip || undefined,
   }, a.id);
   console.log(JSON.stringify({ msg: 'judged', attempt_id: a.id, call: v.call.light, upload_to_lights_s: uploadToLights, pose_secs: p.secs }));
-  await publish(db, { kind: 'attempt', attempt_id: a.id, lifter_id: a.lifterId, status });
+  if (close) await closeCallMade(db, a.id, a.lifterId);
+  else await publish(db, { kind: 'attempt', attempt_id: a.id, lifter_id: a.lifterId, status });
   return { status: 200, call: v.call.light };
 }
 
@@ -312,7 +328,7 @@ export async function takeBar(db: Db, store: Store, p: BarPost):
     bar_secs: p.secs ?? null, download_secs: p.download_secs ?? null, clip_s: p.duration, commit: p.commit ?? null, worker_id: p.worker_id,
   }, a.id);
   console.log(JSON.stringify({ msg: 'bench to a referee', attempt_id: a.id, reason, bar_secs: p.secs }));
-  await publish(db, { kind: 'attempt', attempt_id: a.id, lifter_id: a.lifterId, status: 'close_call' });
+  await closeCallMade(db, a.id, a.lifterId);
   return { status: 200, call: 'close' };
 }
 
@@ -333,7 +349,7 @@ export async function workerFailed(db: Db, attemptId: string, workerId: string, 
     return u;
   });
   if (!a) return false;
-  await publish(db, { kind: 'attempt', attempt_id: a.id, lifter_id: a.lifterId, status: 'close_call' });
+  await closeCallMade(db, a.id, a.lifterId);
   return true;
 }
 

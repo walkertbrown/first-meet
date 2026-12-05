@@ -354,17 +354,21 @@ export function benchRows(b: OpsNumbers['bench']): OpsRow[] {
 }
 
 /** `over`: the figure is past its line (look 5.14: `--no-text` at 700, then the word "over"; never lamp red). */
-export type OpsRow = { label: string; value: string; over?: boolean };
+/** `line`: a Body sentence in the row's place, with no label or number (B's referee line, look 5.14f). */
+export type OpsRow = { label: string; value: string; over?: boolean; line?: boolean };
+
+/** B (3.4d step 11 item 9): in the close-call queue row's place while the bot is off. */
+export const NO_REFEREE_OPS = 'Referee bot: off. Every close call and bench counts.';
 export type OpsSection = { eyebrow: string; rows: OpsRow[] };
 
 /** The sections, each row a label and a number ("Waiting · 12", "Oldest · 3 min"). */
-export function opsSections(n: OpsNumbers, budgets: Budgets): OpsSection[] {
+export function opsSections(n: OpsNumbers, budgets: Budgets, bot = false): OpsSection[] {
   const hourStarts = budgets.runStartsPerMin * 60, hourCpu = budgets.cpuPerMin * 60;
   return [
     { eyebrow: 'QUEUE', rows: [
       { label: 'Waiting', value: String(n.queue.waiting) },
       { label: 'Oldest', value: n.queue.waiting ? mins(n.queue.oldestS) : '—' },
-      { label: 'Close calls waiting', value: String(n.queue.closeCalls) },
+      bot ? { label: 'Close calls waiting', value: String(n.queue.closeCalls) } : { label: NO_REFEREE_OPS, value: '', line: true },
     ] },
     { eyebrow: 'SPEED', rows: [
       { label: 'Upload to lights, median, 15 min', value: secs(n.speed.lights15m.median) },

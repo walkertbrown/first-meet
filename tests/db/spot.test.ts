@@ -10,7 +10,7 @@ import { keys } from '../../web/lib/r2';
 import { boardFinalReady } from '../../web/lib/meet-window';
 import { framesJob, framesStarted, lease, runJob, setSetting, spotTick, spotTickLocked, sweep, BOT_LOCK_KEY, takeFrames, takeTestAnswer, TEST_ANSWERS_KEY, type FrameStore } from '../../web/lib/referee/bot';
 import { changeLights } from '../../web/lib/referee';
-import { decideSpot, landSpot, notSameLifter, spotChecksDone, topThree } from '../../web/lib/referee/spot';
+import { decideSpot, landSpot, NO_REFEREE_FINDING, notSameLifter, spotChecksDone, topThree } from '../../web/lib/referee/spot';
 import { meetLifters } from '../../web/lib/host-data';
 import { resultsLines, spotChangedLine } from '../../web/lib/referee/spot';
 import { spotDesk } from '../../web/lib/referee/spot-desk';
@@ -60,7 +60,7 @@ describe.skipIf(!URL_)('spot checks', () => {
     expect(top).toEqual([ids[1], ids[2], ids[0], young.id]);
   });
 
-  it('none before the clip deadline; with the bot off and no test answer, rows wait for a person and the board waits too', async () => {
+  it('none before the clip deadline; with the bot off and no test answer, B saves each as checked and the board doesn’t wait', async () => {
     const m = await meet('soon', new Date(Date.now() - 60_000));
     await lifter(m.id, 'Soon', 100);
     await spotTick(db, STAGING);
@@ -69,10 +69,13 @@ describe.skipIf(!URL_)('spot checks', () => {
     const late = await meet('waits');
     const ana = await lifter(late.id, 'Ana', 100);
     await spotTick(db, STAGING);
-    expect(await spot(ana.id)).toMatchObject({ jobId: null, bot: null, person: null });
-    expect(await spotChecksDone(db, late.id)).toEqual({ done: false, waiting: 1 });
-    expect(await boardFinalReady(db, late)).toMatchObject({ ok: false, why: 'spot_checks' });
-    // a person's "Checked" lets the board be made final
+    // B (3.4d step 11 item 9): saved as checked when made, with no job and nothing sent anywhere
+    expect(await spot(ana.id)).toMatchObject({ jobId: null, bot: NO_REFEREE_FINDING, person: null });
+    expect((await squat1(ana.id)).spotChecked).toBe(true);
+    expect(await db.select().from(refereeJobs).where(eq(refereeJobs.lifterId, ana.id))).toHaveLength(0);
+    expect(await spotChecksDone(db, late.id)).toEqual({ done: true, waiting: 0 });
+    expect(await boardFinalReady(db, late)).toEqual({ ok: true });
+    // a person can still check it before the board is final; nobody has to
     expect(await decideSpot(db, ana.id, null, { outcome: 'checked', problems: [] })).toBe('ok');
     expect(await boardFinalReady(db, late)).toEqual({ ok: true });
   });
@@ -198,14 +201,13 @@ describe.skipIf(!URL_)('spot checks', () => {
     await landSpot(db, row.jobId!, { outcome: 'problem', problems: [{ kind: 'weight_not_visible', attemptId: s1.id }] });
     expect(topThree(await meetLifters(db, m.id))).toEqual([gu.id, ha.id, iv.id]);
     await spotTick(db, STAGING);
-    expect(await spot(iv.id)).toMatchObject({ bot: null, person: null });
-    expect(await spotChecksDone(db, m.id)).toEqual({ done: false, waiting: 1 });
-    expect(await boardFinalReady(db, m)).toMatchObject({ ok: false, why: 'spot_checks' });
+    // B: the 4th is saved as checked at once
+    expect(await spot(iv.id)).toMatchObject({ bot: NO_REFEREE_FINDING, person: null });
 
     const desk = (await spotDesk(db, STAGING, m.id))!;
     expect(desk.rows.map(r => r.lifterId)).toEqual([gu.id, ha.id, iv.id, fi.id]);
     expect(desk.rows[3]).toMatchObject({ place: 'No total', group: 'Barbell · Open', botLine: 'Referee bot: weight not visible on Squat 1.', done: true });
-    expect(desk.toCheck).toBe(1);
+    expect(desk.toCheck).toBe(0); // B: nobody waits for a person
 
     expect(await decideSpot(db, fi.id, null, { outcome: 'checked', problems: [] })).toBe('ok');
     expect((await squat1(fi.id)).call).toBe('white');
@@ -379,7 +381,8 @@ describe.skipIf(!URL_)('spot checks', () => {
     await spotTick(db, STAGING);
     await db.update(spotChecks).set({ bot: { outcome: 'doubt', problems: [] } }).where(eq(spotChecks.lifterId, ed.id));
     const lines = await resultsLines(db, m.id, await meetLifters(db, m.id));
-    expect(lines[di.id]).toBe('Checked by a referee');
+    // B: no "Checked by" line at all, a person's check included (5.31)
+    expect(lines[di.id]).toBeUndefined();
     expect(lines[ed.id]).toBeUndefined();
   });
 });

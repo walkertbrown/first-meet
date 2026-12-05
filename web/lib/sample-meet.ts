@@ -73,7 +73,7 @@ const featured = (() => {
 export const FEATURED = featured;
 /** When each featured attempt's lamps start lighting (three lamps, 330 ms apart, as everywhere). */
 export const FEATURED_AT = [14, 21, 28];
-/** Chapter 3's close call: the bot looks, and 6 s later in the replay its lights land. */
+/** Chapter 3's close call: it pulses, and 6 s later in the replay three whites land with no referee (B). */
 export const CLOSE_CALL = SAMPLE_LIGHTS.find(x => x.close && x.division === 'barbell')!;
 export const CLOSE_AT = 38, CLOSE_LANDS_AT = CLOSE_AT + 6;
 

@@ -696,6 +696,8 @@ export async function botTick(db: Db, deps: JobDeps & { workerId: string; runnin
     if (!locked) return;
     const txDb = tx as unknown as Db;
     await enqueue(txDb, env);
+    // B (3.4d step 11 item 9): with the bot off, whatever still waits gets three whites
+    await (await import('./no-referee')).letThroughWaiting(txDb, env);
     await spotTick(txDb, env);
     await sweep(txDb);
   });
