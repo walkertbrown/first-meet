@@ -1,0 +1,70 @@
+== /demo 200 https://first-meet-web-staging.onrender.com/demo
+== after start: https://first-meet-web-staging.onrender.com/platform?welcome=1
+  step 0 clicked Go to the platform
+  step 39 clicked Declare your next attempt
+  step 42 clicked Use a sample lift instead
+  step 78 clicked OK
+squat 3 white lamp at step 106
+shot 0 at +3 ms
+shot 1 at +355 ms
+shot 2 at +726 ms
+shot 3 at +1045 ms
+shot 4 at +1310 ms
+shot 5 at +1602 ms
+shot 6 at +1852 ms
+shot 7 at +2161 ms
+third lamp at 170545; frames:
+  78792 lamp.white lamp lamp | stage 382 | resultbox - | lineY - | line - | panel - | result -
+  79124 lamp.white lamp.white lamp | stage 382 | resultbox - | lineY - | line - | panel - | result -
+  79460 lamp.white lamp.white lamp.white | stage 382 | resultbox 130 | lineY - | line - | panel - | result off
+  79876 lamp.white lamp.white lamp.white | stage 382 | resultbox 130 | lineY - | line - | panel - | result on
+  79891 lamp.white lamp.white lamp.white | stage 349 | resultbox 130 | lineY - | line - | panel - | result on
+  79909 lamp.white lamp.white lamp.white | stage 322 | resultbox 130 | lineY - | line - | panel - | result on
+  79926 lamp.white lamp.white lamp.white | stage 301 | resultbox 130 | lineY - | line - | panel - | result on
+  79942 lamp.white lamp.white lamp.white | stage 287 | resultbox 130 | lineY - | line - | panel - | result on
+  79958 lamp.white lamp.white lamp.white | stage 277 | resultbox 130 | lineY - | line - | panel - | result on
+  79975 lamp.white lamp.white lamp.white | stage 270 | resultbox 130 | lineY - | line - | panel - | result on
+  79992 lamp.white lamp.white lamp.white | stage 266 | resultbox 130 | lineY - | line - | panel - | result on
+  80008 lamp.white lamp.white lamp.white | stage 263 | resultbox 130 | lineY - | line - | panel - | result on
+  80026 lamp.white lamp.white lamp.white | stage 261 | resultbox 130 | lineY - | line - | panel - | result on
+  80042 lamp.white lamp.white lamp.white | stage 260 | resultbox 130 | lineY - | line - | panel - | result on
+  80075 lamp.white lamp.white lamp.white | stage 259 | resultbox 130 | lineY - | line - | panel - | result on
+  81892  | stage - | resultbox - | lineY - | line - | panel - | result -
+  112025 lamp lamp lamp | stage 536 | resultbox - | lineY - | line - | panel - | result -
+  122962 lamp lamp lamp | stage 503 | resultbox - | lineY - | line - | panel - | result -
+  122973 lamp lamp lamp | stage 466 | resultbox - | lineY - | line - | panel - | result -
+  122990 lamp lamp lamp | stage 422 | resultbox - | lineY - | line - | panel - | result -
+  123006 lamp lamp lamp | stage 382 | resultbox - | lineY - | line - | panel - | result -
+  125441 lamp.red lamp lamp | stage 382 | resultbox - | lineY - | line - | panel - | result -
+  125772 lamp.red lamp.red lamp | stage 382 | resultbox - | lineY - | line - | panel - | result -
+  126109 lamp.red lamp.red lamp.red | stage 382 | resultbox 264 | lineY - | line - | panel - | result off
+  126524 lamp.red lamp.red lamp.red | stage 382 | resultbox 264 | lineY - | line - | panel - | result on
+  126540 lamp.red lamp.red lamp.red | stage 315 | resultbox 264 | lineY - | line - | panel - | result on
+  126566 lamp.red lamp.red lamp.red | stage 261 | resultbox 264 | lineY - | line - | panel - | result on
+  126583 lamp.red lamp.red lamp.red | stage 220 | resultbox 264 | lineY - | line - | panel - | result on
+  126595 lamp.red lamp.red lamp.red | stage 191 | resultbox 264 | lineY - | line - | panel - | result on
+  126607 lamp.red lamp.red lamp.red | stage 172 | resultbox 264 | lineY - | line - | panel - | result on
+  126623 lamp.red lamp.red lamp.red | stage 159 | resultbox 264 | lineY - | line - | panel - | result on
+  126641 lamp.red lamp.red lamp.red | stage 150 | resultbox 264 | lineY - | line - | panel - | result on
+  126656 lamp.red lamp.red lamp.red | stage 145 | resultbox 264 | lineY - | line - | panel - | result on
+  126674 lamp.red lamp.red lamp.red | stage 141 | resultbox 264 | lineY - | line - | panel - | result on
+  126690 lamp.red lamp.red lamp.red | stage 139 | resultbox 264 | lineY - | line - | panel - | result on
+  126706 lamp.red lamp.red lamp.red | stage 137 | resultbox 264 | lineY - | line - | panel - | result on
+  126740 lamp.red lamp.red lamp.red | stage 136 | resultbox 264 | lineY - | line - | panel - | result on
+  128231  | stage - | resultbox - | lineY - | line - | panel - | result -
+  158525 lamp lamp lamp | stage 536 | resultbox - | lineY - | line - | panel - | result -
+  167404 lamp lamp lamp | stage 466 | resultbox - | lineY - | line - | panel - | result -
+  167421 lamp lamp lamp | stage 423 | resultbox - | lineY - | line - | panel - | result -
+  167438 lamp lamp lamp | stage 382 | resultbox - | lineY - | line - | panel - | result -
+  169872 lamp.white lamp lamp | stage 382 | resultbox - | lineY - | line - | panel - | result -
+  170204 lamp.white lamp.white lamp | stage 382 | resultbox - | lineY - | line - | panel - | result -
+  170539 lamp.white lamp.white lamp.white | stage 382 | resultbox 130 | lineY 250-302 | line 0 | panel - | result off
+  170905 lamp.white lamp.white lamp.white | stage 382 | resultbox 130 | lineY 250-302 | line 0.866669 | panel - | result off
+  170920 lamp.white lamp.white lamp.white | stage 382 | resultbox 130 | lineY 250-302 | line 0.926485 | panel - | result off
+  170937 lamp.white lamp.white lamp.white | stage 382 | resultbox 130 | lineY 250-302 | line 0.961314 | panel - | result off
+  170963 lamp.white lamp.white lamp.white | stage 382 | resultbox 130 | lineY 250-302 | line 0.98097 | panel - | result on
+  170980 lamp.white lamp.white lamp.white | stage 382 | resultbox 130 | lineY 250-302 | line 0.991552 | panel - | result on
+reload frames:
+  431 lamp lamp lamp | stage 486 | resultbox - | lineY - | line - | panel - | result -
+  997 lamp.white.settled lamp.white.settled lamp.white.settled | stage 259 | resultbox 130 | lineY 250-302 | line 1 | panel - | result on
+  1011 lamp.white.settled lamp.white.settled lamp.white.settled | stage 229 | resultbox 160 | lineY - | line - | panel 1.00 | result on

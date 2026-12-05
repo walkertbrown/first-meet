@@ -1,0 +1,53 @@
+== /demo 200 https://first-meet-web-staging.onrender.com/demo
+== after start: https://first-meet-web-staging.onrender.com/platform?welcome=1
+  step 0 clicked Go to the platform
+no-referee up at step 25
+frames around the close call:
+  46642 lamp.red lamp.red lamp.red | stage 136 | line - | panel - | result on
+  52359  | stage - | line - | panel - | result -
+  54811 lamp lamp lamp | stage 536 | line - | panel - | result -
+  63675 lamp lamp lamp | stage 466 | line - | panel - | result -
+  63691 lamp lamp lamp | stage 423 | line - | panel - | result -
+  63708 lamp lamp lamp | stage 382 | line - | panel - | result -
+  66142 lamp.white lamp lamp | stage 382 | line - | panel - | result -
+  66475 lamp.white lamp.white lamp | stage 382 | line - | panel - | result -
+  66810 lamp.white lamp.white lamp.white | stage 382 | line 0 | panel - | result off
+  67124 lamp.white lamp.white lamp.white | stage 382 | line 0.342824 | panel - | result off
+  67141 lamp.white lamp.white lamp.white | stage 382 | line 0.596822 | panel - | result off
+  67157 lamp.white lamp.white lamp.white | stage 382 | line 0.764685 | panel - | result off
+  67174 lamp.white lamp.white lamp.white | stage 382 | line 0.866767 | panel - | result off
+  67191 lamp.white lamp.white lamp.white | stage 382 | line 0.926813 | panel - | result off
+  67207 lamp.white lamp.white lamp.white | stage 382 | line 0.961347 | panel - | result off
+  67226 lamp.white lamp.white lamp.white | stage 382 | line 0.980988 | panel - | result on
+  67241 lamp.white lamp.white lamp.white | stage 349 | line 0.991606 | panel - | result on
+  67258 lamp.white lamp.white lamp.white | stage 322 | line 0.996889 | panel - | result on
+  67276 lamp.white lamp.white lamp.white | stage 301 | line 0.999187 | panel - | result on
+  67292 lamp.white lamp.white lamp.white | stage 251 | line - | panel 1.00 | result on
+  67309 lamp.white lamp.white lamp.white | stage 244 | line - | panel 1.00 | result on
+  67326 lamp.white lamp.white lamp.white | stage 239 | line - | panel 1.00 | result on
+  67342 lamp.white lamp.white lamp.white | stage 236 | line - | panel 1.00 | result on
+  67358 lamp.white lamp.white lamp.white | stage 233 | line - | panel 1.00 | result on
+  67375 lamp.white lamp.white lamp.white | stage 232 | line - | panel 1.00 | result on
+  67391 lamp.white lamp.white lamp.white | stage 231 | line - | panel 1.00 | result on
+  67408 lamp.white lamp.white lamp.white | stage 230 | line - | panel 1.00 | result on
+  67441 lamp.white lamp.white lamp.white | stage 229 | line - | panel 1.00 | result on
+-- settled 320x568
+   vw 320x568 | stage 229 tall y32.0-261.0 | lamps y164.0-232.0 | credit y231.0-249.0
+   LINE none
+   PANEL "No referee checked this one, so it counts." lines 1 x20-292 y333.0-355.0 | 15px/22px "Atkinson Hyperlegible Next" 400 rgb(166, 169, 179) bg rgba(0, 0, 0, 0) op 1 | under h2 box 8.0 (h2 text bottom 326.0) | next main "Your hips went below your knee" gap 8.0 | sr: "White, white, white." | panel aria-hidden null | sw 320
+-- resized to 320x640
+   vw 320x640 | stage 301 tall y32.0-333.0 | lamps y164.0-232.0 | credit y303.0-321.0
+   LINE none
+   PANEL "No referee checked this one, so it counts." lines 1 x20-292 y405.0-427.0 | 15px/22px "Atkinson Hyperlegible Next" 400 rgb(166, 169, 179) bg rgba(0, 0, 0, 0) op 1 | under h2 box 8.0 (h2 text bottom 398.0) | next main "Your hips went below your knee" gap 8.0 | sr: "White, white, white." | panel aria-hidden null | sw 320
+reload frames at 320x640:
+  404 lamp lamp lamp | stage 558 | line - | panel - | result -
+  878 lamp.white.settled lamp.white.settled lamp.white.settled | stage 331 | line 1 | panel - | result on
+-- fresh load 320x640
+   vw 320x640 | stage 331 tall y32.0-363.0 | lamps y164.0-232.0 | credit y333.0-351.0
+   LINE "No referee checked this one, so it counts." lines 2 plate x16-304 y250.0-302.0 op 1 bg rgba(10, 11, 14, 0.66) | under lamps 18.0 | above credit 31.0 | above stage bottom 61.0 | over credit x? false
+   PANEL none | sw 320
+reload frames at 320x568:
+  487 lamp lamp lamp | stage 486 | line - | panel - | result -
+  942 lamp.white.settled lamp.white.settled lamp.white.settled | stage 259 | line 1 | panel - | result on
+  958 lamp.white.settled lamp.white.settled lamp.white.settled | stage 229 | line - | panel 1.00 | result on
+referee links: 0
