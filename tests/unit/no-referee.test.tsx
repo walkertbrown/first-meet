@@ -58,7 +58,9 @@ describe('the stage (look 5.14f)', () => {
     // decided once, before the first frame, from the stage as it will stand (LookieBot Dec 5): the stage and panel now,
     // less the panel's content without the sentence (at most 400 px); until then neither shows
     expect(meet).toContain("const [noRefAt, setNoRefAt] = useState<'stage' | 'panel' | null>(null);");
-    expect(meet).toContain("if (line) line.style.display = 'none';");
+    // measured without touching the sentence: a display toggle in .on's frame restarts it and kills its fade (NerdCider, 3e44646)
+    expect(meet).not.toContain('line.style.display');
+    expect(meet).toContain('content -= rb.height - Math.max(minH, natural - lineSpace);');
     expect(meet).toContain('will += el.getBoundingClientRect().height - Math.min(PANEL_MAX_PX, content);');
     expect(meet).toContain("if (will < 320) next = 'panel';");
     expect(meet).not.toContain('stageSize.h < 320');

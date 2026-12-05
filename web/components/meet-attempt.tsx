@@ -1205,10 +1205,19 @@ export function MeetAttempt({ attempt, lifter, because, voicePack, onNext, nextL
         let will = st.getBoundingClientRect().height;
         const el = panelRef.current, inner = panelInRef.current;
         if (el && inner && view === 'stage' && panelOpen) {
-          const line = inner.querySelector<HTMLElement>('.noref-panel');
-          if (line) line.style.display = 'none';
-          const content = inner.getBoundingClientRect().height;
-          if (line) line.style.display = '';
+          // the panel's content less what the sentence adds, read without touching it (NerdCider at 3e44646: hiding it
+          // to measure, in the frame .on lands, restarted it from display none, so its fade never ran)
+          let content = inner.getBoundingClientRect().height;
+          const line = inner.querySelector<HTMLElement>('.result .noref-panel');
+          const res = line?.closest<HTMLElement>('.result');
+          if (line && res) {
+            const rb = res.getBoundingClientRect();
+            const kids = (Array.from(res.children) as HTMLElement[]).filter(k => getComputedStyle(k).position !== 'absolute');
+            const natural = Math.max(0, ...kids.map(k => k.getBoundingClientRect().bottom - rb.top));
+            const lineSpace = line.getBoundingClientRect().height + parseFloat(getComputedStyle(line).marginTop);
+            const minH = parseFloat(getComputedStyle(res).minHeight) || 0;
+            content -= rb.height - Math.max(minH, natural - lineSpace);
+          }
           will += el.getBoundingClientRect().height - Math.min(PANEL_MAX_PX, content);
         }
         if (will < 320) next = 'panel';

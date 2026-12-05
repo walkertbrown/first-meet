@@ -409,7 +409,7 @@ test('under B the demo\'s close call (squat 3) counts: the lamps, then "Good lif
   await page.setViewportSize({ width: 320, height: 568 });
   // LookieBot C (13 Nov): the verdict's words are never on screen before the last lamp
   await page.evaluate(() => {
-    const w = window as unknown as { __lights: { lit: number; title: string | null; on: boolean; stageLine: boolean }[]; __panelOp: number[] };
+    const w = window as unknown as { __lights: { lit: number; title: string | null; on: boolean; stageLine: boolean }[]; __panelOp: { t: number; op: number; on: boolean }[] };
     w.__lights = []; w.__panelOp = [];
     const rec = () => {
       const r = document.querySelector('.result');
@@ -420,7 +420,7 @@ test('under B the demo\'s close call (squat 3) counts: the lamps, then "Good lif
     // every frame: the panel sentence's opacity, from the frame it's first there
     const frame = () => {
       const p = document.querySelector('.result .noref-panel');
-      if (p && w.__panelOp.length < 400) w.__panelOp.push(Number(getComputedStyle(p).opacity));
+      if (p && w.__panelOp.length < 2000) w.__panelOp.push({ t: performance.now(), op: Number(getComputedStyle(p).opacity), on: !!p.closest('.result.on') });
       requestAnimationFrame(frame);
     };
     requestAnimationFrame(frame);
@@ -434,12 +434,20 @@ test('under B the demo\'s close call (squat 3) counts: the lamps, then "Good lif
   await expect(page.getByText(NO_REFEREE_SMALL, { exact: true })).toBeVisible();
   await expect(page.getByRole('link', { name: /referee/i })).toHaveCount(0);
   const seen = await page.evaluate(() => (window as unknown as { __lights: { lit: number; title: string | null; on: boolean; stageLine: boolean }[] }).__lights);
-  const panelOp = await page.evaluate(() => (window as unknown as { __panelOp: number[] }).__panelOp);
-  console.log('short stage: panel sentence opacity by frame', JSON.stringify(panelOp.slice(0, 40)));
+  // let the fade (200 ms, 300 ms after .on) run out before reading the frames
+  await page.waitForTimeout(800);
+  const panelOp = await page.evaluate(() => (window as unknown as { __panelOp: { t: number; op: number; on: boolean }[] }).__panelOp);
+  const tOn = panelOp.find(f => f.on)?.t ?? NaN;
+  const fromOn = panelOp.filter(f => f.on).map(f => ({ ms: Math.round(f.t - tOn), op: +f.op.toFixed(2) }));
+  console.log('short stage: panel sentence opacity by frame from .on', JSON.stringify(fromOn.filter(f => f.ms < 700)));
   expect(seen.filter(x => x.stageLine), 'at 320x568 the no-referee line is never on the stage, not for a frame').toEqual([]);
   expect(panelOp.length, 'the panel sentence was there').toBeGreaterThan(0);
-  expect(panelOp[0], 'the panel sentence fades in, from its first frame').toBeLessThan(0.5);
-  expect(panelOp.at(-1)).toBe(1);
+  expect(panelOp[0].op, 'the panel sentence is unseen in its first frame').toBeLessThan(0.1);
+  // NerdCider at 3e44646: it read 1 in .on's first frame while "Good lift" was at 0. It holds near 0 for its 300 ms
+  // delay, is seen part way through its fade, and ends at 1
+  expect(fromOn.filter(f => f.ms < 250 && f.op > 0.1), 'no panel sentence before its 300 ms delay').toEqual([]);
+  expect(fromOn.some(f => f.op > 0.1 && f.op < 0.9), 'the panel sentence seen part way through its fade').toBe(true);
+  expect(panelOp.at(-1)!.op).toBe(1);
   await checkNoRefPlate(page, info);
   expect(seen.some(x => x.lit === 1), 'the first lamp lit on its own').toBe(true);
   expect(seen.filter(x => x.lit < 3 && x.on && x.title === 'Good lift'), 'no "Good lift" before the last lamp').toEqual([]);
