@@ -1,0 +1,80 @@
+== /demo 200 https://first-meet-web-staging.onrender.com/demo
+== after start: https://first-meet-web-staging.onrender.com/platform?welcome=1
+  step 0 clicked Go to the platform
+  step 18 clicked Declare your next attempt
+  step 21 clicked Use a sample lift instead
+no-referee up at step 26
+frames around the close call:
+  46255 lamp.red lamp lamp | line - | panel - | result -
+  46572 lamp.red lamp.red lamp | line - | panel - | result -
+  46905 lamp.red lamp.red lamp.red | line - | panel - | result off
+  47325 lamp.red lamp.red lamp.red | line - | panel - | result on
+  55206  | line - | panel - | result -
+  57610 lamp lamp lamp | line - | panel - | result -
+  68855 lamp.white lamp lamp | line - | panel - | result -
+  69188 lamp.white lamp.white lamp | line - | panel - | result -
+  69523 lamp.white lamp.white lamp.white | line - | panel 0.00 | result off
+  69940 lamp.white lamp.white lamp.white | line - | panel 0.00 | result on
+  70256 lamp.white lamp.white lamp.white | line - | panel 0.34 | result on
+  70271 lamp.white lamp.white lamp.white | line - | panel 0.60 | result on
+  70288 lamp.white lamp.white lamp.white | line - | panel 0.76 | result on
+  70305 lamp.white lamp.white lamp.white | line - | panel 0.87 | result on
+  70321 lamp.white lamp.white lamp.white | line - | panel 0.93 | result on
+  70338 lamp.white lamp.white lamp.white | line - | panel 0.96 | result on
+  70354 lamp.white lamp.white lamp.white | line - | panel 0.98 | result on
+  70371 lamp.white lamp.white lamp.white | line - | panel 0.99 | result on
+  70388 lamp.white lamp.white lamp.white | line - | panel 1.00 | result on
+-- 320x568 light
+   vw 320x568 | stage 229 tall y32.0-261.0 | lamps y164.0-232.0 | credit y231.0-249.0
+   LINE none
+   PANEL "No referee checked this one, so it counts." lines 1 x20-292 y333.0-355.0 | 15px/22px "Atkinson Hyperlegible Next" 400 rgb(166, 169, 179) bg rgba(0, 0, 0, 0) op 1 | under h2 box 8.0 (h2 text bottom 326.0) | next main "Your hips went below your knee" gap 8.0 | sr: "White, white, white." | panel aria-hidden null | sw 320
+-- 320x568 dark
+   vw 320x568 | stage 229 tall y32.0-261.0 | lamps y164.0-232.0 | credit y231.0-249.0
+   LINE none
+   PANEL "No referee checked this one, so it counts." lines 1 x20-292 y333.0-355.0 | 15px/22px "Atkinson Hyperlegible Next" 400 rgb(166, 169, 179) bg rgba(0, 0, 0, 0) op 1 | under h2 box 8.0 (h2 text bottom 326.0) | next main "Your hips went below your knee" gap 8.0 | sr: "White, white, white." | panel aria-hidden null | sw 320
+-- 320x640 light
+   vw 320x640 | stage 331 tall y32.0-363.0 | lamps y164.0-232.0 | credit y333.0-351.0
+   LINE "No referee checked this one, so it counts." lines 2 plate x16-304 y250.0-302.0 op 1 bg rgba(10, 11, 14, 0.66) | under lamps 18.0 | above credit 31.0 | above stage bottom 61.0 | over credit x? false
+   PANEL none | sw 320
+-- 360x640 light
+   vw 360x640 | stage 357 tall y32.0-389.0 | lamps y164.0-232.0 | credit y359.0-377.0
+   LINE "No referee checked this one, so it counts." lines 1 plate x32-328 y250.0-280.0 op 1 bg rgba(10, 11, 14, 0.66) | under lamps 18.0 | above credit 79.0 | above stage bottom 109.0 | over credit x? false
+   PANEL none | sw 360
+-- 390x844 light
+   vw 390x844 | stage 561 tall y32.0-593.0 | lamps y164.0-232.0 | credit y563.0-581.0
+   LINE "No referee checked this one, so it counts." lines 1 plate x47-343 y250.0-280.0 op 1 bg rgba(10, 11, 14, 0.66) | under lamps 18.0 | above credit 283.0 | above stage bottom 313.0 | over credit x? false
+   PANEL none | sw 390
+-- 390x844 dark
+   vw 390x844 | stage 561 tall y32.0-593.0 | lamps y164.0-232.0 | credit y563.0-581.0
+   LINE "No referee checked this one, so it counts." lines 1 plate x47-343 y250.0-280.0 op 1 bg rgba(10, 11, 14, 0.66) | under lamps 18.0 | above credit 283.0 | above stage bottom 313.0 | over credit x? false
+   PANEL none | sw 390
+-- 844x390 light
+   vw 844x390 | stage 358 tall y32.0-390.0 | lamps y48.0-104.0 | credit y360.0-378.0
+   LINE "No referee checked this one, so it counts." lines 1 plate x104-400 y116.0-146.0 op 1 bg rgba(10, 11, 14, 0.66) | under lamps 12.0 | above credit 214.0 | above stage bottom 244.0 | over credit x? false
+   PANEL none | sw 844
+-- 1280x800 light
+   vw 1280x800 | stage 517 tall y32.0-549.0 | lamps y164.0-232.0 | credit y519.0-537.0
+   LINE "No referee checked this one, so it counts." lines 1 plate x212-508 y250.0-280.0 op 1 bg rgba(10, 11, 14, 0.66) | under lamps 18.0 | above credit 239.0 | above stage bottom 269.0 | over credit x? false
+   PANEL none | sw 1280
+-- 320x568 light
+   vw 320x568 | stage 229 tall y32.0-261.0 | lamps y164.0-232.0 | credit y231.0-249.0
+   LINE none
+   PANEL "No referee checked this one, so it counts." lines 1 x20-292 y333.0-355.0 | 15px/22px "Atkinson Hyperlegible Next" 400 rgb(166, 169, 179) bg rgba(0, 0, 0, 0) op 1 | under h2 box 8.0 (h2 text bottom 326.0) | next main "Your hips went below your knee" gap 8.0 | sr: "White, white, white." | panel aria-hidden null | sw 320
+-- white 320x568
+   vw 320x568 | stage 229 tall y32.0-261.0 | lamps y164.0-232.0 | credit y231.0-249.0
+   LINE none
+   PANEL "No referee checked this one, so it counts." lines 1 x20-292 y333.0-355.0 | 15px/22px "Atkinson Hyperlegible Next" 400 rgb(166, 169, 179) bg rgba(0, 0, 0, 0) op 1 | under h2 box 8.0 (h2 text bottom 326.0) | next main "Your hips went below your knee" gap 8.0 | sr: "White, white, white." | panel aria-hidden null | sw 320
+-- white 320x640
+   vw 320x640 | stage 331 tall y32.0-363.0 | lamps y164.0-232.0 | credit y333.0-351.0
+   LINE "No referee checked this one, so it counts." lines 2 plate x16-304 y250.0-302.0 op 0.99991 bg rgba(10, 11, 14, 0.66) | under lamps 18.0 | above credit 31.0 | above stage bottom 61.0 | over credit x? false
+   PANEL none | sw 320
+url https://first-meet-web-staging.onrender.com/platform
+reload frames:
+  2845 lamp lamp lamp | line - | panel - | result -
+  4863 lamp.white.settled lamp.white.settled lamp.white.settled | line - | panel 1.00 | result on
+-- reload 320x568
+   vw 320x568 | stage 229 tall y32.0-261.0 | lamps y164.0-232.0 | credit y231.0-249.0
+   LINE none
+   PANEL "No referee checked this one, so it counts." lines 1 x20-292 y333.0-355.0 | 15px/22px "Atkinson Hyperlegible Next" 400 rgb(166, 169, 179) bg rgba(0, 0, 0, 0) op 1 | under h2 box 8.0 (h2 text bottom 326.0) | next main "Your hips went below your knee" gap 8.0 | sr: "White, white, white." | panel aria-hidden null | sw 320
+motion off: transition none
+referee links: 0

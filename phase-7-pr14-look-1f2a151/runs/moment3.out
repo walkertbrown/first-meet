@@ -1,0 +1,37 @@
+== /demo 200 https://first-meet-web-staging.onrender.com/demo
+== after start: https://first-meet-web-staging.onrender.com/platform?welcome=1
+  step 0 clicked Go to the platform
+  step 78 clicked Declare your next attempt
+  step 81 clicked Declare your next attempt
+squat 3 white lamp at step 111
+shot 0 at +3 ms
+shot 1 at +343 ms
+shot 2 at +661 ms
+shot 3 at +976 ms
+shot 4 at +1266 ms
+shot 5 at +1588 ms
+shot 6 at +1885 ms
+shot 7 at +2102 ms
+third lamp at 179360; frames:
+  178686 lamp.white lamp lamp | stage 382 | resultbox - | lineY - | line - | panel - | result -
+  179018 lamp.white lamp.white lamp | stage 382 | resultbox - | lineY - | line - | panel - | result -
+  179353 lamp.white lamp.white lamp.white | stage 382 | resultbox 160 | lineY - | line - | panel 0.00 | result off
+  179769 lamp.white lamp.white lamp.white | stage 382 | resultbox 160 | lineY - | line - | panel 0.00 | result on
+  179807 lamp.white lamp.white lamp.white | stage 307 | resultbox 160 | lineY - | line - | panel 0.00 | result on
+  179860 lamp.white lamp.white lamp.white | stage 251 | resultbox 160 | lineY - | line - | panel 0.00 | result on
+  179869 lamp.white lamp.white lamp.white | stage 243 | resultbox 160 | lineY - | line - | panel 0.00 | result on
+  179885 lamp.white lamp.white lamp.white | stage 238 | resultbox 160 | lineY - | line - | panel 0.00 | result on
+  179902 lamp.white lamp.white lamp.white | stage 234 | resultbox 160 | lineY - | line - | panel 0.00 | result on
+  179918 lamp.white lamp.white lamp.white | stage 232 | resultbox 160 | lineY - | line - | panel 0.00 | result on
+  180025 lamp.white lamp.white lamp.white | stage 229 | resultbox 160 | lineY - | line - | panel 0.00 | result on
+  180090 lamp.white lamp.white lamp.white | stage 229 | resultbox 160 | lineY - | line - | panel 0.34 | result on
+  180116 lamp.white lamp.white lamp.white | stage 229 | resultbox 160 | lineY - | line - | panel 0.60 | result on
+  180130 lamp.white lamp.white lamp.white | stage 229 | resultbox 160 | lineY - | line - | panel 0.77 | result on
+  180160 lamp.white lamp.white lamp.white | stage 229 | resultbox 160 | lineY - | line - | panel 0.93 | result on
+  180168 lamp.white lamp.white lamp.white | stage 229 | resultbox 160 | lineY - | line - | panel 0.96 | result on
+  180185 lamp.white lamp.white lamp.white | stage 229 | resultbox 160 | lineY - | line - | panel 0.98 | result on
+  180201 lamp.white lamp.white lamp.white | stage 229 | resultbox 160 | lineY - | line - | panel 0.99 | result on
+  180218 lamp.white lamp.white lamp.white | stage 229 | resultbox 160 | lineY - | line - | panel 1.00 | result on
+reload frames:
+  671 lamp lamp lamp | stage 486 | resultbox - | lineY - | line - | panel - | result -
+  1379 lamp.white.settled lamp.white.settled lamp.white.settled | stage 229 | resultbox 160 | lineY - | line - | panel 1.00 | result on
