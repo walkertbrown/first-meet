@@ -290,7 +290,7 @@ async function liftOneSample(page: Page) {
 // 4 px higher, its padding 4 px), no shadow, two lines at 320 and one plate.
 // Plan 3.4d and look's honest light (LookieBot, Dec 4): the no-referee line on a dark plate on the stage, whole, 12 px
 // or more under the lamps and 8 px or more above the clip's credit (or the stage's bottom), over the dark stage and over
-// a white sheet; on a portrait stage under 320 px tall (the demo at 320x568) the stage shows the lamps alone, and the
+// a white sheet; on a portrait stage under 320 px tall once the result is in (the demo at 320x568) the stage shows the lamps alone, and the
 // panel shows the sentence under "Good lift", Small 15/22 in --stage-ink-2 with no plate.
 const ON_STAGE: [number, number][] = [[320, 640], [360, 640], [390, 844], [844, 390], [1280, 800]];
 async function checkNoRefPlate(page: Page, info: import('@playwright/test').TestInfo) {
@@ -404,16 +404,26 @@ test('under B the demo\'s close call (squat 3) counts: the lamps, then "Good lif
     await sheet.getByRole('button', { name: 'OK' }).click();
     await expect(page.getByRole('article', { name: new RegExp(`^Squat, Attempt ${next} of 3`, 'i') })).toBeVisible({ timeout: 30_000 });
   }
+  // the close call on a short stage (plan 3.4d; look's honest light, LookieBot Dec 5): at 320x568 the choice is made
+  // once, before any frame, so the no-referee line is never on the stage, and the panel's sentence fades in
+  await page.setViewportSize({ width: 320, height: 568 });
   // LookieBot C (13 Nov): the verdict's words are never on screen before the last lamp
   await page.evaluate(() => {
-    const w = window as unknown as { __lights: { lit: number; title: string | null; on: boolean }[] };
-    w.__lights = [];
+    const w = window as unknown as { __lights: { lit: number; title: string | null; on: boolean; stageLine: boolean }[]; __panelOp: number[] };
+    w.__lights = []; w.__panelOp = [];
     const rec = () => {
       const r = document.querySelector('.result');
-      w.__lights.push({ lit: document.querySelectorAll('.stage .lamps .lamp.white, .stage .lamps .lamp.red').length, title: r?.querySelector('h2')?.textContent ?? null, on: !!r?.classList.contains('on') });
+      w.__lights.push({ lit: document.querySelectorAll('.stage .lamps .lamp.white, .stage .lamps .lamp.red').length, title: r?.querySelector('h2')?.textContent ?? null, on: !!r?.classList.contains('on'), stageLine: !!document.querySelector('.stage .norefline') });
     };
     new MutationObserver(rec).observe(document.body, { subtree: true, childList: true, attributes: true, characterData: true });
     rec();
+    // every frame: the panel sentence's opacity, from the frame it's first there
+    const frame = () => {
+      const p = document.querySelector('.result .noref-panel');
+      if (p && w.__panelOp.length < 400) w.__panelOp.push(Number(getComputedStyle(p).opacity));
+      requestAnimationFrame(frame);
+    };
+    requestAnimationFrame(frame);
   });
   // the close call's attempt, from the stage's own calls, for the typed referee URL below
   const ids: string[] = [];
@@ -423,14 +433,35 @@ test('under B the demo\'s close call (squat 3) counts: the lamps, then "Good lif
   await expect(page.locator('.stage .lamps .lamp.white')).toHaveCount(3);
   await expect(page.getByText(NO_REFEREE_SMALL, { exact: true })).toBeVisible();
   await expect(page.getByRole('link', { name: /referee/i })).toHaveCount(0);
+  const seen = await page.evaluate(() => (window as unknown as { __lights: { lit: number; title: string | null; on: boolean; stageLine: boolean }[] }).__lights);
+  const panelOp = await page.evaluate(() => (window as unknown as { __panelOp: number[] }).__panelOp);
+  console.log('short stage: panel sentence opacity by frame', JSON.stringify(panelOp.slice(0, 40)));
+  expect(seen.filter(x => x.stageLine), 'at 320x568 the no-referee line is never on the stage, not for a frame').toEqual([]);
+  expect(panelOp.length, 'the panel sentence was there').toBeGreaterThan(0);
+  expect(panelOp[0], 'the panel sentence fades in, from its first frame').toBeLessThan(0.5);
+  expect(panelOp.at(-1)).toBe(1);
   await checkNoRefPlate(page, info);
-  const seen = await page.evaluate(() => (window as unknown as { __lights: { lit: number; title: string | null; on: boolean }[] }).__lights);
   expect(seen.some(x => x.lit === 1), 'the first lamp lit on its own').toBe(true);
   expect(seen.filter(x => x.lit < 3 && x.on && x.title === 'Good lift'), 'no "Good lift" before the last lamp').toEqual([]);
   expect(seen.filter(x => x.on && x.title === 'Close call'), 'no "Close call" under B').toEqual([]);
+  // reopened at 320x568: the line is never on the stage, not even for the reload's first frame (LookieBot Dec 5)
+  await page.addInitScript(() => {
+    const w = window as unknown as { __stageLineSeen?: boolean };
+    w.__stageLineSeen = false;
+    new MutationObserver(() => { if (document.querySelector('.stage .norefline')) w.__stageLineSeen = true; })
+      .observe(document, { subtree: true, childList: true, attributes: true });
+  });
   // reopened: settled, and still the sample, with its box and credit (item 91)
   await page.reload();
   await expect(page.getByRole('heading', { name: 'Good lift' })).toBeVisible({ timeout: 30_000 });
+  await expect(page.locator('.result .noref-panel')).toBeVisible();
+  expect(await page.evaluate(() => (window as unknown as { __stageLineSeen?: boolean }).__stageLineSeen), 'no stage line on the reload at 320x568').toBe(false);
+  // a fresh load at 320x640 decides as the resize from 568 did (checkNoRefPlate): the plate on the stage
+  await page.setViewportSize({ width: 320, height: 640 });
+  await page.reload();
+  await expect(page.getByRole('heading', { name: 'Good lift' })).toBeVisible({ timeout: 30_000 });
+  await expect(page.locator('.stage .norefline')).toBeVisible();
+  await expect(page.locator('.result .noref-panel')).toHaveCount(0);
   await expect(page.getByRole('button', { name: "I’m ready" })).toHaveCount(0);
   await expect(page.locator('.stage .lamps .lamp.settled')).toHaveCount(3);
   await expect(page.getByText('Sample lift', { exact: true })).toBeVisible();

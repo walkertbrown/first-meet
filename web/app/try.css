@@ -92,6 +92,8 @@
 .result p.noref-panel { margin-top: 8px; font-size: 15px; line-height: 22px; color: var(--stage-ink-2); transition: opacity 200ms 300ms var(--ease-out); }
 @media (prefers-reduced-motion: reduce) { .result p.noref-panel { transition: none; } }
 .after { display: flex; flex-direction: column; gap: 16px; animation: after-in 260ms 200ms var(--ease-out) both; }
+/* laid out, unseen, while the lamps light (B, short stage: the panel as it will stand); dropping .pre starts after-in */
+.after.pre { visibility: hidden; animation: none; }
 @keyframes after-in { from { opacity: 0; } to { opacity: 1; } }
 .result .why { margin-top: 12px; border-radius: 4px; background: var(--surface); box-shadow: 0 0 0 1px var(--rule), inset 5px 0 0 var(--lamp-red); padding: 12px 14px 12px 20px; }
 .result .why b { display: block; font-family: var(--font-display); font-weight: 800; font-stretch: 110%; font-size: 14px; line-height: 18px; letter-spacing: .1em; text-transform: uppercase; color: var(--no-text); margin-bottom: 2px; }

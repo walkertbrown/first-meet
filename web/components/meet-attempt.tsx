@@ -224,9 +224,6 @@ export function MeetAttempt({ attempt, lifter, because, voicePack, onNext, nextL
   const wantTurn = view === 'stage' && orient.touch && !orient.screenSide && sideways ? screenTurn(orient.quarter!) : 0;
   const drawn = useDrawnTurn(wantTurn, view === 'stage' && (phase === 'loaded' || phase === 'lifting' || phase === 'held'));
   const land = landScreen || drawn !== 0;
-  // B, short stage (look's honest light, LookieBot Dec 4; plan 3.4d): a portrait stage under 320 px tall can't hold the
-  // no-referee line whole above the clip's credit, so the stage shows the lamps alone and the panel shows the sentence
-  const shortStage = !land && stageSize.h > 0 && stageSize.h < 320;
   // look 4a (item 93): the turning phone fades out over 200 ms; the segments and the set-up line wait for it
   // F-G: also while the pose model loads ('loading'), from the camera's first frame
   const turnUp = useLinger(turnShown && (phase === 'loading' || phase === 'spot' || phase === 'good-spot' || phase === 'tap'), 200);
@@ -1191,6 +1188,35 @@ export function MeetAttempt({ attempt, lifter, because, voicePack, onNext, nextL
   });
   useEffect(() => () => clearTimeout(moveTimer.current), []);
 
+  // B, short stage (plan 3.4d; look's honest light, LookieBot Dec 4 and Dec 5, "Decide once, from the stage as it will
+  // stand"): a portrait stage under 320 px tall can't hold the no-referee line whole above the clip's credit, so the
+  // stage shows the lamps alone and the panel shows the sentence. The choice is made before the first frame that could
+  // show either, from the stage's height once the result is in, with the panel sentence left out: the stage and the
+  // panel share a fixed column, so that's the stage and panel now, less the panel as it will stand (its content, the
+  // "Next" row included, at most 400 px). A resize decides again from the same measure. Until it's made, neither shows.
+  const [noRefAt, setNoRefAt] = useState<'stage' | 'panel' | null>(null);
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  useLayoutEffect(() => {
+    let next: 'stage' | 'panel' | null = null;
+    const st = stageRef.current;
+    if (result?.noReferee && st) {
+      next = 'stage';
+      if (!land) {
+        let will = st.getBoundingClientRect().height;
+        const el = panelRef.current, inner = panelInRef.current;
+        if (el && inner && view === 'stage' && panelOpen) {
+          const line = inner.querySelector<HTMLElement>('.noref-panel');
+          if (line) line.style.display = 'none';
+          const content = inner.getBoundingClientRect().height;
+          if (line) line.style.display = '';
+          will += el.getBoundingClientRect().height - Math.min(PANEL_MAX_PX, content);
+        }
+        if (will < 320) next = 'panel';
+      }
+    }
+    if (next !== noRefAt) setNoRefAt(next);
+  });
+
   // busy from "I'm ready" until the result panel has slid in (480 ms; at once with motion off), and through its moves
   const resultIn = ['held', 'offline', 'lit', 'close', 'replay', 'hold', 'norep', 'refused'].includes(phase);
   const [settled, setSettled] = useState(false);
@@ -1389,7 +1415,7 @@ export function MeetAttempt({ attempt, lifter, because, voicePack, onNext, nextL
           </div>
           <Lamps states={lamps} settled={settledOpen} bot={bot} />
           <WaitLine text={waitLine} lineRef={waitLineRef} />
-          {noRefLine && !shortStage && <p className={`norefline${settledOpen ? ' now' : ''}`} aria-hidden="true">{NO_REFEREE_SMALL}</p>}
+          {noRefLine && noRefAt === 'stage' && <p className={`norefline${settledOpen ? ' now' : ''}`} aria-hidden="true">{NO_REFEREE_SMALL}</p>}
           <div className="command" aria-live="assertive">
             {command && <span key={command.text} className={`c ${command.kind === 'soft' ? 'soft hold' : 'on'}`}>{command.text}</span>}
           </div>
@@ -1496,7 +1522,7 @@ export function MeetAttempt({ attempt, lifter, because, voicePack, onNext, nextL
                 <div className={`result${resultOn ? ' on' : ''}${result.reason ? ' no' : ''}`}>
                   <h2>{result.title}</h2>
                   {result.small && !result.noReferee && <p className="small">{result.small}</p>}
-                  {result.noReferee && (shortStage
+                  {result.noReferee && (noRefAt === 'panel'
                     ? <><p className="sr">White, white, white.</p><p className="noref-panel">{NO_REFEREE_SMALL}</p></>
                     : <p className="sr">{`White, white, white. ${NO_REFEREE_SMALL}`}</p>)}
                   {result.reason && <div className="why"><b>{result.reason.eyebrow}</b><span>{result.reason.text}</span></div>}
@@ -1508,8 +1534,10 @@ export function MeetAttempt({ attempt, lifter, because, voicePack, onNext, nextL
             {waiting && busy && onNext && (
               <div className="try-actions"><button className={nextGhost ? 'btn ghost' : 'btn'} type="button" onClick={onNext}>{nextLabel}</button></div>
             )}
-            {(phase === 'close' || (judged && resultOn)) && (
-              <div className="after">
+            {/* while the lamps light, the "Next" row is laid out but hidden, so the short-stage choice can measure the panel as
+                it will stand; it shows, and fades in, with the result */}
+            {(phase === 'close' || (judged && (resultOn || (!!result && !land)))) && (
+              <div className={`after${phase !== 'close' && !resultOn ? ' pre' : ''}`}>
                 <hr className="rule" />
                 <div className="try-actions">
                   {onNext && <button className={nextGhost ? 'btn ghost' : 'btn'} type="button" onClick={onNext}>{nextLabel}</button>}
